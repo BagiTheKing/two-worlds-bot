@@ -50,8 +50,8 @@ def _hash(*a):
 # ------------------------------------------------------------------ the place (metres, z up; the cameras look +y)
 S_LAND = Vector((-0.9, -0.3, 0.0))       # Steve lands (one knee), facing +y
 N_LAND = Vector((0.9, -0.1, 0.0))        # the Noob lands flat on his back
-P_HOME = Vector((0.15, 0.75, 2.55))
-P_RES = Vector((3.0, 6.05, 0.8))           # Patch beside the residue cubes (in the s4 frame)         # Patch steadies here
+P_HOME = Vector((0.15, 0.75, 2.55))         # Patch steadies here
+P_RES = Vector((3.0, 6.05, 0.8))           # Patch beside the residue cubes (in the s4 frame)
 S_STAND = Vector((-1.0, 0.2, 0.0))       # Steve after he rises
 N_STAND = Vector((0.7, 0.4, 0.0))        # the Noob after he hops up
 PAD_R = Vector((3.6, 3.6, 0.0))          # the replay pad
