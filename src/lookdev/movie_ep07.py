@@ -338,6 +338,8 @@ def _brick(E):
     nt.links.new(mx.outputs[0], out.inputs["Surface"])
     E.brick_em = em.inputs["Strength"]
     E.brick, _ = _slab("mg_killbrick", (1.6, 1.0, 0.22), BRICK + Vector((0, 0, 0.11)), m)
+    E.brick.visible_diffuse = False                                 # its red must not paint the residue cubes
+    E.brick.visible_glossy = False
 
 
 def _dark_mat(name):
@@ -1070,7 +1072,8 @@ def fx(E, t):
                 o.rotation_euler = (0, 0, 0)
                 o.hide_render = False
     E.brick.hide_render = not (b("spot") <= t < b("drop") + 0.2)
-    E.brick_em.default_value = 3.0 + 1.2 * math.exp(-((t - _death_t(0)) / 0.1) ** 2) + 1.2 * math.exp(-((t - _death_t(1)) / 0.1) ** 2)
+    dorm = ss(b("steve_what"), b("residue"), t)                   # the brick goes dormant once the replay is over
+    E.brick_em.default_value = (3.0 - 2.4 * dorm) + 1.2 * math.exp(-((t - _death_t(0)) / 0.1) ** 2) + 1.2 * math.exp(-((t - _death_t(1)) / 0.1) ** 2)
 
 
 def warp(E, t):
@@ -1510,14 +1513,14 @@ def _cam(E, t, shot, t0, t1):
     if shot == "s2":                                              # 34 mm, from the replay's side: the pair left (faces), the brick right
         return _c(7.0, -4.0, 2.2), _c(1.8, 2.0, 0.9), 34, 30, None, 0.1
     if shot == "s2b":                                             # 40 mm MCU: the Noob, front three-quarter ("Hey, that's me!")
-        return _c(3.3, -1.2, 1.65), _c(0.6, 0.5, 1.4), 40, 3.5, None, 0.06
+        return _c(3.0, -0.5, 1.6), _c(0.7, 0.4, 1.45), 40, 3.5, None, 0.06   # in front of him, on the ghost's side
     if shot == "s3":                                              # 50 mm MCU Steve, front-left; he looks down
         s = S_STAND
         return s + _c(0.7, 3.3, 1.55), s + _c(0.1, 0, 1.4), 45, 2.8, None, 0.06
     if shot == "s4":                                              # 40 mm: a slow tilt down onto the cubes; Patch in
         c = CUBES[1]
-        lk = (c + _c(0, 0, 1.4)).lerp(c + _c(-0.2, 0, 0.25), ss(t0, t0 + 2.2, t))
-        return c + _c(-1.6, -3.4, 1.5), lk, 40, 4.0, None, 0.05
+        lk = (c + _c(0, 0, 1.4)).lerp(c + _c(-0.2, 0.2, 0.25), ss(t0, t0 + 2.2, t))
+        return c + _c(-1.6, -3.4, 1.5), lk, 55, 4.0, None, 0.05      # tight: ends on the cubes, the brick below frame
     if shot == "s5":                                              # 24 mm crane drop through the layers to the core
         k = ss(t0, t0 + 4.0, t)
         loc = _c(3.0, -1.5, 2.6).lerp(_c(6.5, 1.5, -24.0), k ** 1.3)
