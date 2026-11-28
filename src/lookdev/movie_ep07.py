@@ -50,7 +50,8 @@ def _hash(*a):
 # ------------------------------------------------------------------ the place (metres, z up; the cameras look +y)
 S_LAND = Vector((-0.9, -0.3, 0.0))       # Steve lands (one knee), facing +y
 N_LAND = Vector((0.9, -0.1, 0.0))        # the Noob lands flat on his back
-P_HOME = Vector((0.15, 0.75, 2.55))         # Patch steadies here
+P_HOME = Vector((0.15, 0.75, 2.55))
+P_RES = Vector((3.0, 6.05, 0.8))           # Patch beside the residue cubes (in the s4 frame)         # Patch steadies here
 S_STAND = Vector((-1.0, 0.2, 0.0))       # Steve after he rises
 N_STAND = Vector((0.7, 0.4, 0.0))        # the Noob after he hops up
 PAD_R = Vector((3.6, 3.6, 0.0))          # the replay pad
@@ -1127,7 +1128,7 @@ def patch_pos(E, t):
         return P_HOME
     if t < b("drop"):                                             # drifts in beside the cubes
         u = ss(b("residue"), b("residue") + 1.3, t)
-        return P_HOME.lerp(PAD_R + Vector((-1.4, 1.2, 1.3)), u)
+        return P_HOME.lerp(P_RES, u)
     if t < b("past"):
         return PAD_R + Vector((-1.6, 0.6, 1.6))
     if t < b("weight"):
@@ -1151,6 +1152,8 @@ def patch(E, t):
         tgt = GHOST0 + Vector((0, 1.5, 1.0))
     if b("residue") <= t < b("past"):
         tgt = CUBES[1] + Vector((0, 0, 0.2)) if t < b("patch_behind") else N_
+        if b("residue") <= t < b("drop"):                         # s4 looks back at them from beyond the cubes: he turns to them (and us)
+            tgt = CUBES[1] + Vector((0, 0, 0.2)) if t < b("patch_behind") - 0.4 else Vector(E.cam_loc_now)
     if b("weight") <= t < b("look") or b("breach") + 0.2 <= t:
         tgt = Vector(E.cam_loc_now)
     to = tgt - p
@@ -1514,14 +1517,14 @@ def _cam(E, t, shot, t0, t1):
     if shot == "s2":                                              # 34 mm, from the replay's side: the pair left (faces), the brick right
         return _c(7.0, -4.0, 2.2), _c(1.8, 2.0, 0.9), 34, 30, None, 0.1
     if shot == "s2b":                                             # 40 mm MCU: the Noob, front three-quarter ("Hey, that's me!")
-        return _c(3.3, 0.9, 1.8), _c(0.7, 0.45, 1.6), 55, 3.5, None, 0.06    # in front of his face (he looks toward the ghost)
+        return _c(2.7, 2.05, 1.8), _c(0.7, 0.45, 1.6), 55, 3.5, None, 0.06   # along his eye-line; Steve clear of his head, left
     if shot == "s3":                                              # 50 mm MCU Steve, front-left; he looks down
         s = S_STAND
         return s + _c(0.7, 3.3, 1.55), s + _c(0.1, 0, 1.4), 45, 2.8, None, 0.06
     if shot == "s4":                                              # 40 mm: a slow tilt down onto the cubes; Patch in
         c = CUBES[1]
-        lk = (c + _c(-0.3, -1.0, 1.3)).lerp(c + _c(-0.2, 0.25, 0.2), ss(t0, t0 + 2.2, t))
-        return c + _c(0.5, 3.2, 2.2), lk, 45, 4.0, None, 0.05        # from beyond the cubes: they sit in front, the (dormant) brick behind
+        lk = c + _c(-0.5, 0.4, 0.4)                               # on the cubes from the first frame; Patch drifts in beside them
+        return (c + _c(0.7, 3.6, 2.35)).lerp(c + _c(0.5, 3.2, 2.2), u), lk, 45, 4.0, None, 0.05
     if shot == "s5":                                              # 24 mm crane drop through the layers to the core
         k = ss(t0, t0 + 4.0, t)
         loc = _c(3.0, -1.5, 2.6).lerp(_c(6.5, 1.5, -24.0), k ** 1.3)
