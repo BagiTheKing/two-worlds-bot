@@ -179,8 +179,9 @@ def apply_p1(E, u):
         loc = PORTAL_AT + Vector((12.5 - 0.8 * w, -22.0 - 0.6 * w, 2.4))      # from the front-right, low: Steve
         look = (PORTAL_AT + Vector((-1.0, -4.0, 4.5))).lerp(PORTAL_AT + Vector((-1.0, -4.0, 9.5)), ss(0.0, 0.9, w))
         lens = 16.0                                             # and the Noob under him, the whole of him above
-    else:
-        lens *= 0.66
+    else:                                                    # 1C: in front of Steve and the Noob (they stand
+        loc = loc + Vector((0.0, 2.2, 0.0))                  # there now): never behind their backs
+        lens *= 0.58
     off, roll_ = EN.shake(u, EN.trauma(u))
     set_cam(E, loc + off, look, lens, fstop, focus)
     E.cam.rotation_quaternion = E.cam.rotation_quaternion @ Quaternion((0, 0, 1), roll_)
@@ -290,8 +291,10 @@ def cam3(t, hs, hn, hx, mid):
         return loc, look, lens, 1.6, None, 0.5, rum
     if t < T3["fork"]:                                       # e: full speed, running at us
         ry = run_y(t)
-        loc = Vector((0.2, max(STEVE_AT.y + ry - 4.6, FORK.y + 3.8), 1.0))
-        look = Vector((0.0, STEVE_AT.y + ry + 8.0, 3.2))
+        y_ = STEVE_AT.y + ry - 4.6                           # it keeps their pace; reaching the boulder it cranes
+        rise = ss(0.0, 1.6, (FORK.y + 3.4) - y_)             # up over it, looking down at them (into the overhead)
+        loc = Vector((0.2, y_, 1.0 + 4.2 * rise))
+        look = Vector((0.0, STEVE_AT.y + ry + 8.0 * (1 - 0.75 * rise), 3.2 - 2.6 * rise))
         return loc, look, 18, 5.0, (loc - mid).length, 0.8, 0.18
     if t < T3["null_look"]:                                  # f: high and steep, the split, held (nothing hides them)
         u = ss(T3["fork"], T3["null_look"], t)
@@ -469,12 +472,14 @@ def apply_p3(E, t):
     if running:                                              # the fill runs with them, ahead and above
         E.run_fill.location = mid + Vector((0.0, -4.5, 4.2))
         E.run_fill.rotation_euler = (mid + Vector((0, 0, 0.4)) - E.run_fill.location).to_track_quat("-Z", "Y").to_euler()
-        E.run_fill.data.energy = 2600.0 * (1 - ss(T3["fork"] - 0.05, T3["fork"], t))   # softer from above
+        E.run_fill.data.energy = 2600.0 * (1 - ss(T3["fork"] - 0.6, T3["fork"], t))   # softer from above
         E.run_fill.data.size = 9.0 + 6.0 * split(t)
-        E.cold_rim.location = mid + Vector((0.4, -4.5, 3.4))   # the cold rim keeps up with them too
+        E.cold_rim.location = mid + Vector((0.4, 3.5, 3.6))    # the cold rim keeps up with them, behind them
+        E.cold_rim.rotation_euler = (mid + Vector((0, 0, 1.0)) - E.cold_rim.location).to_track_quat("-Z", "Y").to_euler()
     else:
         E.run_fill.data.energy = 0.0
         E.cold_rim.location = STEVE_AT + Vector((0.4, -4.5, 3.4))
+        E.cold_rim.rotation_euler = ((STEVE_AT + Vector((1.0, 0.2, 1.4))) - E.cold_rim.location).to_track_quat("-Z", "Y").to_euler()
     # ------------------------------------------------ the camera
     bpy.context.view_layer.update()
     hs = centre(S.face, S.holder.matrix_world)

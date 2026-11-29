@@ -41,7 +41,8 @@ Times are the published Short's (P3 starts at 0:13.6 there).
 **P1: the entrance (0 - 7.08), published timing**
 - 1A 0-1.75 Close beside the membrane: the claws through, feeling, gripping. 32 mm (Ep8 5B's lens and camera).
 - 1B 1.75-3.45 Low, from the front: both claws strain, the rip (flash, shake). Lens x0.7.
-- 1C 3.45-5.43 Close at the opening: the membrane, the face behind, the burst, "HI!" (4.1). Lens x0.66.
+- 1C 3.45-5.43 Close at the opening: the membrane, the face behind, the burst, "HI!" (4.1). 2.2 m nearer the portal
+  than published (Steve and the Noob stand there now: never their backs in frame), lens x0.58.
 - 1D 5.43-7.08 Wide, low, from the front-right (new place, 16 mm): Steve and the Noob in the mid-ground, Patch
   behind them, the rift tearing up and the whole of Null rising over them.
 
