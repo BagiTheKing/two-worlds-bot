@@ -1,6 +1,58 @@
 # The movie: handoff brief
 
-> ## START HERE (a new chat, 2026-11-27 night): the next job is the movie's FINALE 1/5 (Episode 8 is being finished in parallel)
+> ## START HERE (a new chat, 2026-11-29): the next job is the movie's FINALE 2/5 (FINALE 1/5's preview is with the creator)
+>
+> **Where things stand.** FINALE 1/5 (parts 1-3) is built on `claude/movie-finale1`: sound `movie/finale1`, renderer
+> `src/lookdev/movie_finale1.py`, shot list `story/movie/finale1_shots.md`, preview `preview-movie_finale1` (runs
+> 46080472881 + 46262595690), sent 2026-11-29, awaiting notes; that chat goes on with them. **FINALE 2/5 works on its
+> own branch, `claude/movie-finale2`, cut from `claude/movie-finale1`.** Before each push: `git fetch origin
+> claude/movie-finale1` and merge it in. Never push to the Ep6-8 or finale1 branches. **Files you own:**
+> `episodes/movie_finale2_*.json`, `src/lookdev/movie_finale2*.py`, `tools/movie_finale2_*.py`,
+> `story/movie/finale2_shots.md`, `movie/finale2*`. Shared code: add to it, never change what an existing option
+> does. One CI run at a time across all chats (check `actions/runs` for anything not completed before you start one).
+>
+> 1. Read the rules below (the Ep6 / Ep8 / FINALE 1/5 START HERE notes still hold: the loop, local stills at 360p/8
+>    samples, the environment "two-worlds-bot" + `pip install bpy soundfile scipy`, no model names, keep the original
+>    takes, decide without asking, send each preview as soon as it is ready), then **"FINALE 1/5: how it was made"**
+>    at the end of this file (the voice lift from published mixes, the `gain_db` lesson, the `war_drums` cue) and
+>    `story/movie/finale1_shots.md` (its last section: what 2/5 picks up), `story/ep10_handoff.md`,
+>    `story/ep10_finale_novel.md`, `story/ep10_upload.md` ("FINALE 2/5"), and the finale part of
+>    `story/movie/ep00_shots.md` (the finale must land on pictures Ep0 already showed: the bridge, "Noob, RUN!").
+> 2. **What FINALE 2/5 is:** the published Short "The Noob Built His Way Out... Into a Trap (FINALE 2/5)" = parts 4-6,
+>    vertical, in the new look:
+>    - P4 `episodes/ep10_p4_build.json`, `src/lookdev/ep10_p4_build.py`, `preview-ep10_p4_build` (run 43059138198,
+>      8.60 s): the Noob builds with his BTools while Null chases him; "This is bad."
+>    - P5 `episodes/ep10_p5_dejavu.json`, `src/lookdev/ep10_p5_dejavu.py`, `preview-ep10_p5_dejavu` (run 43100168392,
+>      12.27 s): "Noob! Run!" / "I am running!" / "I went through it all. Again and again. 412 times." / "I built a trap."
+>    - P6 `episodes/ep10_p6_fall.json`, `src/lookdev/ep10_p6_fall.py`, `preview-ep10_p6_fall` (run 43324335673,
+>      14.09 s): "STEVE, WAKE UP! THE BRIDGE IS FALLING!" / "OMG, how did I miss this? Look!" / "I've seen enough." /
+>      "HE'S LITERALLY COMING TO DELETE US."
+>    The brief: reframed for 16:9 and re-rendered on each part's own sound and timing (unless the creator's notes on
+>    the published Short change pacing or music, as they did for 1/5); the Shorts packaging dropped. Do it as 1/5
+>    did: one chapter renderer (`movie_finale2.py`) driving the published parts' choreography in one scene, with a
+>    16:9 frame (`res * 16 // 9`) and every camera reframed; a join tool for the chapter sound (`movie/finale2`:
+>    audio.flac stereo, voice.flac, timeline.json with a `parts` list); `prep_dir=movie/finale2`,
+>    `movie_id=movie_finale2`.
+> 3. **The voices:** the parts' prep artifacts have expired. Lift them from the published mixes as 1/5 did
+>    (`movie/finale1_published`): a worktree at each run's head commit (`gh api .../actions/runs/<id> --jq
+>    .head_sha`), the published audio decoded from the preview branch's episode.mp4, `tools/rebuild_published_voices.py`;
+>    cross-correlate the rebuilt bed with the mix first (the AAC decode can be a few samples off). Only P-parts you
+>    re-pace need a new mix; the others keep their published mix as it is (stereo).
+> 4. **The seam with 1/5:** FINALE 1/5 ends (27.12 s) on the wide of Null banking down the right path after the Noob
+>    (Steve on the left path about x -9, y -31; the Noob on the right, x +9, with Patch; Null's neck near (7.5, -21),
+>    yaw 38, lean 38; the boulder at (0, -19); war drums and Null's drone hard-ended). Check P4's opening against that:
+>    the place (the paths past the boulder), who is where (Patch with the Noob), Null's side; whatever is off gets
+>    matched in 2/5 (or noted for 1/5's chat). Continuity rules: Steve has no pickaxe; the Noob's BTools were lost in
+>    Ep6, so if P4 shows him building with them, they must be seen coming back (decide it and write it in the shot list).
+> 5. The loop: study the three published parts frame by frame (`tools/review_part.py <dir> <mp4> --every 0.25`) ->
+>    `story/movie/finale2_shots.md` -> the chapter's sound (send it) -> the renderer -> local stills next to the
+>    published frames -> one CI preview -> the automatic checks (`--aspect 16:9`) -> send it -> notes -> fixes by range
+>    (`reuse_run_id` + `new_range`) -> a section at the end of this file. Lessons from 1/5: when characters stand in a
+>    set where the published part never had them, check every published camera for passing behind or through them;
+>    a camera that tracks runners must never let them catch it; a light that follows characters must not sit over the
+>    set (it blew a boulder top into a pale slab).
+
+> ## (earlier) START HERE (a new chat, 2026-11-27 night): the next job is the movie's FINALE 1/5 (Episode 8 is being finished in parallel)
 >
 > **Where things stand.** Ep6 and Ep7 are still being finished on `claude/movie-ep06` / `claude/movie-ep07` (their
 > renderers are not on those branches yet). **Ep8** (`claude/movie-ep08`) has its sound done and sent (`movie/ep08`,
