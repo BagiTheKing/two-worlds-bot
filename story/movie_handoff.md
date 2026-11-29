@@ -690,7 +690,11 @@ lifted into `movie/finale1_published/p3`), joined by `tools/movie_finale1_join.p
 `movie/finale1/finale1_sound_preview_local.m4a` was sent. Renderer `src/lookdev/movie_finale1.py` (one scene for the
 chapter); shot list `story/movie/finale1_shots.md` (every note and its fix, the seam, every shot). Local stills: five
 rounds at 360-720p. CI preview: `prep_dir=movie/finale1`, `new_look=src/lookdev/movie_finale1.py`, `parts=new`,
-`movie_end=27.119`, `movie_id=movie_finale1` -> `preview-movie_finale1`.
+`movie_end=27.119`, `movie_id=movie_finale1` -> `preview-movie_finale1`. Runs: 46080472881 (all frames), 46262595690
+(ranges 3.4-5.45, 18.7-27.52 on top: P1's close shot was behind Steve and the Noob's backs; the sprint camera now
+cranes over the boulder; the cold rim behind them, it had lit the boulder's top into a pale slab). Sent to the creator
+2026-11-29; awaiting notes. Lesson: P1-P2 now have Steve, the Noob and Patch standing in the set: check every
+published camera for passing behind or through them.
 
 **The creator's notes on the published FINALE 1/5 (2026-11-27)** changed P3's pacing and music (allowed: the
 creator asked): the 6 s slow motion after "RUN!" and the whip-pan cut, a 1.2 s shock beat before it, a hard cut into
