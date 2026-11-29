@@ -1517,7 +1517,7 @@ def _cam(E, t, shot, t0, t1):
     if shot == "s2":                                              # 34 mm, from the replay's side: the pair left (faces), the brick right
         return _c(7.0, -4.0, 2.2), _c(1.8, 2.0, 0.9), 34, 30, None, 0.1
     if shot == "s2b":                                             # 40 mm MCU: the Noob, front three-quarter ("Hey, that's me!")
-        return _c(3.3, 0.27, 1.05), _c(0.7, 0.45, 1.65), 50, 3.5, None, 0.06  # the wide's side of the line; low, so Steve sinks behind him
+        return _c(3.3, 0.27, 1.05), _c(0.7, 0.45, 1.95), 42, 3.5, None, 0.06  # the wide's side of the line; low: Steve hidden behind him, Patch whole above
     if shot == "s3":                                              # 50 mm MCU Steve, front-left; he looks down
         s = S_STAND
         return s + _c(0.7, 3.3, 1.55), s + _c(0.1, 0, 1.4), 45, 2.8, None, 0.06
