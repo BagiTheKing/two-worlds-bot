@@ -742,8 +742,8 @@
    "pad": 0.1,
    "solo_only": true,
    "solo_text": "Wait... how did I miss this?! Look!",
-   "new_take": true,
-   "gain_db": -2.5
+   "gain_db": 1.5,
+   "take_note": "the new take of voices run 46270015700 (kept in movie/finale2_published)"
   },
   {
    "beat": "p6_scan",

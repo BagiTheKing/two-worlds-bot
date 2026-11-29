@@ -65,16 +65,6 @@
    "end": 23.979
   },
   {
-   "name": "patch_omg",
-   "who": "patch",
-   "text": "OMG, how did I miss this? Look!",
-   "vo": false,
-   "caption": true,
-   "caption_y": 1420,
-   "start": 27.179,
-   "end": 30.102
-  },
-  {
    "name": "steve_seen",
    "who": "steve",
    "text": "I've seen enough.",
@@ -94,7 +84,17 @@
    "caption_y": 1420,
    "start": 31.936,
    "end": 34.46
+  },
+  {
+   "name": "patch_omg",
+   "who": "patch",
+   "text": "Wait\u2014how did I miss this?! Look!",
+   "vo": false,
+   "caption": true,
+   "start": 35.46,
+   "end": 37.99,
+   "published": false
   }
  ],
- "note": "P4+P5+P6 voices lifted from the published mixes (runs 43059138198, 43100168392, 43324335673), joined at their own lengths, as a voices_from folder"
+ "note": "P4+P5+P6 voices lifted from the published mixes (runs 43059138198, 43100168392, 43324335673), joined at their own lengths, as a voices_from folder; patch_omg is the movie's new take (voices run 46270015700, its machine voice already on it), placed after the published lines"
 }
