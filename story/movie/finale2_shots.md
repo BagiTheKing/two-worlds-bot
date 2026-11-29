@@ -40,13 +40,15 @@ ground went). REALITY 12% (no drop): the meter stays hidden.
 
 ## Shots (chapter time, 24 fps; 16:9)
 
-**P0: the rip (0 - 3.0), new**
-- 0A 0-0.9 Wide, low, from ahead (1/5's last camera, a little higher): Null flares violet, a shock ring; the ground
-  between the paths splits in a glowing line from the boulder outward.
-- 0B 0.9-2.0 Lower and closer on the Noob: the chasm tears open beside him, his side tilts and drops; his fist
-  flashes blue (the BTools back), a selection box snaps, an obby slab appears under his feet across the gap.
-- 0C 2.0-3.0 Crane up and back over the chasm: Steve's half on the left, the Noob's falling half on the right, the
-  obby slab bridging, violet glow and mist below.
+**P0: the rip (0 - 3.0), new** (in 1/5's forest: Steve at x -11, the Noob at x +11.4, both at y -35 at the seam;
+the world slows to a third from 0.55 s, the sound does not)
+- 0A 0-0.9 1/5's last wide (its 3H camera at its end), a beat on: Null's key flares, a glowing violet line splits the
+  ground along x = 8 (the Noob's side) from behind the boulder out along the path.
+- 0B 0.9-3.0 High 3/4 from Steve's side of the gap: the chasm opens at the Noob's feet (violet glow below, earth walls
+  lit violet), his half drops away (a geometry-nodes rip on the world's meshes: 2x2 columns deleted along the line,
+  the far side dropping and tilting), he skids round to face the gap, the BTools glitch back into his fist (1.4), three
+  obby tiles and a post snap across the chasm under him with Studio's selection boxes (1.62); the camera cranes up and
+  back. Null is lifted up and back off the cut (his swarm hid the rip).
 
 **P4: the Noob builds (3.0 - 11.6), published timing**
 - 4A 3.0-4.4 Low and ahead: he runs at us, parts slam down under his feet (gizmos 65%, parts off his face).
@@ -66,14 +68,21 @@ ground went). REALITY 12% (no drop): the meter stays hidden.
 **P6: the fall (23.9 - 38.3), published timing to the catch, then the new beat**
 - 6A 23.9-27.0 The Noob sprints onto the planks and takes Steve by the shoulders: "STEVE, WAKE UP! THE BRIDGE IS
   FALLING!" (0.3 m apart); the rainbow deleted behind him.
-- 6B 27.0-29.2 The run, the leap (knees tucked), the catch on the stub's lip: level camera.
-- 6C 29.2-30.2 Steve hauls himself onto his elbow; the Noob hangs on beside him.
-- 6D 30.2-33.2 Patch out to the side, 3/4 to camera, his beam on Null: "Wait—how did I miss this?! Look!"
-- 6E 32.8-33.95 Cutaway: Null in the void, the scan grid sweeping him.
+- 6B 27.0-29.2 The run along the falling oak at us, the leap (knees tucked, Steve twisting round in the air), the
+  landing on the stub's top: a level camera from the side (no roll).
+- 6C 29.2-30.2 From out over the void: Steve on his back on the planks, feet to the void, pushing up onto his elbow;
+  the Noob up on his knees beside him.
+- 6D 30.2-31.5 Wide from the side: Patch at their side, a long cyan beam across the void into Null. "Wait—how did
+  I miss this?!"
+- 6D2 31.5-32.3 Patch close, 3/4 to camera (his screen reads): "Look!"
+- 6E 32.3-33.56 Cutaway: from above the gap, down at Null; the beam in him, cyan scan rings sliding down his body.
 - 6F 33.95-38.3 Steve on his elbow, shoves the beam aside: "I've seen enough." His brows harden, he looks across at
   Null: "HE'S LITERALLY COMING TO DELETE US." The smirk.
 
 ## What FINALE 3/5 picks up
-They are on the bridge's stub over the void: Steve up on his elbow on the lip (no longer hanging by one hand), the
-Noob holding on beside him, Patch at their side with his beam on Null. P7 opened with both hanging: its first shots
-need Steve on his elbow (or sliding back to hang). Null's drone runs to the end.
+They are ON the bridge's stub (the creator read the published hang as "lying on the planks" and asked for him to push
+up onto an elbow and for a level landing showing they "tumbled onto the wooden bridge safely"): Steve propped on his
+right elbow on the stub's top, feet toward the void, facing Null; the Noob on his knees beside him; Patch hovering at
+their side over the edge (his beam shoved off Null by Steve). P7 opened with both hanging from the stub's face, and
+P10-P11 hang from it too (Episode 0's hang): 3/5 must put them back over the edge (Null erasing the stub's top under
+them, say) before P7's first shot. Null's drone runs to the end.

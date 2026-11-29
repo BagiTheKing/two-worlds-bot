@@ -767,3 +767,37 @@ Lines and takes unchanged.
 
 **What FINALE 2/5 picks up:** see the end of `story/movie/finale1_shots.md` (Steve on the left path, the Noob on the
 right with Patch, Null banking after the Noob; war drums and Null's drone hard-ended at 27.12 s).
+
+
+## FINALE 2/5: how it was made (2026-11-29, in progress)
+
+**State.** Branch `claude/movie-finale2` (cut from `claude/movie-finale1`). The creator's notes on the published Short
+(2026-11-29: continuity, blocking, the flashback, the void, the music and cartoon sounds, Patch's line) are in
+`story/movie/finale2_shots.md` with every fix. Sound `movie/finale2` (37.92 s): ONE chapter build,
+`episodes/movie_finale2.json` (P0 + P4 + P5 + P6 beats, prefixed `p0_`..`p6_`), the published takes lifted from the
+three published mixes into `movie/finale2_published` (p4/p5/p6 + a joined voices_from folder), Patch's new take from
+voices run 46270015700 kept there too (no line goes to the TTS again); `tools/movie_finale2_local_sound.py` builds it
+locally, `tools/movie_finale2_join.py` makes the chapter folder (with the `parts` list). Sound preview
+`movie/finale2/finale2_sound_preview.m4a` sent. Renderer `src/lookdev/movie_finale2.py`: P0 is new (1/5's scene,
+`movie_finale1.build`), P4-P6 drive the published renderers on their own scenes; a shard builds the scene its frames
+need (and again when they cross into the next part). CI preview: `prep_dir=movie/finale2`,
+`new_look=src/lookdev/movie_finale2.py`, `parts=new`, `res=720`, `new_samples=20`, `movie_end=37.917`,
+`movie_id=movie_finale2` -> `preview-movie_finale2` (run 46276801456).
+
+**Sound additions (shared, added only).** Cue `void_surge` (`src/music.py`: big taikos on a slow lopsided pattern,
+toms, a low anvil clang a bar, a sub rising and distorting over `rise_over`, a bit-crushed glitch storm; mid-weighted
+for `keep_under`). Sfx `brass_hit`, `riser`, `rip`, `deep_scan`, `flash` (`src/audio.py`, `SFX.update`).
+
+**Lessons.**
+- The lift: cross-correlate the rebuilt bed (`_work/parts.npz` mix+score+voice) with the decoded mix first: P4 was 13
+  samples early, P6 5 (pad the published audio); P5 0. The bed residual stays only ~-6..-9 dB on these parts (their
+  rebuilt effects aren't sample-exact): the lifted voices carry the old music ~20-30 dB down, masked by the new cue.
+- One chapter build (one master) instead of joining per-part masters: give lines `gain_db` so each part's dialogue
+  sits at its published loudness (P5 +2, P6 -2.5 here; the new Patch take +1.5).
+- Blender 5's Capture Attribute node: its sockets are Geometry, Selection, <item>: link the item by name, never by
+  index 1 (that is Selection: the rip did nothing until this was fixed).
+- 1/5's world at the seam: the two are 23 m apart (x -11 / +11.4, y -35) and a 10 m dome rises at (20, -40): cameras
+  ahead of them sit inside the hill. `EN.EXTRA_KEEP` / `EXTRA_CLEAR` keep trees off new cameras (before the build).
+- A per-frame "look" (which grade a frame gets) must come from the frame's own `apply`, not the last motion-blur
+  sub-frame (the handler runs for sub-frames too).
+- The island's ground: `I.H[(x, y)]` is a column's top; guard cameras above it.
