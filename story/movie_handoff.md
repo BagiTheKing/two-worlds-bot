@@ -782,7 +782,7 @@ locally, `tools/movie_finale2_join.py` makes the chapter folder (with the `parts
 `movie_finale1.build`), P4-P6 drive the published renderers on their own scenes; a shard builds the scene its frames
 need (and again when they cross into the next part). CI preview: `prep_dir=movie/finale2`,
 `new_look=src/lookdev/movie_finale2.py`, `parts=new`, `res=720`, `new_samples=20`, `movie_end=37.917`,
-`movie_id=movie_finale2` -> `preview-movie_finale2` (run 46276801456).
+`movie_id=movie_finale2` -> `preview-movie_finale2` (runs 46276801456, all frames; 46284841075, range 13.5-14.05: the published ghost-Noob split hidden). Sent 2026-11-29; awaiting notes. Automatic checks: -15.5 LUFS, the join with 1/5 continues (7/255); the flagged "clicks" at 30.86 and 36.0 are consonants in the takes; the dark second (19) is the night flash.
 
 **Sound additions (shared, added only).** Cue `void_surge` (`src/music.py`: big taikos on a slow lopsided pattern,
 toms, a low anvil clang a bar, a sub rising and distorting over `rise_over`, a bit-crushed glitch storm; mid-weighted
