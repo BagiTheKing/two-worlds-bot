@@ -586,6 +586,15 @@ before 47 s; warp [50.792, 52.192], flash [52.192, 52.492], **length 52.492**. T
 `preview-movie_ep07`; `movie/ep07/preview/timeline_v2.json`). Rebuilding sound locally from `movie/ep07/voice.flac`
 would filter Patch twice: always rebuild on CI with `voices_from=movie/ep07_published`.
 
+**2026-11-29.** Picture-only fix rounds v3-v7 (sound unchanged since v2; timelines in `movie/ep07/preview/`):
+v3 (run 46180119680) faces to camera on the landing, a new "Hey, that's me!" insert (s2b), a solid red kill-brick,
+Patch framed in the two-shot, Steve beside the Noob in the breach, the cracks invisible to diffuse/glossy rays.
+v4-v7 (runs 46192351219, 46202666006, 46213919269, 46223110307) re-staged s2b and s4: the brick goes dormant after
+the replay and lights nothing; s4 is shot from beyond the cubes, high, with Patch drifting down behind them and
+looking at the front cube (no turn, no line to the lens); s2b is low on the wides' side of the line (Steve hidden
+behind the Noob, Patch whole above). **v7 passed review and was sent to the creator** (run 46223110307). Lesson:
+check every new camera against the 180° line and for slivers of anyone behind a foreground head before rendering.
+
 **Sound additions.** `voice_hall` (episode): a wide digital hall on the dialogue (`decay`, `wet` as a plugin-style mix,
 `hp`, optional `from`/`to`), added after the ducking. Ep7 uses decay 1.1, wet 0.13, hp 250, to the breach.
 
