@@ -518,9 +518,62 @@ def war_drums(sec, seed=0, tempo=148):
     return reverb(out, 1.8, 0.28, seed)[:int(sec * SR)]
 
 
+def void_surge(sec, seed=0, tempo=112, rise_over=None):
+    """The movie's FINALE 2/5 (the creator, 2026-11-29: no chiptune under Null; the dread of 1/5 carried
+    straight on): heavy cinematic percussion (big taikos on a slow, lopsided war pattern, toms, a low metal
+    clang on each bar), a sub-bass that rises and distorts more and more over `rise_over` seconds (default: the whole
+    cue), and a glitch storm on top (bit-crushed crackle, stuttering bursts). No melody. Mid-weighted like
+    war_drums so it drives under keep_under's cap."""
+    r = np.random.default_rng(seed)
+    n = int((sec + 2) * SR)
+    out = np.zeros(n)
+    rise = rise_over or sec
+    six = 60 / tempo / 4
+    pat = [1.0, 0, 0, 0, 0, 0, 0.7, 0, 0.85, 0, 0, 0.45, 0, 0, 0.6, 0.4]
+    tom = [0, 0, 0.45, 0, 0.5, 0, 0, 0, 0, 0.5, 0, 0, 0.55, 0, 0, 0]
+    i = 0
+    while i * six < sec:
+        at = i * six
+        if pat[i % 16]:
+            place(out, taiko(r, D - 27, pat[i % 16] * 1.15), at, 1.0)
+        if tom[i % 16]:
+            place(out, taiko(r, D - 15 + (1 if i % 32 > 15 else 0), tom[i % 16]), at, 0.55)
+        if i % 16 == 0:                                         # a low anvil clang on each bar (metal, not a ding)
+            m_ = int(0.7 * SR)
+            x = np.arange(m_) / SR
+            cl = sum(a * np.sin(2 * np.pi * hz(D - 5) * k_ * x) for k_, a in ((1, 1), (2.76, 0.5), (5.4, 0.25)))
+            cl = cl * np.exp(-x * 7) + lowpass(r.standard_normal(m_), 2500) * np.exp(-x * 40) * 0.6
+            place(out, cl, at, 0.22)
+        i += 1
+    x = _t(sec + 2)
+    g = np.minimum(1, x / rise)
+    # the sub: D an octave and a fifth down, bending up a semitone, driven harder as it rises (the distortion)
+    f = hz(D - 36) * (1 + 0.06 * g)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    sub = np.sin(ph) + 0.5 * np.sin(2 * ph + 0.3)
+    drive = 1.5 + 7.0 * g ** 1.5
+    sub = np.tanh(sub * drive) / np.tanh(drive)
+    sub = lowpass(sub, 700) * (0.25 + 0.75 * g ** 1.2)
+    out += sub * 0.55
+    # the glitch storm: crushed crackle that thickens, and stuttering bursts
+    cr = (r.random(len(x)) < 0.0009 + 0.004 * g) * r.uniform(-1, 1, len(x))
+    cr = cr - lowpass(cr, 1200)
+    out += np.round(cr * 6) / 6 * 0.45
+    t_ = 0.3
+    while t_ < sec:
+        m_ = int(r.uniform(0.04, 0.12) * SR)
+        seg = r.standard_normal(m_)
+        seg = np.repeat(seg[::int(r.integers(6, 24))], int(r.integers(6, 24)))[:m_]        # bit-crushed hold
+        seg = (seg - lowpass(seg, 900)) * env(len(seg), 0.002, 0.03, 0.3, 0.01)
+        for k_ in range(int(r.integers(1, 4))):                                         # a stutter
+            place(out, seg, t_ + k_ * len(seg) / SR, 0.18 * (0.4 + 0.6 * min(1, t_ / rise)))
+        t_ += r.uniform(0.35, 0.9)
+    return reverb(out, 2.2, 0.3, seed)[:int(sec * SR)]
+
+
 CUES = {"drone": drone, "memory": memory, "theme_soft": theme_soft, "chase": chase, "null": null_theme, "theme_full": theme_full,
         "dread": dread, "bounce": bounce, "curious": curious, "deleted": deleted, "industrial": industrial,
-        "tremolo": tremolo, "war_drums": war_drums}
+        "tremolo": tremolo, "war_drums": war_drums, "void_surge": void_surge}
 
 
 def render(cue, sec, seed=0, hard_end=False, offset=0.0, open_tail=False, **kw):

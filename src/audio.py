@@ -1935,6 +1935,87 @@ def sfx_plasma_crack(dur=0.8):
     return norm(norm(snap) + 0.4 * norm(fizz), 0.8)
 
 
+# ---- the movie's FINALE 2/5 (the creator, 2026-11-29: no cartoon sounds on the dramatic transitions)
+def sfx_brass_hit(dur=2.2, pitch=1.0):
+    """A low cinematic brass hit: a stack of detuned saws on D1/A1/D2 through a closing filter, a hard attack,
+    a long dark tail, a sub under it."""
+    x = t(dur)
+    out = np.zeros(len(x))
+    for f0, a in ((36.7, 1.0), (55.0, 0.7), (73.4, 0.6), (110.0, 0.25)):
+        for det in (-0.006, 0.0, 0.007):
+            ph = 2 * np.pi * f0 * pitch * (1 + det) * x
+            out += a * (2 * ((ph / (2 * np.pi)) % 1.0) - 1)
+    cut = 300 + 2200 * np.exp(-x * 3.0)
+    lo = np.zeros(len(x))
+    y = 0.0
+    for i in range(0, len(x), 64):                    # a filter that closes (blockwise one-pole)
+        a_ = np.exp(-2 * np.pi * cut[i] / SR)
+        seg = out[i:i + 64]
+        o = np.empty(len(seg))
+        for j, v in enumerate(seg):
+            y = (1 - a_) * v + a_ * y
+            o[j] = y
+        lo[i:i + 64] = o
+    body = lo * env(len(x), 0.012, dur * 0.42)
+    sub = np.sin(2 * np.pi * 36.7 * pitch * x) * env(len(x), 0.01, dur * 0.5)
+    return norm(norm(body) + 0.6 * sub, 0.95)
+
+
+def sfx_riser(dur=1.4):
+    """A sharp cinematic riser: filtered noise and a bending tone climbing into the cut, ending dead (no tail)."""
+    x = t(dur)
+    u = x / dur
+    nz = band(rng.standard_normal(len(x)), 400, 9000)
+    nz = nz * (0.1 + 0.9 * u ** 2.2)
+    f = 120 * 2 ** (4.5 * u ** 1.6)
+    tone = np.sin(2 * np.pi * np.cumsum(f) / SR) * u ** 2
+    out = norm(nz) * 0.6 + 0.4 * tone
+    out[-int(0.006 * SR):] *= np.linspace(1, 0, int(0.006 * SR))
+    return norm(out, 0.85)
+
+
+def sfx_rip(dur=2.4):
+    """The ground ripped apart: a long tearing crack (stone and earth splitting, sharp crackles running along it),
+    roots snapping, a falling rumble of the land dropping away, a sub boom on the tear."""
+    x = t(dur)
+    tear = band(rng.standard_normal(len(x)), 150, 4000) * (np.abs(np.sin(2 * np.pi * 9 * x)) ** 3 + 0.3)
+    tear *= np.minimum(1, x / 0.05) * np.exp(-x / (dur * 0.45))
+    k = (rng.random(len(x)) < 0.003 * np.exp(-x / (dur * 0.5))) * rng.uniform(-1, 1, len(x))
+    crack = band(k, 900, 9000)
+    rum = band(rng.standard_normal(len(x)), 25, 180) * env(len(x), 0.15, dur * 0.7)
+    boom = np.sin(2 * np.pi * np.cumsum(55 * np.exp(-x * 1.5) + 30) / SR) * env(len(x), 0.004, 0.9)
+    return norm(0.55 * norm(tear) + 0.5 * norm(crack) + 0.7 * norm(rum) + 0.8 * boom, 0.95)
+
+
+def sfx_deep_scan(dur=1.2):
+    """Patch's scan, serious: a low pulsing sweep (no whistle), a fine digital grain riding on it."""
+    x = t(dur)
+    f = 95 + 40 * np.sin(np.pi * x / dur)
+    tone = np.sin(2 * np.pi * np.cumsum(f) / SR) * (0.6 + 0.4 * np.sign(np.sin(2 * np.pi * 14 * x)))
+    tone = band(tone, 60, 1200)
+    grain = band(rng.standard_normal(len(x)), 2500, 7000) * (np.sin(2 * np.pi * 14 * x) > 0.6)
+    e = np.minimum(1, x / 0.08) * np.minimum(1, (dur - x) / 0.15)
+    return norm((tone + 0.15 * norm(grain)) * e, 0.7)
+
+
+def sfx_flash(dur=0.8):
+    """A memory flash cut in: a soft reversed swell into a muffled film thump, a faint projector flutter."""
+    x = t(dur)
+    sw = band(rng.standard_normal(len(x)), 300, 3000) * np.minimum(1, x / (dur * 0.25)) ** 2 * (x < dur * 0.25)
+    th = np.zeros(len(x))
+    i0 = int(dur * 0.25 * SR)
+    xx = x[:len(x) - i0]
+    th[i0:] = np.sin(2 * np.pi * 70 * xx) * np.exp(-xx * 18)
+    flutter = band(rng.standard_normal(len(x)), 800, 2500) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 24 * x)))
+    flutter *= np.exp(-np.maximum(0, x - dur * 0.25) * 3) * (x > dur * 0.25)
+    return norm(0.5 * norm(sw) + norm(th) + 0.08 * norm(flutter), 0.7)
+
+
+SFX.update({"brass_hit": lambda e: sfx_brass_hit(e.get("dur", 2.2), e.get("pitch", 1.0)),
+            "riser": lambda e: sfx_riser(e.get("dur", 1.4)), "rip": lambda e: sfx_rip(e.get("dur", 2.4)),
+            "deep_scan": lambda e: sfx_deep_scan(e.get("dur", 1.2)), "flash": lambda e: sfx_flash(e.get("dur", 0.8))})
+
+
 def whisperize_first(x, keep=0.12, n=1024, hop=256):
     """The first whisper (the creator's choice). Turn a spoken take into a whisper. A whisper is breath through the same
     mouth shapes, with no voice under it: keep each moment's spectrum (the

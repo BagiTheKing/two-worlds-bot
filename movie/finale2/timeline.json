@@ -1,0 +1,669 @@
+{
+ "id": "movie_finale2",
+ "fps": 24,
+ "length": 38.31,
+ "beats": {
+  "p0_surge": [
+   0.0,
+   0.9
+  ],
+  "p0_rip": [
+   0.9,
+   2.0
+  ],
+  "p0_reveal": [
+   2.0,
+   3.0
+  ],
+  "p4_a": [
+   3.0,
+   4.4
+  ],
+  "p4_b": [
+   4.4,
+   5.3
+  ],
+  "p4_b2": [
+   5.3,
+   6.2
+  ],
+  "p4_c": [
+   6.2,
+   6.55
+  ],
+  "patch_bad": [
+   6.55,
+   7.904
+  ],
+  "p4_c2": [
+   7.904,
+   8.404
+  ],
+  "p4_d": [
+   8.404,
+   10.604
+  ],
+  "p4_e": [
+   10.604,
+   11.604
+  ],
+  "p5_a": [
+   11.604,
+   11.804
+  ],
+  "steve_noob_run": [
+   11.804,
+   13.124
+  ],
+  "noob_running": [
+   13.124,
+   15.008
+  ],
+  "steve_412": [
+   15.358,
+   21.212
+  ],
+  "p5_snap": [
+   21.362,
+   21.612
+  ],
+  "p5_hush": [
+   21.612,
+   21.962
+  ],
+  "steve_trap": [
+   21.962,
+   23.275
+  ],
+  "p5_end": [
+   23.275,
+   23.875
+  ],
+  "p6_a": [
+   23.875,
+   24.225
+  ],
+  "noob_wake": [
+   24.225,
+   26.979
+  ],
+  "p6_run": [
+   26.979,
+   27.729
+  ],
+  "p6_drop": [
+   27.729,
+   28.629
+  ],
+  "p6_catch": [
+   28.629,
+   29.179
+  ],
+  "p6_hang": [
+   29.179,
+   30.179
+  ],
+  "patch_omg": [
+   30.179,
+   33.102
+  ],
+  "p6_scan": [
+   33.202,
+   33.952
+  ],
+  "steve_seen": [
+   33.952,
+   35.136
+  ],
+  "steve_delete": [
+   35.286,
+   37.81
+  ],
+  "p6_end": [
+   37.81,
+   38.31
+  ]
+ },
+ "impacts": [],
+ "fx_times": {},
+ "lines": [
+  {
+   "name": "patch_bad",
+   "who": "patch",
+   "text": "This is bad.",
+   "vo": true,
+   "caption": true,
+   "start": 6.55,
+   "end": 7.904
+  },
+  {
+   "name": "steve_noob_run",
+   "who": "steve",
+   "text": "Noob! Run!",
+   "vo": false,
+   "caption": true,
+   "start": 11.804,
+   "end": 13.124
+  },
+  {
+   "name": "noob_running",
+   "who": "noob",
+   "text": "I am running!",
+   "vo": false,
+   "caption": true,
+   "start": 13.124,
+   "end": 15.008
+  },
+  {
+   "name": "steve_412",
+   "who": "steve",
+   "text": "I went through it all. Again and again. 412 times.",
+   "vo": true,
+   "caption": true,
+   "start": 15.358,
+   "end": 21.212
+  },
+  {
+   "name": "steve_trap",
+   "who": "steve",
+   "text": "I built a trap.",
+   "vo": false,
+   "caption": true,
+   "start": 21.962,
+   "end": 23.275
+  },
+  {
+   "name": "noob_wake",
+   "who": "noob",
+   "text": "STEVE, WAKE UP! THE BRIDGE IS FALLING!",
+   "vo": false,
+   "caption": true,
+   "caption_size": 140,
+   "start": 24.225,
+   "end": 26.979
+  },
+  {
+   "name": "patch_omg",
+   "who": "patch",
+   "text": "Wait\u2014how did I miss this?! Look!",
+   "vo": false,
+   "caption": true,
+   "start": 30.179,
+   "end": 33.102
+  },
+  {
+   "name": "steve_seen",
+   "who": "steve",
+   "text": "I've seen enough.",
+   "vo": false,
+   "caption": true,
+   "start": 33.952,
+   "end": 35.136
+  },
+  {
+   "name": "steve_delete",
+   "who": "steve",
+   "text": "HE'S LITERALLY COMING TO DELETE US.",
+   "vo": false,
+   "caption": true,
+   "caption_size": 150,
+   "start": 35.286,
+   "end": 37.81
+  }
+ ],
+ "cast": {
+  "patch": {
+   "voice": "am_puck",
+   "speed": 1.0,
+   "pitch": 1.0,
+   "caption": "#B6F0FF",
+   "emotion": 0.6,
+   "pace": 0.4,
+   "stability": 0.5,
+   "gemini_voice": "Achernar",
+   "acting": "Patch, a small floating robot, thrilled by a discovery, completely oblivious that his friends are hanging over the void",
+   "fx": "patch"
+  },
+  "steve": {
+   "voice": "am_michael",
+   "speed": 1.0,
+   "pitch": 1.0,
+   "caption": "#3FE0D0",
+   "emotion": 0.6,
+   "pace": 0.45,
+   "stability": 0.45,
+   "gemini_voice": "Charon",
+   "acting": "Steve, dry and deadpan: hanging over the void, exhausted, done with all of it, then losing it"
+  },
+  "noob": {
+   "voice": "am_puck",
+   "speed": 1.0,
+   "pitch": 1.0,
+   "caption": "#FFD23F",
+   "emotion": 0.6,
+   "pace": 0.5,
+   "stability": 0.4,
+   "gemini_voice": "Puck",
+   "acting": "the Noob, panicked, yelling, shaking his friend awake"
+  }
+ },
+ "overlays": [
+  {
+   "type": "watermark",
+   "text": "@GLITCHBOUND2469",
+   "start": 0.0,
+   "end": 38.71
+  },
+  {
+   "type": "hud",
+   "text": "REALITY: 12%",
+   "alert": true,
+   "start": 0.0,
+   "end": 38.71
+  }
+ ],
+ "parts": [
+  {
+   "id": "p0",
+   "offset": 0.0,
+   "length": 3.0,
+   "timeline": {
+    "id": "p0",
+    "fps": 24,
+    "length": 3.0,
+    "beats": {
+     "surge": [
+      0.0,
+      0.9
+     ],
+     "rip": [
+      0.9,
+      2.0
+     ],
+     "reveal": [
+      2.0,
+      3.0
+     ]
+    },
+    "lines": [],
+    "cast": {
+     "patch": {
+      "voice": "am_puck",
+      "speed": 1.0,
+      "pitch": 1.0,
+      "caption": "#B6F0FF",
+      "emotion": 0.6,
+      "pace": 0.4,
+      "stability": 0.5,
+      "gemini_voice": "Achernar",
+      "acting": "Patch, a small floating robot, thrilled by a discovery, completely oblivious that his friends are hanging over the void",
+      "fx": "patch"
+     },
+     "steve": {
+      "voice": "am_michael",
+      "speed": 1.0,
+      "pitch": 1.0,
+      "caption": "#3FE0D0",
+      "emotion": 0.6,
+      "pace": 0.45,
+      "stability": 0.45,
+      "gemini_voice": "Charon",
+      "acting": "Steve, dry and deadpan: hanging over the void, exhausted, done with all of it, then losing it"
+     },
+     "noob": {
+      "voice": "am_puck",
+      "speed": 1.0,
+      "pitch": 1.0,
+      "caption": "#FFD23F",
+      "emotion": 0.6,
+      "pace": 0.5,
+      "stability": 0.4,
+      "gemini_voice": "Puck",
+      "acting": "the Noob, panicked, yelling, shaking his friend awake"
+     }
+    }
+   }
+  },
+  {
+   "id": "p4",
+   "offset": 3.0,
+   "length": 8.604,
+   "timeline": {
+    "id": "p4",
+    "fps": 24,
+    "length": 8.604,
+    "beats": {
+     "a": [
+      0.0,
+      1.4
+     ],
+     "b": [
+      1.4,
+      2.3
+     ],
+     "b2": [
+      2.3,
+      3.2
+     ],
+     "c": [
+      3.2,
+      3.55
+     ],
+     "c2": [
+      4.904,
+      5.404
+     ],
+     "d": [
+      5.404,
+      7.604
+     ],
+     "e": [
+      7.604,
+      8.604
+     ],
+     "patch_bad": [
+      3.55,
+      4.904
+     ]
+    },
+    "lines": [
+     {
+      "name": "patch_bad",
+      "who": "patch",
+      "text": "This is bad.",
+      "vo": true,
+      "caption": true,
+      "start": 3.55,
+      "end": 4.904
+     }
+    ],
+    "cast": {
+     "patch": {
+      "voice": "am_puck",
+      "speed": 1.0,
+      "pitch": 1.0,
+      "caption": "#B6F0FF",
+      "emotion": 0.6,
+      "pace": 0.4,
+      "stability": 0.5,
+      "gemini_voice": "Achernar",
+      "acting": "Patch, a small floating robot, thrilled by a discovery, completely oblivious that his friends are hanging over the void",
+      "fx": "patch"
+     },
+     "steve": {
+      "voice": "am_michael",
+      "speed": 1.0,
+      "pitch": 1.0,
+      "caption": "#3FE0D0",
+      "emotion": 0.6,
+      "pace": 0.45,
+      "stability": 0.45,
+      "gemini_voice": "Charon",
+      "acting": "Steve, dry and deadpan: hanging over the void, exhausted, done with all of it, then losing it"
+     },
+     "noob": {
+      "voice": "am_puck",
+      "speed": 1.0,
+      "pitch": 1.0,
+      "caption": "#FFD23F",
+      "emotion": 0.6,
+      "pace": 0.5,
+      "stability": 0.4,
+      "gemini_voice": "Puck",
+      "acting": "the Noob, panicked, yelling, shaking his friend awake"
+     }
+    }
+   }
+  },
+  {
+   "id": "p5",
+   "offset": 11.604,
+   "length": 12.271,
+   "timeline": {
+    "id": "p5",
+    "fps": 24,
+    "length": 12.271,
+    "beats": {
+     "a": [
+      0.0,
+      0.2
+     ],
+     "snap": [
+      9.758,
+      10.008
+     ],
+     "hush": [
+      10.008,
+      10.358
+     ],
+     "end": [
+      11.671,
+      12.271
+     ],
+     "steve_noob_run": [
+      0.2,
+      1.52
+     ],
+     "noob_running": [
+      1.52,
+      3.404
+     ],
+     "steve_412": [
+      3.754,
+      9.608
+     ],
+     "steve_trap": [
+      10.358,
+      11.671
+     ]
+    },
+    "lines": [
+     {
+      "name": "steve_noob_run",
+      "who": "steve",
+      "text": "Noob! Run!",
+      "vo": false,
+      "caption": true,
+      "start": 0.2,
+      "end": 1.52
+     },
+     {
+      "name": "noob_running",
+      "who": "noob",
+      "text": "I am running!",
+      "vo": false,
+      "caption": true,
+      "start": 1.52,
+      "end": 3.404
+     },
+     {
+      "name": "steve_412",
+      "who": "steve",
+      "text": "I went through it all. Again and again. 412 times.",
+      "vo": true,
+      "caption": true,
+      "start": 3.754,
+      "end": 9.608
+     },
+     {
+      "name": "steve_trap",
+      "who": "steve",
+      "text": "I built a trap.",
+      "vo": false,
+      "caption": true,
+      "start": 10.358,
+      "end": 11.671
+     }
+    ],
+    "cast": {
+     "patch": {
+      "voice": "am_puck",
+      "speed": 1.0,
+      "pitch": 1.0,
+      "caption": "#B6F0FF",
+      "emotion": 0.6,
+      "pace": 0.4,
+      "stability": 0.5,
+      "gemini_voice": "Achernar",
+      "acting": "Patch, a small floating robot, thrilled by a discovery, completely oblivious that his friends are hanging over the void",
+      "fx": "patch"
+     },
+     "steve": {
+      "voice": "am_michael",
+      "speed": 1.0,
+      "pitch": 1.0,
+      "caption": "#3FE0D0",
+      "emotion": 0.6,
+      "pace": 0.45,
+      "stability": 0.45,
+      "gemini_voice": "Charon",
+      "acting": "Steve, dry and deadpan: hanging over the void, exhausted, done with all of it, then losing it"
+     },
+     "noob": {
+      "voice": "am_puck",
+      "speed": 1.0,
+      "pitch": 1.0,
+      "caption": "#FFD23F",
+      "emotion": 0.6,
+      "pace": 0.5,
+      "stability": 0.4,
+      "gemini_voice": "Puck",
+      "acting": "the Noob, panicked, yelling, shaking his friend awake"
+     }
+    }
+   }
+  },
+  {
+   "id": "p6",
+   "offset": 23.875,
+   "length": 14.435,
+   "timeline": {
+    "id": "p6",
+    "fps": 24,
+    "length": 14.435,
+    "beats": {
+     "a": [
+      0.0,
+      0.35
+     ],
+     "run": [
+      3.104,
+      3.854
+     ],
+     "drop": [
+      3.854,
+      4.754
+     ],
+     "catch": [
+      4.754,
+      5.304
+     ],
+     "hang": [
+      5.304,
+      6.304
+     ],
+     "scan": [
+      9.327,
+      10.077
+     ],
+     "end": [
+      13.935,
+      14.435
+     ],
+     "noob_wake": [
+      0.35,
+      3.104
+     ],
+     "patch_omg": [
+      6.304,
+      9.227
+     ],
+     "steve_seen": [
+      10.077,
+      11.261
+     ],
+     "steve_delete": [
+      11.411,
+      13.935
+     ]
+    },
+    "lines": [
+     {
+      "name": "noob_wake",
+      "who": "noob",
+      "text": "STEVE, WAKE UP! THE BRIDGE IS FALLING!",
+      "vo": false,
+      "caption": true,
+      "caption_size": 140,
+      "start": 0.35,
+      "end": 3.104
+     },
+     {
+      "name": "patch_omg",
+      "who": "patch",
+      "text": "Wait\u2014how did I miss this?! Look!",
+      "vo": false,
+      "caption": true,
+      "start": 6.304,
+      "end": 9.227
+     },
+     {
+      "name": "steve_seen",
+      "who": "steve",
+      "text": "I've seen enough.",
+      "vo": false,
+      "caption": true,
+      "start": 10.077,
+      "end": 11.261
+     },
+     {
+      "name": "steve_delete",
+      "who": "steve",
+      "text": "HE'S LITERALLY COMING TO DELETE US.",
+      "vo": false,
+      "caption": true,
+      "caption_size": 150,
+      "start": 11.411,
+      "end": 13.935
+     }
+    ],
+    "cast": {
+     "patch": {
+      "voice": "am_puck",
+      "speed": 1.0,
+      "pitch": 1.0,
+      "caption": "#B6F0FF",
+      "emotion": 0.6,
+      "pace": 0.4,
+      "stability": 0.5,
+      "gemini_voice": "Achernar",
+      "acting": "Patch, a small floating robot, thrilled by a discovery, completely oblivious that his friends are hanging over the void",
+      "fx": "patch"
+     },
+     "steve": {
+      "voice": "am_michael",
+      "speed": 1.0,
+      "pitch": 1.0,
+      "caption": "#3FE0D0",
+      "emotion": 0.6,
+      "pace": 0.45,
+      "stability": 0.45,
+      "gemini_voice": "Charon",
+      "acting": "Steve, dry and deadpan: hanging over the void, exhausted, done with all of it, then losing it"
+     },
+     "noob": {
+      "voice": "am_puck",
+      "speed": 1.0,
+      "pitch": 1.0,
+      "caption": "#FFD23F",
+      "emotion": 0.6,
+      "pace": 0.5,
+      "stability": 0.4,
+      "gemini_voice": "Puck",
+      "acting": "the Noob, panicked, yelling, shaking his friend awake"
+     }
+    }
+   }
+  }
+ ]
+}

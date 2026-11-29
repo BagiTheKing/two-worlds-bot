@@ -1,0 +1,784 @@
+{
+ "id": "movie_finale2",
+ "number": 10,
+ "title": "The First Portal Was a Trap: the Noob builds, deja vu, the fall",
+ "movie_note": "The movie's FINALE 2/5 (story/movie/finale2_shots.md): the published parts 4-6 on their own timing, after a new 3 s opening (Null's surge rips the ground apart between Steve and the Noob; an obby chunk snaps into existence across the glowing chasm, the Noob's BTools come back). The creator's notes of 2026-11-29: no chiptune under Null (void_surge: heavy cinematic percussion, a rising distorted sub-bass, a glitch storm); no cartoon sounds on the transitions (the eye-zoom pop and the bridge ding, the zip-pop out of '412 times', the scan whistle after 'Look!' -> risers, low brass hits, dead air); Patch's line re-taken urgent ('Wait-how did I miss this?! Look!', Patch's machine voice); a 0.75 s beat after it for the cutaway to what he scanned. Every other line is the published take (lifted from the published mixes: movie/finale2_published).",
+ "voices_cache_only": true,
+ "declick": 0.004,
+ "declick_blank": 0.0025,
+ "cast": {
+  "patch": {
+   "voice": "am_puck",
+   "speed": 1.0,
+   "pitch": 1.0,
+   "caption": "#B6F0FF",
+   "emotion": 0.6,
+   "pace": 0.4,
+   "stability": 0.5,
+   "gemini_voice": "Achernar",
+   "acting": "Patch, a small floating robot, thrilled by a discovery, completely oblivious that his friends are hanging over the void",
+   "fx": "patch"
+  },
+  "steve": {
+   "voice": "am_michael",
+   "speed": 1.0,
+   "pitch": 1.0,
+   "caption": "#3FE0D0",
+   "emotion": 0.6,
+   "pace": 0.45,
+   "stability": 0.45,
+   "gemini_voice": "Charon",
+   "acting": "Steve, dry and deadpan: hanging over the void, exhausted, done with all of it, then losing it"
+  },
+  "noob": {
+   "voice": "am_puck",
+   "speed": 1.0,
+   "pitch": 1.0,
+   "caption": "#FFD23F",
+   "emotion": 0.6,
+   "pace": 0.5,
+   "stability": 0.4,
+   "gemini_voice": "Puck",
+   "acting": "the Noob, panicked, yelling, shaking his friend awake"
+  }
+ },
+ "music": [
+  {
+   "cue": "void_surge",
+   "from": 0,
+   "to": "noob_running+0.42",
+   "gain": 0.58,
+   "seed": 4,
+   "rise_over": 11.6,
+   "hard_end": true
+  },
+  {
+   "cue": "drone",
+   "from": "noob_running+0.42",
+   "to": "p5_snap",
+   "gain": 0.14,
+   "hard_end": true
+  },
+  {
+   "cue": "drone",
+   "from": "p5_hush",
+   "to": "p6_a+0.12",
+   "gain": 0.16,
+   "seed": 2,
+   "hard_end": true
+  },
+  {
+   "cue": "void_surge",
+   "from": "p6_a",
+   "to": "p6_catch",
+   "gain": 0.65,
+   "seed": 6,
+   "rise_over": 4.0,
+   "hard_end": true
+  },
+  {
+   "cue": "null",
+   "from": "p6_hang",
+   "to": "p6_end",
+   "gain": 0.14,
+   "hard_end": true
+  }
+ ],
+ "ambience": [
+  {
+   "kind": "void",
+   "from": "p0_rip",
+   "to": "p4_d",
+   "gain": 0.45
+  },
+  {
+   "kind": "void",
+   "from": "noob_running+0.42",
+   "to": "p5_snap",
+   "gain": 0.35
+  },
+  {
+   "kind": "void",
+   "from": "p6_a",
+   "to": "p6_end",
+   "gain": 0.3
+  }
+ ],
+ "sfx": [
+  {
+   "kind": "brass_hit",
+   "at": "p0_surge",
+   "dur": 2.4,
+   "gain": 0.75
+  },
+  {
+   "kind": "sub_drop",
+   "at": "p0_surge",
+   "dur": 1.6,
+   "gain": 0.5
+  },
+  {
+   "kind": "glitch",
+   "at": "p0_surge+0.1",
+   "dur": 0.4,
+   "gain": 0.35
+  },
+  {
+   "kind": "crackle",
+   "at": "p0_surge",
+   "dur": 2.8,
+   "gain": 0.4
+  },
+  {
+   "kind": "rip",
+   "at": "p0_surge+0.7",
+   "dur": 2.4,
+   "gain": 0.85
+  },
+  {
+   "kind": "crunch",
+   "at": "p0_rip+0.15",
+   "gain": 0.45
+  },
+  {
+   "kind": "glitch",
+   "at": "p0_rip+0.55",
+   "dur": 0.25,
+   "gain": 0.35
+  },
+  {
+   "kind": "btool",
+   "at": "p0_rip+0.6",
+   "size": 1.6,
+   "gain": 0.5
+  },
+  {
+   "kind": "thump",
+   "at": "p0_rip+0.75",
+   "freq": 60,
+   "gain": 0.6
+  },
+  {
+   "kind": "whoosh",
+   "at": "p0_reveal-0.1",
+   "dur": 1.0,
+   "gain": 0.35
+  },
+  {
+   "kind": "riser",
+   "at": "p0_reveal+0.35",
+   "dur": 0.65,
+   "gain": 0.4
+  },
+  {
+   "kind": "place",
+   "at": "p4_a+0.25",
+   "gain": 0.224
+  },
+  {
+   "kind": "place",
+   "at": "p4_a+0.45",
+   "gain": 0.224
+  },
+  {
+   "kind": "place",
+   "at": "p4_a+0.65",
+   "gain": 0.224
+  },
+  {
+   "kind": "place",
+   "at": "p4_a+0.85",
+   "gain": 0.224
+  },
+  {
+   "kind": "place",
+   "at": "p4_a+1.05",
+   "gain": 0.224
+  },
+  {
+   "kind": "place",
+   "at": "p4_a+1.25",
+   "gain": 0.224
+  },
+  {
+   "kind": "place",
+   "at": "p4_b+0.05",
+   "gain": 0.224
+  },
+  {
+   "kind": "place",
+   "at": "p4_b+0.21",
+   "gain": 0.224
+  },
+  {
+   "kind": "place",
+   "at": "p4_b+0.37",
+   "gain": 0.224
+  },
+  {
+   "kind": "place",
+   "at": "p4_b+0.53",
+   "gain": 0.224
+  },
+  {
+   "kind": "place",
+   "at": "p4_b+0.69",
+   "gain": 0.224
+  },
+  {
+   "kind": "place",
+   "at": "p4_b+0.85",
+   "gain": 0.224
+  },
+  {
+   "kind": "place",
+   "at": "p4_b+1.01",
+   "gain": 0.224
+  },
+  {
+   "kind": "place",
+   "at": "p4_b+1.17",
+   "gain": 0.224
+  },
+  {
+   "kind": "place",
+   "at": "p4_b+1.33",
+   "gain": 0.224
+  },
+  {
+   "kind": "place",
+   "at": "p4_b+1.49",
+   "gain": 0.224
+  },
+  {
+   "kind": "place",
+   "at": "p4_b+1.65",
+   "gain": 0.224
+  },
+  {
+   "kind": "click",
+   "at": "p4_a+0.50",
+   "gain": 0.175
+  },
+  {
+   "kind": "click",
+   "at": "p4_a+0.90",
+   "gain": 0.175
+  },
+  {
+   "kind": "click",
+   "at": "p4_a+1.30",
+   "gain": 0.175
+  },
+  {
+   "kind": "whoosh",
+   "at": "p4_a+0.05",
+   "dur": 0.5,
+   "gain": 0.3
+  },
+  {
+   "kind": "whoosh",
+   "at": "p4_d",
+   "dur": 0.5,
+   "gain": 0.3
+  },
+  {
+   "kind": "place",
+   "at": "p4_d+0.95",
+   "gain": 0.315
+  },
+  {
+   "kind": "click",
+   "at": "p4_d+0.95",
+   "gain": 0.21
+  },
+  {
+   "kind": "place",
+   "at": "p4_d+1.22",
+   "gain": 0.315
+  },
+  {
+   "kind": "click",
+   "at": "p4_d+1.22",
+   "gain": 0.21
+  },
+  {
+   "kind": "place",
+   "at": "p4_d+1.49",
+   "gain": 0.315
+  },
+  {
+   "kind": "click",
+   "at": "p4_d+1.49",
+   "gain": 0.21
+  },
+  {
+   "kind": "place",
+   "at": "p4_d+1.76",
+   "gain": 0.315
+  },
+  {
+   "kind": "click",
+   "at": "p4_d+1.76",
+   "gain": 0.21
+  },
+  {
+   "kind": "place",
+   "at": "p4_d+2.03",
+   "gain": 0.315
+  },
+  {
+   "kind": "click",
+   "at": "p4_d+2.03",
+   "gain": 0.21
+  },
+  {
+   "kind": "place",
+   "at": "p4_d+2.30",
+   "gain": 0.315
+  },
+  {
+   "kind": "click",
+   "at": "p4_d+2.30",
+   "gain": 0.21
+  },
+  {
+   "kind": "whoosh",
+   "at": "p4_c",
+   "dur": 0.8,
+   "gain": 0.35
+  },
+  {
+   "kind": "whoosh",
+   "at": "p4_c+0.45",
+   "dur": 0.35,
+   "gain": 0.3
+  },
+  {
+   "kind": "whoosh",
+   "at": "p4_c+0.95",
+   "dur": 0.35,
+   "gain": 0.25
+  },
+  {
+   "kind": "burst",
+   "at": "p4_b+0.25",
+   "gain": 0.3
+  },
+  {
+   "kind": "burst",
+   "at": "p4_b+0.7",
+   "gain": 0.3
+  },
+  {
+   "kind": "thump",
+   "at": "p4_b2+0.2",
+   "freq": 80,
+   "gain": 0.35
+  },
+  {
+   "kind": "thump",
+   "at": "p4_b2+0.38",
+   "freq": 75,
+   "gain": 0.35
+  },
+  {
+   "kind": "thump",
+   "at": "p4_d+2.32",
+   "freq": 58,
+   "gain": 0.55
+  },
+  {
+   "kind": "crunch",
+   "at": "p4_d+2.32",
+   "gain": 0.3
+  },
+  {
+   "kind": "riser",
+   "at": "p4_e",
+   "dur": 1.0,
+   "gain": 0.5
+  },
+  {
+   "kind": "brass_hit",
+   "at": "p5_a",
+   "dur": 2.0,
+   "gain": 0.55
+  },
+  {
+   "kind": "glitch",
+   "at": "noob_running+0.42",
+   "dur": 0.35,
+   "gain": 0.3
+  },
+  {
+   "kind": "whoosh",
+   "at": "noob_running+0.4",
+   "dur": 1.2,
+   "gain": 0.25
+  },
+  {
+   "kind": "heart",
+   "at": "noob_running+0.9",
+   "gain": 0.6
+  },
+  {
+   "kind": "heart",
+   "at": "noob_running+1.26",
+   "dub": true,
+   "gain": 0.45
+  },
+  {
+   "kind": "ring",
+   "at": "noob_running+0.88",
+   "dur": 1.6,
+   "gain": 0.06
+  },
+  {
+   "kind": "sub_drop",
+   "at": "noob_running+0.88",
+   "dur": 1.2,
+   "gain": 0.4
+  },
+  {
+   "kind": "flash",
+   "at": "steve_412+0.25",
+   "dur": 0.8,
+   "gain": 0.4
+  },
+  {
+   "kind": "flash",
+   "at": "steve_412+1.45",
+   "dur": 0.8,
+   "gain": 0.4
+  },
+  {
+   "kind": "flash",
+   "at": "steve_412+2.65",
+   "dur": 0.8,
+   "gain": 0.4
+  },
+  {
+   "kind": "flash",
+   "at": "steve_412+3.85",
+   "dur": 0.8,
+   "gain": 0.4
+  },
+  {
+   "kind": "heart",
+   "at": "steve_412+2.6",
+   "gain": 0.45
+  },
+  {
+   "kind": "heart",
+   "at": "steve_412+2.96",
+   "dub": true,
+   "gain": 0.35
+  },
+  {
+   "kind": "riser",
+   "at": "p5_snap-0.6",
+   "dur": 0.6,
+   "gain": 0.45
+  },
+  {
+   "kind": "glitch",
+   "at": "p6_a+0.1",
+   "dur": 0.25,
+   "gain": 0.3
+  },
+  {
+   "kind": "creak",
+   "at": "noob_wake+0.6",
+   "dur": 1.2,
+   "gain": 0.35
+  },
+  {
+   "kind": "break",
+   "at": "noob_wake+1.1",
+   "gain": 0.35
+  },
+  {
+   "kind": "break",
+   "at": "p6_run+0.2",
+   "gain": 0.4
+  },
+  {
+   "kind": "run",
+   "at": "p6_run",
+   "dur": 0.75,
+   "step": 0.15,
+   "gain": 0.4
+  },
+  {
+   "kind": "crunch",
+   "at": "p6_drop",
+   "gain": 0.5
+  },
+  {
+   "kind": "whoosh",
+   "at": "p6_drop+0.05",
+   "dur": 0.8,
+   "gain": 0.4
+  },
+  {
+   "kind": "thump",
+   "at": "p6_catch+0.05",
+   "gain": 0.7
+  },
+  {
+   "kind": "thump",
+   "at": "p6_catch+0.12",
+   "gain": 0.5
+  },
+  {
+   "kind": "break",
+   "at": "p6_catch+0.1",
+   "gain": 0.3
+  },
+  {
+   "kind": "thump",
+   "at": "p6_hang+0.2",
+   "gain": 0.35
+  },
+  {
+   "kind": "whir",
+   "at": "p6_hang+0.7",
+   "dur": 1.0,
+   "gain": 0.3
+  },
+  {
+   "kind": "erase",
+   "at": "p6_a+0.35",
+   "gain": 0.35
+  },
+  {
+   "kind": "erase",
+   "at": "noob_wake+0.5",
+   "gain": 0.3
+  },
+  {
+   "kind": "erase",
+   "at": "noob_wake+0.9",
+   "gain": 0.3
+  },
+  {
+   "kind": "deep_scan",
+   "at": "patch_omg.end-0.45",
+   "dur": 1.3,
+   "gain": 0.4
+  },
+  {
+   "kind": "brass_hit",
+   "at": "patch_omg.end-0.35",
+   "dur": 1.8,
+   "pitch": 0.94,
+   "gain": 0.4
+  },
+  {
+   "kind": "brass_hit",
+   "at": "steve_delete",
+   "dur": 2.4,
+   "gain": 0.55
+  }
+ ],
+ "overlays": [
+  {
+   "type": "watermark",
+   "text": "@GLITCHBOUND2469",
+   "from": 0,
+   "to": "end"
+  }
+ ],
+ "sets": [],
+ "actors": {},
+ "clips": [],
+ "fx": [],
+ "shots": [],
+ "events": [
+  {
+   "beat": "p0_surge",
+   "dur": 0.9
+  },
+  {
+   "beat": "p0_rip",
+   "dur": 1.1
+  },
+  {
+   "beat": "p0_reveal",
+   "dur": 1.0
+  },
+  {
+   "beat": "p4_a",
+   "dur": 1.4
+  },
+  {
+   "beat": "p4_b",
+   "dur": 0.9
+  },
+  {
+   "beat": "p4_b2",
+   "dur": 0.9
+  },
+  {
+   "beat": "p4_c",
+   "dur": 0.35
+  },
+  {
+   "line": "patch",
+   "name": "patch_bad",
+   "vo": true,
+   "text": "This is bad.",
+   "direction_text": "[calm, quiet, matter-of-fact] This is bad.",
+   "pad": 0.0,
+   "solo_only": true,
+   "solo_text": "This is bad."
+  },
+  {
+   "beat": "p4_c2",
+   "dur": 0.5
+  },
+  {
+   "beat": "p4_d",
+   "dur": 2.2
+  },
+  {
+   "beat": "p4_e",
+   "dur": 1.0
+  },
+  {
+   "beat": "p5_a",
+   "dur": 0.2
+  },
+  {
+   "line": "steve",
+   "name": "steve_noob_run",
+   "text": "Noob! Run!",
+   "voice_file": "assets/clips/ep10/ep0_steve_noob_run.wav",
+   "pad": 0.0,
+   "trim": 1.32,
+   "trim_fade": 0.1,
+   "gain_db": 2
+  },
+  {
+   "line": "noob",
+   "name": "noob_running",
+   "text": "I am running!",
+   "voice_file": "assets/clips/ep10/ep0_noob_running_dejavu_tail.wav",
+   "pad": 0.35,
+   "gain_db": 2
+  },
+  {
+   "line": "steve",
+   "name": "steve_412",
+   "text": "I went through it all. Again and again. 412 times.",
+   "direction_text": "[whispering, barely a breath, horrified, realizing it as he speaks] I went through it all... Again and again... Four hundred and twelve times.",
+   "pad": 0.15,
+   "solo_only": true,
+   "solo_text": "I went through it all... Again and again... Four hundred and twelve times.",
+   "vo": true,
+   "whisper": false,
+   "tighten": 0.38,
+   "gain_db": 2
+  },
+  {
+   "beat": "p5_snap",
+   "dur": 0.25
+  },
+  {
+   "beat": "p5_hush",
+   "dur": 0.35
+  },
+  {
+   "line": "steve",
+   "name": "steve_trap",
+   "text": "I built a trap.",
+   "direction_text": "[quiet, sad, guilty, almost a whisper] I built a trap.",
+   "pad": 0.0,
+   "solo_only": true,
+   "solo_text": "I built a trap.",
+   "gain_db": 2
+  },
+  {
+   "beat": "p5_end",
+   "dur": 0.6
+  },
+  {
+   "beat": "p6_a",
+   "dur": 0.35
+  },
+  {
+   "line": "noob",
+   "name": "noob_wake",
+   "text": "STEVE, WAKE UP! THE BRIDGE IS FALLING!",
+   "direction_text": "[panicked, yelling, shaking his friend] STEVE, WAKE UP! THE BRIDGE IS FALLING!",
+   "pad": 0.0,
+   "solo_only": true,
+   "solo_text": "STEVE, WAKE UP! THE BRIDGE IS FALLING!",
+   "caption_size": 140,
+   "gain_db": -2.5
+  },
+  {
+   "beat": "p6_run",
+   "dur": 0.75
+  },
+  {
+   "beat": "p6_drop",
+   "dur": 0.9
+  },
+  {
+   "beat": "p6_catch",
+   "dur": 0.55
+  },
+  {
+   "beat": "p6_hang",
+   "dur": 1.0
+  },
+  {
+   "line": "patch",
+   "name": "patch_omg",
+   "text": "Wait\u2014how did I miss this?! Look!",
+   "direction_text": "[urgent, alarmed, fast, a small robot who just found something huge] Wait... how did I miss this?! Look!",
+   "pad": 0.1,
+   "solo_only": true,
+   "solo_text": "Wait... how did I miss this?! Look!",
+   "new_take": true,
+   "gain_db": -2.5
+  },
+  {
+   "beat": "p6_scan",
+   "dur": 0.75
+  },
+  {
+   "line": "steve",
+   "name": "steve_seen",
+   "text": "I've seen enough.",
+   "direction_text": "[flat, dead tired, deadpan, done] I've seen enough.",
+   "pad": 0.15,
+   "solo_only": true,
+   "solo_text": "I've seen enough.",
+   "gain_db": -2.5
+  },
+  {
+   "line": "steve",
+   "name": "steve_delete",
+   "text": "HE'S LITERALLY COMING TO DELETE US.",
+   "direction_text": "[building from exasperated to a full yell] He's LITERALLY coming to DELETE US!",
+   "pad": 0.0,
+   "solo_only": true,
+   "solo_text": "He's literally coming to delete us!",
+   "caption_size": 150,
+   "gain_db": -2.5
+  },
+  {
+   "beat": "p6_end",
+   "dur": 0.5
+  }
+ ],
+ "skip_render": [
+  [
+   0,
+   "p6_end.end+1"
+  ]
+ ]
+}
