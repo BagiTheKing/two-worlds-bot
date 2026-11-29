@@ -815,8 +815,12 @@ def apply_p5(E, t):
         for o in E.old.root.children_recursive:
             o.hide_render = True
     else:
-        res = P5.apply(E, t)
-        look["dv"] = 0.0 if t < T["noob_running"] + 0.42 else 0.0    # no smear: the memory comes as flashes
+        P5.apply(E, t)                                       # no smear and no ghost split: the memory comes as flashes
+        for c in E.clones:
+            for o in [c.root] + list(c.root.children_recursive):
+                o.hide_render = True
+        for o in E.old.root.children_recursive:
+            o.hide_render = True
     S, N = E.S, E.N
     S.holder.hide_render = False
     Sp = E.Sp
