@@ -1152,13 +1152,15 @@ def patch(E, t):
         tgt = GHOST0 + Vector((0, 1.5, 1.0))
     if b("residue") <= t < b("past"):
         tgt = CUBES[1] + Vector((0, 0, 0.2)) if t < b("patch_behind") else N_
-        if b("residue") <= t < b("drop"):                         # he looks down at the cubes he is talking about (no turn)
-            tgt = (CUBES[0] + CUBES[1] + CUBES[2]) / 3 + Vector((0, 0, 0.15))
+        if b("residue") <= t < b("drop"):                         # he looks down at the front cube he is talking about (no turn):
+            tgt = CUBES[2] + Vector((0, 0, CUBE_S / 2))           # three-quarters off the s4 lens, downcast
     if b("weight") <= t < b("look") or b("breach") + 0.2 <= t:
         tgt = Vector(E.cam_loc_now)
     to = tgt - p
     yaw = _yaw(Vector((to.x, to.y, 0)))
     pitch = -math.degrees(math.atan2(to.z, max(0.3, Vector((to.x, to.y, 0)).length))) * 0.5
+    if b("residue") <= t < b("drop"):                             # really looking down at the cubes
+        pitch = pitch * 2.0 + 8.0
     roll = 0.0
     if t < b("tumble") + 1.0:                                     # wobbling, steadying
         k = 1 - ss(0.0, b("tumble") + 1.0, t)
@@ -1173,6 +1175,8 @@ def patch(E, t):
     bright = 1.0
     if b("residue") <= t < b("weight"):
         vals.update({"wide": 0.3})
+    if b("residue") <= t < b("drop"):
+        vals.update({"look_y": -0.4})
     if b("weight") <= t < b("look"):                             # "...I stopped counting.": dims, one flicker, down
         k = ss(b("weight") + 0.3, b("patch_count") + 0.4, t)
         bright = 1.0 - 0.8 * k
