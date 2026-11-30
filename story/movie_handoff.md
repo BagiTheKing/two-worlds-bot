@@ -884,7 +884,7 @@ VO "...you left them behind.", voices run 46397211109, kept in the folder with i
 `movie/finale3/finale3_sound_preview.m4a` sent. Renderer `src/lookdev/movie_finale3.py`: ONE scene (part 9's build:
 the island, Null, the soul), the three of them standing on the stub (`POS`), Null moved to 12-15 m (`NULL_ROOT`).
 The 2/5 seam: `src/lookdev/movie_finale3_seam.py` (2/5's renderer with Steve getting up and the Noob moving to his
-left), rendered by range over 2/5's preview run to `preview-movie_finale2_seam`.
+left), rendered by range over 2/5's preview run to `preview-movie_finale2_seam` (run 46413854221, 34.8-38.33 on 46284841075; sent 2026-11-30). 3/5 CI preview: `prep_dir=movie/finale3`, `new_look=src/lookdev/movie_finale3.py`, `parts=new`, `res=720`, `new_samples=20`, `movie_end=52.0`, `movie_id=movie_finale3` -> `preview-movie_finale3` (run 46416438893).
 
 **Sound additions (shared, added only).** Cues `lament` (felt piano, D minor, `chord_at`), `tension_rise`, `abyss`
 (`src/music.py`); sfx `sonar`, `buried_chorus` (the cells' chorus cut into stuttered, muffled giggles), `overload`,
