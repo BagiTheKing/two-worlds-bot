@@ -13,6 +13,20 @@ import soundfile as sf
 
 
 CAPTION_LEN = {"steve_left": 1.3}
+# (start, end, gain dB): a short dip over a hard consonant burst the review flagged as a click
+DECLICK = [(22.823, 22.842, -10.0)]                # the "c" of "came" (noob_never)
+
+
+def declick(x, sr):
+    for t0, t1, db in DECLICK:
+        a, b = int(t0 * sr), int(t1 * sr)
+        r = int(0.004 * sr)
+        g = np.ones(len(x), np.float64)
+        g[a:b] = 10 ** (db / 20)
+        g[a - r:a] = np.linspace(1, 10 ** (db / 20), r)
+        g[b:b + r] = np.linspace(10 ** (db / 20), 1, r)
+        x = x * (g[:, None] if x.ndim > 1 else g)
+    return x
 
 
 def main(src, out):
@@ -22,6 +36,7 @@ def main(src, out):
     v, _ = sf.read(os.path.join(src, "voice.wav"))
     a = a if a.ndim > 1 else np.stack([a, a], 1)
     v = v.mean(axis=1) if v.ndim > 1 else v
+    a, v = declick(a, sr), declick(v, sr)
     sf.write(os.path.join(out, "audio.flac"), a.astype(np.float32), sr)
     sf.write(os.path.join(out, "voice.flac"), v.astype(np.float32), sr)
     for ln in tl["lines"]:

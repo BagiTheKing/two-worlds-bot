@@ -747,8 +747,9 @@ def cast(E, t, shot):
     loc.z += 0.05 * math.sin(t * 3.0)
     aside = ss(T["s4"], T["s4"] + 1.2, t) * (1 - ss(T["s7"] + 1.0, T["s8"], t))
     loc = loc + Vector((0.9, 1.9, 1.1)) * aside                # out of the Noob's eye-line (his eye mirrors Null)
-    if t >= T["s12"]:
-        loc = POS["P"] + Vector((0.1, 0.3, -0.35 * ss(T["s12"], T["s12"] + 1.0, t)))
+    if t >= T["s12"]:                                      # beside Steve at the edge, over the drop, looking down
+        k12 = ss(T["s12"], T["s12"] + 1.0, t)
+        loc = POS["S"] + Vector((-1.15, 1.25, 1.55 - 0.3 * k12))
     Pt.root.location = loc
     null_c = E.null_c
     d = null_c - loc
@@ -1143,6 +1144,8 @@ def camera(E, t, shot):
     bpy.context.view_layer.update()
     P7 = E.P7
     S, N = E.S, E.N
+    for o in getattr(E, "s3_hide", ()):                    # (hidden for shot 3 only)
+        o.hide_render = shot == "S3"
     hs = P6._head(S.face, S.holder)
     hn = P6._head(N.face)
     pa = E.patch_at
@@ -1169,6 +1172,12 @@ def camera(E, t, shot):
         d = (tgt - base).normalized()
         loc = base + d * 1.5 * u
         set_cam(E, loc, tgt, 32, 11.0, (tgt - loc).length, yaw=handheld(t, 0.08)[0])
+        if not hasattr(E, "s3_hide"):
+            E.s3_hide = [o for o in bpy.context.scene.objects if o.name.startswith(("rbx_obby_", "rbx_tile_"))
+                         and not o.hide_render and (o.matrix_world @ (sum((Vector(b) for b in o.bound_box), Vector()) / 8)
+                                               - base).length < (21.0 if o.name.startswith("rbx_obby_") else 14.0)]
+        for o in E.s3_hide:
+            o.hide_render = True
         return look_
     if shot == "S4":                                       # 65 mm tight on Steve
         loc = hs + Vector((-1.85, 0.55, -0.04))
@@ -1198,6 +1207,13 @@ def camera(E, t, shot):
         fwd = (look - p).normalized()
         E.soul_key.location = p + Vector((0.3, -0.2, 0.5)) + fwd * 0.4
         E.soul_under.location = p + Vector((0, 0, -0.9)) + fwd * 1.2
+        if shot == "S8":                                   # how far into the tunnel (its glass walls darkened in finish)
+            tun = 0.0
+        elif t < T["back"]:
+            tun = 1.0 - ss(T["s6"] + 0.3, T["s6"] + 1.6, t)
+        else:
+            tun = ss(T["back"] + 0.3, T["back"] + 1.0, t)
+        look_["tun"] = tun
         return look_
     if shot == "S7":                                       # 65 mm on the Noob: out of his eye, settling; 3% creep
         eye = P7.noob_eye(E)
@@ -1230,7 +1246,8 @@ def camera(E, t, shot):
         loc = mid + Vector((-2.3, 1.7, 0.1))
         y1, p1, r1 = handheld(t, 0.2 + 0.6 * ss(T["s10"] + 0.5, FLASH, t))
         set_cam(E, loc, mid + Vector((0, -0.2, -0.1)), 50, 2.8, None, yaw=y1, pitch=p1)
-        look_["flash"] = ss(T["s10"] + 0.2, FLASH, t) ** 2
+        look_["flash"] = 0.55 * ss(T["s10"] + 0.5, FLASH, t) ** 2 + 0.45 * ss(FLASH - 4 / FPS, FLASH, t)
+        look_["flash_side"] = 1.0 - ss(FLASH - 4 / FPS, FLASH, t)
         return look_
     if shot == "S11":                                      # 24 mm sweeping wide of the islands
         c = Vector((-4.0, -24.0, 12.0))
@@ -1254,7 +1271,8 @@ def camera(E, t, shot):
     if not hasattr(E, "s13_hold") or t < T["null_survive_end"] - 0.3:
         E.s13_hold = hc.copy()
     anchor = hc.lerp(E.s13_hold, 0.0) if let_go <= 0 else E.s13_hold
-    loc = anchor + Vector((4.5, 12.0, 26.0 - 2.0 * u))
+    loc = anchor + Vector((1.2, 10.0, 24.0 - 2.0 * u))
+    loc.x = min(loc.x, 0.4)                                # over the chasm (x -5.7..3), never over an island
     set_cam(E, loc, hc + Vector((0, 0, 3.0)), 40, 16.0, None, yaw=handheld(t, 0.05)[0])
     E.cam.data.clip_end = 5000
     return look_
@@ -1292,6 +1310,14 @@ def finish(E, path, mist_path, look, t):
     if mist_path and os.path.exists(mist_path):           # the mist pass isn't denoised: through glass it is salt and
         smooth_mist(mist_path)                            # pepper, and the fog/haze grade printed it onto the frame
     if shot in INSIDE:
+        if mist_path and os.path.exists(mist_path):          # _finish_soul reads 8-bit: a 16-bit pass clipped to
+            mi = Image.open(mist_path)                       # white made every wall 'far' (75% fog) and its noisy
+            md = np.asarray(mi, np.float32)                  # near edge sparkle (the tunnel's salt and pepper)
+            if md.ndim == 3:
+                md = md[..., 0]
+            if md.max() > 255:
+                md = md / 257.0
+            Image.fromarray(np.clip(md, 0, 255).astype(np.uint8), "L").save(mist_path)
         P7._finish_soul(path, mist_path)
     elif shot in ("S11", "S13"):
         import grade as G
@@ -1312,10 +1338,18 @@ def finish(E, path, mist_path, look, t):
         yy, xx = np.mgrid[0:h_, 0:w_]
         r = np.hypot((xx - w_ / 2) / (w_ / 2), (yy - h_ / 2) / (h_ / 2))
         a = a * (0.62 * (1 - 0.55 * np.clip(r - 0.15, 0, 1)))[..., None]
+    if look.get("tun"):                                    # a dark cube tunnel: its glass walls down, a soft knee
+        k = look["tun"]
+        a = a * (1 - 0.5 * k)
+        a = np.where(a > 0.45, 0.45 + (a - 0.45) * (1 - 0.6 * k), a)
     if look.get("dark"):                                   # through the pupil: into the dark
         a = a * (1 - 0.9 * look["dark"])
     if look.get("flash"):
         f = look["flash"]
+        if look.get("flash_side"):                         # swelling from screen right (where Null is)
+            xr = np.linspace(0.0, 1.0, a.shape[1], dtype=np.float32)[None, :, None]
+            side = look["flash_side"]
+            f = f * ((1 - side) + side * np.clip(0.15 + 1.1 * xr ** 1.6, 0, 1))
         a = a + (np.array([1.0, 0.93, 1.0], np.float32) - a) * 0.92 * f
     if shot == "S9":                                       # the error: torn lines on his meltdown (stepped)
         err = ss(T["s9"] + 1.0, T["s10"], t)
