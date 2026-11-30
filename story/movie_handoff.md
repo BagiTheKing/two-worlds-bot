@@ -1,6 +1,75 @@
 # The movie: handoff brief
 
-> ## START HERE (a new chat, 2026-11-29): the next job is the movie's FINALE 2/5 (FINALE 1/5's preview is with the creator)
+> ## START HERE (a new chat, 2026-11-30): the next job is the movie's FINALE 3/5 (FINALE 2/5's preview is with the creator)
+>
+> **Where things stand.** FINALE 2/5 (P0 the rip + parts 4-6) is built on `claude/movie-finale2`: sound `movie/finale2`
+> (37.92 s), renderer `src/lookdev/movie_finale2.py`, shot list `story/movie/finale2_shots.md`, preview
+> `preview-movie_finale2` (runs 46276801456 + 46284841075), sent 2026-11-29, awaiting notes; that chat goes on with
+> them. **FINALE 3/5 works on its own branch, `claude/movie-finale3`, cut from `claude/movie-finale2`.** Before each
+> push: `git fetch origin claude/movie-finale2` and merge it in. Never push to the Ep6-8 or finale1/finale2 branches.
+> **Files you own:** `episodes/movie_finale3*.json`, `src/lookdev/movie_finale3*.py`, `tools/movie_finale3_*.py`,
+> `story/movie/finale3_shots.md`, `movie/finale3*`. Shared code: add to it, never change what an existing option
+> does. One CI run at a time across all chats (check `actions/runs` for anything not completed before you start one).
+>
+> 1. Read the rules below (the earlier START HERE notes still hold: the loop, local stills at 360p/8 samples, switch
+>    the session's network to the environment "two-worlds-bot" + `pip install bpy soundfile scipy`, no model names,
+>    keep the original takes, decide without asking, send each preview as soon as it is ready), then **"FINALE 2/5:
+>    how it was made"** at the end of this file (one chapter build of the sound, the voice lift and its bed shift,
+>    the per-part scene driver, the Blender 5 Capture Attribute trap, the frame's own "look"), `story/movie/finale2_shots.md`
+>    (its last section: **what 3/5 picks up**), `story/movie/finale1_shots.md`, `story/ep10_handoff.md`,
+>    `story/ep10_finale_novel.md` ("What Null is made of", "The move nobody ever made") and the finale part of
+>    `story/movie/ep00_shots.md` (Null is made of the Noob's old bodies; the void's small dark cubes are his cells).
+> 2. **What FINALE 3/5 is:** most likely **parts 7-9** (1/5 = P1-3, 2/5 = P4-6; the repo does not record the 3/5
+>    grouping or its published title: confirm it from the creator's notes on the published Short, or ask once):
+>    - P7 `episodes/ep10_p7_reveal.json`, `src/lookdev/ep10_p7_reveal.py` (imports `ep10_p6_fall`, `ep10_p4_build`),
+>      `preview-ep10_p7_reveal` (run 43191695297, 13.00 s): Patch "No, look at what he is made of...", Steve "Noob...
+>      that is you!! Every time you respawned...", the push into the Noob's eye, through Null's chest into the cells,
+>      every cell a Noob's head, the dome of them saying "Hi!".
+>    - P8 `episodes/ep10_p8_sorry.json`, `src/lookdev/ep10_p8_sorry.py` (drives P7's clock backwards),
+>      `preview-ep10_p8_sorry` (run 43191735988, 8.51 s): the dive run backwards out of the eye; the tear; the Noob "I
+>      never came back for you guys... sorry."
+>    - P9 `episodes/ep10_p9_death.json`, `src/lookdev/ep10_p9_death.py` (imports P7 and P4),
+>      `preview-ep10_p9_death` (run 43343168704, 16.21 s): the cells cry, Null's face breaks, his sob, Null "You
+>      weren't supposed to survive.", he blows apart. His sobs are a sound bank (`episodes/ep10_p9_sobs.json`): lift
+>      them from P9's published mix with the rest.
+>    The brief as for 1/5 and 2/5: reframed for 16:9 and re-rendered on each part's own sound and timing (unless the
+>    creator's notes on the published Short change pacing, music or lines, as they did for 1/5 and 2/5); the Shorts
+>    packaging dropped. One chapter renderer (`movie_finale3.py`) driving the published parts in their own scenes the
+>    way `movie_finale2.py`'s `Driver` does (P7-P9 share one island scene through their imports, so one build may do
+>    the whole chapter: check); `prep_dir=movie/finale3`, `movie_id=movie_finale3`.
+> 3. **The voices:** lift them from the published mixes as 2/5 did (`movie/finale2_published`): a worktree at each
+>    run's head commit (`gh api repos/BagiTheKing/two-worlds-bot/actions/runs/<id> --jq .head_sha`), the audio
+>    decoded from the preview branch's episode.mp4, `tools/rebuild_published_voices.py` run from inside the worktree;
+>    first cross-correlate the rebuilt bed (`_work/parts.npz`: mix + score + voice) with the decoded mix and pad the
+>    decoded audio by the lag (2/5: P4 13 samples, P6 5). Then join them into one `voices_from` folder and build the
+>    whole chapter in one episode file (beats prefixed per part), as `episodes/movie_finale2.json`; balance each
+>    part's dialogue to its published loudness with `gain_db`. A line the creator asks to re-word is a `new_take`
+>    (the voices-only CI run records it; keep the take in the voices folder afterwards). Null speaks through
+>    `fx: null` (check P9's cast); Patch through `fx: patch` (as in 2/5).
+> 4. **The seam with 2/5 (decide it first, write it in the shot list).** 2/5 ends (37.92 s) on Steve propped on his
+>    right elbow ON TOP of the bridge's stub, feet toward the void, facing Null across it, the Noob on his knees beside
+>    him, Patch hovering at their side over the edge, his long beam just shoved off Null by Steve; Null's drone
+>    (`null` cue) running; REALITY 12%. **The published P7 opens with both HANGING from the stub's face** (2/5 changed
+>    this on the creator's note: they "tumbled onto the wooden bridge safely"), and P10-P11 (FINALE 4/5) need the
+>    hang again: one-handed, the Noob letting go to leap for the cell (Episode 0's hang). So 3/5 must not open on a
+>    hang that comes from nowhere. My recommendation: stage P7-P9 with them on the stub's top (P7's "Patch, his beam
+>    on Null" picks up 2/5's last beat: Patch puts the beam back on Null), and put them back over the edge physically
+>    at P9's end: Null blowing apart sends a shock across the void that sweeps them off the top, and they catch the
+>    lip and hang, so 4/5 opens on the published hang. Whatever you decide, every published P7-P9 camera that framed
+>    them hanging must be re-checked (P7's push into the Noob's eye starts from his face: on the stub's top now).
+>    Other continuity: Steve has no pickaxe; the Noob's BTools came back in 2/5's P0 (he has them, put away);
+>    the old oak bridge is gone (deleted in P6); Steve's left/right on the stub as 2/5 left them.
+> 5. The loop: study the three published parts frame by frame (`tools/review_part.py <dir> <mp4> --every 0.25`; the
+>    creator's times refer to the joined Short: work out each part's offset in it) -> `story/movie/finale3_shots.md`
+>    (each creator note and its fix, the seam, every shot) -> the chapter's sound (send it) -> the renderer -> local
+>    stills next to the published frames -> one CI preview -> the automatic checks (`--aspect 16:9 --join` 2/5's
+>    preview from `preview-movie_finale2`) -> the `part-reviewer` agent (CLAUDE.md's gate) -> send -> notes -> fixes by
+>    range (`reuse_run_id` + `new_range`) -> a section at the end of this file. Lessons from 2/5: stage a camera only
+>    where you have checked the ground (`I.H[(x, y)]` on the island; the forest's hills) and that nothing big (Null's
+>    swarm, a tree, the bridge deck) sits between it and the action; a published effect the creator called a glitch
+>    (the ghost split, the RGB smear) can survive in a window you didn't re-stage: check every second of the part.
+
+> ## (earlier) START HERE (a new chat, 2026-11-29): the next job is the movie's FINALE 2/5 (FINALE 1/5's preview is with the creator)
 >
 > **Where things stand.** FINALE 1/5 (parts 1-3) is built on `claude/movie-finale1`: sound `movie/finale1`, renderer
 > `src/lookdev/movie_finale1.py`, shot list `story/movie/finale1_shots.md`, preview `preview-movie_finale1` (runs
