@@ -2474,7 +2474,9 @@ def build(episode_path, out_dir, keep=None):
                 audio[z:z + n] *= np.linspace(0, 1, len(audio[z:z + n]))
             dry_dur = None
             if ev.get("hall"):                            # this line's own reverb tail (decay s, wet), the tail kept
-                from scipy.signal import fftconvolve
+                def fftconvolve(a_, b_):                  # numpy only (the CI prep has no scipy)
+                    n2 = 1 << int(np.ceil(np.log2(len(a_) + len(b_))))
+                    return np.fft.irfft(np.fft.rfft(a_, n2) * np.fft.rfft(b_, n2), n2)[:len(a_) + len(b_) - 1]
                 hv = ev["hall"]
                 dry_dur = len(audio) / SR                 # the words' own end (captions, beats): not the tail's
                 dec_, wet_ = float(hv.get("decay", 2.0)), float(hv.get("wet", 0.25))
