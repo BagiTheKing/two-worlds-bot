@@ -79,8 +79,8 @@ def which(t):
 
 
 # the eye: in through the pupil (13.5 -> 14.0, a dark dissolve into the tunnel), and back out (19.55 -> 20.0)
-DISSOLVES = [("S5", "S5T", lambda: (T["dive"] + 0.42, T["dive"] + 0.52)),
-             ("S6", "S7", lambda: (T["back"] + 1.5, T["back"] + 1.62))]
+DISSOLVES = [("S5", "S5T", lambda: (T["dive"] + 0.1, T["dive"] + 0.22)),
+             ("S6", "S7", lambda: (T["back"] + 1.4, T["back"] + 1.52))]
 
 
 def layers(t):
@@ -759,7 +759,7 @@ def cast(E, t, shot):
     noob_face(E, face, E.mouth.get("noob", {}).get(f_render))
     # ---- Patch: forward of them over the edge, 3/4 to camera; darts in at the start
     dart = ss(T["s1"], T["s1"] + 0.6, t)
-    loc = PATCH_25.lerp(PATCH_S1, dart).lerp(POS["P"], ss(T["s3"] + 0.5, T["s4"], t))
+    loc = PATCH_25.lerp(PATCH_S1, dart).lerp(POS["P"], ss(T["s2"] - 0.05, T["s2"] + 0.35, t))
     loc.z += 0.05 * math.sin(t * 3.0)
     aside = ss(T["s4"], T["s4"] + 1.2, t) * (1 - ss(T["s7"] + 1.0, T["s8"], t))
     loc = loc + Vector((0.9, 1.9, 1.1)) * aside                # out of the Noob's eye-line (his eye mirrors Null)
@@ -1176,10 +1176,11 @@ def camera(E, t, shot):
     look_ = {"shot": shot}
     E.sc.render.motion_blur_shutter = 0.3
     E.cam.data.clip_start = 0.05
+    E.cam.data.dof.use_dof = True
     if shot == "S1":                                       # 35 mm medium two-shot, Patch right foreground
         loc = S1_CAM + Vector((0.05 * u, 0, 0))
         y1, p1, r1 = handheld(t, 0.18)
-        tgt = hs.lerp(pa, 0.5) + Vector((0, 0, -0.25))
+        tgt = hs.lerp(PATCH_S1, 0.5) + Vector((0, 0, -0.25))
         set_cam(E, loc, tgt, 35, 2.8, (hs - loc).length, yaw=y1, pitch=p1)
         return look_
     if shot == "S2":                                       # 55 mm close on Steve, the beam's cyan on him
@@ -1218,8 +1219,16 @@ def camera(E, t, shot):
         look = eye.lerp(hn, 0.55 * (1 - a))
         lens = lerp(50, 85, ss(T["s5"], T["dive"], t))
         E.cam.data.clip_start = 0.002
-        set_cam(E, loc, look, lens, lerp(2.8, 11.0, a) + 21.0 * b, (eye - loc).length)
-        look_["dark"] = 0.85 * ss(T["dive"] + 0.25, T["dive"] + 0.5, t)
+        fd = (eye - loc).length
+        for ms in E.N.face.material_slots:                 # the eye's mirror razor-sharp as we fill the frame with it
+            if ms.material and ms.material.use_nodes:
+                for n in ms.material.node_tree.nodes:
+                    if n.type == "BSDF_GLOSSY":
+                        n.inputs["Roughness"].default_value = lerp(0.03, 0.0, b)
+        set_cam(E, loc, look, lens, lerp(2.8, 11.0, a) + 21.0 * b, fd)
+        E.cam.data.dof.use_dof = b < 0.35                  # filling the frame with the mirror: no depth of field (at
+                                                           # macro range it smeared the reflection to a blur)
+        look_["dark"] = 0.6 * ss(T["dive"] - 0.05, T["dive"] + 0.22, t)
         if t > T["dive"] - 0.6:
             E.sc.render.motion_blur_shutter = 0.06               # the push stays sharp (it smeared to a blur)
         return look_
@@ -1246,7 +1255,7 @@ def camera(E, t, shot):
         creep = ss(T["s7"] + 1.0, T["s8"], t)
         hc = hn + Vector((0, 0, -0.08))
         far = hc + nrm * 1.5 + side * 0.18 + Vector((0, 0, 0.42))
-        near = eye + nrm * 0.16
+        near = eye + nrm * 0.4
         loc = near.lerp(far, out ** 0.7)
         loc = loc.lerp(hc, 0.03 * creep)
         look = eye.lerp(hc, out)
@@ -1265,10 +1274,10 @@ def camera(E, t, shot):
         set_cam(E, loc, tgt, 28, 11.0, None, yaw=y1, pitch=p1, roll=r1)
         return look_
     if shot == "S10":                                      # 50 mm medium close on Steve and the Noob, the flash right
-        mid = hs.lerp(hn, 0.4)
-        loc = mid + Vector((-2.3, 1.7, 0.1))
+        mid = hs.lerp(hn, 0.3) + Vector((0, 0, 0.25))
+        loc = mid + Vector((-2.9, 2.2, 0.2))
         y1, p1, r1 = handheld(t, 0.2 + 0.6 * ss(T["s10"] + 0.5, FLASH, t))
-        set_cam(E, loc, mid + Vector((0, -0.2, -0.1)), 50, 2.8, None, yaw=y1, pitch=p1)
+        set_cam(E, loc, mid + Vector((0, -0.2, -0.1)), 40, 2.8, None, yaw=y1, pitch=p1)
         look_["flash"] = 0.55 * ss(T["s10"] + 0.5, FLASH, t) ** 2 + 0.45 * ss(FLASH - 4 / FPS, FLASH, t)
         look_["flash_side"] = 1.0 - ss(FLASH - 4 / FPS, FLASH, t)
         return look_
@@ -1285,8 +1294,8 @@ def camera(E, t, shot):
     if shot == "S12":                                      # 35 mm rear 3/4 over them at the edge
         mid = hs.lerp(hn, 0.5)
         base = POS["S"].lerp(POS["N"], 0.5) + Vector((0.0, 0.0, 1.3))
-        loc = base + Vector((3.4, -3.0, 2.3)) + Vector((-0.5 * u, 0.2 * u, 0))
-        look = base + Vector((-5.0, 1.4, -6.5))
+        loc = base + Vector((3.3, 0.9, 1.5)) + Vector((-0.5 * u, 0.0, 0.2 * u))
+        look = base + Vector((-6.0, -0.6, -3.6))
         set_cam(E, loc, look, 28, 8.0, (base - loc).length, yaw=handheld(t, 0.12)[0])
         return look_
     # S13: 40 mm high angle tracking down on his head sinking into the fog
@@ -1300,9 +1309,10 @@ def camera(E, t, shot):
         bpy.context.view_layer.update()
     else:
         hp = hc
-    d = 13.0 + 1.2 * (min(t, hold) - T["s13"])
+    d = 24.0 + 1.5 * (min(t, hold) - T["s13"])
     loc = Vector((hp.x - 0.4, hp.y + 0.45 * d, hp.z + 0.9 * d))
-    look = hc + Vector((0, 0, 0.6))
+    hm = E.X.head.matrix_world
+    look = hm @ (sum((Vector(c) for c in E.X.head.bound_box), Vector()) / 8)
     set_cam(E, loc, look, 40, 16.0, None, yaw=handheld(t, 0.05)[0])
     look_["sink"] = ss(T["null_survive_end"] + 0.2, T["end"] - 1.5, t)
     E.cam.data.clip_end = 5000
