@@ -64,8 +64,9 @@ def hexc(h):
 
 # ------------------------------------------------------------------ shots
 def shots():
-    return [("S1", T["s2"]), ("S2", T["s3"]), ("S3", T["s4"]), ("S4", T["s5"]), ("S5", T["dive"] + 0.45),
-            ("S5T", T["s6"]), ("S6", T["back"] + 1.55), ("S7", T["s8"]), ("S8", T["s9"]), ("S9", T["s10"]),
+    # each shot ends where its dissolve does (S5 ran on to dive+0.45 past its dissolve: the v3 stutter in the eye)
+    return [("S1", T["s2"]), ("S2", T["s3"]), ("S3", T["s4"]), ("S4", T["s5"]), ("S5", T["dive"] + 0.22),
+            ("S5T", T["s6"]), ("S6", T["back"] + 1.52), ("S7", T["s8"]), ("S8", T["s9"]), ("S9", T["s10"]),
             ("S10", T["s11"]), ("S11", T["s12"]), ("S12", T["s13"]), ("S13", 1e9)]
 
 
@@ -142,6 +143,8 @@ def build(tl, tex_dir, assets, res, samples):
     for ob in bpy.data.objects:                            # a light is never seen (an area light edge-on read as a pillar)
         if ob.type == "LIGHT":
             ob.visible_camera = False
+    for ob in getattr(E, "soul_lights", ()):              # the tunnel's pale walls (v3): the glass mirrored these
+        ob.visible_glossy = False                          # lamps at grazing angles; lit, not mirrored, they stay dark
     print("KEY", E.key.data.type, flush=True)
     # Null's head checker in object space (no pinched bullseye on top)
     _null_box_mapping(E)
@@ -251,6 +254,10 @@ def _cells(E):
                 n.inputs["Strength"].default_value = 1.8
             if n.type == "BSDF_PRINCIPLED":
                 n.inputs["Roughness"].default_value = 0.26     # soft reflections: no single-pixel fireflies
+                # the pale walls (v3) were the glass's grazing reflections of the lamps, white: tint them dark purple
+                n.inputs["Specular Tint"].default_value = (0.42, 0.16, 0.55, 1)
+                n.inputs["Specular IOR Level"].default_value = 0.45
+                n.inputs["Base Color"].default_value = (0.03, 0.008, 0.05, 1)
             if n.type == "BSDF_TRANSPARENT":               # darker smoked glass: glossy dark-purple walls, not white
                 n.inputs["Color"].default_value = (0.36, 0.24, 0.44, 1)
         # the far cages darker: camera depth into the emission
@@ -671,6 +678,11 @@ def steve_face_at(E, t):
     dread = {"both_to": -0.3, "both_tm": -0.35, "both_ti": -0.25, "both_ps": 0.45, "bb_tilt": -0.7, "bb_raise": 1.0,
              "bb_arch": 0.4, "m_arch": 0.35, "m_w": 1.45, "m_o": 0.45}
     import ep10_p6_fall as P6
+    # every face complete: P6._mixf takes a key missing from one face from the OTHER face, so the smirk got the
+    # dread's open "o" and the puzzled mouth's width at t=0 (the v3 join)
+    rest = {"both_to": 0.0, "both_tm": 0.0, "both_ti": 0.0, "both_ps": 0.75, "both_bm": 0.0, "bb_tilt": 0.0,
+            "bb_squeeze": 0.0, "bb_raise": 0.0, "bb_arch": 0.0, "m_arch": 0.06, "m_tilt": 0.0, "m_w": 1.9, "m_o": 0.0}
+    smirk, puzzled, dread = ({**rest, **x} for x in (smirk, puzzled, dread))
     f = dict(smirk)
     f = P6._mixf(f, puzzled, ss(T["s2"] + 0.1, T["s2"] + 0.9, t))
     f = P6._mixf(f, dread, ss(T["s4"] + 0.1, T["s4"] + 0.7, t))
@@ -1378,10 +1390,10 @@ def finish(E, path, mist_path, look, t):
         h_, w_ = a.shape[:2]
         yy, xx = np.mgrid[0:h_, 0:w_]
         r = np.hypot((xx - w_ / 2) / (w_ / 2), (yy - h_ / 2) / (h_ / 2))
-        a = a * (0.62 * (1 - 0.55 * np.clip(r - 0.15, 0, 1)))[..., None]
+        a = a * (0.85 * (1 - 0.55 * np.clip(r - 0.15, 0, 1)))[..., None]
     if look.get("tun"):                                    # a dark cube tunnel: its glass walls down, a soft knee
         k = look["tun"]
-        a = a * (1 - 0.5 * k)
+        a = a * (1 - 0.15 * k)                             # (0.5 while the walls were mirroring lamps white)
         a = np.where(a > 0.45, 0.45 + (a - 0.45) * (1 - 0.6 * k), a)
     if look.get("sink"):                                   # his eyes dim, the head into the purple-black mist
         k = look["sink"]
