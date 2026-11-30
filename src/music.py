@@ -602,3 +602,94 @@ if __name__ == "__main__":
     demo = np.concatenate(sum(([p, gap] for p in parts), []))
     sf.write(out, np.stack([demo, demo], 1).astype(np.float32), SR)
     print("wrote", out, round(len(demo) / SR, 1), "s")
+
+
+# ------------------------------------------------------------- the movie's FINALE 3/5 (added; nothing above changed)
+
+def piano(m, sec=3.0, vel=1.0):
+    """A soft felt piano note: a few slightly stretched partials, each dying at its own rate, a hammer's thud and a
+    little detune between the strings of a unison."""
+    x = _t(sec)
+    f = hz(m)
+    out = np.zeros(len(x))
+    for k, a in ((1, 1.0), (2, 0.42), (3, 0.2), (4, 0.11), (5, 0.06), (6, 0.03)):
+        fk = f * k * (1 + 0.0004 * k * k)                       # string stiffness: partials a hair sharp
+        dec = 2.6 / (1 + 0.5 * k) * (220 / max(110, f)) ** 0.35
+        for det in (-0.6, 0.6):                                  # two strings, a beat between them
+            out += a * 0.5 * np.sin(2 * np.pi * (fk + det * 0.15 * k) * x) * np.exp(-x / dec)
+    n = int(0.012 * SR)
+    thud = np.zeros(len(x))
+    thud[:n] = np.random.default_rng(int(m)).standard_normal(n) * np.linspace(1, 0, n) * 0.25
+    out = lowpass(out + lowpass(thud, 900), 2200 + 2400 * vel)
+    e = np.minimum(1, x / 0.004)
+    r = int(0.08 * SR)
+    if len(x) > r:
+        e[-r:] *= np.linspace(1, 0, r)
+    return out * e * 0.4 * vel
+
+
+def lament(sec, seed=0, chord_at=None, start_at=0.0):
+    """The finale's mourning (3/5: the eye, the copies, the apology): a stark solo piano in D minor, a few notes
+    and a lot of air, a faint crystalline room tone (glassy partials breathing high up). chord_at: one low resonant
+    chord held from there (the copies stop smiling), the melody stopping for it. No beat."""
+    r = np.random.default_rng(seed)
+    out = np.zeros(int((sec + 4) * SR))
+    x = _t(sec + 4)
+    # the room: two glassy tones far up, breathing very slowly, and the faintest air
+    room = (np.sin(2 * np.pi * hz(D + 31) * x) + 0.6 * np.sin(2 * np.pi * hz(D + 38) * x * 1.0007))
+    room *= (0.5 + 0.5 * np.sin(2 * np.pi * 0.07 * x + seed)) * 0.025
+    out += room + lowpass(r.standard_normal(len(x)), 5000) * 0.004
+    # the melody: D minor, falling; long gaps; the left hand's low D and A under it
+    phrase = [(D + 12, 0.0, 0.8), (D + 10, 1.25, 0.65), (D + 8, 2.5, 0.6), (D + 7, 3.4, 0.7), (D + 5, 4.9, 0.55),
+              (D + 3, 6.3, 0.6), (D + 5, 7.6, 0.5), (D + 2, 8.8, 0.65), (D, 10.6, 0.7), (D + 7, 12.4, 0.45),
+              (D + 5, 13.6, 0.5), (D + 3, 15.0, 0.55), (D + 2, 16.7, 0.5)]
+    lows = [(D - 24, 0.0), (D - 19, 2.5), (D - 22, 4.9), (D - 24, 7.6), (D - 17, 10.6), (D - 22, 13.6)]
+    stop = chord_at if chord_at is not None else 1e9
+    for m, at, v in phrase:
+        at += start_at
+        if 0 <= at < min(sec, stop - 0.3):
+            place(out, piano(m, 3.5, v), at, 1.0)
+    for m, at in lows:
+        at += start_at
+        if 0 <= at < min(sec, stop - 0.3):
+            place(out, piano(m, 4.0, 0.55), at, 0.8)
+    if chord_at is not None and chord_at < sec:
+        for m, v in ((D - 24, 0.9), (D - 12, 0.6), (D - 9, 0.45), (D - 5, 0.4), (D, 0.3)):
+            place(out, piano(m, max(2.0, sec - chord_at + 2), v), chord_at, 1.0)
+    return reverb(out, 3.2, 0.42, seed)[:int(sec * SR)]
+
+
+def tension_rise(sec, seed=0):
+    """Patch's discovery (3/5): a quiet dark synth drone that rises (a minor-second cluster on D, opening up and
+    getting brighter), Null's swarm humming far off under it (a beating low buzz, softly granular). No beat."""
+    r = np.random.default_rng(seed)
+    x = _t(sec + 2)
+    g = np.minimum(1, x / max(1.0, sec))
+    out = np.zeros(len(x))
+    for m, a in ((D - 24, 0.5), (D - 12, 0.3), (D - 11, 0.18), (D - 5, 0.14)):
+        for det in (-0.07, 0.06):
+            out += a * saw(hz(m + det), sec + 2)[:len(x)]
+    out = lowpass(out, 500) * (0.3 + 0.7 * g ** 1.4)
+    bright = lowpass(saw(hz(D + 1), sec + 2)[:len(x)], 2500) * g ** 3 * 0.05
+    swarm = np.sin(2 * np.pi * 55 * x) * (0.5 + 0.5 * np.sin(2 * np.pi * 7.3 * x)) * 0.0
+    for k in range(6):                                         # the swarm: many low buzzes beating against each other
+        fk = 60 + r.uniform(-4, 4)
+        swarm += np.sign(np.sin(2 * np.pi * fk * x + r.uniform(0, 6))) * 0.04
+    swarm = lowpass(swarm, 700) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.3 * x))
+    out = out + bright + swarm
+    return reverb(out, 2.6, 0.35, seed)[:int(sec * SR)]
+
+
+def abyss(sec, seed=0):
+    """The bottomless pit (3/5's end, carried into 4/5): a low dark sub-drone, a slow beating between two subs, a
+    hollow wind tone far above it. Pass open_tail when the next chapter carries it on."""
+    x = _t(sec + 2)
+    sub = np.sin(2 * np.pi * hz(D - 38) * x) + 0.7 * np.sin(2 * np.pi * hz(D - 38) * 1.012 * x)
+    mid = lowpass(saw(hz(D - 26), sec + 2)[:len(x)] + saw(hz(D - 25.9), sec + 2)[:len(x)], 300) * 0.25
+    air = lowpass(np.random.default_rng(seed).standard_normal(len(x)), 900) * 0.05
+    air *= 0.6 + 0.4 * np.sin(2 * np.pi * 0.13 * x)
+    out = (0.6 * sub + mid + air) * np.minimum(1, x / 1.2)
+    return reverb(out, 3.5, 0.3, seed)[:int(sec * SR)]
+
+
+CUES.update({"lament": lament, "tension_rise": tension_rise, "abyss": abyss})

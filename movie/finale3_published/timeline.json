@@ -1,0 +1,43 @@
+{
+ "id": "finale3_published",
+ "fps": 24,
+ "length": 15.483,
+ "lines": [
+  {
+   "name": "patch_look",
+   "who": "patch",
+   "text": "No. Look at what he is made of.",
+   "start": 0.5,
+   "end": 3.484
+  },
+  {
+   "name": "steve_you",
+   "who": "steve",
+   "text": "Noob... that IS you! Every time you respawned...",
+   "start": 3.984,
+   "end": 7.997979
+  },
+  {
+   "name": "noob_never",
+   "who": "noob",
+   "text": "I never came back for you guys...",
+   "start": 8.497979,
+   "end": 10.437979
+  },
+  {
+   "name": "noob_sorry",
+   "who": "noob",
+   "text": "...Sorry.",
+   "start": 10.937979,
+   "end": 11.577979
+  },
+  {
+   "name": "null_survive",
+   "who": "null",
+   "text": "You weren't supposed to survive.",
+   "start": 12.077979,
+   "end": 14.982979
+  }
+ ],
+ "note": "P7+P8+P9 voices lifted from the published mixes (runs 43191695297, 43191735988, 43343168704), joined as a voices_from folder; the Noob's take spectrally gated (the old bed out) and split at its gap before 'sorry' (noob_never / noob_sorry)"
+}

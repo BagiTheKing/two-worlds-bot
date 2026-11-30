@@ -149,7 +149,7 @@ def master(out, voice, speech_db=-16.0, ceiling=0.95, sr=SR):
     return np.clip(y * g, -ceiling, ceiling)
 
 
-def keep_under(voice, bg, margin_db=15.0, cap_db=-26.0, sr=SR):
+def keep_under(voice, bg, margin_db=15.0, cap_db=-26.0, sr=SR, loud=None):
     """The background (music, effects, ambience) never covers a word: while
     someone speaks it stays margin_db under the voice; and whenever it rises
     above cap_db (a big moment) it is compressed 3:1, so nothing is ever much
@@ -159,9 +159,11 @@ def keep_under(voice, bg, margin_db=15.0, cap_db=-26.0, sr=SR):
     g = np.ones(len(bg))
     speaking = ev > 10 ** (-45 / 20)
     g[speaking] = np.minimum(1.0, ev[speaking] * 10 ** (-margin_db / 20) / eb[speaking])
-    cap = 10 ** (cap_db / 20)
+    cap = np.full(len(bg), 10 ** (cap_db / 20))
+    for l0, l1, cdb in (loud or []):            # a big moment allowed over the cap (samples, its own cap in dB)
+        cap[max(0, l0):max(0, l1)] = 10 ** (cdb / 20)
     over = eb > cap
-    g[over] = np.minimum(g[over], (cap / eb[over]) ** (2 / 3))
+    g[over] = np.minimum(g[over], (cap[over] / eb[over]) ** (2 / 3))
     # fast down (a running minimum over 80 ms, so a word's start is covered), slow up
     from numpy.lib.stride_tricks import sliding_window_view
     step = int(0.01 * sr)
@@ -2016,6 +2018,126 @@ SFX.update({"brass_hit": lambda e: sfx_brass_hit(e.get("dur", 2.2), e.get("pitch
             "deep_scan": lambda e: sfx_deep_scan(e.get("dur", 1.2)), "flash": lambda e: sfx_flash(e.get("dur", 0.8))})
 
 
+# ---------------------------------------------------------------- the movie's FINALE 3/5 (added; nothing above changed)
+def sfx_sonar(dur=2.2):
+    """Patch's scan meeting Null (3/5): one clean sci-fi sonar ping (a pure tone with a soft attack, a slight
+    downward bend) and its echoes fading off into the void. No whistle, no warble."""
+    out = np.zeros(int(dur * SR))
+    x = t(0.9)
+    f = 1180 * (1 - 0.04 * np.minimum(1, x / 0.9))
+    p = np.sin(2 * np.pi * np.cumsum(f) / SR) + 0.2 * np.sin(4 * np.pi * np.cumsum(f) / SR)
+    p = p * np.minimum(1, x / 0.006) * np.exp(-x / 0.18)
+    for k, (d, g) in enumerate(((0.0, 1.0), (0.32, 0.38), (0.64, 0.17), (0.96, 0.08), (1.28, 0.035))):
+        place(out, band(p, 400, 6000 - 900 * k), d, g)
+    return norm(out, 0.7)
+
+
+def sfx_buried_chorus(dur=3.0, path="assets/clips/ep10/cells_chorus.wav"):
+    """The copies inside Null (3/5): a faint, distorted chorus of Noob giggles buried low, muffled as if through
+    his body: the cells' own chorus, cut into short syllables, pitched about (some up, some down), stuttered
+    into "he-he-he" laughs, low-passed and smeared. For burying under everything (a low gain)."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    fp = path if os.path.isabs(path) else os.path.join(here, "..", path)
+    src, r_ = sf.read(fp)
+    src = src.mean(axis=1) if src.ndim > 1 else src
+    if r_ != SR:
+        src = np.interp(np.linspace(0, len(src) - 1, int(len(src) * SR / r_)), np.arange(len(src)), src)
+    talk = np.flatnonzero(np.abs(src) > 0.05 * (np.max(np.abs(src)) or 1))
+    src = src[talk[0]:talk[-1]] if len(talk) > 10 else src
+    out = np.zeros(int(dur * SR))
+    g = np.random.default_rng(31)
+    at = 0.0
+    while at < dur - 0.2:
+        k = g.uniform(0.72, 1.35)                                 # a voice higher or lower
+        n = int(g.uniform(0.07, 0.12) * SR)
+        i0 = int(g.integers(0, max(1, len(src) - n * 2)))
+        syl = src[i0:i0 + int(n * k)]
+        syl = np.interp(np.linspace(0, len(syl) - 1, n), np.arange(len(syl)), syl)
+        syl = syl * np.hanning(n)
+        for j in range(int(g.integers(2, 5))):                    # he-he-he
+            place(out, syl * (0.85 ** j), at + j * n * 1.15 / SR, g.uniform(0.3, 0.8))
+        at += g.uniform(0.08, 0.3)
+    out = np.round(out * 12) / 12                                 # a little crushed (distorted)
+    out = band(out, 180, 1400)                                    # muffled: through his body
+    sm = rng.standard_normal(int(0.5 * SR)) * np.exp(-np.arange(int(0.5 * SR)) / (0.1 * SR))
+    out = out + 0.4 * np.convolve(out, sm)[:len(out)] / (np.max(np.abs(sm)) * 30)
+    sh = np.minimum(1, t(dur) / 0.5) * np.minimum(1, (dur - t(dur)) / 0.6)
+    return norm(out * sh, 0.6)
+
+
+def sfx_overload(dur=4.0):
+    """Null's meltdown (3/5): no cartoon sounds. A straining low-end digital overload (a sub bending 40 -> 120 Hz,
+    driven harder and harder), a metallic groan (inharmonic low partials, wavering), an overloaded digital screech
+    climbing on top, crackling glass and static thickening to the peak."""
+    x = t(dur)
+    u = x / dur
+    f = 40 * 3 ** (u ** 1.5)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    drive = 2 + 10 * u ** 1.4
+    sub = np.tanh((np.sin(ph) + 0.6 * np.sin(2 * ph)) * drive) / np.tanh(drive)
+    sub = band(sub, 25, 900) * (0.4 + 0.6 * u)
+    wob = 1 + 0.03 * np.sin(2 * np.pi * 0.9 * x) + 0.02 * np.sin(2 * np.pi * 2.3 * x)
+    groan = sum(a * np.sin(2 * np.pi * np.cumsum(f0 * wob * (1 - 0.15 * u)) / SR)
+                for f0, a in ((73, 1.0), (151, 0.6), (233, 0.45), (389, 0.3), (611, 0.15)))
+    groan = groan * (0.5 + 0.5 * np.sin(2 * np.pi * 0.45 * x)) * np.minimum(1, x / 0.6)
+    fs = 1800 + 3600 * u ** 1.3 + 300 * np.sin(2 * np.pi * 11 * x)
+    scr = np.sign(np.sin(2 * np.pi * np.cumsum(fs) / SR)) * 0.6 + np.sin(2 * np.pi * np.cumsum(fs * 1.5) / SR)
+    hold = 8 + (24 * (1 - u)).astype(int)
+    scr = np.array([scr[i - i % hold[i]] for i in range(len(scr))])         # bit-crushed: the digital edge
+    scr = band(scr, 1200, 9000) * u ** 1.8
+    cr = (rng.random(len(x)) < 0.002 + 0.02 * u ** 2) * rng.uniform(-1, 1, len(x))
+    cr = band(cr, 1500, 11000)
+    st = band(rng.standard_normal(len(x)), 3000, 10000) * (rng.random(len(x)) < 0.4) * u ** 2
+    out = 0.9 * norm(sub) + 0.45 * norm(groan) + 0.32 * norm(scr) + 0.4 * norm(cr) + 0.12 * norm(st)
+    return norm(out * np.minimum(1, (dur - x) / 0.01 + 0.0), 0.95)
+
+
+def sfx_detonation(dur=4.5):
+    """Null blowing apart (3/5): a massive, chest-rattling sub-bass detonation (a 60 -> 35 Hz hit with a long
+    body), a blast of air, then a cascade of shattering crystalline voxels echoing off across the void."""
+    out = np.zeros(int(dur * SR))
+    x = t(dur)
+    f = 35 + 25 * np.exp(-x * 2.2)
+    sub = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.minimum(1, x / 0.003) * np.exp(-x / 1.3)
+    blast = band(rng.standard_normal(len(x)), 40, 2500) * np.exp(-x / 0.35) * np.minimum(1, x / 0.002)
+    place(out, 1.0 * sub + 0.55 * norm(blast), 0.0)
+    for i in range(46):                                         # the voxels shattering, thinning out, echoing
+        at = 0.05 + rng.exponential(0.7)
+        if at > dur - 0.6:
+            continue
+        g = 0.55 * np.exp(-at / 1.6)
+        place(out, sfx_glass()[:int(0.9 * SR)] if i % 6 == 0 else sfx_clink(), at, g * (0.6 if i % 6 == 0 else 0.35))
+    tail = rng.standard_normal(int(1.8 * SR)) * np.exp(-np.arange(int(1.8 * SR)) / (0.45 * SR))
+    tail[:int(0.06 * SR)] = 0
+    hi = band(out, 1500, 12000)
+    out = out + 0.004 * np.convolve(hi, tail)[:len(out)]
+    return norm(out, 0.98)
+
+
+def sfx_breath(dur=0.5):
+    """A quiet breath in, before a broken word (3/5: the Noob's "Sorry...")."""
+    x = t(dur)
+    b = band(rng.standard_normal(len(x)), 500, 5000) * np.sin(np.pi * np.clip(x / dur, 0, 1)) ** 1.5
+    return norm(b, 0.25)
+
+
+def sfx_tinnitus(dur=2.5):
+    """After the blast (3/5): a high, ethereal ringing (two close tones beating) and a soft harmonic chime under it."""
+    x = t(dur)
+    tone = np.sin(2 * np.pi * 4100 * x) + 0.5 * np.sin(2 * np.pi * 4113 * x)
+    harm = sum(a * np.sin(2 * np.pi * f0 * x) for f0, a in ((880, 0.5), (1320, 0.35), (1760, 0.25), (2640, 0.15)))
+    shape = np.minimum(1, x / 0.05) * np.exp(-x / (dur * 0.6))
+    return norm((0.6 * tone + 0.4 * harm * np.exp(-x / 0.9)) * shape, 0.5)
+
+
+SFX.update({"sonar": lambda e: sfx_sonar(e.get("dur", 2.2)),
+            "buried_chorus": lambda e: sfx_buried_chorus(e.get("dur", 3.0)),
+            "overload": lambda e: sfx_overload(e.get("dur", 4.0)),
+            "detonation": lambda e: sfx_detonation(e.get("dur", 4.5)),
+            "breath": lambda e: sfx_breath(e.get("dur", 0.5)),
+            "tinnitus": lambda e: sfx_tinnitus(e.get("dur", 2.5))})
+
+
 def whisperize_first(x, keep=0.12, n=1024, hop=256):
     """The first whisper (the creator's choice). Turn a spoken take into a whisper. A whisper is breath through the same
     mouth shapes, with no voice under it: keep each moment's spectrum (the
@@ -2264,6 +2386,8 @@ def build(episode_path, out_dir, keep=None):
                     audio = audio + (10 ** (ev["presence"] / 20) - 1) * band(audio, 2500, 4000)
                 if ev.get("gain_db"):                      # a take sat louder or softer in the scene
                     audio = audio * 10 ** (ev["gain_db"] / 20)
+                for lo_, hi_, db_ in ev.get("eq", []):      # a band lifted or cut (dB), e.g. air up, the shout's mids down
+                    audio = audio + (10 ** (db_ / 20) - 1) * band(audio, lo_, hi_)
             else:
                 if pre_name in pre:
                     s_, sr_ = pre[pre_name]
@@ -2348,11 +2472,32 @@ def build(episode_path, out_dir, keep=None):
                 audio = np.asarray(audio, dtype=np.float64).copy()
                 audio[:z] = 0.0
                 audio[z:z + n] *= np.linspace(0, 1, len(audio[z:z + n]))
+            dry_dur = None
+            if ev.get("hall"):                            # this line's own reverb tail (decay s, wet), the tail kept
+                from scipy.signal import fftconvolve
+                hv = ev["hall"]
+                dry_dur = len(audio) / SR                 # the words' own end (captions, beats): not the tail's
+                dec_, wet_ = float(hv.get("decay", 2.0)), float(hv.get("wet", 0.25))
+                n_ = int(dec_ * 1.2 * SR)
+                t_ = np.arange(n_) / SR
+                ir = np.random.default_rng(int(hv.get("seed", 5))).standard_normal(n_) * np.exp(-6.91 * t_ / dec_)
+                ir[:int(hv.get("predelay", 0.03) * SR)] = 0.0
+                ir = band(ir, float(hv.get("hp", 150)), float(hv.get("lp", 5000)))
+                dry = np.concatenate([np.asarray(audio, np.float64), np.zeros(n_)])
+                wetx = fftconvolve(dry, ir)[:len(dry)]
+                talk_ = np.abs(dry) > 0.01
+                rv, rh = (np.sqrt(np.mean(dry[talk_] ** 2)), np.sqrt(np.mean(wetx[talk_] ** 2))) if talk_.any() else (0, 0)
+                audio = dry * (1 - 0.5 * wet_) + (wetx * rv / rh * wet_ / (1 - wet_) if rh else 0.0)
+                tail_ = np.flatnonzero(np.abs(audio) > 1e-4)
+                audio = audio[:tail_[-1] + 1] if len(tail_) else audio
+                if hv.get("fade_words"):                  # the words themselves fading into the echo
+                    m_ = len(audio)
+                    audio = audio * np.linspace(1.0, 0.35, m_) ** 0.8
             dur = len(audio) / SR
             lines.append({"name": name, "who": who, "text": ev["text"], "vo": ev.get("vo", False),
                           "caption": ev.get("caption", True), **{k: ev[k] for k in ("caption_size", "caption_y") if ev.get(k)},
-                          "start": round(cursor, 3), "end": round(cursor + dur, 3)})
-            beats[name] = [cursor, cursor + dur]
+                          "start": round(cursor, 3), "end": round(cursor + (dry_dur or dur), 3)})
+            beats[name] = [cursor, cursor + (dry_dur or dur)]
             clips.append(("voice", cursor, audio))
             end_here = cursor + dur + ev.get("pad", 0.2)
             if ev.get("slot") is not None:        # the story moves on; the line plays over it
@@ -2468,6 +2613,8 @@ def build(episode_path, out_dir, keep=None):
             kw["rise_over"] = float(m["rise_over"])
         if m.get("fall_at") is not None:        # "deleted": where its high note falls (cue time, offset included)
             kw["fall_at"] = float(m["fall_at"])
+        for kk_, vv_ in m.get("cue_kw", {}).items():   # a cue's own options (refs resolved to cue time)
+            kw[kk_] = (R(vv_) - m0) if isinstance(vv_, str) else vv_
         x = music.render(m["cue"], m1 - m0, seed=m.get("seed", k), **kw)
         if m.get("fade_out"):                   # dies away by its own end (no hard stop), whatever tail the cue has
             end = min(len(x), int((m1 - m0) * SR))
@@ -2505,7 +2652,8 @@ def build(episode_path, out_dir, keep=None):
         mix = mix + air
     duck = np.convolve(np.abs(voice) > 0.02, np.ones(SR // 10) / (SR // 10), "same")
     duck = np.clip(duck * 3, 0, 1)
-    out = voice + keep_under(voice, mix * (1 - 0.45 * duck) + score * (1 - 0.75 * duck))
+    loud_ = [(int(R(w["from"]) * SR), int(R(w["to"]) * SR), float(w.get("cap_db", -14))) for w in ep.get("loud", [])]
+    out = voice + keep_under(voice, mix * (1 - 0.45 * duck) + score * (1 - 0.75 * duck), loud=loud_ or None)
     if ep.get("voice_hall"):
         # a wide digital hall on the dialogue (Ep7's Memory Grid: an infinite hollow archive): a dense noise tail
         # falling 60 dB over `decay` s after a 25 ms pre-delay, fed the voices high-passed at `hp`; `wet` is the
@@ -2546,6 +2694,12 @@ def build(episode_path, out_dir, keep=None):
         if quiet:
             out[k:k + quiet] = voice[k:k + quiet]
     out = master(out, voice)
+    for vc in ep.get("vacuums", []):                # dead silence (everything, voices too) for an instant: the suction
+        h0, h1 = int(R(vc["at"]) * SR), int((R(vc["at"]) + vc.get("dur", 0.2)) * SR)
+        f_ = int(0.003 * SR)
+        out = out.copy()
+        out[h0 - f_:h0] *= np.linspace(1, 0, f_)
+        out[h0:h1] = 0.0
     if ep.get("end_fade"):                         # the chapter's own ending: everything fades out by its last beat
         e1 = int(length * SR)
         n = int(ep["end_fade"] * SR)
