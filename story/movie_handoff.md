@@ -904,3 +904,15 @@ options, refs resolved).
 - head_nod: negative looks up (Steve's and the Noob's rigs alike).
 - The creator's screen-direction notes ("the Noob to Steve's right", "Steve pulls him down with his left hand",
   "Null off-screen right") fix which side the Noob stands on: work them out in screen space before staging.
+- The mist pass is 16-bit: `Image.open(...).convert("L")` clips it to white, so every finish that reads it through
+  `convert("L")` (P7's `_finish_soul`) fogs the whole frame. Scale it to 8-bit first (`/257`).
+- Depth of field at macro range (the eye dive) blurs the eye's mirror into mush, and it looks like a denoiser
+  problem. Test a still with DOF off and one with the denoiser off before blaming either; turn DOF off once the eye
+  fills the frame.
+- Steve's rig: `arm_sl` is HIS right arm (screen-left when he faces the camera), `arm_sr` his left. Check in a
+  still before staging a gesture the creator described by hand.
+- Patch's screen faces his local -y: the yaw that turns it along a direction w is `atan2(w.x, -w.y)`.
+- The Noob's oval eyes: the bottom-lid keys (`both_bo/bm/bi`) make the V point and the flat bottom; zero them.
+- The ending shot: a fixed camera on a falling head loses it (it falls 100 m+); track it, then hold and let it sink
+  away into the fog, and fade the frame to the mist's own colour (`look["sink"]`).
+- A wait loop on a CI run needs `timeout=7200000`; a full 52 s chapter at 20 samples takes ~2.5 h.
