@@ -44,7 +44,8 @@ T = {"s1": 0.0, "patch_look": 0.25, "s2": 3.5, "s3": 5.0, "s4": 8.0, "steve_you"
      "null_survive": 45.4, "null_survive_end": 48.3, "end": 52.0, "length": 52.4}
 
 # where they stand (on the stub's planks, facing Null at -x)
-POS = {"S": Vector((3.72, -25.95, 11.0)), "N": Vector((3.9, -27.1, 11.0)), "P": Vector((1.85, -26.85, 12.6))}
+POS = {"S": Vector((3.75, -26.7, 11.0)), "N": Vector((4.05, -27.75, 11.0)), "P": Vector((1.95, -27.55, 12.6))}
+PATCH_25 = Vector((2.4, -23.75, 12.0))        # where 2/5 left Patch (at the Noob's side then): he darts in from there
 NULL_ROOT = Vector((-14.0, -27.6, 5.0))
 FLASH = 36.3                      # the white-violet flash's peak (dead silence 36.3-36.5 on the sound)
 RINGS = (0, 5, 10, 16, 22)        # the cascade's frame offsets, centre ring outward
@@ -742,7 +743,7 @@ def cast(E, t, shot):
     noob_face(E, face, E.mouth.get("noob", {}).get(f_render))
     # ---- Patch: forward of them over the edge, 3/4 to camera; darts in at the start
     dart = ss(T["s1"], T["s1"] + 0.6, t)
-    loc = POS["P"] + Vector((0.6 * (1 - dart), 1.4 * (1 - dart), 0.5 * (1 - dart)))
+    loc = PATCH_25.lerp(POS["P"], dart)
     loc.z += 0.05 * math.sin(t * 3.0)
     aside = ss(T["s4"], T["s4"] + 1.2, t) * (1 - ss(T["s7"] + 1.0, T["s8"], t))
     loc = loc + Vector((0.9, 1.9, 1.1)) * aside                # out of the Noob's eye-line (his eye mirrors Null)
