@@ -1,0 +1,201 @@
+{
+ "id": "movie_finale3",
+ "fps": 24,
+ "length": 52.0,
+ "beats": {
+  "s1_a": [
+   0.0,
+   0.25
+  ],
+  "patch_look": [
+   0.25,
+   3.234
+  ],
+  "s2": [
+   3.5,
+   5.0
+  ],
+  "s3": [
+   5.0,
+   8.0
+  ],
+  "s4": [
+   8.0,
+   8.15
+  ],
+  "steve_you": [
+   8.15,
+   12.164
+  ],
+  "steve_left": [
+   12.5,
+   13.8
+  ],
+  "s5_dive": [
+   13.5,
+   15.5
+  ],
+  "s6": [
+   15.5,
+   18.0
+  ],
+  "s6_back": [
+   18.0,
+   20.0
+  ],
+  "s7": [
+   20.0,
+   22.2
+  ],
+  "noob_never": [
+   22.2,
+   24.14
+  ],
+  "noob_sorry": [
+   24.74,
+   25.38
+  ],
+  "s8": [
+   27.0,
+   30.5
+  ],
+  "s9": [
+   30.5,
+   35.0
+  ],
+  "s10": [
+   35.0,
+   36.5
+  ],
+  "s11": [
+   36.5,
+   41.5
+  ],
+  "s12": [
+   41.5,
+   44.0
+  ],
+  "s13": [
+   44.0,
+   45.4
+  ],
+  "null_survive": [
+   45.4,
+   48.305
+  ]
+ },
+ "impacts": [],
+ "fx_times": {},
+ "lines": [
+  {
+   "name": "patch_look",
+   "who": "patch",
+   "text": "No. Look at what he is made of.",
+   "vo": false,
+   "caption": true,
+   "start": 0.25,
+   "end": 3.234
+  },
+  {
+   "name": "steve_you",
+   "who": "steve",
+   "text": "Noob... that IS you! Every time you respawned...",
+   "vo": false,
+   "caption": true,
+   "start": 8.15,
+   "end": 12.164
+  },
+  {
+   "name": "steve_left",
+   "who": "steve",
+   "text": "...you left them behind.",
+   "vo": true,
+   "caption": true,
+   "start": 12.5,
+   "end": 13.8
+  },
+  {
+   "name": "noob_never",
+   "who": "noob",
+   "text": "I never came back for you guys...",
+   "vo": false,
+   "caption": true,
+   "start": 22.2,
+   "end": 24.14
+  },
+  {
+   "name": "noob_sorry",
+   "who": "noob",
+   "text": "...Sorry.",
+   "vo": false,
+   "caption": true,
+   "start": 24.74,
+   "end": 25.38
+  },
+  {
+   "name": "null_survive",
+   "who": "null",
+   "text": "You weren't supposed to survive.",
+   "vo": false,
+   "caption": true,
+   "start": 45.4,
+   "end": 48.305
+  }
+ ],
+ "cast": {
+  "patch": {
+   "voice": "am_puck",
+   "speed": 1.0,
+   "pitch": 1.0,
+   "caption": "#B6F0FF",
+   "emotion": 0.4,
+   "pace": 0.4,
+   "stability": 0.5,
+   "gemini_voice": "Achernar",
+   "acting": "Patch, a small floating robot, urgent and serious: he has seen what Null is made of",
+   "fx": "patch"
+  },
+  "steve": {
+   "voice": "am_michael",
+   "speed": 1.0,
+   "pitch": 1.0,
+   "caption": "#3FE0D0",
+   "emotion": 0.6,
+   "pace": 0.45,
+   "stability": 0.45,
+   "gemini_voice": "Charon",
+   "acting": "Steve, breathless, horrified, understanding it as he speaks; quiet, not shouting"
+  },
+  "noob": {
+   "voice": "am_puck",
+   "speed": 1.0,
+   "pitch": 1.0,
+   "caption": "#FFD23F",
+   "emotion": 0.7,
+   "pace": 0.5,
+   "stability": 0.4,
+   "gemini_voice": "Puck",
+   "acting": "the Noob, quiet, ashamed, a tear in his eye, his voice breaking"
+  },
+  "null": {
+   "voice": "am_puck",
+   "speed": 1.0,
+   "pitch": 1.0,
+   "caption": "#FF3BD4",
+   "fx": "null",
+   "emotion": 0.8,
+   "pace": 0.5,
+   "stability": 0.3,
+   "gemini_voice": "Puck",
+   "acting": "the monster's last words as he dies: bitter, broken, upset, slow, a hurt child underneath"
+  }
+ },
+ "overlays": [
+  {
+   "type": "watermark",
+   "text": "@GLITCHBOUND2469",
+   "start": 0.0,
+   "end": 52.4
+  }
+ ]
+}
