@@ -1,7 +1,7 @@
 {
  "id": "finale3_published",
  "fps": 24,
- "length": 15.483,
+ "length": 19.571,
  "lines": [
   {
    "name": "patch_look",
@@ -37,7 +37,15 @@
    "text": "You weren't supposed to survive.",
    "start": 12.077979,
    "end": 14.982979
+  },
+  {
+   "name": "steve_left",
+   "who": "steve",
+   "text": "...you left them behind.",
+   "start": 15.482979,
+   "end": 19.071354,
+   "note": "the new take of voices run 46397211109, its echo (hall 2.4 s, 40%, the words fading) already on it"
   }
  ],
- "note": "P7+P8+P9 voices lifted from the published mixes (runs 43191695297, 43191735988, 43343168704), joined as a voices_from folder; the Noob's take spectrally gated (the old bed out) and split at its gap before 'sorry' (noob_never / noob_sorry)"
+ "note": "P7+P8+P9 voices lifted from the published mixes (runs 43191695297, 43191735988, 43343168704), joined as a voices_from folder; the Noob's take spectrally gated (the old bed out) and split at its gap before 'sorry' (noob_never / noob_sorry); steve_left: the new take of voices run 46397211109 (with its echo)"
 }

@@ -324,18 +324,12 @@
    "line": "steve",
    "name": "steve_left",
    "vo": true,
-   "new_take": true,
    "text": "...you left them behind.",
    "direction_text": "[quiet, hollow, mournful, almost a whisper, trailing off] ...you left them behind.",
    "solo_only": true,
    "solo_text": "...you left them behind.",
    "slot": 1.0,
-   "hall": {
-    "decay": 2.4,
-    "wet": 0.4,
-    "fade_words": true
-   },
-   "take_note": "a new line (the creator's 3/5 blueprint, 2026-11-30)"
+   "take_note": "the new take of voices run 46397211109 (kept in movie/finale3_published, its echo on it)"
   },
   {
    "beat": "s5_dive",
