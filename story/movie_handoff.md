@@ -870,3 +870,37 @@ for `keep_under`). Sfx `brass_hit`, `riser`, `rip`, `deep_scan`, `flash` (`src/a
 - A per-frame "look" (which grade a frame gets) must come from the frame's own `apply`, not the last motion-blur
   sub-frame (the handler runs for sub-frames too).
 - The island's ground: `I.H[(x, y)]` is a column's top; guard cameras above it.
+
+
+## FINALE 3/5: how it was made (2026-11-30, in progress)
+
+**State.** Branch `claude/movie-finale3` (cut from `claude/movie-finale2`). The creator's 3/5 blueprint (2026-11-30: a
+continuity lock at the end of 2/5, 13 shots in ~52 s, technical fixes, acting, sound) is the spec; every note and its
+fix is in `story/movie/finale3_shots.md`. Sound `movie/finale3` (52.0 s): one build, `episodes/movie_finale3.json`
+(beats `s1`..`s13`), the published P7-P9 takes lifted into `movie/finale3_published` (`tools/movie_finale3_voices.py`:
+the Noob's take spectrally gated of the old bed and split at its gap, "...Sorry." its own line), one new line (Steve's
+VO "...you left them behind.", voices run 46397211109, kept in the folder with its echo on it);
+`tools/movie_finale3_local_sound.py` builds it, `tools/movie_finale3_join.py` makes the folder. Sound preview
+`movie/finale3/finale3_sound_preview.m4a` sent. Renderer `src/lookdev/movie_finale3.py`: ONE scene (part 9's build:
+the island, Null, the soul), the three of them standing on the stub (`POS`), Null moved to 12-15 m (`NULL_ROOT`).
+The 2/5 seam: `src/lookdev/movie_finale3_seam.py` (2/5's renderer with Steve getting up and the Noob moving to his
+left), rendered by range over 2/5's preview run to `preview-movie_finale2_seam`.
+
+**Sound additions (shared, added only).** Cues `lament` (felt piano, D minor, `chord_at`), `tension_rise`, `abyss`
+(`src/music.py`); sfx `sonar`, `buried_chorus` (the cells' chorus cut into stuttered, muffled giggles), `overload`,
+`detonation`, `breath`, `tinnitus` (`src/audio.py`); line options `eq` ([lo, hi, dB] bands) and `hall` (a per-line
+reverb tail, numpy only: the CI prep has no scipy); episode keys `vacuums` (dead silence, voices too) and `loud`
+(windows where `keep_under`'s cap is raised, so a blast can be louder than the dialogue); music `cue_kw` (a cue's own
+options, refs resolved).
+
+**Lessons.**
+- The mist pass is never denoised: through glass (the soul's cells) it is salt and pepper, and every finish that
+  hazes by mist printed it on the frame (the "fireflies" of the published tunnel were mostly this). Smooth the mist
+  (`smooth_mist`, a 5x5 median) or skip the fog where depth means nothing (the tunnel).
+- Null's back-glow is a flat card facing his front: from the side it is a white vertical line (the published blast
+  wide's "pillar"). Turn it to the camera every frame.
+- Lights were visible to the camera (Cycles' default ray visibility); hide them (`visible_camera = False`).
+- The eye mirror only shows Null if the eye faces him: aim the head (`aim_eye`), and keep Patch out of the eye-line.
+- head_nod: negative looks up (Steve's and the Noob's rigs alike).
+- The creator's screen-direction notes ("the Noob to Steve's right", "Steve pulls him down with his left hand",
+  "Null off-screen right") fix which side the Noob stands on: work them out in screen space before staging.
