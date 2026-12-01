@@ -1,17 +1,69 @@
 # The movie: handoff brief
 
-> ## START HERE (a new chat): FINALE 4/5 (FINALE 3/5's preview is with the creator)
+> ## START HERE (a new chat, 2026-12-01): the next job is the movie's FINALE 4/5 (FINALE 3/5's preview is with the creator)
 >
-> FINALE 3/5 (P7-P9 rebuilt to the creator's 13-shot blueprint) is on `claude/movie-finale3`: sound `movie/finale3`
-> (52.0 s), renderer `src/lookdev/movie_finale3.py`, shot list `story/movie/finale3_shots.md`, preview
-> `preview-movie_finale3` (run 46536616524), the 2/5 seam `preview-movie_finale2_seam`. Read **"FINALE 3/5: how it
-> was made"** below (its lessons save hours: the 16-bit mist, depth of field at macro range, Steve's mirrored arm
-> names, the face mixer, dissolves vs shot ends, lamps mirrored in glass). 4/5 is most likely P10-P11 on its own
-> branch cut from `claude/movie-finale3` (merge it before each push). **The seam:** 3/5 ends on the trio at the
-> splintered edge (3/5's `POS`, Patch beside them) and Null's head sunk into the purple-black mist; the `abyss` drone
-> runs open into 4/5. P10-P11 open on them HANGING from the stub's face (Episode 0's hang): 4/5 must put them over
-> the edge on screen (the splintered edge giving way under them as the blast's last tremor reaches the bridge, say).
-> The Noob stands on Steve's own left (screen right as they face Null) unless the creator's 3/5 notes move him.
+> **Where things stand.** FINALE 3/5 (P7-P9 rebuilt to the creator's 13-shot blueprint) is built on
+> `claude/movie-finale3`: sound `movie/finale3` (52.0 s), renderer `src/lookdev/movie_finale3.py`, shot list
+> `story/movie/finale3_shots.md`, preview `preview-movie_finale3` (run 46536616524, passed the review gate, sent
+> 2026-12-01, awaiting notes; the 3/5 chat goes on with them). The 2/5 -> 3/5 seam (Steve getting up at the end of 2/5)
+> is `src/lookdev/movie_finale3_seam.py` -> `preview-movie_finale2_seam` (run 46413854221).
+> **FINALE 4/5 works on its own branch, `claude/movie-finale4`, cut from `claude/movie-finale3`.** Before each push:
+> `git fetch origin claude/movie-finale3` and merge it in (and `claude/movie-finale2` if it moved). Never push to the
+> Ep6-8 or finale1/2/3 branches. **Files you own:** `episodes/movie_finale4*.json`, `src/lookdev/movie_finale4*.py`,
+> `tools/movie_finale4_*.py`, `story/movie/finale4_shots.md`, `movie/finale4*`. Shared code: add to it, never change
+> what an existing option does. One CI run at a time across all chats (check `actions/runs` for anything not
+> completed before you start one).
+>
+> 1. **Setup.** Switch the session's network to the environment "two-worlds-bot" and `pip install bpy soundfile scipy`.
+>    Read `story/creator_notes.md`, the earlier START HERE notes below (they still hold: the loop, local stills at
+>    360p and 8-10 samples, no model names, keep the original takes, decide without asking, send each preview as soon
+>    as it is ready), then **"FINALE 3/5: how it was made"** and **"FINALE 2/5: how it was made"** at the end of this
+>    file, `story/movie/finale3_shots.md` (its seam and end sections), `story/ep10_finale_novel.md` ("The move nobody
+>    ever made"), and the finale rows of `story/movie/ep00_shots.md` (P10-P11 = Episode 0's hang answered: same stub,
+>    same cliff; "Can you respawn if there's no world?" "No." is what the Noob's choice answers).
+> 2. **What FINALE 4/5 is.** The repo does not record how parts 10-14 split between 4/5 and 5/5 (1/5 = P1-3,
+>    2/5 = P4-6, 3/5 = P7-9). Most likely **4/5 = P10-P12** (32.6 s published) and 5/5 = P13-P14 (52 s), or P10-P11
+>    only. Confirm from the creator's notes on the published Short (its title, its length), or ask once. The parts
+>    (latest preview runs; check they are the published ones):
+>    - P10 `episodes/ep10_p10_player.json`, `src/lookdev/ep10_p10_player.py` (imports P7, P4),
+>      `preview-ep10_p10_player` (run 43320141153, 10.92 s): a freed cell rolls through the sky to the island and
+>      stops a jump away from the stub, like an obby's next block; hanging one-handed, the Noob grins: "Steve,
+>      remember... I am a Roblox player." Steve: "DON'T— We can find another way!"
+>    - P11 `episodes/ep10_p11_jump.json`, `src/lookdev/ep10_p11_jump.py` (imports P10, P7, P4),
+>      `preview-ep10_p11_jump` (run 43320155662, 7.46 s): he lets go and leaps for the cell (a real ballistic arc, the
+>      world at a seventh speed), his hand closes on the glass; Steve's hand misses his: "NOOB!" (slowed).
+>    - P12 `episodes/ep10_p12_normal.json`, `src/lookdev/ep10_p12_normal.py` (imports P10, P7, P4),
+>      `preview-ep10_p12_normal` (run 43320170172, 14.21 s): through Steve's eyes the Noob falls away holding the
+>      cell: "Now I can bring everything back to normal."; he presses it into his heart, light swallows him, a ring
+>      of light races out and the world rises block by block, the sky going gold.
+>    (P13 `ep10_p13_patch` 15.33 s, run 43320185475; P14 `ep10_p14_end` 36.67 s, run 43320198493: 5/5.)
+>    The brief as for 1/5-3/5: reframed for 16:9 and re-rendered on each part's own sound and timing, unless the
+>    creator's notes on the published Short change pacing, music or lines (for 3/5 they sent a full blueprint:
+>    expect one, and treat it as the spec, saved word for word). One chapter renderer (`movie_finale4.py`) in one
+>    scene where the parts share it (P10-P12 build on P7's island, as 3/5 did: start from `movie_finale3.build`);
+>    `prep_dir=movie/finale4`, `movie_id=movie_finale4`.
+> 3. **The voices:** lift them from the published mixes as 2/5 and 3/5 did (`tools/movie_finale3_voices.py`,
+>    `movie/finale3_published`: a worktree at each run's head commit, the audio decoded from the preview branch's
+>    episode.mp4, `tools/rebuild_published_voices.py`, the bed cross-correlated and the lag padded), one chapter
+>    build (`episodes/movie_finale4.json`, beats prefixed per part), dialogue balanced to the published loudness.
+>    A re-worded line is a `new_take` (the voices-only CI run records it). Patch speaks through `fx: patch`.
+> 4. **The seam with 3/5 (decide it first, write it in the shot list).** 3/5 ends (52.0 s) on the trio standing at
+>    the splintered edge of the bridge's stub (3/5's `POS`: Steve upright, the Noob on Steve's own LEFT = screen right
+>    as they face the abyss, Patch beside them), then Null's head sinking into purple-black mist, the last 1.5 s
+>    pure mist; the `abyss` drone runs open into 4/5; twilight light; REALITY 12% (meter hidden). The published P10
+>    opens with both HANGING one-handed from the stub's face. So 4/5 must put them over the edge on screen first: my
+>    recommendation, a short opening beat where the blast's last tremor reaches the bridge, the splintered edge gives
+>    way under them, they drop and catch the lip (Steve one-handed, the Noob beside him), Patch diving after them;
+>    then P10's cell comes rolling in. Nobody appears from nowhere: the freed cell must be seen coming out of Null's
+>    remains in the void. Steve has no pickaxe; the Noob has his BTools (back since 2/5's P0, put away).
+> 5. **The review gate**, every piece: `python tools/review_part.py <out> <media> --timeline <timeline> --aspect 16:9
+>    --join <3/5's episode.mp4 from preview-movie_finale3>`, then the `part-reviewer` agent with the creator's
+>    request word for word; fix until PASS; send with its summary.
+>
+> **Open notes carried from 3/5** (the creator may answer them in their 3/5 notes; they can change 4/5's opening):
+> the Noob's side (Steve's left as built, the lock said "Steve's right"); the twilight light vs 2/5's red; the
+> silence at the end of 2/5's seam file. **Time:** a full 52 s chapter at 720p/20 samples took ~2.5 h on CI; a
+> background wait needs `timeout=7200000` and may still need a re-check after it.
 
 > ## START HERE (a new chat, 2026-11-30): the next job is the movie's FINALE 3/5 (FINALE 2/5's preview is with the creator)
 >
