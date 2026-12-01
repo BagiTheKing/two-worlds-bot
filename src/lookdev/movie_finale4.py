@@ -1063,9 +1063,10 @@ def camera(E, t, shot):
         gap = (c - cub).length
         c = c.lerp(cub, 0.5 * (1 - held))                     # him and the cube waiting below him, both in frame
         a = math.radians(lerp(160, 280, u))                    # round his front (he faces -x): 3/4 at the catch
-        rad = lerp(4.6 + 1.5 * gap, 4.6, held)
-        loc = c + Vector((math.cos(a) * rad, math.sin(a) * rad, lerp(-1.4, -0.7, u)))
-        set_cam(E, loc, c + Vector((0, 0, 0.1)), 40, 4.0, (c - loc).length, yaw=handheld(t, 0.04)[0])
+        rad = 4.4                                            # inside the ~10 m chasm (never into its walls): a
+        loc = c + Vector((math.cos(a) * rad * 0.8, math.sin(a) * rad, lerp(-1.4, -0.7, u)))   # wider lens while
+        lens = lerp(40.0, 24.0, min(1.0, max(0.0, (gap - 1.2) / 3.0)) * (1 - held))        # he is far above it
+        set_cam(E, loc, c + Vector((0, 0, 0.1)), lens, 4.0, (c - loc).length, yaw=handheld(t, 0.04)[0])
         return look_
     if shot == "S7":                                         # 50 mm MCU tracking down beside him, falling
         c = N.torso.matrix_world @ Vector((0, 0, 1.4))
