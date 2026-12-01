@@ -873,15 +873,15 @@ def camera(E, t, shot):
         return look_
     if shot == "S5":                                         # 35 mm high angle past Steve, level, pitched down 45
         base = POS["S"] + Vector((0.6, -0.1, 0))
-        loc = base + Vector((2.2, 0.45, 2.6)) + Vector((-0.12 * u, 0, -0.08 * u))
-        fwd = Vector((-1.0, -0.12, 0.0)).normalized()
-        tgt = loc + Vector((fwd.x, fwd.y, -1.0)) * 4.0     # 45 deg down, no roll
+        loc = base + Vector((2.3, 0.35, 3.7)) + Vector((-0.12 * u, 0, -0.08 * u))
+        fwd = Vector((-1.0, -0.06, 0.0)).normalized()
+        tgt = loc + Vector((fwd.x, fwd.y, -1.15)) * 4.0    # ~49 deg down over him and the edge, no roll
         set_cam(E, loc, tgt, 35, 6.0, (hs - loc).length, yaw=handheld(t, 0.05)[0])
         return look_
     if shot == "S6":                                         # 40 mm orbit round him in the air (120 deg)
         c = N.torso.matrix_world @ Vector((0, 0, 1.0))
         a = math.radians(lerp(125, 245, u))                    # round his front (he faces -x), below him
-        loc = c + Vector((math.cos(a) * 3.0, math.sin(a) * 3.0, -1.5 + 0.4 * u))
+        loc = c + Vector((math.cos(a) * 4.3, math.sin(a) * 4.3, -0.9 + 0.4 * u))
         set_cam(E, loc, c + Vector((0, 0, 0.1)), 40, 4.0, (c - loc).length, yaw=handheld(t, 0.04)[0])
         return look_
     if shot == "S7":                                         # 50 mm MCU tracking down beside him, falling
