@@ -8,8 +8,31 @@ import json
 import os
 import sys
 
+import subprocess
+import tempfile
+
 import numpy as np
 import soundfile as sf
+
+TARGET_LUFS = -15.0                                   # the chapters' loudness (3/5: -15.0 on its preview)
+
+
+def lufs(x, sr):
+    with tempfile.NamedTemporaryFile(suffix=".wav") as f:
+        sf.write(f.name, x.astype(np.float32), sr)
+        r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", f.name, "-af", "ebur128", "-f", "null", "-"],
+                           capture_output=True, text=True).stderr
+    return float([ln for ln in r.splitlines() if " I:" in ln][-1].split()[1])
+
+
+def soft_limit(x, ceil=0.89):
+    """Peaks over the ceiling folded in smoothly (tanh knee from 0.7 of it): no clipping after the gain."""
+    k = 0.7 * ceil
+    a = np.abs(x)
+    over = a > k
+    y = x.copy()
+    y[over] = np.sign(x[over]) * (k + (ceil - k) * np.tanh((a[over] - k) / (ceil - k)))
+    return y
 
 
 CAPTION_LEN = {}
@@ -37,6 +60,15 @@ def main(src, out):
     a = a if a.ndim > 1 else np.stack([a, a], 1)
     v = v.mean(axis=1) if v.ndim > 1 else v
     a, v = declick(a, sr), declick(v, sr)
+    n = int(round(tl["length"] * sr))                # the file ends with the timeline (no dead tail)
+    a, v = a[:n], v[:n]
+    g = 10 ** ((TARGET_LUFS - lufs(a, sr)) / 20)
+    for _ in range(3):                                 # the gain, the limiter, measured again
+        a2 = soft_limit(a * g)
+        g *= 10 ** ((TARGET_LUFS - lufs(a2, sr)) / 20)
+    a = soft_limit(a * g)
+    v = soft_limit(v * g)
+    print(f"loudness gain {20 * np.log10(g):+.1f} dB -> {lufs(a, sr):.1f} LUFS, peak {np.abs(a).max():.3f}")
     sf.write(os.path.join(out, "audio.flac"), a.astype(np.float32), sr)
     sf.write(os.path.join(out, "voice.flac"), v.astype(np.float32), sr)
     for ln in tl["lines"]:

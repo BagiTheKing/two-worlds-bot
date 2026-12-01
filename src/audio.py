@@ -2194,7 +2194,7 @@ def sfx_harp_swell(dur=3.5, rise=1.2, seed=44):
         f = 440.0 * 2 ** ((m - 69) / 12)
         x = t(2.5)
         s = (np.sin(2 * np.pi * f * x) + 0.4 * np.sin(4 * np.pi * f * x)) * np.exp(-x / 0.8) * np.minimum(1, x / 0.003)
-        place(out, s, rise - 0.55 + k * 0.042, 0.22)
+        place(out, s, rise - 1.0 + k * 0.075, 0.16)            # a harp's sweep, not a quick arpeggio
     x = t(dur - rise + 0.5)
     ch = sum(np.sin(2 * np.pi * f * x) * a for f, a in ((587.3, 1.0), (739.99, 0.7), (880.0, 0.6), (1174.7, 0.45),
                                                        (1760.0, 0.25), (2349.3, 0.15)))

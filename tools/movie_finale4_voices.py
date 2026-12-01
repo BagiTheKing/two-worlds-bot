@@ -79,7 +79,7 @@ def main():
     # Steve's "DON'T- We can find another way!" (P10): gated with the leak after it (10.2-10.9)
     ln = L10["steve_dont"]
     prof = cut(v10, ln["end"] + 0.05, min(len(v10) / SR, ln["end"] + 0.7))
-    a_dont = trim_tail(deplosive(gate(cut(v10, ln["start"], ln["end"] + 0.1), prof), k=3.0))
+    a_dont = trim_tail(deplosive(gate(cut(v10, ln["start"], ln["end"] - 0.01), prof), k=3.0))   # (no chase music after it)
 
     # "NOOB!" (P11): back to full speed (the slowed take was linearly resampled to 1/0.55 of its length)
     ln = L11["steve_noob"]
@@ -91,7 +91,7 @@ def main():
     # "Now I can bring everything back to normal." (P12): gated with the leak before it
     ln = L12["noob_normal"]
     prof = cut(v12, 0.4, ln["start"] - 0.1)
-    a_normal = trim_tail(gate(cut(v12, ln["start"], ln["end"] + 0.15), prof))
+    a_normal = trim_tail(gate(cut(v12, ln["start"], ln["end"]), prof))     # ends at the word: P12's charge/chime after it
 
     takes = [("noob", "noob_remember", "Steve, remember...", a_remember),
              ("noob", "noob_player", "...I am a Roblox player.", a_player),

@@ -43,22 +43,22 @@
   {
    "cue": "sacrifice",
    "from": "noob_remember",
-   "to": "s8",
-   "gain": 0.27,
+   "to": "s8+0.6",
+   "gain": 0.3,
    "seed": 4,
-   "hard_end": true,
    "cue_kw": {
     "cellos_at": "steve_dont",
     "strings_at": "s6",
     "swell_at": "s7_smile",
     "peak_at": "s8"
-   }
+   },
+   "fade_out": 0.6
   },
   {
    "cue": "restoration",
    "from": "s8",
-   "to": "end",
-   "gain": 0.34,
+   "to": "s9+3.0",
+   "gain": 0.4,
    "seed": 6,
    "cue_kw": {
     "fade_at": "s9"
@@ -129,13 +129,13 @@
   {
    "kind": "plank_push",
    "at": "s4_push",
-   "gain": 0.5
+   "gain": 0.75
   },
   {
    "kind": "air_rush",
    "at": "s4_push+0.05",
    "dur": 2.8,
-   "gain": 0.34
+   "gain": 0.5
   },
   {
    "kind": "creak",
@@ -185,9 +185,9 @@
    "direction_text": "[quiet, warm, steady] Steve, remember...",
    "solo_only": true,
    "solo_text": "Steve, remember...",
-   "slot": 1.82,
+   "slot": 1.66,
    "take_note": "the published P10 take (raw), its first words",
-   "gain_db": 1.5
+   "gain_db": 3.0
   },
   {
    "line": "noob",
@@ -196,8 +196,9 @@
    "direction_text": "[quiet, warm, steady, a brave half-smile] ...I am a Roblox player.",
    "solo_only": true,
    "solo_text": "...I am a Roblox player.",
-   "slot": 2.68,
-   "take_note": "the published P10 take (raw), after its pause"
+   "slot": 2.84,
+   "take_note": "the published P10 take (raw), after its pause",
+   "gain_db": 2.0
   },
   {
    "beat": "s3",
@@ -212,7 +213,7 @@
    "solo_text": "Don't! We can find another way!",
    "slot": 3.6,
    "take_note": "the published P10 take (lifted, gated)",
-   "gain_db": 1.5
+   "gain_db": 4.5
   },
   {
    "beat": "s4",
@@ -241,7 +242,7 @@
     "lp": 2800
    },
    "take_note": "the published P11 take back at full speed (its tape slow-motion undone), a canyon reverb",
-   "gain_db": -1.0
+   "gain_db": -2.0
   },
   {
    "beat": "s6",
@@ -269,7 +270,7 @@
     "lp": 5000
    },
    "take_note": "the published P12 take (lifted, gated), a light echo",
-   "gain_db": 2.0
+   "gain_db": 3.5
   },
   {
    "beat": "s7_smile",
@@ -293,12 +294,17 @@
   {
    "from": "s7_smile",
    "to": "s8+0.5",
-   "cap_db": -20
+   "cap_db": -14
   },
   {
    "from": "s8",
    "to": "s9",
-   "cap_db": -19
+   "cap_db": -14
+  },
+  {
+   "from": "s4_push",
+   "to": "s4_push+2.5",
+   "cap_db": -18
   }
  ]
 }

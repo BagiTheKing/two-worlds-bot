@@ -16,8 +16,8 @@
    9.42
   ],
   "noob_player": [
-   9.82,
-   11.494
+   9.66,
+   11.334
   ],
   "s3": [
    12.5,
@@ -25,7 +25,7 @@
   ],
   "steve_dont": [
    12.9,
-   15.374
+   15.19
   ],
   "s4": [
    16.5,
@@ -57,7 +57,7 @@
   ],
   "noob_normal": [
    29.4,
-   32.504
+   32.354
   ],
   "s7_smile": [
    33.0,
@@ -94,8 +94,8 @@
    "text": "...I am a Roblox player.",
    "vo": false,
    "caption": true,
-   "start": 9.82,
-   "end": 11.494
+   "start": 9.66,
+   "end": 11.334
   },
   {
    "name": "steve_dont",
@@ -104,7 +104,7 @@
    "vo": false,
    "caption": true,
    "start": 12.9,
-   "end": 15.374
+   "end": 15.19
   },
   {
    "name": "steve_noob",
@@ -122,7 +122,7 @@
    "vo": false,
    "caption": true,
    "start": 29.4,
-   "end": 32.504
+   "end": 32.354
   }
  ],
  "cast": {
