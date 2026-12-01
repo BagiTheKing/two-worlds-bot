@@ -981,3 +981,48 @@ options, refs resolved).
 - The ending shot: a fixed camera on a falling head loses it (it falls 100 m+); track it, then hold and let it sink
   away into the fog, and fade the frame to the mist's own colour (`look["sink"]`).
 - A wait loop on a CI run needs `timeout=7200000`; a full 52 s chapter at 20 samples takes ~2.5 h.
+
+
+## FINALE 4/5: how it was made (2026-12-01, preview rendering)
+
+**State.** Branch `claude/movie-finale4` (cut from `claude/movie-finale3`). FINALE 4/5 = parts 10-12 (the creator's
+blueprint's diagnosis runs over the 32.6 s Short of P10-P12). The creator's blueprint of 2026-12-01 is saved word for
+word in `story/movie/finale4_blueprint_2026-12-01.md`; every note and its fix, the seam and the 9 shots are in
+`story/movie/finale4_shots.md`. Sound `movie/finale4` (52.4 s, -14.9 LUFS): one build, `episodes/movie_finale4.json`
+(beats `s1`..`s9`, `s4_push`, `s6_catch`, `s7_smile`), the published takes in `movie/finale4_published`
+(`tools/movie_finale4_voices.py`: P10's Noob take is the raw file `assets/clips/ep10/p10_noob_player.wav`, split at its
+pause into `noob_remember` / `noob_player`; Steve's two lines and P12's line lifted and gated; "NOOB!" was a tape
+slow-motion (`slowmo: 0.55`, np.interp) and is resampled back to full speed, `resample_poly(11, 20)`). No new line.
+`tools/movie_finale4_local_sound.py` builds it; `tools/movie_finale4_join.py` makes the folder (trimmed to the
+timeline, a gain + tanh soft limiter to -15 LUFS, ceiling 0.80, and a 5 s ramp from 3/5's closing level at the seam).
+Sound preview `movie/finale4/finale4_sound_preview.m4a` sent after the review gate (PASS on v3). Renderer
+`src/lookdev/movie_finale4.py` on 3/5's scene (`movie_finale3.build`) + the restored world (part 12's
+`build_world` at z -1500). CI preview: `prep_dir=movie/finale4`, `new_look=src/lookdev/movie_finale4.py`, `parts=new`,
+`res=720`, `new_samples=20`, `movie_end=52.4`, `movie_id=movie_finale4` -> `preview-movie_finale4` (run 46629533771).
+
+**Sound additions (shared, added only).** Cues `sacrifice` (felt piano, pulsing cellos `cello_pulse`, `strings`, a
+choir into a held D major chord with a harmonic shimmer: `cellos_at`, `strings_at`, `swell_at`, `peak_at`) and
+`restoration` (warm strings, piano, `chimes`, `fade_at`) in `src/music.py`; sfx `plank_push`, `air_rush`,
+`crystal_pulse`, `harp_swell` and the ambience `morning` (breeze, leaves, distant birds) in `src/audio.py`, each with its
+own random generator; ambience options `fade_out` and `duck` ([from, to, dB] windows).
+
+**Lessons.**
+- The island's "abyss" at the bridge is the CHASM between the egg's two halves: ~9.8 m wide (`island.chasm(-27)`:
+  x -5.75..4.05, centre -0.85), the Noob's obby half across it at -x. The stub is ONE 1 m column of planks (x 3-4,
+  `E.XE = 3`), the island's grass from x 4. A leap out at real speed crosses the chasm in ~1.5 s and puts him against
+  the far cliff (the creator's "wall"): his outward motion glides to a stop over the chasm's centre while he keeps
+  falling, the world in slow motion (0.22, 0.1 after the catch); the catch is at z -3.6, under the cliffs.
+- The open void is past the egg's rim at -y (y < -38): shot 1's crane comes up the chasm's mouth from there. A camera
+  at x < -6 near the bridge is inside the obby half's ground.
+- The Noob's `head_turn`: positive turns him to his LEFT (-y when he faces -x); Steve is on his right. Eye `px` +
+  is the face image's right (his left).
+- Steve's holder origin is at his feet; prone = `Quaternion(z, yaw) @ Quaternion(x, +90)` (head toward his facing).
+- The restored world's rising band: a Store Named Attribute (`restore_f`, the band's progress) on the faces and an
+  emission rim on every material where 0.5 < f < 0.985, so no rising block side reads black.
+- Shot 9's spot: ray-cast the terrain for open grass (no leaves within 2.5 m) before placing Steve.
+
+**What 5/5 picks up.** 4/5 ends (52.4 s) on Steve alone in the restored world's sunlit cherry-blossom clearing
+(`E.steve_spot`, world z -1500), having lowered the arm he shielded his eyes with, looking round; Patch beside his
+shoulder, his eye dimmed; petals drifting; the music gone, a morning breeze and leaves. The Noob is gone. The
+published P13 opens on Patch in the sky and Steve hanging below a cliff: 5/5 must open from Steve standing in the
+clearing (Patch flies off to look, say), not from a hang.
