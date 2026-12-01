@@ -26,7 +26,7 @@ def lufs(x, sr):
     return float([ln for ln in r.splitlines() if " I:" in ln][-1].split()[1])
 
 
-def soft_limit(x, ceil=0.84):
+def soft_limit(x, ceil=0.80):
     """Peaks over the ceiling folded in smoothly (tanh knee from 0.7 of it): no clipping after the gain."""
     k = 0.7 * ceil
     a = np.abs(x)
