@@ -693,3 +693,135 @@ def abyss(sec, seed=0):
 
 
 CUES.update({"lament": lament, "tension_rise": tension_rise, "abyss": abyss})
+
+
+# ------------------------------------------------------------- the movie's FINALE 4/5 (added; nothing above changed)
+
+def strings(chord, sec, bright=1.0, attack=None, vib=0.005):
+    """A warm string section: detuned saws per note with a slow, slightly uneven vibrato, a soft bow attack and a
+    rounded top (bright moves the cutoff)."""
+    x = _t(sec)
+    out = np.zeros(len(x))
+    for i, m in enumerate(chord):
+        for k, det in enumerate((-0.09, -0.02, 0.04, 0.1)):
+            v = 1 + vib * np.sin(2 * np.pi * (5.1 + 0.37 * k + 0.21 * i) * x + 1.7 * k + i)
+            ph = np.cumsum(hz(m + det) * v) / SR
+            out += 2 * (ph % 1.0) - 1
+    out = lowpass(out, 900 + 1900 * bright) / (len(chord) * 4)
+    a = attack if attack is not None else min(1.2, sec / 3)
+    return out * env(len(x), a, 10, 1.0, min(0.9, sec / 3))
+
+
+def cello_pulse(m, sec, rate=1.55):
+    """Low cellos bowing a pulse (heartbeat-tight): short swelled strokes on one note, an octave doubled."""
+    x = _t(sec)
+    out = np.zeros(len(x))
+    stroke = strings([m, m - 12], 1 / rate * 0.9, bright=0.25, attack=0.06, vib=0.003)
+    n = len(stroke)
+    sh = np.sin(np.linspace(0, np.pi, n)) ** 0.7
+    at = 0.0
+    while at < sec:
+        place(out, stroke * sh, at, 1.0)
+        at += 1 / rate
+    return out
+
+
+def sacrifice(sec, seed=0, cellos_at=None, strings_at=None, swell_at=None, peak_at=None):
+    """The Noob's choice (4/5): a tender solo felt piano (D minor, sparse) from "Steve, remember..."; pulsing low
+    cellos from Steve's "Don't-" through his dive; warm strings swelling in under the embrace and the fall; a choral
+    pad and the strings climbing into one radiant, held D major chord at `swell_at`, a pure harmonic shimmer
+    growing on it to `peak_at` (the light). No beat, no chime."""
+    r = np.random.default_rng(seed)
+    L = sec + 4
+    out = np.zeros(int(L * SR))
+    ca = cellos_at if cellos_at is not None else 1e9
+    sa = strings_at if strings_at is not None else 1e9
+    wa = swell_at if swell_at is not None else 1e9
+    pk = peak_at if peak_at is not None else sec
+    # the piano: a falling phrase, then the same notes turned upward (his hope) once the strings come
+    phrase = [(D + 9, 0.0, 0.55), (D + 7, 1.4, 0.5), (D + 5, 2.9, 0.5), (D + 4, 4.2, 0.45), (D + 2, 5.6, 0.5),
+              (D + 5, 7.3, 0.45), (D + 4, 8.6, 0.42), (D, 10.4, 0.5), (D + 2, 12.2, 0.45), (D + 5, 13.6, 0.5),
+              (D + 9, 15.1, 0.5), (D + 7, 16.8, 0.45), (D + 9, 18.4, 0.5), (D + 12, 20.2, 0.55), (D + 14, 22.0, 0.5),
+              (D + 16, 23.6, 0.55)]
+    lows = [(D - 24, 0.0), (D - 19, 2.9), (D - 22, 5.6), (D - 26, 8.6), (D - 17, 12.2), (D - 22, 15.1),
+            (D - 19, 18.4), (D - 24, 22.0)]
+    for m, at, v in phrase:
+        if at < min(sec, wa - 0.2):
+            place(out, piano(m, 3.5, v), at, 1.0)
+    for m, at in lows:
+        if at < min(sec, wa - 0.2):
+            place(out, piano(m, 4.0, 0.5), at, 0.8)
+    # the cellos: a pulse on D, then on Bb, tightening (faster) toward the dive; out under the strings
+    if ca < sec:
+        c_end = min(sec, sa + 2.0)
+        n1 = c_end - ca
+        cp = cello_pulse(D - 24, n1, rate=1.45) * np.linspace(0.6, 1.0, int(n1 * SR)) ** 1.2
+        cp[-int(min(1.5, n1 / 3) * SR):] *= np.linspace(1, 0, int(min(1.5, n1 / 3) * SR))
+        place(out, cp, ca, 0.55)
+    # the strings: Bb - F - G minor - A, each ~2.4 s, swelling; then D major held from the swell
+    if sa < sec:
+        prog = [[D - 4, D + 2, D + 5], [D - 9, D - 5, D], [D - 7, D - 2, D + 2], [D - 5, D - 1, D + 4]]
+        at, i = sa, 0
+        while at < min(sec, wa) - 0.3:
+            dur = min(2.6, wa - at) + 0.5
+            g = 0.5 + 0.5 * min(1, (at - sa) / max(1.0, wa - sa))
+            place(out, strings(prog[i % 4], dur, bright=0.6 + 0.3 * g, attack=0.9), at, 0.55 * g)
+            place(out, strings([prog[i % 4][0] - 12], dur, bright=0.3, attack=0.9), at, 0.35 * g)
+            at += 2.4
+            i += 1
+    if wa < sec:
+        n = sec - wa + 3
+        maj = [D - 24, D - 12, D - 5, D, D + 4, D + 7, D + 12]
+        cres = np.minimum(1, _t(n) / max(0.5, pk - wa)) ** 1.5
+        place(out, strings(maj, n, bright=1.1, attack=0.6) * (0.55 + 0.45 * cres), wa, 0.8)
+        place(out, choir([D + 4, D + 7, D + 12, D + 16], n) * (0.4 + 0.6 * cres), wa - 0.4, 0.55)
+        # the pure harmonic swell: the chord's high partials blooming as the light builds
+        x = _t(n)
+        sh = np.zeros(len(x))
+        for k, m in enumerate((D + 24, D + 28, D + 31, D + 36)):
+            sh += np.sin(2 * np.pi * hz(m) * x + k) * (0.5 + 0.5 * np.sin(2 * np.pi * (0.7 + 0.2 * k) * x))
+        place(out, sh * cres ** 2 * 0.05, wa, 1.0)
+    out += lowpass(r.standard_normal(len(out)), 4000) * 0.002
+    return reverb(out, 3.0, 0.4, seed)[:int(sec * SR)]
+
+
+def chimes(sec, seed=0, density=1.1):
+    """Gentle wind chimes: small tuned bells (D major pentatonic, high), struck in loose clusters by the breeze."""
+    r = np.random.default_rng(seed)
+    out = np.zeros(int((sec + 3) * SR))
+    notes = [D + 24, D + 26, D + 28, D + 31, D + 33, D + 36]
+    at = r.uniform(0.1, 0.6)
+    while at < sec:
+        for j in range(r.integers(1, 4)):
+            m = notes[r.integers(len(notes))]
+            x = _t(2.2)
+            b = (np.sin(2 * np.pi * hz(m) * x) + 0.35 * np.sin(2 * np.pi * hz(m) * 2.76 * x) * np.exp(-x / 0.25))
+            place(out, b * np.exp(-x / 0.9) * r.uniform(0.25, 0.6), at + j * r.uniform(0.06, 0.18), 1.0)
+        at += r.exponential(1 / density) + 0.25
+    return out[:int(sec * SR)]
+
+
+def restoration(sec, seed=0, fade_at=None):
+    """The world restored (4/5's end): radiant warm strings in D major (D - G - Bm - A - D, slow), a piano's bright
+    broken chords, gentle wind chimes; from `fade_at` it all fades out completely (the meadow's quiet left)."""
+    L = sec + 3
+    out = np.zeros(int(L * SR))
+    prog = [[D - 12, D - 5, D, D + 4, D + 9], [D - 17, D - 5, D - 1, D + 2, D + 7], [D - 15, D - 3, D + 2, D + 6],
+            [D - 9, D - 3, D + 1, D + 4], [D - 12, D - 5, D, D + 4, D + 12]]
+    at, i = 0.0, 0
+    while at < sec:
+        dur = 3.4
+        place(out, strings(prog[min(i, 4)], dur + 0.7, bright=1.0, attack=0.5 if i else 0.25), at, 0.7)
+        for k, m in enumerate(sorted(prog[min(i, 4)])[1:]):
+            place(out, piano(m + 12, 2.5, 0.35), at + 0.35 * k, 0.6)
+        at += dur
+        i += 1
+    place(out, chimes(sec, seed + 3), 0.4, 0.5)
+    out = reverb(out, 2.8, 0.38, seed)[:int(sec * SR)]
+    if fade_at is not None and fade_at < sec:
+        f0 = int(fade_at * SR)
+        out[f0:] *= np.linspace(1, 0, len(out) - f0) ** 1.6
+    return out
+
+
+CUES.update({"sacrifice": sacrifice, "restoration": restoration})

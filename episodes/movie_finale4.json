@@ -1,0 +1,304 @@
+{
+ "id": "movie_finale4",
+ "number": 10,
+ "title": "The Noob's choice: the last cell, the leap, the light, the world restored",
+ "movie_note": "The movie's FINALE 4/5 (story/movie/finale4_shots.md): the published parts 10-12 re-paced on the creator's 16:9 blueprint of 2026-12-01 (story/movie/finale4_blueprint_2026-12-01.md: 9 shots, ~52 s). The published takes (movie/finale4_published: P10's Noob raw take split at its pause, the rest lifted and gated, 'NOOB!' back at full speed). No cartoon SFX: the jump's thud/boing out (a plank push-off and rushing air), the slowed 'NOOB!' out (the full-speed take in a canyon reverb), the arcade power-up chime and P12's burst/respawn out (a cymbal-harp swell and a crystalline chord out of the white). Part 3's abyss drone carried in; solo piano from 'Steve, remember...', pulsing cellos through the dive, strings and a choir into one major chord as he turns to light; the restoration's warm strings and wind chimes fading out to a morning breeze.",
+ "voices_cache_only": true,
+ "declick": 0.004,
+ "declick_blank": 0.0025,
+ "cast": {
+  "noob": {
+   "voice": "am_puck",
+   "speed": 1.0,
+   "pitch": 1.0,
+   "caption": "#FFD23F",
+   "emotion": 0.7,
+   "pace": 0.5,
+   "stability": 0.4,
+   "gemini_voice": "Puck",
+   "acting": "the Noob, quiet, warm, steady, brave; at peace"
+  },
+  "steve": {
+   "voice": "am_michael",
+   "speed": 1.0,
+   "pitch": 1.0,
+   "caption": "#3FE0D0",
+   "emotion": 0.6,
+   "pace": 0.45,
+   "stability": 0.45,
+   "gemini_voice": "Charon",
+   "acting": "Steve, urgent, breathless, then a raw desperate scream"
+  }
+ },
+ "music": [
+  {
+   "cue": "abyss",
+   "from": 0,
+   "to": "s2+2.0",
+   "gain": 0.22,
+   "seed": 5,
+   "offset": 10.5,
+   "fade_out": 2.0
+  },
+  {
+   "cue": "sacrifice",
+   "from": "noob_remember",
+   "to": "s8",
+   "gain": 0.27,
+   "seed": 4,
+   "hard_end": true,
+   "cue_kw": {
+    "cellos_at": "steve_dont",
+    "strings_at": "s6",
+    "swell_at": "s7_smile",
+    "peak_at": "s8"
+   }
+  },
+  {
+   "cue": "restoration",
+   "from": "s8",
+   "to": "end",
+   "gain": 0.34,
+   "seed": 6,
+   "cue_kw": {
+    "fade_at": "s9"
+   }
+  }
+ ],
+ "ambience": [
+  {
+   "kind": "void",
+   "from": 0,
+   "to": "s6",
+   "gain": 0.3,
+   "duck": [
+    [
+     "steve_noob",
+     "steve_noob+2.5",
+     -9
+    ]
+   ]
+  },
+  {
+   "kind": "void",
+   "from": "s6",
+   "to": "s8",
+   "gain": 0.12,
+   "fade_in": 0.6,
+   "fade_out": 1.2
+  },
+  {
+   "kind": "morning",
+   "from": "s8",
+   "to": "end",
+   "gain": 0.22,
+   "fade_in": 2.5
+  }
+ ],
+ "sfx": [
+  {
+   "kind": "crystal_pulse",
+   "at": 0.6,
+   "gain": 0.12
+  },
+  {
+   "kind": "crystal_pulse",
+   "at": 2.2,
+   "gain": 0.13
+  },
+  {
+   "kind": "crystal_pulse",
+   "at": 3.8,
+   "gain": 0.14
+  },
+  {
+   "kind": "crystal_pulse",
+   "at": 5.4,
+   "gain": 0.12
+  },
+  {
+   "kind": "crystal_pulse",
+   "at": "s2+1.2",
+   "gain": 0.08
+  },
+  {
+   "kind": "step",
+   "at": "s3+0.45",
+   "gain": 0.22
+  },
+  {
+   "kind": "plank_push",
+   "at": "s4_push",
+   "gain": 0.5
+  },
+  {
+   "kind": "air_rush",
+   "at": "s4_push+0.05",
+   "dur": 2.8,
+   "gain": 0.34
+  },
+  {
+   "kind": "creak",
+   "at": "s5+0.2",
+   "dur": 0.8,
+   "gain": 0.16
+  },
+  {
+   "kind": "crystal_pulse",
+   "at": "s6_catch",
+   "gain": 0.16
+  },
+  {
+   "kind": "harp_swell",
+   "at": "s8-1.2",
+   "dur": 4.5,
+   "rise": 1.2,
+   "gain": 0.5
+  }
+ ],
+ "overlays": [
+  {
+   "type": "watermark",
+   "text": "@GLITCHBOUND2469",
+   "from": 0,
+   "to": "end"
+  }
+ ],
+ "sets": [],
+ "actors": {},
+ "clips": [],
+ "fx": [],
+ "shots": [],
+ "events": [
+  {
+   "beat": "s1",
+   "dur": 6.0
+  },
+  {
+   "beat": "s2",
+   "dur": 2.0
+  },
+  {
+   "line": "noob",
+   "name": "noob_remember",
+   "text": "Steve, remember...",
+   "direction_text": "[quiet, warm, steady] Steve, remember...",
+   "solo_only": true,
+   "solo_text": "Steve, remember...",
+   "slot": 1.82,
+   "take_note": "the published P10 take (raw), its first words",
+   "gain_db": 1.5
+  },
+  {
+   "line": "noob",
+   "name": "noob_player",
+   "text": "...I am a Roblox player.",
+   "direction_text": "[quiet, warm, steady, a brave half-smile] ...I am a Roblox player.",
+   "solo_only": true,
+   "solo_text": "...I am a Roblox player.",
+   "slot": 2.68,
+   "take_note": "the published P10 take (raw), after its pause"
+  },
+  {
+   "beat": "s3",
+   "dur": 0.4
+  },
+  {
+   "line": "steve",
+   "name": "steve_dont",
+   "text": "DON'T— We can find another way!",
+   "direction_text": "[urgent, breathless] Don't— we can find another way!",
+   "solo_only": true,
+   "solo_text": "Don't! We can find another way!",
+   "slot": 3.6,
+   "take_note": "the published P10 take (lifted, gated)",
+   "gain_db": 1.5
+  },
+  {
+   "beat": "s4",
+   "dur": 1.25
+  },
+  {
+   "beat": "s4_push",
+   "dur": 2.75
+  },
+  {
+   "beat": "s5",
+   "dur": 0.5
+  },
+  {
+   "line": "steve",
+   "name": "steve_noob",
+   "text": "NOOB!",
+   "direction_text": "[a raw, desperate scream] NOOB!",
+   "solo_only": true,
+   "solo_text": "NOOB!",
+   "slot": 3.0,
+   "hall": {
+    "decay": 3.5,
+    "wet": 0.6,
+    "predelay": 0.045,
+    "lp": 2800
+   },
+   "take_note": "the published P11 take back at full speed (its tape slow-motion undone), a canyon reverb",
+   "gain_db": -1.0
+  },
+  {
+   "beat": "s6",
+   "dur": 1.6
+  },
+  {
+   "beat": "s6_catch",
+   "dur": 2.9
+  },
+  {
+   "beat": "s7",
+   "dur": 0.9
+  },
+  {
+   "line": "noob",
+   "name": "noob_normal",
+   "text": "Now I can bring everything back to normal.",
+   "direction_text": "[serene, warm, at peace] Now I can bring everything back to normal.",
+   "solo_only": true,
+   "solo_text": "Now I can bring everything back to normal.",
+   "slot": 3.6,
+   "hall": {
+    "decay": 1.8,
+    "wet": 0.2,
+    "lp": 5000
+   },
+   "take_note": "the published P12 take (lifted, gated), a light echo",
+   "gain_db": 2.0
+  },
+  {
+   "beat": "s7_smile",
+   "dur": 3.5
+  },
+  {
+   "beat": "s8",
+   "dur": 11.0
+  },
+  {
+   "beat": "s9",
+   "dur": 4.5
+  },
+  {
+   "beat": "end",
+   "dur": 0.4
+  }
+ ],
+ "skip_render": [],
+ "loud": [
+  {
+   "from": "s7_smile",
+   "to": "s8+0.5",
+   "cap_db": -20
+  },
+  {
+   "from": "s8",
+   "to": "s9",
+   "cap_db": -19
+  }
+ ]
+}

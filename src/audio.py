@@ -2138,6 +2138,107 @@ SFX.update({"sonar": lambda e: sfx_sonar(e.get("dur", 2.2)),
             "tinnitus": lambda e: sfx_tinnitus(e.get("dur", 2.5))})
 
 
+# ------------------------------------------------------------- the movie's FINALE 4/5 (added; nothing above changed)
+# each has its own random generator: placing one never moves any other sound's noise
+
+def sfx_plank_push(seed=41):
+    """A foot driving off an oak plank (4/5's leap): a crisp wooden crunch (a few dry cracks over a short knock)
+    and a quick grit scrape of the sole sliding as it pushes. No thud, no boing."""
+    r = np.random.default_rng(seed)
+    out = np.zeros(int(0.6 * SR))
+    x = t(0.12)
+    place(out, np.sin(2 * np.pi * 145 * x) * np.exp(-x / 0.025), 0.0, 0.35)
+    for k in range(5):
+        n = int(r.uniform(0.006, 0.02) * SR)
+        c = band(r.standard_normal(n), 1400, 6000) * np.exp(-np.arange(n) / (0.004 * SR))
+        place(out, c, 0.004 + k * r.uniform(0.008, 0.02), r.uniform(0.5, 1.0))
+    n = int(0.26 * SR)
+    sc = band(r.standard_normal(n), 900, 4200) * np.abs(band(r.standard_normal(n), 20, 90)) * 3
+    place(out, sc * np.sin(np.pi * np.arange(n) / n) ** 1.5, 0.03, 0.5)
+    return norm(out, 0.8)
+
+
+def sfx_air_rush(dur=2.0, seed=42):
+    """Rushing air swelling as a body clears the ledge: wind noise opening up and getting louder, then easing."""
+    r = np.random.default_rng(seed)
+    x = t(dur)
+    lo = band(r.standard_normal(len(x)), 120, 700)
+    hi = band(r.standard_normal(len(x)), 700, 4200)
+    u = x / dur
+    shape = np.minimum(1, u / 0.35) ** 1.5 * np.minimum(1, (1 - u) / 0.45)
+    return norm((lo * 0.7 + hi * u ** 0.7 * 0.6) * shape, 0.7)
+
+
+def sfx_crystal_pulse(seed=43):
+    """A faint crystalline heartbeat (the last cell's light): two soft glass tones, lub-dub, with a breath of air."""
+    out = np.zeros(int(1.6 * SR))
+    for k, (f, a) in enumerate(((1318.5, 1.0), (1174.7, 0.7))):
+        x = t(1.2)
+        g = sum(np.sin(2 * np.pi * f * m * x) / (j + 1) ** 1.4 for j, m in enumerate((1, 2.01, 3.03)))
+        place(out, g * np.minimum(1, x / 0.012) * np.exp(-x / 0.35), 0.29 * k, a)
+    return norm(out, 0.5)
+
+
+def sfx_harp_swell(dur=3.5, rise=1.2, seed=44):
+    """The light becoming the world (4/5): a soft cymbal swell rising into a harp glissando up D major, and a pure
+    crystalline chord blooming at `rise` and ringing out. Warm, orchestral: no arcade chime."""
+    r = np.random.default_rng(seed)
+    out = np.zeros(int((dur + 0.5) * SR))
+    n = int(rise * SR)
+    cym = band(r.standard_normal(n), 3500, 12000) * np.linspace(0, 1, n) ** 2.5
+    place(out, cym, 0.0, 0.35)
+    tail = int(1.6 * SR)
+    place(out, band(r.standard_normal(tail), 3500, 12000) * np.exp(-np.arange(tail) / (0.45 * SR)), rise, 0.3)
+    scale = [62, 64, 66, 69, 71, 74, 76, 78, 81, 83, 86, 88, 90, 93]
+    for k, m in enumerate(scale):
+        f = 440.0 * 2 ** ((m - 69) / 12)
+        x = t(2.5)
+        s = (np.sin(2 * np.pi * f * x) + 0.4 * np.sin(4 * np.pi * f * x)) * np.exp(-x / 0.8) * np.minimum(1, x / 0.003)
+        place(out, s, rise - 0.55 + k * 0.042, 0.22)
+    x = t(dur - rise + 0.5)
+    ch = sum(np.sin(2 * np.pi * f * x) * a for f, a in ((587.3, 1.0), (739.99, 0.7), (880.0, 0.6), (1174.7, 0.45),
+                                                       (1760.0, 0.25), (2349.3, 0.15)))
+    place(out, ch * np.minimum(1, x / 0.08) * np.exp(-x / max(0.5, (dur - rise) * 0.55)), rise, 0.4)
+    return norm(out, 0.8)
+
+
+SFX.update({"plank_push": lambda e: sfx_plank_push(),
+            "air_rush": lambda e: sfx_air_rush(e.get("dur", 2.0)),
+            "crystal_pulse": lambda e: sfx_crystal_pulse(),
+            "harp_swell": lambda e: sfx_harp_swell(e.get("dur", 3.5), e.get("rise", 1.2))})
+
+
+def morning_meadow(length, seed=13, birds=1.0):
+    """The world restored (4/5's end): a gentle morning breeze, cherry leaves rustling with each gust, and distant
+    birdsong (several small birds, far apart). Its own random generator."""
+    r = np.random.default_rng(seed)
+    n = int(length * SR)
+    x = np.arange(n) / SR
+    gust = 0.55 + 0.25 * np.sin(2 * np.pi * 0.06 * x + 0.7) + 0.2 * np.sin(2 * np.pi * 0.17 * x + 2.1)
+    air = band(r.standard_normal(n), 70, 500)
+    air = air / (np.std(air) or 1)
+    rustle = band(r.standard_normal(n), 2000, 8000)
+    flutter = np.convolve(np.abs(r.standard_normal(n)), np.ones(SR // 40) / (SR // 40), "same")
+    rustle = rustle / (np.std(rustle) or 1) * flutter * np.clip(gust - 0.3, 0, None) ** 1.5
+    out = 0.3 * air * gust + 0.45 * rustle
+    out = out / (np.max(np.abs(out)) or 1) * 0.8
+    at = r.uniform(0.6, 1.4)
+    while at < length - 0.8 and birds > 0:
+        f0 = r.uniform(2600, 3800)
+        for j in range(r.integers(2, 5)):
+            m = int(r.uniform(0.06, 0.12) * SR)
+            f = np.linspace(f0 * r.uniform(0.9, 1.0), f0 * r.uniform(1.15, 1.45), m)
+            ch = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.hanning(m)
+            i = int((at + j * r.uniform(0.11, 0.2)) * SR)
+            seg = ch[:max(0, min(m, n - i))]
+            out[i:i + len(seg)] += 0.07 * birds * r.uniform(0.5, 1.0) * seg
+        at += r.uniform(1.3, 3.0)
+    return out
+
+
+AMBIENCE.update({"morning": lambda n_, seed=13: morning_meadow(n_, seed)})
+
+
 def whisperize_first(x, keep=0.12, n=1024, hop=256):
     """The first whisper (the creator's choice). Turn a spoken take into a whisper. A whisper is breath through the same
     mouth shapes, with no voice under it: keep each moment's spectrum (the
@@ -2533,6 +2634,23 @@ def build(episode_path, out_dir, keep=None):
         if a.get("fade_in"):
             f = int(a["fade_in"] * SR)
             seg[:f] *= np.linspace(0, 1, f)
+        if a.get("fade_out"):                                 # (4/5) a slow fade instead of the hard cut
+            f = min(len(seg), int(a["fade_out"] * SR))
+            seg[len(seg) - f:] *= np.linspace(1, 0, f)
+        if a.get("duck"):                                     # (4/5) [from, to, dB] windows held lower (a voice over it)
+            for d0, d1, db in a["duck"]:
+                i0, i1 = int((R(d0) - a0) * SR), int((R(d1) - a0) * SR)
+                g = np.ones(len(seg))
+                i0c, i1c = max(0, i0), min(len(seg), i1)
+                if i1c > i0c:
+                    rr = int(0.15 * SR)
+                    w = np.full(i1c - i0c, 10 ** (db / 20))
+                    k_ = min(rr, len(w) // 2)
+                    if k_:
+                        w[:k_] = np.linspace(1, w[k_], k_)
+                        w[-k_:] = np.linspace(w[-k_ - 1], 1, k_)
+                    g[i0c:i1c] = w
+                seg = seg * g
         place(mix, seg, a0, a.get("gain", 0.10))
     for kind, at, arg in clips:
         if kind == "voice":

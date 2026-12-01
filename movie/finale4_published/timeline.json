@@ -1,0 +1,43 @@
+{
+ "id": "finale4_published",
+ "fps": 24,
+ "length": 13.347,
+ "lines": [
+  {
+   "name": "noob_remember",
+   "who": "noob",
+   "text": "Steve, remember...",
+   "start": 0.5,
+   "end": 1.92
+  },
+  {
+   "name": "noob_player",
+   "who": "noob",
+   "text": "...I am a Roblox player.",
+   "start": 2.42,
+   "end": 4.094
+  },
+  {
+   "name": "steve_dont",
+   "who": "steve",
+   "text": "DON'T\u2014 We can find another way!",
+   "start": 4.594,
+   "end": 7.068
+  },
+  {
+   "name": "steve_noob",
+   "who": "steve",
+   "text": "NOOB!",
+   "start": 7.568,
+   "end": 9.242938
+  },
+  {
+   "name": "noob_normal",
+   "who": "noob",
+   "text": "Now I can bring everything back to normal.",
+   "start": 9.742938,
+   "end": 12.846937
+  }
+ ],
+ "note": "P10+P11+P12 voices (runs 43320141153, 43320155662, 43320170172): the Noob's P10 take raw (assets/clips/ep10/p10_noob_player.wav) split at its pause; Steve's two lines and the Noob's P12 line lifted from the published mixes and spectrally gated; 'NOOB!' resampled back to full speed (the published slow motion undone)"
+}
