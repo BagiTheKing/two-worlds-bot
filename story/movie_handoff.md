@@ -1,5 +1,18 @@
 # The movie: handoff brief
 
+> ## START HERE (a new chat): FINALE 4/5 (FINALE 3/5's preview is with the creator)
+>
+> FINALE 3/5 (P7-P9 rebuilt to the creator's 13-shot blueprint) is on `claude/movie-finale3`: sound `movie/finale3`
+> (52.0 s), renderer `src/lookdev/movie_finale3.py`, shot list `story/movie/finale3_shots.md`, preview
+> `preview-movie_finale3` (run 46536616524), the 2/5 seam `preview-movie_finale2_seam`. Read **"FINALE 3/5: how it
+> was made"** below (its lessons save hours: the 16-bit mist, depth of field at macro range, Steve's mirrored arm
+> names, the face mixer, dissolves vs shot ends, lamps mirrored in glass). 4/5 is most likely P10-P11 on its own
+> branch cut from `claude/movie-finale3` (merge it before each push). **The seam:** 3/5 ends on the trio at the
+> splintered edge (3/5's `POS`, Patch beside them) and Null's head sunk into the purple-black mist; the `abyss` drone
+> runs open into 4/5. P10-P11 open on them HANGING from the stub's face (Episode 0's hang): 4/5 must put them over
+> the edge on screen (the splintered edge giving way under them as the blast's last tremor reaches the bridge, say).
+> The Noob stands on Steve's own left (screen right as they face Null) unless the creator's 3/5 notes move him.
+
 > ## START HERE (a new chat, 2026-11-30): the next job is the movie's FINALE 3/5 (FINALE 2/5's preview is with the creator)
 >
 > **Where things stand.** FINALE 2/5 (P0 the rip + parts 4-6) is built on `claude/movie-finale2`: sound `movie/finale2`
@@ -872,7 +885,7 @@ for `keep_under`). Sfx `brass_hit`, `riser`, `rip`, `deep_scan`, `flash` (`src/a
 - The island's ground: `I.H[(x, y)]` is a column's top; guard cameras above it.
 
 
-## FINALE 3/5: how it was made (2026-11-30, in progress)
+## FINALE 3/5: how it was made (2026-11-30, preview sent 2026-12-01)
 
 **State.** Branch `claude/movie-finale3` (cut from `claude/movie-finale2`). The creator's 3/5 blueprint (2026-11-30: a
 continuity lock at the end of 2/5, 13 shots in ~52 s, technical fixes, acting, sound) is the spec; every note and its
@@ -884,7 +897,7 @@ VO "...you left them behind.", voices run 46397211109, kept in the folder with i
 `movie/finale3/finale3_sound_preview.m4a` sent. Renderer `src/lookdev/movie_finale3.py`: ONE scene (part 9's build:
 the island, Null, the soul), the three of them standing on the stub (`POS`), Null moved to 12-15 m (`NULL_ROOT`).
 The 2/5 seam: `src/lookdev/movie_finale3_seam.py` (2/5's renderer with Steve getting up and the Noob moving to his
-left), rendered by range over 2/5's preview run to `preview-movie_finale2_seam` (run 46413854221, 34.8-38.33 on 46284841075; sent 2026-11-30). 3/5 CI preview: `prep_dir=movie/finale3`, `new_look=src/lookdev/movie_finale3.py`, `parts=new`, `res=720`, `new_samples=20`, `movie_end=52.0`, `movie_id=movie_finale3` -> `preview-movie_finale3` (run 46416438893).
+left), rendered by range over 2/5's preview run to `preview-movie_finale2_seam` (run 46413854221, 34.8-38.33 on 46284841075; sent 2026-11-30). 3/5 CI preview: `prep_dir=movie/finale3`, `new_look=src/lookdev/movie_finale3.py`, `parts=new`, `res=720`, `new_samples=20`, `movie_end=52.0`, `movie_id=movie_finale3` -> `preview-movie_finale3` (runs: v1 46416438893, v2 46462378539, v3 46501231653 full, **v4 46536616524** = ranges 0-5, 8-30.5, 35-36.5, 41.5-44 over v3). v4 passed the review gate (after FIX FIRST on v1-v3) and was sent to the creator 2026-12-01 with the reviewer's summary; awaiting notes. Open notes from the reviewer: 2/5's seam file ends in 0.5 s of digital silence (2/5's audio: the joined film must not have a hole there); the ledge (shot 12) shows the island blocks more than the abyss; the head's fade in shot 13 is quick; the shield forearm sits beside the forehead, not across it; Steve stands on grass at the stub's root in shot 1; the cells' heads a little darker since the lamps stopped mirroring.
 
 **Sound additions (shared, added only).** Cues `lament` (felt piano, D minor, `chord_at`), `tension_rise`, `abyss`
 (`src/music.py`); sfx `sonar`, `buried_chorus` (the cells' chorus cut into stuttered, muffled giggles), `overload`,
