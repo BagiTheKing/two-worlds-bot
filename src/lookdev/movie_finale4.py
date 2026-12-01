@@ -51,7 +51,7 @@ CUBE = 0.55                                  # the cell's size (m): it fits betw
 CUBE_IN_FRONT = 0.32                         # its centre in front of his chest (m)
 WORLD_AT = Vector((0.0, 0.0, -1500.0))       # the world that comes back: its own place, far under everything
 CLEAR = Vector((0.0, -12.0, 0.0))            # the clearing (where the portal stood), relative to WORLD_AT
-SLOW = 0.16                                  # the world's speed once he has cleared the ledge
+SLOW = 0.22                                  # the world's speed once he has cleared the ledge
 CANYON_X = -0.85                             # the chasm's centre line at the bridge (island.chasm(-27))
 
 
@@ -81,8 +81,9 @@ def which(t):
 
 # ------------------------------------------------------------------ the leap's clock and path
 def rate(t):
-    """The world's speed: real time through the push, easing into slow motion as he clears the ledge."""
-    return lerp(1.0, SLOW, ss(T["push"] + 0.42, T["push"] + 0.95, t))
+    """The world's speed: real time through the push, easing into slow motion as he clears the ledge, slower still
+    once he holds the cell (the serene fall)."""
+    return lerp(lerp(1.0, SLOW, ss(T["push"] + 0.42, T["push"] + 0.95, t)), 0.1, ss(T["catch"] + 0.5, T["s7"] + 0.5, t))
 
 
 def tau(t, n=120):
@@ -93,7 +94,8 @@ def tau(t, n=120):
     xs = np.linspace(a, b, n)
     v = np.trapezoid([rate(x) for x in xs], xs) if b > a else 0.0
     if t > b:
-        v += (t - b) * SLOW
+        xs = np.linspace(b, t, max(2, int((t - b) * 12)))
+        v += np.trapezoid([rate(x) for x in xs], xs)
     return float(v)
 
 
@@ -744,7 +746,7 @@ def cell(E, t, shot):
     q = spin.slerp(tq, att) if att > 0 else spin
     E.cell.rotation_quaternion = q
     E.cell_head.location = p
-    hy = q @ Quaternion((0, 0, 1), math.pi) if att > 0 else q   # the head inside faces him once held
+    hy = q                                                   # the head inside faces out (its face is seen)
     E.cell_head.rotation_quaternion = hy
     # the head's face: softly sad; it closes its eyes on the embrace
     from faceplate import NOOB_EYES, NOOB_EYE_DEFAULTS, NOOB_MOUTH
@@ -878,8 +880,8 @@ def camera(E, t, shot):
         return look_
     if shot == "S6":                                         # 40 mm orbit round him in the air (120 deg)
         c = N.torso.matrix_world @ Vector((0, 0, 1.0))
-        a = math.radians(lerp(-150, -30, u))
-        loc = c + Vector((math.cos(a) * 2.7, math.sin(a) * 2.7, -1.4 + 0.5 * u))
+        a = math.radians(lerp(125, 245, u))                    # round his front (he faces -x), below him
+        loc = c + Vector((math.cos(a) * 3.0, math.sin(a) * 3.0, -1.5 + 0.4 * u))
         set_cam(E, loc, c + Vector((0, 0, 0.1)), 40, 4.0, (c - loc).length, yaw=handheld(t, 0.04)[0])
         return look_
     if shot == "S7":                                         # 50 mm MCU tracking down beside him, falling
