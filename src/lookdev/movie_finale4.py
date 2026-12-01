@@ -823,8 +823,8 @@ def camera(E, t, shot):
     if shot == "S1":                                         # 35 mm crane up out of the abyss to the ledge
         cp = E.cell.location.copy()
         k = ss(0.0, 6.0, t)
-        loc = Vector((edge.x - 10.5 + 1.5 * k, edge.y + 1.8, lerp(edge.z - 16.0, edge.z - 0.6, k ** 0.9)))
-        tgt = cp.lerp(edge + Vector((0, 0, 1.0)), 0.35 + 0.35 * k)
+        loc = Vector((edge.x - 12.5 + 1.5 * k, edge.y - 0.9, lerp(edge.z - 17.0, edge.z - 1.2, k ** 0.9)))
+        tgt = cp.lerp(edge + Vector((0, 0, 1.0)), 0.25 + 0.3 * k)
         y1, p1, r1 = handheld(t, 0.08)
         set_cam(E, loc, tgt, 35, 5.6, (cp - loc).length, yaw=y1, pitch=p1)
         look_["unsink"] = 1.0 - ss(0.0, 1.4, t)
