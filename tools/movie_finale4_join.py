@@ -85,6 +85,8 @@ def main(src, out):
     tl["id"] = "movie_finale4"
     tl["overlays"] = [{"type": "watermark", "text": "@GLITCHBOUND2469", "start": 0.0, "end": round(L + 0.4, 3)},
                       {"type": "hud", "text": "REALITY: 12%", "alert": True, "start": 0.0, "end": round(L + 0.4, 3)}]
+    # no vignette from the white-out on (the blueprint: the reborn world wide open, zero dark edge)
+    tl["vignette_off"] = [[round(tl["beats"]["s8"][0] - 1.2, 3), round(L + 1.0, 3), 0.8]]
     json.dump(tl, open(os.path.join(out, "timeline.json"), "w"), indent=1)
     print(f"wrote {out}: {L:.3f} s")
 

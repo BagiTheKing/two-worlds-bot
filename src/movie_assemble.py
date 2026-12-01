@@ -127,6 +127,26 @@ def draw_captions(img, caps, t):
                                  stroke_width=max(7, base // 9), stroke_fill=(0, 0, 0))
 
 
+def vignette_at(tl, t):
+    """The vignette's strength at t (1 = full). A timeline may switch it off over windows
+    ("vignette_off": [[start, end, ramp_seconds], ...]: eased out over the ramp before start, off until end, eased
+    back over the ramp after it); with no such key it is always full, as before."""
+    v = 1.0
+    for w in tl.get("vignette_off", []):
+        a, b = w[0], w[1]
+        r = w[2] if len(w) > 2 else 0.5
+        if a - r < t < b + r:
+            if t < a:
+                k = (a - t) / r
+            elif t > b:
+                k = (t - b) / r
+            else:
+                k = 0.0
+            k = k * k * (3 - 2 * k)
+            v = min(v, k)
+    return v
+
+
 def loudness(audio, start, dur, target):
     """A plain gain to the target loudness (measured first), the rare peak above -1.5 dB caught by a fast
     limiter: the mix's dynamics stay as they are."""
@@ -189,7 +209,11 @@ def main():
             img, missing = black.copy(), missing + 1
         if img.size != (W, H):
             img = img.resize((W, H), Image.LANCZOS)
-        img = Image.composite(black, img, vig)
+        vf = vignette_at(tl, t)
+        if vf >= 0.999:
+            img = Image.composite(black, img, vig)
+        elif vf > 0.001:
+            img = Image.composite(black, img, vig.point(lambda p, vf=vf: int(p * vf)))
         for o in overlays:                                   # full-frame ones first
             if o["type"] in A.FULL and o["start"] <= t < o["end"]:
                 A.DRAW[o["type"]](img, o, t, f, fonts)
