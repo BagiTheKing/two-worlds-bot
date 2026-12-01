@@ -1,0 +1,174 @@
+{
+ "id": "movie_finale4",
+ "fps": 24,
+ "length": 52.4,
+ "beats": {
+  "s1": [
+   0.0,
+   6.0
+  ],
+  "s2": [
+   6.0,
+   8.0
+  ],
+  "noob_remember": [
+   8.0,
+   9.42
+  ],
+  "noob_player": [
+   9.66,
+   11.334
+  ],
+  "s3": [
+   12.5,
+   12.9
+  ],
+  "steve_dont": [
+   12.9,
+   15.19
+  ],
+  "s4": [
+   16.5,
+   17.75
+  ],
+  "s4_push": [
+   17.75,
+   20.5
+  ],
+  "s5": [
+   20.5,
+   21.0
+  ],
+  "steve_noob": [
+   21.0,
+   22.675
+  ],
+  "s6": [
+   24.0,
+   25.6
+  ],
+  "s6_catch": [
+   25.6,
+   28.5
+  ],
+  "s7": [
+   28.5,
+   29.4
+  ],
+  "noob_normal": [
+   29.4,
+   32.354
+  ],
+  "s7_smile": [
+   33.0,
+   36.5
+  ],
+  "s8": [
+   36.5,
+   47.5
+  ],
+  "s9": [
+   47.5,
+   52.0
+  ],
+  "end": [
+   52.0,
+   52.4
+  ]
+ },
+ "impacts": [],
+ "fx_times": {},
+ "lines": [
+  {
+   "name": "noob_remember",
+   "who": "noob",
+   "text": "Steve, remember...",
+   "vo": false,
+   "caption": true,
+   "start": 8.0,
+   "end": 9.42
+  },
+  {
+   "name": "noob_player",
+   "who": "noob",
+   "text": "...I am a Roblox player.",
+   "vo": false,
+   "caption": true,
+   "start": 9.66,
+   "end": 11.334
+  },
+  {
+   "name": "steve_dont",
+   "who": "steve",
+   "text": "DON'T\u2014 We can find another way!",
+   "vo": false,
+   "caption": true,
+   "start": 12.9,
+   "end": 15.19
+  },
+  {
+   "name": "steve_noob",
+   "who": "steve",
+   "text": "NOOB!",
+   "vo": false,
+   "caption": true,
+   "start": 21.0,
+   "end": 22.675
+  },
+  {
+   "name": "noob_normal",
+   "who": "noob",
+   "text": "Now I can bring everything back to normal.",
+   "vo": false,
+   "caption": true,
+   "start": 29.4,
+   "end": 32.354
+  }
+ ],
+ "cast": {
+  "noob": {
+   "voice": "am_puck",
+   "speed": 1.0,
+   "pitch": 1.0,
+   "caption": "#FFD23F",
+   "emotion": 0.7,
+   "pace": 0.5,
+   "stability": 0.4,
+   "gemini_voice": "Puck",
+   "acting": "the Noob, quiet, warm, steady, brave; at peace"
+  },
+  "steve": {
+   "voice": "am_michael",
+   "speed": 1.0,
+   "pitch": 1.0,
+   "caption": "#3FE0D0",
+   "emotion": 0.6,
+   "pace": 0.45,
+   "stability": 0.45,
+   "gemini_voice": "Charon",
+   "acting": "Steve, urgent, breathless, then a raw desperate scream"
+  }
+ },
+ "overlays": [
+  {
+   "type": "watermark",
+   "text": "@GLITCHBOUND2469",
+   "start": 0.0,
+   "end": 52.8
+  },
+  {
+   "type": "hud",
+   "text": "REALITY: 12%",
+   "alert": true,
+   "start": 0.0,
+   "end": 52.8
+  }
+ ],
+ "vignette_off": [
+  [
+   35.3,
+   53.4,
+   0.8
+  ]
+ ]
+}
