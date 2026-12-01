@@ -14,6 +14,7 @@ import tempfile
 import numpy as np
 import soundfile as sf
 
+SEAM_DB = -4.2                                         # 3/5's last 2 s against our first 2 s before the ramp
 TARGET_LUFS = -15.0                                   # the chapters' loudness (3/5: -15.0 on its preview)
 
 
@@ -25,7 +26,7 @@ def lufs(x, sr):
     return float([ln for ln in r.splitlines() if " I:" in ln][-1].split()[1])
 
 
-def soft_limit(x, ceil=0.89):
+def soft_limit(x, ceil=0.84):
     """Peaks over the ceiling folded in smoothly (tanh knee from 0.7 of it): no clipping after the gain."""
     k = 0.7 * ceil
     a = np.abs(x)
@@ -68,6 +69,11 @@ def main(src, out):
         g *= 10 ** ((TARGET_LUFS - lufs(a2, sr)) / 20)
     a = soft_limit(a * g)
     v = soft_limit(v * g)
+    # the seam: shot 1 opens at 3/5's closing level (its drone) and rises to the chapter's over 5 s
+    ramp = np.ones(n)
+    k = int(5.0 * sr)
+    ramp[:k] = 10 ** (SEAM_DB * (1 - np.sin(np.linspace(0, np.pi / 2, k))) / 20)
+    a = a * ramp[:, None]
     print(f"loudness gain {20 * np.log10(g):+.1f} dB -> {lufs(a, sr):.1f} LUFS, peak {np.abs(a).max():.3f}")
     sf.write(os.path.join(out, "audio.flac"), a.astype(np.float32), sr)
     sf.write(os.path.join(out, "voice.flac"), v.astype(np.float32), sr)

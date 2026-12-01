@@ -52,7 +52,15 @@
     "swell_at": "s7_smile",
     "peak_at": "s8"
    },
-   "fade_out": 0.6
+   "fade_out": 0.6,
+   "swell": [
+    {
+     "from": "steve_noob",
+     "to": "s6+0.8",
+     "gain": 0.12,
+     "ramp": 1.6
+    }
+   ]
   },
   {
    "cue": "restoration",
@@ -187,7 +195,7 @@
    "solo_text": "Steve, remember...",
    "slot": 1.66,
    "take_note": "the published P10 take (raw), its first words",
-   "gain_db": 3.0
+   "gain_db": 1.5
   },
   {
    "line": "noob",
@@ -213,7 +221,7 @@
    "solo_text": "Don't! We can find another way!",
    "slot": 3.6,
    "take_note": "the published P10 take (lifted, gated)",
-   "gain_db": 4.5
+   "gain_db": 3.0
   },
   {
    "beat": "s4",
