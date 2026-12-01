@@ -998,7 +998,13 @@ timeline, a gain + tanh soft limiter to -15 LUFS, ceiling 0.80, and a 5 s ramp f
 Sound preview `movie/finale4/finale4_sound_preview.m4a` sent after the review gate (PASS on v3). Renderer
 `src/lookdev/movie_finale4.py` on 3/5's scene (`movie_finale3.build`) + the restored world (part 12's
 `build_world` at z -1500). CI preview: `prep_dir=movie/finale4`, `new_look=src/lookdev/movie_finale4.py`, `parts=new`,
-`res=720`, `new_samples=20`, `movie_end=52.4`, `movie_id=movie_finale4` -> `preview-movie_finale4` (run 46629533771).
+`res=720`, `new_samples=20`, `movie_end=52.4`, `movie_id=movie_finale4` -> `preview-movie_finale4` (v1: run
+46629533771, review FIX FIRST with 12 must-fix items, sent with the summary; v2: run 46662252862, the 12 fixed - the
+vignette eased off from ~34.5 s (the new optional timeline key `vignette_off` in `src/movie_assemble.py`), the near
+terrain extended past the restore camera (the black line was its shadowed edge), the white-out a radial glow from the
+cube, the leap shot from low in the chasm against the sky, Steve prone at the edge with his arm down, the cube waiting
+ahead of the Noob's fall and drifting in at the catch, the fall on his back with lilac motes, the head flat matte
+yellow, the opening mist matched to 3/5's last frame).
 
 **Sound additions (shared, added only).** Cues `sacrifice` (felt piano, pulsing cellos `cello_pulse`, `strings`, a
 choir into a held D major chord with a harmonic shimmer: `cellos_at`, `strings_at`, `swell_at`, `peak_at`) and
