@@ -1202,6 +1202,8 @@ def prepare(E):
     from noob import pose_noob
     N = E.N
     import ep10_p6_fall as P6
+    if not hasattr(E, "lib"):
+        E.lib = json.load(open(os.path.join(HERE, "poses_lib.json")))
     steve_pose(E, T["s5"] + 1.5, "S5")                       # his head when down on the planks (shot 5's camera)
     bpy.context.view_layer.update()
     S5_HEAD[0] = P6._head(E.S.face, E.S.holder).copy()
