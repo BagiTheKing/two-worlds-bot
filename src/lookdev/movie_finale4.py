@@ -867,7 +867,9 @@ def cube_center(E, t):
     p = p + Vector((0.0, 0.08 * math.sin(t * 0.9), 0.1 * math.sin(t * 1.3)))
     if t >= T["push"]:                                       # it sinks to where his fall will meet it, and waits there
         u = ss(T["push"], T["s6"] - 0.2, t)
-        wait = E.meet_chest + Vector((0.0, 0.05 * math.sin(t * 0.9), 0.06 * math.sin(t * 1.3)))
+        # it waits a little out in front of his fall (never through his legs), drifting in as he reaches it
+        ahead = 0.75 * (1 - ss(T["catch"] - 0.7, T["catch"] - 0.05, t))
+        wait = E.meet_chest + Vector((-ahead, 0.05 * math.sin(t * 0.9), 0.06 * math.sin(t * 1.3)))
         p = p.lerp(wait, u)
     return p
 
