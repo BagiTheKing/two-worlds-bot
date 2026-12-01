@@ -487,8 +487,8 @@ def steve_pose(E, t, shot):
         lean = 90.0 * d
         reach = ss(T["s5"] + 0.35, T["s5"] + 0.9, t)
         pz = {"chest_lean": -8 * d, "head_nod": -38 * d + 10 * reach, "head_turn": 0,
-              "arm_sl": {"fwd": lerp(62, 152, reach), "out": lerp(20, 4, reach), "elbow": 13},
-              "arm_sr": {"fwd": lerp(30, 96, d), "out": 42 * d, "elbow": lerp(18, 40, d)},
+              "arm_sl": {"fwd": lerp(62, 112, reach), "out": lerp(14, -2, reach), "elbow": 13},   # down over the edge
+              "arm_sr": {"fwd": lerp(30, 58, d), "out": 22 * d, "elbow": lerp(18, 50, d)},       # braced on the planks
               "leg_sl": {"fwd": -4 * d}, "leg_sr": {"fwd": 4 * d}}
         yaw = -90.0
         p = POS["S"] + Vector((lerp(0.0, 0.6, d), -0.25 * d, 0.16 * d))
