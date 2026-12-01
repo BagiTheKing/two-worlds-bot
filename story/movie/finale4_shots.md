@@ -59,7 +59,7 @@ restored world (the Noob comes back): 5/5 must start from Steve standing in the 
    another way!" (12.9-15.37). Low cellos pulsing.
 4. **16.5-20.5 The leap.** 28 mm wide side profile along the edge from the Noob's side, the chasm filling the frame
    left. A quiet nod to Steve (16.6-17.3), the crouch (17.58-17.75), the push (17.75), the arc out over the abyss
-   toward the cube below; slow motion as he clears the ledge; the camera tracks out with him. Plank crunch, air rush.
+   toward the cube below; slow motion as he clears the ledge; the camera tracks out with him. (The abyss here is the ~10 m chasm between the island's halves: his outward glide ends over its centre and he falls down its middle, never into the far cliff; the cube hovers over the centre line.) Plank crunch, air rush.
 5. **20.5-24.0 Steve dives for the edge.** 35 mm high angle, level, pitched down 45 deg past Steve onto the chasm:
    he throws himself flat on the planks, right arm straight down over the edge; far below, the Noob falling toward the
    cube. Patch zips down beside his face, eye flickering. "NOOB!" (21.0), canyon reverb.
