@@ -489,7 +489,7 @@ def steve_pose(E, t, shot):
               "arm_sr": {"fwd": lerp(30, 96, d), "out": 42 * d, "elbow": lerp(18, 40, d)},
               "leg_sl": {"fwd": -4 * d}, "leg_sr": {"fwd": 4 * d}}
         yaw = -90.0
-        p = POS["S"] + Vector((lerp(0.0, -0.05, d), -0.25 * d, 0.16 * d))
+        p = POS["S"] + Vector((lerp(0.0, 0.6, d), -0.25 * d, 0.16 * d))
     for k, v in flat(pz).items():
         sp[k] = v
     pose(S.arm, unflat(sp))
@@ -532,7 +532,7 @@ def noob_state(E, t):
         nod = 9 * math.sin(math.pi * ss(T["s4"] + 0.35, T["s4"] + 0.8, t))
     pz = {"hips_drop": 0.08 + 0.25 * peer, "chest_lean": 4 + 2 * br + 18 * peer,
           "head_nod": 6 + 22 * peer + nod - 6 * ss(T["s2"], T["s2"] + 1.0, t) * (1 - to_steve),
-          "head_turn": -30 * to_steve,
+          "head_turn": -42 * to_steve,
           "arm_sl": {"fwd": 6 + 3 * br, "out": 8}, "arm_sr": {"fwd": 6 + 3 * br, "out": 8},
           "leg_sl": {"fwd": 4}, "leg_sr": {"fwd": -2}}
     yaw = -90.0
@@ -645,6 +645,11 @@ def cast(E, t, shot):
         face = noob_face_at(E, t)
         for kk in ("both_bo", "both_bm", "both_bi"):         # clean ovals (no lower-lid V)
             face[kk] = 0.0
+        ts = ss(T["s2"] + 1.4, T["s2"] + 2.0, t) * (1 - ss(T["noob_player_end"] + 0.4, T["s3"] + 0.4, t))
+        if T["s4"] <= t < T["push"]:
+            ts = ss(T["s4"], T["s4"] + 0.35, t) * (1 - ss(T["s4"] + 0.75, T["s4"] + 1.0, t))
+        if ts > 0:                                           # his eyes go to Steve first (then the head follows)
+            face["both_px"] = -1.3 * ts                     # (+ is the face image's right: his left)
         noob_face(E, face, E.mouth.get("noob", {}).get(f_render))
     # ---- Patch: beside Steve's shoulder until the light; zips down by his face on the dive; with him after
     vals = dict(PD)
@@ -838,7 +843,7 @@ def camera(E, t, shot):
     if shot == "S1":                                         # 35 mm crane up out of the abyss to the ledge
         cp = E.cell.location.copy()
         k = ss(0.0, 6.0, t)
-        loc = Vector((edge.x - 12.5 + 1.5 * k, edge.y - 0.9, lerp(edge.z - 17.0, edge.z - 1.2, k ** 0.9)))
+        loc = Vector((CANYON_X + 0.6, edge.y - 12.5 + 2.0 * k, lerp(edge.z - 16.0, edge.z + 0.4, k ** 0.9)))   # the chasm's open mouth
         tgt = cp.lerp(edge + Vector((0, 0, 1.0)), 0.25 + 0.3 * k)
         y1, p1, r1 = handheld(t, 0.08)
         set_cam(E, loc, tgt, 35, 5.6, (cp - loc).length, yaw=y1, pitch=p1)
@@ -865,8 +870,8 @@ def camera(E, t, shot):
         set_cam(E, loc, tgt, 28, 8.0, (hn - loc).length, yaw=y1, pitch=p1)
         return look_
     if shot == "S5":                                         # 35 mm high angle past Steve, level, pitched down 45
-        base = POS["S"] + Vector((1.2, -0.1, 0))
-        loc = base + Vector((2.9, 0.55, 3.5)) + Vector((-0.15 * u, 0, -0.1 * u))
+        base = POS["S"] + Vector((0.6, -0.1, 0))
+        loc = base + Vector((2.2, 0.45, 2.6)) + Vector((-0.12 * u, 0, -0.08 * u))
         fwd = Vector((-1.0, -0.12, 0.0)).normalized()
         tgt = loc + Vector((fwd.x, fwd.y, -1.0)) * 4.0     # 45 deg down, no roll
         set_cam(E, loc, tgt, 35, 6.0, (hs - loc).length, yaw=handheld(t, 0.05)[0])
