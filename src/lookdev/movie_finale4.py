@@ -51,7 +51,8 @@ CUBE = 0.55                                  # the cell's size (m): it fits betw
 CUBE_IN_FRONT = 0.32                         # its centre in front of his chest (m)
 WORLD_AT = Vector((0.0, 0.0, -1500.0))       # the world that comes back: its own place, far under everything
 CLEAR = Vector((0.0, -12.0, 0.0))            # the clearing (where the portal stood), relative to WORLD_AT
-SLOW = 0.12                                  # the world's speed once he has cleared the ledge
+SLOW = 0.16                                  # the world's speed once he has cleared the ledge
+CANYON_X = -0.85                             # the chasm's centre line at the bridge (island.chasm(-27))
 
 
 def lin(c):
@@ -100,10 +101,24 @@ V_OUT = 4.5 / (20 / FPS)                    # outward: 4.5 m clear in frames 5-2
 V_UP = math.sqrt(2 * G * 0.85)              # up: a +0.85 m peak
 
 
+def out_dist(tt):
+    """Outward: linear (4.5 m over frames 5-24's pace), then gliding to a stop over the chasm's centre (the chasm is
+    only ~10 m wide: he falls down its middle, never into the far wall)."""
+    total = E_LAUNCH_X[0] - CANYON_X
+    a = 0.6
+    if tt <= a:
+        return V_OUT * tt
+    k = (total - V_OUT * a) / V_OUT
+    return V_OUT * a + V_OUT * k * (1 - math.exp(-(tt - a) / k))
+
+
+E_LAUNCH_X = [3.65]
+
+
 def noob_path(E, tt):
-    """His centre (root) at story time tt after the push: linear out (-x), ballistic up and down."""
+    """His centre (root) at story time tt after the push: out (-x) to the chasm's centre, ballistic up and down."""
     p0 = E.launch
-    return p0 + Vector((-V_OUT * tt, -0.15 * tt, V_UP * tt - 0.5 * G * tt * tt))
+    return p0 + Vector((-out_dist(tt), -0.15 * min(tt, 1.0), V_UP * tt - 0.5 * G * tt * tt))
 
 
 def noob_vel(tt):
@@ -139,7 +154,7 @@ def build(tl, tex_dir, assets, res, samples):
     # where he launches from: his standing spot at the edge
     E.launch = POS["N"].copy()
     # the cube: hovering a jump away, out and a little below (shots 1-3), drifting to where his arc meets it
-    E.hover = Vector((POS["N"].x - 6.4, POS["N"].y - 0.25, POS["N"].z - 2.4))
+    E.hover = Vector((CANYON_X, POS["N"].y - 0.25, POS["N"].z - 3.0))
     tc = tau(T["catch"])
     E.catch_tau = tc
     E.meet = noob_path(E, tc)                    # his root at the catch; the cube meets his chest there
@@ -460,7 +475,7 @@ def steve_pose(E, t, shot):
         pz["chest_lean"] = 2 + 1.2 * br + 10 * lu
         pz["head_turn"] = -34
         pz["head_nod"] = 2
-        pz["arm_sr"] = {"fwd": lerp(6, 62, lu), "out": lerp(10, 38, lu), "elbow": lerp(12, 18, lu)}
+        pz["arm_sr"] = {"fwd": lerp(6, 48, lu), "out": lerp(10, 62, lu), "elbow": lerp(12, 16, lu)}
         pz["leg_sr"] = {"fwd": 26 * stp}
         pz["leg_sl"] = {"fwd": -10 * stp}
         p = p + Vector((0.0, -0.42, 0.0)) * lu
@@ -474,7 +489,7 @@ def steve_pose(E, t, shot):
               "arm_sr": {"fwd": lerp(30, 96, d), "out": 42 * d, "elbow": lerp(18, 40, d)},
               "leg_sl": {"fwd": -4 * d}, "leg_sr": {"fwd": 4 * d}}
         yaw = -90.0
-        p = POS["S"] + Vector((lerp(0.0, 1.45, d), -0.25 * d, 0.16 * d))
+        p = POS["S"] + Vector((lerp(0.0, -0.05, d), -0.25 * d, 0.16 * d))
     for k, v in flat(pz).items():
         sp[k] = v
     pose(S.arm, unflat(sp))
@@ -517,7 +532,7 @@ def noob_state(E, t):
         nod = 9 * math.sin(math.pi * ss(T["s4"] + 0.35, T["s4"] + 0.8, t))
     pz = {"hips_drop": 0.08 + 0.25 * peer, "chest_lean": 4 + 2 * br + 18 * peer,
           "head_nod": 6 + 22 * peer + nod - 6 * ss(T["s2"], T["s2"] + 1.0, t) * (1 - to_steve),
-          "head_turn": 30 * to_steve,
+          "head_turn": -30 * to_steve,
           "arm_sl": {"fwd": 6 + 3 * br, "out": 8}, "arm_sr": {"fwd": 6 + 3 * br, "out": 8},
           "leg_sl": {"fwd": 4}, "leg_sr": {"fwd": -2}}
     yaw = -90.0
@@ -591,7 +606,7 @@ def noob_face(E, face, mouth):
     fn = face_dict(NOOB_EYE_DEFAULTS, NOOB_EYES, face, (MOUTH_DEFAULTS, NOOB_MOUTH))
     talk(fn, mouth)
     if mouth and mouth.get("m_o", 0) > 0.02:
-        fn["m_arch"] = min(fn.get("m_arch", 0.0), -0.3)
+        fn["m_arch"] = min(fn.get("m_arch", 0.0), -0.22)
         fn["m_up"] = min(fn.get("m_up", 0.7), 0.4)
         fn["m_vee"] = 0.0
         fn["m_r"] = max(fn.get("m_r", 0.3), 0.55)
@@ -640,7 +655,7 @@ def cast(E, t, shot):
         vals.update({"open": 0.62, "sad": 0.55})
         yaw_p = math.radians(-60)
     else:
-        loc = POS["S"] + Vector((-0.55, 0.85, 1.95)) + Vector((0, 0, 0.05 * math.sin(t * 3.0)))
+        loc = POS["S"] + Vector((-0.45, 0.95, 1.55)) + Vector((0, 0, 0.05 * math.sin(t * 3.0)))
         if t >= T["s3"]:
             vals.update({"wide": ss(T["s3"] + 0.1, T["s3"] + 0.4, t)})
         if T["push"] - 0.2 <= t < T["s5"]:                   # silent disbelief: the eye flickers
@@ -836,7 +851,7 @@ def camera(E, t, shot):
         set_cam(E, loc, tgt, 55, 2.4, (hn - loc).length, yaw=y1, pitch=p1)
         return look_
     if shot == "S3":                                         # 50 mm medium on Steve and Patch
-        loc = hs + Vector((-3.2, 0.55, -0.25)) + Vector((0.1 * u, -0.25 * u, 0))
+        loc = hs + Vector((-3.9, 0.35, -0.3)) + Vector((0.1 * u, -0.25 * u, 0))
         tgt = hs.lerp(E.patch_at, 0.3) + Vector((0, -0.2, -0.35))
         y1, p1, r1 = handheld(t, 0.1 + 0.15 * ss(T["s3"], T["s3"] + 0.6, t))
         set_cam(E, loc, tgt, 50, 2.8, (hs - loc).length, yaw=y1, pitch=p1)
@@ -859,7 +874,7 @@ def camera(E, t, shot):
     if shot == "S6":                                         # 40 mm orbit round him in the air (120 deg)
         c = N.torso.matrix_world @ Vector((0, 0, 1.0))
         a = math.radians(lerp(-150, -30, u))
-        loc = c + Vector((math.cos(a) * 4.2, math.sin(a) * 4.2, -1.1 + 0.5 * u))
+        loc = c + Vector((math.cos(a) * 2.7, math.sin(a) * 2.7, -1.4 + 0.5 * u))
         set_cam(E, loc, c + Vector((0, 0, 0.1)), 40, 4.0, (c - loc).length, yaw=handheld(t, 0.04)[0])
         return look_
     if shot == "S7":                                         # 50 mm MCU tracking down beside him, falling
