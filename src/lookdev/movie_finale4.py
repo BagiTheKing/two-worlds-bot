@@ -695,7 +695,7 @@ def steve_world(E, t):
         sp[k] = v
     pose(S.arm, unflat(sp))
     S.holder.rotation_mode = "QUATERNION"
-    S.holder.rotation_quaternion = Quaternion((0, 0, 1), math.radians(-160 + 8 * look))
+    S.holder.rotation_quaternion = Quaternion((0, 0, 1), math.radians(-30 + 40 * look))   # toward the lens, then round
     S.holder.location = E.steve_spot if t >= T["s9"] else Vector((0, 0, -500))
 
 
@@ -792,8 +792,8 @@ def restore(E, t, shot):
     world = shot in ("S8", "S9")
     W = E.W
     s = max(0.0, t - T["s8"])
-    u = s / 7.0
-    R = 1.5 + 300.0 * u ** 1.9 if u < 1 else 1e5
+    u = s / 6.5
+    R = 7.0 + 300.0 * u ** 1.6 if u < 1 else 1e5
     if not world:
         R = 0.0
     void_fx_set(W, R, 4.0 + 0.1 * min(R, 400), WORLD_AT.x + CLEAR.x, WORLD_AT.y + CLEAR.y)
@@ -884,9 +884,11 @@ def camera(E, t, shot):
         if side.length < 0.1:
             side = Vector((0, 1, 0))
         side.normalize()
-        loc = c + up * 1.9 + side * 0.7 + Vector((0, 0, 0.25))
-        tgt = c.lerp(P6._head(N.face), 0.45)
-        set_cam(E, loc, tgt, 50, 2.8, (tgt - loc).length, yaw=handheld(t, 0.03)[0])
+        head = P6._head(N.face)
+        hd = (head - c).normalized()                          # his head at the top of the frame
+        loc = c + up * 3.1 + side * 0.9 - hd * 0.3
+        tgt = c.lerp(head, 0.4)
+        set_cam(E, loc, tgt, 50, 2.8, (tgt - loc).length, yaw=handheld(t, 0.03)[0], up=hd)
         look_["white"] = ss(T["s8"] - 10 / FPS, T["s8"], t)
         look_["bloom"] = E.wo
         return look_
@@ -1000,7 +1002,29 @@ def prepare(E):
     hit, p, *_ = E.sc.ray_cast(dg, x0 + Vector((0, 0, 200)), Vector((0, 0, -1)))
     gz = p.z if hit else WORLD_AT.z + 10
     E.clear_pt = Vector((x0.x, x0.y, gz))
+    # Steve: on open grass near the clearing's centre (the first spot with no leaves or logs within 2.5 m)
     E.steve_spot = E.clear_pt.copy()
+    best = None
+    for dx in (0, 2, -2, 4, -4):
+        for dy in (0, 2, -2, 4, -4, 6):
+            q0 = x0 + Vector((dx, dy, 0))
+            hit, p2, nrm, idx, ob, mx = E.sc.ray_cast(dg, q0 + Vector((0, 0, 200)), Vector((0, 0, -1)))
+            if not hit or ob is None or ob.name != E.W.terrain.name:
+                continue
+            ok = True
+            for ox, oy in ((2.5, 0), (-2.5, 0), (0, 2.5), (0, -2.5), (1.8, 1.8), (-1.8, -1.8), (1.8, -1.8), (-1.8, 1.8)):
+                h2, p3, n3, i3, ob3, m3 = E.sc.ray_cast(dg, q0 + Vector((ox, oy, 200)), Vector((0, 0, -1)))
+                if not h2 or ob3 is None or ob3.name != E.W.terrain.name or abs(p3.z - p2.z) > 0.6:
+                    ok = False
+                    break
+            if ok:
+                best = p2
+                break
+        if best is not None:
+            break
+    if best is not None:
+        E.steve_spot = Vector((best.x, best.y, best.z))
+    print("PREPARE steve spot", tuple(round(v, 2) for v in E.steve_spot), flush=True)
     print("PREPARE meet", tuple(round(v, 2) for v in E.meet_chest), "ground", round(gz, 2), flush=True)
 
 
