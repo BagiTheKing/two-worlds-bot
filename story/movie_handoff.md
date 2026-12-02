@@ -1141,3 +1141,17 @@ episode key `unduck` (windows where a reverb tail must not hold a hit under it; 
 - The Noob's rig has no elbows: the blueprint's "elbows bent 70 deg" is arms angled in from the shoulder.
 - Null's face drawing is the head material's own front-projected image (`null_smile`): redrawing its pixels per
   frame (`image.pixels` + `update()`) animates his mouth with no decal and no Z-fighting.
+- Cycles' motion blur samples the frame's neighbours: at a cut the first frame blends in the previous shot (a one-frame
+  flash). `render_frames`' handler clamps the shutter's subframes to the frame's own shot (`cut_key`).
+- Carrying someone by the back of the collar only reads side-on: from the front the claw sits behind the head and reads
+  as on it. The Noob is carried with his back to Patch (yaw +90 from Patch's heading, `noob_turn`) and swivels round
+  only for the landing. The catch is planned in his FALLING pose (the claw meets his collar where it is: no pop),
+  Patch under his back (`CATCH_OFF`), settling into the carry over 0.6 s.
+- `rbx_obby_*` are the obby's obstacle parts (the lime slab); `rbx_tile_*`/`rbx_under_*` are the island's floor and
+  underside (keep them). 5/5 hides the obby parts.
+
+**Runs.** v1 preview 46952455231 (720p, 20 samples; reviewer FIX FIRST: grips read on the heads, the stiff hang, the
+landing, the duck, the hill's light, the void's black cut, a click, Null's smile 10 frames; sent to the creator with the
+summary). v2 46993620082: 0-47.1 and 61.3-62.0 re-rendered over v1 with every fix (commit "FINALE 5/5 v2"). Next: the
+review of v2, then the seam run (`prep_dir=movie/finale4`, `new_look=src/lookdev/movie_finale5_seam.py`,
+`reuse_run_id=46662252862`, `new_range=47.5-52.4`, `movie_end=52.4`, `movie_id=movie_finale4_seam`).
