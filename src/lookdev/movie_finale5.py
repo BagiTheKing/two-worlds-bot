@@ -584,7 +584,8 @@ def patch_path(E, t):
     if t < tl_:
         u = ss(tg + 0.05, tl_, t)
         p = bez(G, G + Vector((-1.2, -6.0, 3.0)), L + Vector((6.0, 10.0, 16.0)), L, u)
-        h = E.h_grab + wrap(E.h_land - E.h_grab) * ss(tg + 0.4, tl_ - 0.5, t)
+        h = E.h_grab - 180.0 * ss(tg + 0.1, tg + 0.65, t)          # (turning by its right: through +90 world)
+        h = h if t < tg + 0.65 else E.h_land
         return p, h, 6.0 * math.sin(math.pi * u)
     # set down; up a little once he lets go; then hovering by them (between them, above)
     up = ss(tl_ + 0.2, tl_ + 1.0, t)
@@ -1321,7 +1322,7 @@ def petals(E, t, shot):
         z = z % 5.5 - (0.6 if shot in ("S0A", "S0B", "S1") else -0.2)
         ob.location = c + Vector((x, p0.y * span / 9, z))
         ob.rotation_euler = (t * sw * 2 + ph, t * sw * 1.3, ph)
-        if (ob.location - E.cam.location).length < 1.4:
+        if (ob.location - E.cam.location).length < (3.0 if E.cam.data.lens > 45 else 1.4):
             ob.hide_render = True
 
 
@@ -1388,8 +1389,8 @@ def camera(E, t, shot):
         return look
     if shot == "S2A":                                          # 28 mm high follow-cam: past Steve, down into the valley
         k = ss(T["s2"], T["s2b"], t)
-        loc = pc + Vector((1.8 - 0.6 * k, 2.6 - 0.8 * k, 2.6 - 0.4 * k))
-        tgt = pc.lerp(hn, 0.25 + 0.35 * k)
+        loc = pc + Vector((1.2 - 0.3 * k, 1.9 - 0.5 * k, 2.4 - 0.3 * k))
+        tgt = pc.lerp(hn, 0.08 + 0.12 * k)
         set_cam(E, loc, tgt, 28, 9.0, (pc - loc).length, yaw=handheld(t, 0.08)[0])
         look["clean"] = True
         return look
@@ -1403,8 +1404,9 @@ def camera(E, t, shot):
         return look
     if shot == "S3A":                                          # 32 mm low at the stub: Patch rockets up past it
         k = ss(T["s3"], T["s3b"], t)
-        loc = Vector((EDGE_X - 4.2, STUB_Y - 6.0, DECK - 5.2))
-        tgt = Vector((EDGE_X - 0.6, STUB_Y, DECK - 1.2)).lerp(pc + Vector((0, 0, -0.6)), 0.45)
+        loc = Vector((EDGE_X - 4.9, STUB_Y + 4.6, DECK - 5.8))        # beside the stub, low: they rise past it and
+        follow = ss(E.t_grab + 0.2, T["s3b"] - 0.2, t)                 # fly away out of the chasm's mouth (-y)
+        tgt = Vector((EDGE_X - 0.6, STUB_Y, DECK - 1.2)).lerp(pc + Vector((0, 0, -0.6)), lerp(0.45, 0.9, follow))
         set_cam(E, loc, tgt, 32, 8.0, (tgt - loc).length, yaw=handheld(t, 0.05)[0])
         look["clean"] = True
         return look
@@ -1412,10 +1414,10 @@ def camera(E, t, shot):
         k = ss(T["s3b"], T["s3_land"], t)
         tl_ = E.t_land
         pcam, h, _ = patch_path(E, min(t, tl_))
-        a = math.radians(lerp(-30, 22, k))
-        r = lerp(8.5, 7.2, k)
+        a = math.radians(lerp(2, 24, k))                      # from the open side (-y), once they are out of the chasm:
+        r = lerp(16.0, 7.4, k ** 0.7)                         # never by the obby builds (-x) or over the island (+y)
         c = pcam + Vector((0, 0, -1.2))
-        loc = c + rz(h) @ Vector((math.sin(a) * r, -math.cos(a) * r, lerp(1.5, 0.3, k)))
+        loc = c + Vector((math.sin(a) * r, -math.cos(a) * r, lerp(-3.0, 0.3, k)))   # from below them first
         set_cam(E, loc, c, 28, 8.0, None, yaw=handheld(t, 0.04)[0])
         look["clean"] = True
         return look
@@ -1559,7 +1561,7 @@ def align(tl):
     if b:
         T["length"] = tl["length"]
     T["s2b"] = T["s2"] + 1.3
-    T["s3b"] = T["s3"] + 1.6
+    T["s3b"] = T["s3"] + 2.6                     # 3A holds until they are out of the chasm
 
 
 def setup_after_prepare(E):
