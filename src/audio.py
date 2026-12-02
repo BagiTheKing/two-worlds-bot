@@ -2953,3 +2953,64 @@ def lp_sweep(seg, sr, i0, i1, hz_end, hz_start=16000.0):
         out[s:s + blk] += y * w
         wsum[s:s + blk] += w * w
     return out[:n] / np.maximum(wsum[:n], 1e-6)
+
+
+# ------------------------------------------------------------- the movie's Episode 0 v6 (added; nothing above changed)
+# each has its own random generator: placing one never moves any other sound's noise
+
+def sfx_wood_scrape(dur=0.9, seed=61):
+    """Hands and boots scrabbling for grip on oak planks (Ep0 v6's grab): several short, rough scrapes of different
+    lengths, a dry grain on each (wood fibre), a knock or two where a hand slaps the edge. No whoosh, no boing."""
+    r = np.random.default_rng(seed)
+    out = np.zeros(int((dur + 0.3) * SR))
+    at = 0.0
+    while at < dur:
+        n = int(r.uniform(0.07, 0.22) * SR)
+        grain = band(r.standard_normal(n), 700, 3800) * np.abs(band(r.standard_normal(n), 15, 70)) * 3
+        shape = np.sin(np.pi * np.arange(n) / n) ** 0.8
+        place(out, grain * shape, at, r.uniform(0.5, 1.0))
+        if r.random() < 0.35:                                   # a palm slapping the plank
+            x = t(0.1)
+            place(out, np.sin(2 * np.pi * r.uniform(120, 170) * x) * np.exp(-x / 0.02), at, 0.35)
+        at += r.uniform(0.06, 0.16)
+    return norm(out, 0.8)
+
+
+def sfx_splinter(dur=1.0, seed=63):
+    """Oak planks splitting (Ep0 v6: the bridge and the pier giving way): a hard crack, then a run of dry fibre
+    snaps spreading along the grain, a low wooden groan under them, and small pieces knocking as they fall away."""
+    r = np.random.default_rng(seed)
+    out = np.zeros(int((dur + 0.4) * SR))
+    x = t(0.18)
+    place(out, np.sin(2 * np.pi * 95 * x) * np.exp(-x / 0.05), 0.0, 0.6)          # the body of the crack
+    n = int(0.05 * SR)
+    place(out, band(r.standard_normal(n), 800, 7000) * np.exp(-np.arange(n) / (0.008 * SR)), 0.0, 1.0)
+    at = 0.03
+    while at < dur * 0.7:                                                         # fibres snapping along the grain
+        n = int(r.uniform(0.004, 0.015) * SR)
+        c = band(r.standard_normal(n), 1500, 7000) * np.exp(-np.arange(n) / (0.003 * SR))
+        place(out, c, at, r.uniform(0.25, 0.8) * (1 - at / dur))
+        at += r.uniform(0.01, 0.05)
+    n = int(dur * 0.8 * SR)
+    g = np.arange(n) / SR
+    groan = np.sin(2 * np.pi * np.cumsum(70 + 25 * np.sin(2 * np.pi * 3.1 * g)) / SR) * np.exp(-g / (dur * 0.3))
+    place(out, band(groan, 50, 600), 0.02, 0.3)
+    for k in range(4):                                                            # pieces knocking as they go
+        x = t(0.08)
+        place(out, np.sin(2 * np.pi * r.uniform(180, 320) * x) * np.exp(-x / 0.015), dur * r.uniform(0.3, 0.95), 0.25)
+    return norm(out, 0.85)
+
+
+def sfx_typewriter(seed=67):
+    """One key of a title card being typed: a crisp mechanical tick with a little body (not a computer beep)."""
+    r = np.random.default_rng(seed)
+    n = int(0.05 * SR)
+    tick = band(r.standard_normal(n), 2000, 8000) * np.exp(-np.arange(n) / (0.002 * SR))
+    x = t(0.05)
+    body = np.sin(2 * np.pi * r.uniform(380, 460) * x) * np.exp(-x / 0.006)
+    return norm(tick + 0.4 * body, 0.6)
+
+
+SFX.update({"wood_scrape": lambda e: sfx_wood_scrape(e.get("dur", 0.9), e.get("seed", 61)),
+            "splinter": lambda e: sfx_splinter(e.get("dur", 1.0), e.get("seed", 63)),
+            "typewriter": lambda e: sfx_typewriter(e.get("seed", 67))})

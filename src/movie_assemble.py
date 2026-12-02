@@ -175,7 +175,9 @@ def main():
     end = a.end if a.end is not None else tl["length"]
     f0, f1 = int(round(a.start * fps)) + 1, int(round(end * fps))
     overlays = [o for o in tl.get("overlays", []) if o["type"] not in DROP and o["type"] != "clip"]
-    if not any(o["type"] == "watermark" for o in overlays):
+    if tl.get("no_watermark"):           # (Ep0 v6) the 16:9 movie master: no watermark at all
+        overlays = [o for o in overlays if o["type"] != "watermark"]
+    elif not any(o["type"] == "watermark" for o in overlays):
         overlays.append({"type": "watermark", "text": WATERMARK, "start": 0.0, "end": 1e9})
     for o in overlays:
         if o["type"] == "watermark":
@@ -183,7 +185,7 @@ def main():
         if o["type"] == "timer":
             o["y"] = 104                 # the PLAN stopwatch at the top centre in landscape, clear of the action
     meter = meter_for(tl)
-    caps = captions(tl)
+    caps = [] if tl.get("no_captions") else captions(tl)     # (Ep0 v6) the movie master: no burned-in captions
     fonts = {"mono": ImageFont.truetype(A.MONO, 54), "mono_small": ImageFont.truetype(A.MONO, 40),
              "big": ImageFont.truetype(A.FONT, 80), "mid": ImageFont.truetype(A.FONT, 50),
              "small": ImageFont.truetype(A.FONT, 38), "title": ImageFont.truetype(A.FONT, 130)}

@@ -1,0 +1,65 @@
+"""The movie's Episode 0 v6 sound, built locally: episodes/movie_ep00_v6.json on the published takes
+(movie/ep00_published; no new line, so nothing goes to the speech service).
+
+The screams take is cut where the picture hard-cuts to black (the blueprint: "Hard cut to pure black at peak scream ->
+... slam into total black silence"): the take runs from `screams` to `black`, so it is cut at that length (8 ms fade)
+in a working copy of the voices folder.
+
+    python tools/movie_ep00_v6_local_sound.py <out_dir>
+"""
+import json
+import os
+import shutil
+import sys
+
+import numpy as np
+import soundfile as sf
+
+REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, os.path.join(REPO, "src"))
+SR = 48000
+EP = os.path.join(REPO, "episodes", "movie_ep00_v6.json")
+
+
+def scream_room(ep):
+    """Seconds from the screams line to the black beat, from the episode's own events (slots and beat lengths)."""
+    evs = ep["events"]
+    i = next(k for k, e in enumerate(evs) if e.get("name") == "screams")
+    room = evs[i]["slot"]
+    for e in evs[i + 1:]:
+        if e.get("beat") == "black":
+            return room
+        room += e.get("dur", 0.0) if "beat" in e else e["slot"]
+    raise ValueError("no black beat after the screams")
+
+
+def main(out):
+    ep = json.load(open(EP))
+    src = os.path.join(REPO, "movie", "ep00_published")
+    work = os.path.join(out, "voices")
+    os.makedirs(work, exist_ok=True)
+    tl = json.load(open(os.path.join(src, "timeline.json")))
+    v, sr = sf.read(os.path.join(src, "voice.flac"))
+    assert sr == SR
+    ln = next(x for x in tl["lines"] if x["name"] == "screams")
+    a, b = int(round(ln["start"] * SR)), int(round(ln["end"] * SR))
+    keep = int(scream_room(ep) * SR)
+    if b - a > keep:
+        f = int(0.008 * SR)
+        v[a + keep - f:a + keep] *= np.linspace(1, 0, f)
+        v[a + keep:b] = 0.0
+        ln["end"] = round(ln["start"] + keep / SR, 6)
+        print(f"screams cut at {keep / SR:.3f} s (the black)")
+    sf.write(os.path.join(work, "voice.flac"), v.astype(np.float32), SR)
+    json.dump(tl, open(os.path.join(work, "timeline.json"), "w"), indent=1)
+    os.environ["VOICES_FROM"] = work
+    os.environ["VOICE_ENGINE"] = "gemini"
+    os.environ["VOICE_STEM"] = "1"
+    import audio as A
+    A.finish = lambda s, sr_, pitch: s
+    A.build(EP, out)
+    shutil.rmtree(work)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])
