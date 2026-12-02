@@ -100,6 +100,12 @@ def which(t):
     return "CR", t0, 1e9
 
 
+def cut_key(t):
+    """The shot a time belongs to, down to shot 4's own cuts (4A/4B/4A)."""
+    name = which(t)[0]
+    return (name, s4_part(t)) if name == "S4" else (name, "")
+
+
 def s4_part(t):
     """Shot 4's cuts: 4A on the Noob, 4B on Steve, 4A again."""
     if t < T["steve_jumped"] - 0.45:
@@ -1602,10 +1608,13 @@ def render_frames(E, out, items):
     of = sc.compositing_node_group.nodes[sc["mist_node"]]
     of.directory = mist_dir + os.sep
     of.file_name = "m"
-    clock = {"off": 0.0}
+    clock = {"off": 0.0, "t": 0.0}
 
     def handler(scene, depsgraph=None):
-        apply(E, (scene.frame_current + scene.frame_subframe - 1) / FPS + clock["off"])
+        ts = (scene.frame_current + scene.frame_subframe - 1) / FPS + clock["off"]
+        if cut_key(ts) != cut_key(clock["t"]):            # the shutter never reaches across a cut
+            ts = clock["t"]
+        apply(E, ts)
 
     bpy.app.handlers.frame_change_pre.clear()
     bpy.app.handlers.frame_change_pre.append(handler)
@@ -1617,6 +1626,7 @@ def render_frames(E, out, items):
             print("FRAME", f, "CR", flush=True)
             continue
         clock["off"] = t - (f - 1) / FPS
+        clock["t"] = t
         sc.frame_set(f)
         look = dict(apply(E, t))
         sc.render.filepath = dst
