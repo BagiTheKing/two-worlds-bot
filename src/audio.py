@@ -149,7 +149,7 @@ def master(out, voice, speech_db=-16.0, ceiling=0.95, sr=SR):
     return np.clip(y * g, -ceiling, ceiling)
 
 
-def keep_under(voice, bg, margin_db=15.0, cap_db=-26.0, sr=SR, loud=None):
+def keep_under(voice, bg, margin_db=15.0, cap_db=-26.0, sr=SR, loud=None, free=None):
     """The background (music, effects, ambience) never covers a word: while
     someone speaks it stays margin_db under the voice; and whenever it rises
     above cap_db (a big moment) it is compressed 3:1, so nothing is ever much
@@ -158,6 +158,8 @@ def keep_under(voice, bg, margin_db=15.0, cap_db=-26.0, sr=SR, loud=None):
     ev, eb = _env(voice, win), _env(bg, win) + 1e-9
     g = np.ones(len(bg))
     speaking = ev > 10 ** (-45 / 20)
+    for f0_, f1_ in (free or []):               # (5/5) windows where a reverb tail must not hold a hit under it
+        speaking[max(0, f0_):max(0, f1_)] = False
     g[speaking] = np.minimum(1.0, ev[speaking] * 10 ** (-margin_db / 20) / eb[speaking])
     cap = np.full(len(bg), 10 ** (cap_db / 20))
     for l0, l1, cdb in (loud or []):            # a big moment allowed over the cap (samples, its own cap in dB)
@@ -2651,6 +2653,9 @@ def build(episode_path, out_dir, keep=None):
                         w[-k_:] = np.linspace(w[-k_ - 1], 1, k_)
                     g[i0c:i1c] = w
                 seg = seg * g
+        if a.get("lp_sweep"):                                 # (5/5) [from, to, Hz]: a low-pass sweep down to Hz
+            q0, q1, hz_ = a["lp_sweep"]
+            seg = lp_sweep(seg, SR, int((R(q0) - a0) * SR), int((R(q1) - a0) * SR), float(hz_))
         place(mix, seg, a0, a.get("gain", 0.10))
     for kind, at, arg in clips:
         if kind == "voice":
@@ -2773,7 +2778,12 @@ def build(episode_path, out_dir, keep=None):
     duck = np.convolve(np.abs(voice) > 0.02, np.ones(SR // 10) / (SR // 10), "same")
     duck = np.clip(duck * 3, 0, 1)
     loud_ = [(int(R(w["from"]) * SR), int(R(w["to"]) * SR), float(w.get("cap_db", -14))) for w in ep.get("loud", [])]
-    out = voice + keep_under(voice, mix * (1 - 0.45 * duck) + score * (1 - 0.75 * duck), loud=loud_ or None)
+    free_ = [(int(R(w["from"]) * SR), int(R(w["to"]) * SR)) for w in ep.get("unduck", [])]
+    if free_:                                   # (5/5) no ducking there either (the voice is only a tail)
+        for f0_, f1_ in free_:
+            duck[max(0, f0_):max(0, f1_)] = 0.0
+    out = voice + keep_under(voice, mix * (1 - 0.45 * duck) + score * (1 - 0.75 * duck), loud=loud_ or None,
+                             free=free_ or None)
     if ep.get("voice_hall"):
         # a wide digital hall on the dialogue (Ep7's Memory Grid: an infinite hollow archive): a dense noise tail
         # falling 60 dB over `decay` s after a 25 ms pre-delay, fed the voices high-passed at `hp`; `wet` is the
@@ -2851,3 +2861,95 @@ if __name__ == "__main__":
     args = ap.parse_args()
     tl = build(args.episode, args.out_dir, args.keep_timeline)
     print(json.dumps({k: tl[k] for k in ("length", "beats")}, indent=1))
+
+
+# ------------------------------------------------------------- the movie's FINALE 5/5 (added; nothing above changed)
+
+def sfx_thruster(dur=2.0, seed=51):
+    """Patch's jet thrusters igniting (5/5): a crisp ignition crack, a hiss that catches into a roaring jet (band
+    noise rising in pitch and body), a faint turbine whine on top, holding then easing as he levels out."""
+    r = np.random.default_rng(seed)
+    x = t(dur)
+    u = np.minimum(1, x / 0.35)
+    crack = band(r.standard_normal(len(x)), 1500, 9000) * np.exp(-x / 0.025)
+    n = r.standard_normal(len(x))
+    roar = band(n, 120, 900) * (0.4 + 0.6 * u) + band(n, 900, 5000) * 0.5 * u
+    roar *= 1 + 0.15 * np.sin(2 * np.pi * 9 * x + r.uniform(0, 6))
+    f = 900 + 1400 * u
+    whine = np.sin(2 * np.pi * np.cumsum(f) / SR) * 0.06 * u
+    e = np.minimum(1, (dur - x) / max(0.3, dur * 0.35))
+    return norm((0.9 * crack + roar * 0.5 + whine) * e, 0.85)
+
+
+def sfx_puff(seed=52):
+    """A small tired thruster puff (Patch setting them down): a short soft breath of air with a falling hiss."""
+    r = np.random.default_rng(seed)
+    x = t(0.7)
+    n = band(r.standard_normal(len(x)), 300, 3000) * np.minimum(1, x / 0.04) * np.exp(-x / 0.18)
+    return norm(n, 0.6)
+
+
+def sfx_horror_slam(seed=53):
+    """The stinger (5/5's last frame): a sharp metallic glitch snap (a bit-crushed ring), then a chest-rattling
+    sub-bass slam (a 34 Hz body falling to 26 Hz under a dull low thud), its tail cut by the black."""
+    r = np.random.default_rng(seed)
+    out = np.zeros(int(2.5 * SR))
+    x = t(0.12)
+    ring = (np.sin(2 * np.pi * 2350 * x) + 0.7 * np.sin(2 * np.pi * 3710 * x) + 0.5 * np.sign(np.sin(2 * np.pi * 517 * x)))
+    ring = np.round(ring * 4) / 4 * np.exp(-x / 0.04)
+    place(out, ring, 0.0, 0.45)
+    place(out, band(r.standard_normal(int(0.06 * SR)), 2000, 10000) * np.exp(-t(0.06) / 0.012), 0.0, 0.6)
+    x = t(2.4)
+    f = 26 + 14 * np.exp(-x * 2.5)
+    sub = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.minimum(1, x / 0.006) * np.exp(-x / 0.9)
+    thud = band(r.standard_normal(len(x)), 40, 220) * np.exp(-x / 0.12)
+    place(out, sub * 1.0 + thud * 0.7, 0.03, 1.0)
+    return norm(out, 0.95)
+
+
+def sfx_void_static(dur=4.0, seed=54):
+    """Distant echoing void static (5/5's descent): sparse crackles and short digital fizz bursts far away,
+    smeared by a long dark echo."""
+    r = np.random.default_rng(seed)
+    n = int(dur * SR)
+    out = np.zeros(n)
+    at = r.uniform(0.05, 0.3)
+    while at < dur - 0.1:
+        k = int(r.uniform(0.01, 0.08) * SR)
+        b = band(r.standard_normal(k), 1200, 7000) * np.hanning(k) * r.uniform(0.3, 1.0)
+        b = np.round(b * 6) / 6
+        i = int(at * SR)
+        out[i:i + len(b[:n - i])] += b[:n - i]
+        at += r.exponential(0.22) + 0.03
+    ir_n = int(1.4 * SR)
+    ir = r.standard_normal(ir_n) * np.exp(-np.arange(ir_n) / (0.35 * SR))
+    wet = np.fft.irfft(np.fft.rfft(out, n + ir_n) * np.fft.rfft(band(ir, 200, 2500), n + ir_n))[:n]
+    wet = wet / (np.max(np.abs(wet)) or 1)
+    return norm(0.35 * out + wet, 0.6) * np.minimum(1, t(dur) / 0.8)
+
+
+SFX.update({"thruster": lambda e: sfx_thruster(e.get("dur", 2.0), e.get("seed", 51)),
+            "puff": lambda e: sfx_puff(),
+            "horror_slam": lambda e: sfx_horror_slam(),
+            "void_static": lambda e: sfx_void_static(e.get("dur", 4.0))})
+
+
+def lp_sweep(seg, sr, i0, i1, hz_end, hz_start=16000.0):
+    """(5/5) A smooth low-pass sweep over seg[i0:i1] from hz_start down to hz_end (log), held at hz_end after:
+    overlapping Hann-windowed FFT blocks (numpy only)."""
+    n = len(seg)
+    blk, hop = 4096, 1024
+    out = np.zeros(n + blk)
+    wsum = np.zeros(n + blk)
+    w = np.hanning(blk)
+    f = np.fft.rfftfreq(blk, 1 / sr)
+    src = np.concatenate([seg, np.zeros(blk)])
+    for s in range(0, n, hop):
+        c = s + blk // 2
+        u = 0.0 if c <= i0 else 1.0 if c >= i1 else (c - i0) / max(1, i1 - i0)
+        cut = hz_start * (hz_end / hz_start) ** u
+        X = np.fft.rfft(src[s:s + blk] * w)
+        y = np.fft.irfft(X / np.sqrt(1 + (f / cut) ** 6), blk)
+        out[s:s + blk] += y * w
+        wsum[s:s + blk] += w * w
+    return out[:n] / np.maximum(wsum[:n], 1e-6)

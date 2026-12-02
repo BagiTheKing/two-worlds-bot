@@ -825,3 +825,189 @@ def restoration(sec, seed=0, fade_at=None):
 
 
 CUES.update({"sacrifice": sacrifice, "restoration": restoration})
+
+
+# ------------------------------------------------------------- the movie's FINALE 5/5 (added; nothing above changed)
+
+def brass(chord, sec, bright=1.0, attack=0.12, swell=False):
+    """A horn section: each note two detuned saws through a filter that opens as the note is blown (the brassy
+    bite), a slow vibrato, a soft round top. swell: the whole note grows (a held crescendo) instead of a blown
+    attack and a gentle settle."""
+    x = _t(sec)
+    out = np.zeros(len(x))
+    for i, m in enumerate(chord):
+        for k, det in enumerate((-0.05, 0.05)):
+            v = 1 + 0.004 * np.sin(2 * np.pi * (4.8 + 0.4 * k + 0.2 * i) * x + i + k)
+            ph = np.cumsum(hz(m + det) * v) / SR
+            out += 2 * (ph % 1.0) - 1
+    out /= len(chord) * 2
+    # the filter opens on the attack (blocks), and a little more with the swell
+    blow = np.minimum(1, x / max(0.02, attack))
+    lvl = (np.minimum(1, x / max(0.3, sec * 0.9)) ** 1.5) if swell else (0.75 + 0.25 * np.exp(-x / 0.4))
+    cut = (350 + 1900 * bright * blow * (0.6 + 0.4 * lvl))
+    y = np.zeros_like(out)
+    blk = int(0.04 * SR)
+    for i in range(0, len(out), blk):
+        a0 = max(0, i - blk)
+        seg = lowpass(out[a0:i + 2 * blk], float(cut[min(i, len(cut) - 1)]))
+        y[i:i + blk] = seg[i - a0:i - a0 + len(y[i:i + blk])]
+    e = np.minimum(1, x / max(0.02, attack)) * lvl
+    r = int(min(0.4, sec / 4) * SR)
+    if r:
+        e[-r:] *= np.linspace(1, 0, r)
+    return y * e
+
+
+def timpani(m, vel=1.0, sec=2.2):
+    """A timpani stroke: a pitched membrane (slightly falling, a couple of inharmonic modes) and a felt thump."""
+    x = _t(sec)
+    f = hz(m) * (1 + 0.03 * np.exp(-x * 12))
+    out = sum(a * np.sin(2 * np.pi * np.cumsum(f * k) / SR) * np.exp(-x / d)
+              for k, a, d in ((1.0, 1.0, 0.9), (1.5, 0.35, 0.4), (1.98, 0.2, 0.25)))
+    th = lowpass(np.random.default_rng(int(m)).standard_normal(len(x)), 400) * np.exp(-x / 0.04) * 0.6
+    return (out + th) * vel * 0.5
+
+
+def cymbal_swell(sec):
+    """A suspended cymbal rolled with mallets: a hiss of metal growing to the hit, then ringing away."""
+    x = _t(sec + 2.5)
+    r = np.random.default_rng(7)
+    n = r.standard_normal(len(x))
+    hi = n - lowpass(n, 3000)
+    g = np.where(x < sec, (x / max(0.1, sec)) ** 2.5, np.exp(-(x - sec) / 0.9))
+    return hi * g * 0.35
+
+
+def guitar(m, sec=1.6, vel=0.8):
+    """A nylon-string acoustic guitar note (Karplus-Strong: a noise burst through a short, damped delay line),
+    a soft thumb pluck and a warm body."""
+    f = hz(m)
+    n = int(sec * SR)
+    p = max(2, int(round(SR / f)))
+    r = np.random.default_rng(int(m * 7))
+    buf = lowpass(r.standard_normal(p * 4), 3000 + 2500 * vel)[:p]
+    out = np.zeros(n)
+    out[:p] = buf
+    damp = 0.4985 - 0.0012 * max(0, (m - 60) / 12)
+    for i in range(p, n, p):                      # vectorised per period: y[i] = damp * (y[i-p] + y[i-p+1])
+        prev = out[i - p:i]
+        nxt = np.concatenate([prev[1:], prev[-1:]])
+        k = min(p, n - i)
+        out[i:i + k] = (damp * (prev + nxt))[:k]
+    body = lowpass(out, 2800)
+    e = np.minimum(1, _t(sec) / 0.002)
+    rr = int(0.05 * SR)
+    e[-rr:] *= np.linspace(1, 0, rr)
+    return body * e * vel * 0.9
+
+
+def rescue(sec, seed=0, dive_at=None, catch_at=None, land_at=None):
+    """Patch's rescue (5/5, the creator's "animated feature climax"): from his resolve, low strings driving a
+    rising D minor ostinato with timpani; from `dive_at` the horns call (the series motif, heroic) over it, climbing,
+    a cymbal rolling up to `catch_at`; at the catch a full triumphant tutti in D major (horns, strings, choir,
+    timpani, the cymbal crashing), the horns' theme soaring over the carry; from `land_at` it all settles into one
+    warm held D major chord and fades. No synth, no beat, no arcade anything."""
+    da = dive_at if dive_at is not None else 1.5
+    ca = catch_at if catch_at is not None else sec * 0.45
+    la = land_at if land_at is not None else sec * 0.85
+    L = sec + 4
+    out = np.zeros(int(L * SR))
+    # the ostinato: eighth notes on D (then Bb, C, D), low strings, tightening; to the catch
+    step = 0.21
+    roots = [D - 24, D - 24, D - 28, D - 26]
+    at, i = 0.0, 0
+    while at < ca - 0.05:
+        bar = int(at / (step * 8))
+        m = roots[bar % 4]
+        acc = 1.0 if i % 4 == 0 else 0.7
+        grow = 0.45 + 0.55 * min(1, at / max(0.5, ca))
+        place(out, strings([m, m + 12], step * 1.1, bright=0.35, attack=0.02, vib=0.002), at, 0.55 * acc * grow)
+        at += step
+        i += 1
+    for k in np.arange(0.0, ca - 0.3, step * 4):                  # the timpani on the downbeats, building
+        place(out, timpani(D - 24, 0.5 + 0.5 * min(1, k / max(0.5, ca))), k, 0.7)
+    # the horns' call: the motif, up a fourth each time (heroic), from the dive
+    call = [(0, 0.0, 0.5), (3, 0.42, 0.3), (7, 0.63, 0.9), (5, 1.55, 0.3), (7, 1.85, 1.0)]
+    for rep, base in enumerate((D - 12, D - 7)):
+        t0 = da + rep * 2.2
+        if t0 > ca - 1.0:
+            break
+        for iv, off, d in call:
+            if t0 + off < ca - 0.1:
+                place(out, brass([base + iv, base + iv - 12], d + 0.15, bright=0.8, attack=0.08), t0 + off, 0.5)
+    # the strings swelling under the calls, the cymbal rolling up to the catch
+    if da < ca:
+        place(out, strings([D - 12, D - 7, D - 3], ca - da + 0.3, bright=0.6, attack=ca - da), da, 0.35)
+        cs = min(2.5, ca - da)
+        place(out, cymbal_swell(cs), ca - cs, 0.8)
+    # the catch: the tutti (D major), the horn theme soaring over the carry
+    hold = max(1.0, la - ca)
+    maj = [D - 24, D - 12, D - 5, D, D + 4, D + 7]
+    place(out, brass([D - 12, D - 5, D, D + 4], hold + 0.6, bright=1.1, attack=0.05), ca, 0.9)
+    place(out, strings(maj, hold + 1.0, bright=1.2, attack=0.08), ca, 1.05)
+    place(out, choir([D, D + 4, D + 7, D + 12], hold + 1.0), ca - 0.2, 0.45)
+    for k, v in ((0.0, 1.0), (0.21, 0.6), (0.42, 0.8)):
+        place(out, timpani(D - 24, v), ca + k, 1.3)
+    theme = [(D + 7, 0.0, 0.9), (D + 9, 0.9, 0.45), (D + 11, 1.35, 0.45), (D + 12, 1.8, 1.4), (D + 14, 3.3, 0.6),
+             (D + 12, 3.9, 0.5), (D + 11, 4.4, 0.5), (D + 9, 4.9, 0.9), (D + 7, 5.9, 1.6)]
+    for m, off, d in theme:
+        if ca + off < la - 0.2:
+            place(out, brass([m - 12, m - 24], d + 0.2, bright=0.9, attack=0.06), ca + off, 0.45)
+    for k in np.arange(ca + 1.6, la - 0.5, 1.6):                  # the ostinato's pulse carried in the cellos, lighter
+        place(out, strings([D - 24, D - 12], 0.8, bright=0.3, attack=0.05), k, 0.3)
+    # the landing: the warm settle
+    if la < sec:
+        place(out, strings([D - 12, D - 5, D, D + 4, D + 9], sec - la + 2.5, bright=0.7, attack=0.6), la - 0.3, 0.5)
+        place(out, choir([D + 4, D + 9], sec - la + 2.0), la - 0.2, 0.2)
+    out = reverb(out, 2.4, 0.3, seed)[:int(sec * SR)]
+    if la < sec:
+        f0 = int((la + 0.4) * SR)
+        if f0 < len(out):
+            out[f0:] *= np.linspace(1, 0, len(out) - f0) ** 1.4
+    return out
+
+
+def meadow_warm(sec, seed=0, fade_at=None, cello_end=None, start_at=0.0):
+    """The meadow after the rescue (5/5): a warm fingerpicked nylon guitar (D - A/C# - Bm - G, slow arpeggios), a
+    soft piano answering with a simple motif, a cushion of strings far back. From `fade_at` it trails off: the
+    guitar and piano stop and one hollow low cello note (D) is left, sustained, dying away by `cello_end`.
+    start_at: where in the pattern it begins (a reprise)."""
+    L = sec + 4
+    out = np.zeros(int(L * SR))
+    fa = fade_at if fade_at is not None else 1e9
+    prog = [[D - 24, D - 12, D - 5, D, D + 4], [D - 27, D - 15, D - 8, D + 4, D + 9], [D - 25, D - 13, D - 6, D + 2, D + 6],
+            [D - 29, D - 17, D - 10, D + 2, D + 7]]
+    bar = 2.4
+    pat = [0, 2, 3, 4, 2, 3, 1, 3]                                  # a travis-ish arpeggio, 8 notes a bar
+    at = -start_at
+    i = 0
+    while at < min(sec, fa - 0.1):
+        ch = prog[i % 4]
+        for j, idx in enumerate(pat):
+            tt = at + j * bar / 8 + (0.012 if j % 2 else 0.0)
+            if 0 <= tt < min(sec, fa - 0.1):
+                place(out, guitar(ch[idx], 1.8, 0.75 if j == 0 else 0.5), tt, 0.5)
+        place(out, strings(ch[1:4], bar + 0.6, bright=0.45, attack=0.8), max(0.0, at), 0.13) if at + bar > 0 else None
+        at += bar
+        i += 1
+    motif = [(D + 12, 1.2), (D + 14, 1.8), (D + 16, 2.4), (D + 14, 3.6), (D + 9, 4.8), (D + 11, 6.0), (D + 12, 6.6),
+             (D + 7, 7.2), (D + 9, 9.6), (D + 12, 10.8), (D + 14, 11.4), (D + 16, 12.0), (D + 19, 13.2), (D + 16, 14.4)]
+    for m, mt in motif:
+        tt = mt - start_at
+        if 0 <= tt < min(sec, fa - 0.4):
+            place(out, piano(m, 3.0, 0.45), tt, 0.5)
+    if fa < sec:
+        ce = cello_end if cello_end is not None else min(sec, fa + 4.0)
+        n = max(0.5, ce - fa)
+        c = strings([D - 24], n + 0.5, bright=0.22, attack=0.9, vib=0.004)
+        c = c[:int((n + 0.5) * SR)]
+        c *= np.linspace(1, 0, len(c)) ** 1.2
+        place(out, c, fa - 0.3, 0.6)
+        # what was already ringing dies away under it
+        f0 = int(fa * SR)
+        out[f0:f0 + int(1.2 * SR)] *= np.linspace(1, 0.25, len(out[f0:f0 + int(1.2 * SR)]))
+    out = reverb(out, 2.2, 0.28, seed)[:int(sec * SR)]
+    return out
+
+
+CUES.update({"rescue": rescue, "meadow_warm": meadow_warm})
