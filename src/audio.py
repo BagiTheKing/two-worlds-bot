@@ -2708,6 +2708,12 @@ def build(episode_path, out_dir, keep=None):
             clip = SFX[e["kind"]](e)
             if "cut" in e:                         # stopped dead at a moment (the freeze), not faded
                 clip = clip[:max(0, int((R(e["cut"]) - h) * SR))]
+            if "fade_at" in e:                     # (Ep0 v6) gone by a moment: an 80 ms fade, then nothing (no tail on)
+                end_ = max(0, int((R(e["fade_at"]) - h) * SR))
+                f_ = min(end_, int(0.08 * SR))
+                clip = np.asarray(clip[:end_], dtype=np.float64).copy()
+                if f_:
+                    clip[end_ - f_:end_] *= np.linspace(1, 0, f_) ** 2
             place(mix, clip, h, e.get("gain", 0.6))
     for name, ts in fx_times.items():
         for k, h in enumerate(ts):
@@ -3001,9 +3007,10 @@ def sfx_splinter(dur=1.0, seed=63):
     return norm(out, 0.85)
 
 
-def sfx_typewriter(seed=67):
-    """One key of a title card being typed: a crisp mechanical tick with a little body (not a computer beep)."""
-    r = np.random.default_rng(seed)
+def sfx_typewriter(seed=None):
+    """One key of a title card being typed: a crisp mechanical tick with a little body (not a computer beep).
+    No seed: each key its own (drawn from the build's random stream, so the run is still repeatable)."""
+    r = np.random.default_rng(seed if seed is not None else int(rng.integers(1 << 30)))
     n = int(0.05 * SR)
     tick = band(r.standard_normal(n), 2000, 8000) * np.exp(-np.arange(n) / (0.002 * SR))
     x = t(0.05)
@@ -3013,4 +3020,48 @@ def sfx_typewriter(seed=67):
 
 SFX.update({"wood_scrape": lambda e: sfx_wood_scrape(e.get("dur", 0.9), e.get("seed", 61)),
             "splinter": lambda e: sfx_splinter(e.get("dur", 1.0), e.get("seed", 63)),
-            "typewriter": lambda e: sfx_typewriter(e.get("seed", 67))})
+            "typewriter": lambda e: sfx_typewriter(e.get("seed"))})
+
+
+def sfx_air_fall(dur=1.4, seed=71):
+    """Something dropping away into a chasm: a whistle of AIR (band-passed noise whose band falls 1600 -> 450 Hz,
+    swelling then fading as it goes), not a tone (the creator: no cartoon slide whistle)."""
+    r = np.random.default_rng(seed)
+    n = int(dur * SR)
+    noise = r.standard_normal(n + SR // 10)
+    out = np.zeros(n)
+    w = int(0.08 * SR)
+    hop = w // 2
+    win = np.hanning(w)
+    for k in range(0, n - w, hop):
+        u = k / max(1, n - w)
+        fc = 1600 * (450 / 1600) ** u
+        seg = band(noise[k:k + w + w], fc * 0.75, fc * 1.3)[:w]
+        out[k:k + w] += seg * win
+    e = np.sin(np.pi * np.clip(np.arange(n) / n, 0, 1)) ** 0.8 * np.linspace(1.0, 0.35, n)
+    return norm(out * e, 0.5)
+
+
+def sfx_digital_tear(dur=0.25, seed=73):
+    """A glitch with no tune: bit-crushed noise bursts, sample-held and gated in a stutter, a short reverse-air
+    suck at the end (no sine signal, no drone)."""
+    r = np.random.default_rng(seed)
+    n = int(dur * SR)
+    out = np.zeros(n + int(0.12 * SR))
+    pos = 0
+    while pos < n:
+        seg = int(r.uniform(0.012, 0.045) * SR)
+        hold = int(r.choice((6, 12, 24, 48)))
+        x = band(r.standard_normal(seg), 300, 9000)
+        x = np.repeat(x[::hold], hold)[:seg]
+        x = np.round(x * 3) / 3 * env(seg, 0.0005, seg / SR * 0.7)
+        out[pos:pos + seg] += x * r.uniform(0.5, 1.0)
+        pos += seg + int(r.uniform(0.0, 0.03) * SR)
+    m = int(0.12 * SR)
+    suck = band(r.standard_normal(m), 800, 6000) * np.linspace(0, 1, m) ** 2
+    out[n:n + m] += 0.5 * suck
+    return norm(out, 0.7)
+
+
+SFX.update({"air_fall": lambda e: sfx_air_fall(e.get("dur", 1.4), e.get("seed", 71)),
+            "digital_tear": lambda e: sfx_digital_tear(e.get("dur", 0.25), e.get("seed", 73))})

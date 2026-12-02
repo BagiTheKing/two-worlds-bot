@@ -108,15 +108,15 @@
   },
   {
    "kind": "crackle",
-   "at": "freeze",
-   "dur": 0.7,
-   "gain": 0.55
+   "at": "freeze+0.2",
+   "dur": 0.45,
+   "gain": 0.6
   },
   {
-   "kind": "glitch",
-   "at": "freeze",
-   "dur": 0.18,
-   "gain": 0.4
+   "kind": "digital_tear",
+   "at": "freeze+0.2",
+   "dur": 0.15,
+   "gain": 0.5
   },
   {
    "kind": "brass_hit",
@@ -130,7 +130,7 @@
    "from": "s4a+0.15",
    "to": "s4b.end-0.1",
    "count": 10,
-   "size": 1.3,
+   "size": 1.1,
    "gain": 0.4
   },
   {
@@ -142,9 +142,9 @@
    "kind": "erase",
    "from": "s4d-1.6",
    "to": "s5a.end-0.1",
-   "count": 14,
-   "size": 1.0,
-   "gain": 0.4
+   "count": 24,
+   "size": 1.6,
+   "gain": 0.5
   },
   {
    "kind": "shatter",
@@ -161,13 +161,13 @@
    "from": "s4d-1.6",
    "to": "s5a.end-0.15",
    "count": 28,
-   "gain": 0.4
+   "gain": 0.9
   },
   {
-   "kind": "glitch",
+   "kind": "digital_tear",
    "at": "s6a",
-   "dur": 0.25,
-   "gain": 0.55
+   "dur": 0.22,
+   "gain": 0.5
   },
   {
    "kind": "erase",
@@ -193,10 +193,10 @@
    "gain": 0.35
   },
   {
-   "kind": "fall",
+   "kind": "air_fall",
    "at": "s6_pick+0.45",
    "dur": 1.4,
-   "gain": 0.3
+   "gain": 0.45
   },
   {
    "kind": "thump",
@@ -240,13 +240,13 @@
    "at": "null_1+0.3",
    "dur": 2.6,
    "pitch": 0.7,
-   "gain": 0.5
+   "gain": 0.85
   },
   {
    "kind": "pressure",
    "at": "null_1",
    "dur": 6.8,
-   "gain": 0.6
+   "gain": 1.0
   },
   {
    "kind": "flash",
@@ -280,32 +280,33 @@
   },
   {
    "kind": "air_rush",
-   "at": "screams",
-   "dur": 2.1,
+   "at": "ledge_gone+0.15",
+   "dur": 2.4,
    "gain": 0.45
   },
   {
    "kind": "chime",
    "at": "s8b+0.25",
    "pitch": 1.0,
-   "gain": 0.35
+   "gain": 0.6
   },
   {
    "kind": "rewind",
    "at": "black-0.4",
    "dur": 0.4,
-   "gain": 0.45
+   "gain": 1.0
   },
   {
    "kind": "horror_slam",
    "at": "black",
-   "gain": 0.6
+   "gain": 0.6,
+   "fade_at": "black+0.4"
   },
   {
    "kind": "typewriter",
    "from": "black+0.42",
    "to": "black+1.0",
-   "count": 14,
+   "count": 8,
    "gain": 0.4
   },
   {
@@ -364,20 +365,13 @@
   {
    "at": "s5c_deadpan",
    "dur": 0.8
-  },
-  {
-   "at": "black+0.28",
-   "dur": 0.1
-  }
- ],
- "loud": [
-  {
-   "from": "shockwave",
-   "to": "ledge_gone.end",
-   "cap_db": -8
   }
  ],
  "unduck": [
+  {
+   "from": "shockwave",
+   "to": "screams"
+  },
   {
    "from": "black",
    "to": "s9a"
@@ -665,18 +659,22 @@
    "dur": 0.35
   },
   {
+   "beat": "s8a_air",
+   "dur": 0.6
+  },
+  {
+   "beat": "s8b",
+   "dur": 0.25
+  },
+  {
    "line": "steve",
    "name": "screams",
    "text": "AAAAAAAAH!",
    "direction_text": "AAAAAAAAH!",
    "solo_only": true,
    "solo_text": "AAAAAAAAH!",
-   "slot": 0.6,
-   "take_note": "both screams (they overlap in the published mix: one take), cut at the black"
-  },
-  {
-   "beat": "s8b",
-   "dur": 1.6
+   "slot": 1.35,
+   "take_note": "both screams (they overlap in the published mix: one take), placed so the hard cut to black lands near their peak (the blueprint: 'Hard cut to pure black at peak scream')"
   },
   {
    "beat": "black",
@@ -716,7 +714,14 @@
    "slice": 0.05,
    "n": 4,
    "decay": 0.8,
-   "silence": 0.25
+   "silence": 0.0
+  }
+ ],
+ "loud": [
+  {
+   "from": "shockwave",
+   "to": "ledge_gone.end",
+   "cap_db": -8
   }
  ]
 }

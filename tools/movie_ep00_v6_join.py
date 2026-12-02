@@ -24,7 +24,7 @@ from movie_finale5_join import lufs, soft_limit          # noqa: E402
 TARGET_LUFS = -15.0
 # spikes already in the published takes (the same spike sits in the published mix): (line, seconds into its span)
 # the Noob's glottal "Oh" onset; the void voice's first bit-crushed syllable
-SPIKES = [("noob_oh", 0.157), ("noob_oh", 0.197), ("null_1", 0.475)]
+SPIKES = [("noob_oh", 0.157), ("noob_oh", 0.197), ("null_1", 0.515)]
 
 
 def tame(x, at, sr, k=3.0, half=0.015):
@@ -36,6 +36,8 @@ def tame(x, at, sr, k=3.0, half=0.015):
     seg = np.abs(mono[w0:w1])
     lim = k * float(np.median(seg[:len(seg) // hop * hop].reshape(-1, hop).max(axis=1)))
     g = np.minimum(1.0, lim / (np.abs(mono[a:b]) + 1e-9))
+    from numpy.lib.stride_tricks import sliding_window_view       # widened first (a min over 2 ms each side),
+    g = sliding_window_view(np.pad(g, 48, mode="edge"), 97).min(axis=1)   # so the smoothing can't refill the dip
     g = np.convolve(np.pad(g, 48, mode="edge"), np.hanning(97) / np.hanning(97).sum(), "same")[48:-48]
     g = np.minimum(g, 1.0)
     x = x.copy()

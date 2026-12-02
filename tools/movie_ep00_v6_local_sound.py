@@ -50,6 +50,11 @@ def main(out):
         v[a + keep:b] = 0.0
         ln["end"] = round(ln["start"] + keep / SR, 6)
         print(f"screams cut at {keep / SR:.3f} s (the black)")
+    # the Null take starts mid-syllable, loud: the placer takes the median of a take's first 24 ms as its offset and
+    # removes it from the whole take (a -0.052 offset, i.e. +0.054 DC under the whole line and its reverb tail).
+    # Read it with 40 ms of the folder's silence in front (the takes sit half a second apart), so that median is 0.
+    nl = next(x for x in tl["lines"] if x["name"] == "null_1")
+    nl["start"] = round(nl["start"] - 0.04, 6)
     sf.write(os.path.join(work, "voice.flac"), v.astype(np.float32), SR)
     json.dump(tl, open(os.path.join(work, "timeline.json"), "w"), indent=1)
     os.environ["VOICES_FROM"] = work
