@@ -1101,3 +1101,43 @@ own random generator; ambience options `fade_out` and `duck` ([from, to, dB] win
 shoulder, his eye dimmed; petals drifting; the music gone, a morning breeze and leaves. The Noob is gone. The
 published P13 opens on Patch in the sky and Steve hanging below a cliff: 5/5 must open from Steve standing in the
 clearing (Patch flies off to look, say), not from a hang.
+
+
+## FINALE 5/5: how it was made (2026-12-02, preview rendering)
+
+**State.** Branch `claude/movie-finale5` (cut from `claude/movie-finale4`). FINALE 5/5 = parts 13-14, the movie's last
+chapter. The creator's blueprint of 2026-12-02 is saved word for word in `story/movie/finale5_blueprint_2026-12-02.md`;
+every note and its fix, the seam and the 8 shots are in `story/movie/finale5_shots.md`. Sound `movie/finale5` (75.4 s:
+62.0 s of picture, 1 s of black silence, the end credits to 75.4; -15.0 LUFS): one build, `episodes/movie_finale5.json`
+(beats `s1`..`s8`, `s2_catch`, `s3_land`, `s5_hug`, `s8_flip`, `credits`), the published takes in
+`movie/finale5_published` (`tools/movie_finale5_voices.py`: P14's seven Noob/Steve/Patch lines are the raw takes in
+`assets/clips/ep10/p14_*.wav` at the lifted level; Patch's P13 line and Null's line lifted and gated - P13's decoded
+mix trimmed 14 samples first; Null's take split at its pauses into `null_fix` / `null_back` / `null_finish`). No new
+line. `tools/movie_finale5_local_sound.py` builds it, `tools/movie_finale5_join.py` makes the folder (no REALITY
+meter: back to normal; `vignette_off` over shots 1-6). Sound preview `movie/finale5/finale5_sound_preview.m4a` sent
+(review: FIX FIRST on v1 - the void transition's hole and Patch's dry line - both fixed before sending).
+
+Renderer `src/lookdev/movie_finale5.py` on 4/5's scene (`movie_finale4.build`), the island now in the morning sun and
+the restored world UNDER it (turned 180 deg, origin at `WORLD5`, 44 m down) so its cherry grove is under the chasm
+(the Noob's fall line x -0.85, y -27.9) and its open clearing is out past the rim at (-27.85, -45.9, -44). Patch's arms
+are part 13's rig (`ep10_p13_patch._arms`, `chain`, `ik`). The credits frames are drawn (PIL), not rendered. 4/5's new
+last shot (the creator's continuity lock) is `src/lookdev/movie_finale5_seam.py`: 5/5's scene and clock run from
+-4.9 to 0 (4/5's 47.5-52.4).
+
+**Shared additions (added only).** `src/music.py`: `brass`, `timpani`, `cymbal_swell`, `guitar` (Karplus-Strong),
+cues `rescue` (`dive_at`, `catch_at`, `land_at`) and `meadow_warm` (`fade_at`, `cello_end`, `start_at`).
+`src/audio.py`: sfx `thruster`, `puff`, `horror_slam`, `void_static`; ambience option `lp_sweep` ([from, to, Hz]);
+episode key `unduck` (windows where a reverb tail must not hold a hit under it; `keep_under(free=...)`).
+`src/lookdev/patch.py`: screen key `visor` (default 0: unchanged), the eye as one solid glowing bar.
+
+**Lessons.**
+- `scene.ray_cast` hits hidden objects (4/5's abyss fog volume, the duck itself): a ground probe must skip everything
+  but the terrain/leaves/logs (`prepare`'s `ground`).
+- The chasm's mouth (-y) is crowded: the Noob's obby builds reach out past the egg's rim on the -x side (the creator's
+  "lime-yellow slab"), the island's rim on the +x side. A camera following them out of the chasm must stay above/behind
+  the stub until they are clear (3A until 11.6), then take them from beyond the rim.
+- A persistent bpy process that builds the scene once and renders still requests (reloading the renderer module)
+  cuts a still round from ~6 min to ~1-3 min (`/tmp` script `serve.py` in the session; easy to recreate).
+- The Noob's rig has no elbows: the blueprint's "elbows bent 70 deg" is arms angled in from the shoulder.
+- Null's face drawing is the head material's own front-projected image (`null_smile`): redrawing its pixels per
+  frame (`image.pixels` + `update()`) animates his mouth with no decal and no Z-fighting.
