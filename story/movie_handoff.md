@@ -1,5 +1,74 @@
 # The movie: handoff brief
 
+> ## START HERE (a new chat, 2026-12-02): the next job is the movie's FINALE 5/5, the last chapter (FINALE 4/5's preview is with the creator)
+>
+> **Where things stand.** FINALE 4/5 (P10-P12 rebuilt to the creator's 9-shot blueprint,
+> `story/movie/finale4_blueprint_2026-12-01.md`) is built on `claude/movie-finale4`: sound `movie/finale4` (52.4 s,
+> passed review, sent), renderer `src/lookdev/movie_finale4.py`, shot list `story/movie/finale4_shots.md`, preview
+> `preview-movie_finale4`. v1 (run 46629533771) and v2 (run 46662252862) were both sent with the reviewer's summary;
+> v2's verdict was FIX FIRST with 7 items (the dive/"NOOB!" hidden behind Patch, the embrace, the arms in the fall,
+> the face inside the cube, a small black line and ghost leaves in the restore). **The 4/5 chat goes on with those
+> fixes and the creator's notes; 4/5's picture may still change, but not its end state (below).**
+> **FINALE 5/5 works on its own branch, `claude/movie-finale5`, cut from `claude/movie-finale4`.** Before each push:
+> `git fetch origin claude/movie-finale4` and merge it in (and `claude/movie-finale3` if it moved). Never push to the
+> Ep6-8 or finale1-4 branches. **Files you own:** `episodes/movie_finale5*.json`, `src/lookdev/movie_finale5*.py`,
+> `tools/movie_finale5_*.py`, `story/movie/finale5_shots.md`, `movie/finale5*`. Shared code: add to it, never change
+> what an existing option does (4/5 added `vignette_off` to `src/movie_assemble.py` this way). One CI run at a time
+> across all chats: check `actions/runs` for anything not completed before you start one (4/5's v3 may be rendering).
+>
+> 1. **Setup.** Switch the session's network to the environment "two-worlds-bot" and `pip install bpy soundfile scipy`.
+>    Read `story/creator_notes.md`, the earlier START HERE notes below (they still hold: the loop, local stills at
+>    360p and 8-10 samples, no model names, keep the original takes, decide without asking, send each preview as soon
+>    as it is ready, even on FIX FIRST, with the reviewer's summary), then **"FINALE 4/5: how it was made"** and
+>    **"FINALE 3/5: how it was made"** at the end of this file, `story/movie/finale4_shots.md` (the end section),
+>    the 4/5 blueprint (the creator's style of spec: expect one for 5/5 too, save it word for word as
+>    `story/movie/finale5_blueprint_<date>.md`, treat it as the spec), `story/ep10_finale_novel.md`, and
+>    `story/movie/ep00_shots.md`'s finale rows (Null's "I'll be back" is the season's hook).
+> 2. **What FINALE 5/5 is: parts 13-14** (52 s published), the movie's last chapter:
+>    - P13 `episodes/ep10_p13_patch.json`, `src/lookdev/ep10_p13_patch.py` (imports P12, P7),
+>      `preview-ep10_p13_patch` (run 43320185475, 15.33 s): the Noob still falling toward the restored world, glowing,
+>      eyes closed; Patch high above: "I will not allow this." He dives, and alongside the Noob transforms (his
+>      upgrade: fins split into armour plates, a shoulder socket, a telescoping arm, a three-fingered hand, cyan
+>      joints), grabs the Noob by the scruff, flies up to Steve hanging from the stub, grabs him too, and sets them both
+>      down on the grass; his arms fold back in.
+>    - P14 `episodes/ep10_p14_end.json`, `src/lookdev/ep10_p14_end.py`, `preview-ep10_p14_end` (run 43320198493,
+>      36.67 s): on the meadow, the floating island still in the sky. "...So. I'm back?" / "You jumped off a cliff." /
+>      "...Technically, a bridge." / the duck from Episode 5 respawned, "MY DUCK!" / Patch's eye curls into a ^,
+>      "We did it, guys." / sunset on the hill, "What do you think happens to Null... in the void?" / "What do you
+>      think happens to anyone in the void?" / the camera sinks into the void, past dying cells, to Null's head
+>      pulling its pixels back together: "All I wanted was to fix this world. I'll be back. And next time, I'll finish
+>      it." / SEASON 2.
+>    One chapter renderer (`movie_finale5.py`), start from `movie_finale4.build` (the restored world at z -1500, the
+>    island above, 3/5's twilight scene) so the cut from 4/5 is the same place and light; `prep_dir=movie/finale5`,
+>    `movie_id=movie_finale5`. Patch's transformation rig and the duck already exist in P13/P14: reuse them.
+> 3. **The voices:** lift them from the published mixes as 4/5 did (`tools/movie_finale4_voices.py`,
+>    `movie/finale4_published`: `tools/rebuild_published_voices.py` per part, the bed cross-correlated and the lag
+>    padded, spectral gating with a voice-free profile, raw takes from `assets/clips/ep10/` where they exist). Patch
+>    speaks through `fx: patch`, Null through `fx: null` (check the parts' casts). One chapter build,
+>    `episodes/movie_finale5.json`, beats prefixed per part. A re-worded line is a `new_take`.
+> 4. **The seam with 4/5 (decide it first, write it in the shot list): it CONTRADICTS the published P13.** 4/5 ends
+>    (52.4 s) on Steve ALONE standing in the restored world's sunlit cherry-blossom clearing (`E.steve_spot`, world
+>    z -1500), having lowered the arm he shielded his eyes with, looking round; Patch beside his shoulder, eye dimmed;
+>    petals drifting; the music gone, breeze and leaves; the Noob vanished into the light (the cube held to his
+>    chest). P13 instead has Steve still hanging from the stub and the Noob falling in the open. So 5/5 cannot open on
+>    a hang. My recommendation: open in the clearing, held on Steve and Patch's silence; Patch's eye catches a faint
+>    glow high in the gold sky (the Noob, falling, glowing, eyes closed: the light didn't take him, it carried him),
+>    "I will not allow this.", Patch shoots up from Steve's shoulder, transforms on the way (the upgrade sequence),
+>    catches the Noob by the scruff and brings him down to Steve in the clearing (Steve's grab dropped: he is already
+>    there and runs to them). Then P14 on that same meadow. Nobody appears from nowhere: we see the glow before Patch
+>    goes. The duck must be seen coming out of the grass. If the creator's blueprint says otherwise, it wins.
+>    Continuity: Steve has no pickaxe; the Noob has his BTools put away; the island floats above the restored world;
+>    REALITY back to normal (meter hidden, or a final 100%: ask the blueprint).
+> 5. **The review gate**, every piece: `python tools/review_part.py <out> <media> --timeline <timeline> --aspect 16:9
+>    --join <4/5's episode.mp4 from preview-movie_finale4>`, then the `part-reviewer` agent with the creator's request
+>    word for word; fix until PASS; send with its summary. (If 4/5 is re-rendered, re-check the join against the latest.)
+>
+> **Lessons from 4/5** (in full in its section at the end): derive cameras from measured positions (`prepare` measures
+> heads/hands once per shard; load `E.lib` there or CI breaks); check every camera for terrain between it and the
+> action; a hold that contacts an object needs measured clearance; a vignette or a shadowed terrain edge reads as a
+> "black line"; the reviewer re-checks EVERY earlier creator note, not just the new ones. **Time:** a full 52 s chapter
+> at 720p/20 samples takes ~2 h on CI; a background wait needs `timeout=7200000` and may need a re-check after it.
+
 > ## START HERE (a new chat, 2026-12-01): the next job is the movie's FINALE 4/5 (FINALE 3/5's preview is with the creator)
 >
 > **Where things stand.** FINALE 3/5 (P7-P9 rebuilt to the creator's 13-shot blueprint) is built on
