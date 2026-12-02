@@ -73,6 +73,24 @@ def raw_at_level(name, lift):
     return raw * k
 
 
+# hard edges in the raw takes (a TTS splice): (seconds into the raw take, "in" | "blip"); softened over a few ms
+DECLICK = {"patch_did": [(0.800, "blip"), (0.870, "in")]}     # the reviewer's click at 31.48 ("...guys")
+
+
+def declick(x, marks):
+    x = x.copy()
+    for at, kind in marks:
+        i = int(at * SR)
+        if kind == "in":                             # a 12 ms raised-cosine onset instead of a step (the "g")
+            n = int(0.012 * SR)
+            x[i:i + n] *= 0.5 - 0.5 * np.cos(np.linspace(0, np.pi, n))
+        else:                                        # a 6 ms tick: down 20 dB under a raised-cosine dip
+            n = int(0.008 * SR)
+            w = 1 - 0.9 * (0.5 - 0.5 * np.cos(np.linspace(0, 2 * np.pi, n)))
+            x[i - n // 4:i - n // 4 + n] *= w
+    return x
+
+
 def main():
     v13, L13 = lifted("p13")
     v14, L14 = lifted("p14")
@@ -89,7 +107,10 @@ def main():
     for name, (who, text) in texts.items():
         ln = L14[name]
         lift = cut(v14, ln["start"], ln["end"])
-        takes.append((who, name, text, trim(raw_at_level(name, lift))))
+        x = raw_at_level(name, lift)
+        if name in DECLICK:
+            x = declick(x, DECLICK[name])
+        takes.append((who, name, text, trim(x)))
     # Null: lifted, gated (the void's bed before it), split at its two pauses
     ln = L14["null_end"]
     prof = cut(v14, ln["start"] - 1.2, ln["start"] - 0.05)

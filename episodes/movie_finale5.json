@@ -273,7 +273,7 @@
   },
   {
    "kind": "horror_slam",
-   "at": "s8_flip+0.083",
+   "at": "s8_flip",
    "gain": 0.9
   },
   {
