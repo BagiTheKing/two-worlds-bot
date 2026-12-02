@@ -30,7 +30,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CYAN = (0.02, 0.75, 1.0)
 MAGENTA = (1.0, 0.12, 0.85)
 DEFAULTS = {"open": 1.0, "look_x": 0.0, "look_y": 0.0, "smile": 0.0, "sad": 0.0, "squint": 0.0,
-            "wide": 0.0, "glitch": 0.0, "scan": 0.0}
+            "wide": 0.0, "glitch": 0.0, "scan": 0.0, "visor": 0.0}   # visor (5/5, added): a solid glowing bar
 
 
 def _lin(c):
@@ -107,9 +107,12 @@ def _screen_mat(name):
     # smile: the eye becomes an arch (^): a ring, the lower half cut
     ring = lt(d2, r * r) * gt(d2, r * r * 0.384) * gt(Y, cy - 0.02)
     shown = mix(P["smile"], shown, ring)
-    pupil = lt(d2, r * r * 0.14 * (1 - 0.45 * P["wide"])) * (1.0 - P["smile"])
-    rim = gt(d2, r * r * 0.7) * (1.0 - P["smile"])
-    catch = lt(ab(X - (cx + r * 0.2)), 0.5 / G) * lt(ab(Y - (cy + r * 0.2)), 0.5 / G) * (1.0 - P["smile"])
+    # visor (5/5): the eye narrows into one solid horizontal bar (no pupil, no ring); 0 leaves it as before
+    bar = lt(ab(dx), r * 1.12) * lt(ab(Y - cy), 0.5 / G + 0.6 / G * (1.0 - P["visor"]))
+    shown = mix(P["visor"], shown, bar)
+    pupil = lt(d2, r * r * 0.14 * (1 - 0.45 * P["wide"])) * (1.0 - P["smile"]) * (1.0 - P["visor"])
+    rim = gt(d2, r * r * 0.7) * (1.0 - P["smile"]) * (1.0 - P["visor"])
+    catch = lt(ab(X - (cx + r * 0.2)), 0.5 / G) * lt(ab(Y - (cy + r * 0.2)), 0.5 / G) * (1.0 - P["smile"]) * (1.0 - P["visor"])
     # colour: cyan, magenta when glitching; a colour split (one side cyan, one magenta)
     split = P["glitch"] * gt(ab(dx), r * 0.55)
     col = mix(P["glitch"], CYAN, MAGENTA)

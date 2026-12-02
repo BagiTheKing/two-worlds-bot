@@ -246,7 +246,7 @@ def _duck(E):
         for s_, a_, L_ in ((size[0], at[0], xs), (size[1], at[1], ys), (size[2], at[2], zs)):
             L_ += [a_ - s_ / 2, a_ + s_ / 2]
     length = max(max(xs) - min(xs), max(ys) - min(ys))
-    k = 0.40 / length
+    k = 0.16                                   # the published 0.2, ~20% smaller (the blueprint)
     E.duck_len_axis = "x" if (max(xs) - min(xs)) >= (max(ys) - min(ys)) else "y"
     E.duck_h = (max(zs) - min(zs)) * k
     E.duck_z0 = -min(zs) * k
@@ -460,9 +460,20 @@ def prepare(E):
     # the ground: the landing clearing (open grass, no leaves within 2.5 m)
     dg = bpy.context.evaluated_depsgraph_get()
 
+    world_names = {o.name for o in (E.W.terrain, E.W.leaves, E.W.logs)}
+
     def ground(x, y):
-        hit, p, nrm, idx, ob, mx = E.sc.ray_cast(dg, Vector((x, y, 60.0)), Vector((0, 0, -1)))
-        return (p.z, ob.name if ob else "") if hit else (None, "")
+        """The restored world's ground (terrain, leaves, logs) under (x, y): anything else (the hidden fog volume,
+        the island, the characters, the duck) is passed through."""
+        z0 = -14.0
+        for _ in range(12):
+            hit, p, nrm, idx, ob, mx = E.sc.ray_cast(dg, Vector((x, y, z0)), Vector((0, 0, -1)))
+            if not hit:
+                return None, ""
+            if ob is not None and ob.name in world_names:
+                return p.z, ob.name
+            z0 = p.z - 0.01
+        return None, ""
 
     E.ground = ground
     c0 = world_pt(CLEAR_L.x, CLEAR_L.y)
@@ -537,12 +548,12 @@ def patch_path(E, t):
     he transforms; the swoop and the catch; the pull-out and the climb past the ledge (Steve grabs on); out over the
     meadow and down; set down; hovering with them."""
     P0 = Vector((1.75, -25.35, DECK + 0.75))
-    H0 = yaw_to(Vector((-0.75, -0.66, 0)))
+    H0 = yaw_to(Vector((0.35, 0.94, 0)))                     # 3/4 to shot 1's lens (it looks out at the sky)
     if t < 2.45:
         b = Vector((0.0, 0.0, 0.06 * math.sin(t * 2.8)))
         if t < 0:
             b = b + Vector((0.0, 0.0, 0.0))
-        return P0 + b, H0, lerp(-12.0, -24.0, ss(0.0, 1.0, t)) + lerp(0, -40, ss(2.1, 2.45, t))
+        return P0 + b, H0 + 14 * ss(0.4, 1.4, t), lerp(-4.0, -12.0, ss(0.0, 1.0, t)) + lerp(0, -40, ss(2.1, 2.45, t))
     tu, tw, tc = T["s2b"] + 0.1, T["s2b"] + 1.3, T["s2_catch"]
     nf = noob_fall_pos
     side = Vector((1.5, -1.3, 1.3))
@@ -614,7 +625,7 @@ def plan(E):
     # the landing: both feet on the grass together (the root of each at the ground)
     E.h_land = 0.0                                            # his screen to -y (the camera side): left claw to -x
     E.t_land = T["s3_land"]
-    qn = noob_q_hang(E, E.t_land)
+    qn = Quaternion((0, 0, 1), math.radians(E.h_land))      # (hanging straight: the swing is damped out by then)
     # Patch so the right claw (at +x when heading 0... rz(0) keeps x) holds the Noob's collar over his landing spot
     E.land_pc = (E.land_n + qn @ E.collar) - rz(E.h_land) @ E.cl_r
     print("PLAN catch", tuple(round(v, 2) for v in E.catch_pc), "grab", tuple(round(v, 2) for v in E.grab_pc),
@@ -661,7 +672,7 @@ def cast(E, t, shot):
         k_arm = 0.0
     vals = dict(PD)
     resolve = ss(0.15, 0.55, t) * (1 - ss(tc + 0.8, tc + 2.0, t))
-    vals.update({"open": 1.0, "squint": 0.95 * resolve, "wide": 0.0, "sad": 0.0, "smile": 0.0, "scan": 0.0})
+    vals.update({"open": 1.0, "squint": 0.0, "visor": resolve, "wide": 0.0, "sad": 0.0, "smile": 0.0, "scan": 0.0})
     if t < 0.15:                                              # 4/5's end: his eye dimmed, worried
         vals.update({"sad": 0.4, "open": 0.8})
     if T["s5_hug"] + 1.0 <= t < T["s6"] + 2.6:                # the proud ^ (30-33), softening on the question
@@ -790,7 +801,15 @@ def steve_carried(E, t):
     swing *= 1 - ss(tl_ - 0.7, tl_, t)
     q = Quaternion((0, 0, 1), math.radians(h)) @ Quaternion((1, 0, 0), math.radians(swing))
     hand = carry_pt(E, t, "l")
-    steve_set(E, pz, hand - q @ E.carry_hand, q)
+    loc = hand - q @ E.carry_hand
+    lift = ss(tg, tg + 0.35, t)
+    if lift < 1:
+        qh = Quaternion((0, 0, 1), math.radians(STEVE_YAW_FACE))
+        hang_loc = Vector((EDGE_X - 0.05, STUB_Y, DECK + 0.04)) - qh @ E.hang_hands + Vector((-0.18, 0, 0))
+        loc = hang_loc.lerp(loc, lift)
+        q = qh.slerp(q, lift)
+        pz = F4_mix(dict(HANG_S, arm_sl={"fwd": 178, "out": 14, "elbow": 25}), pz, lift)
+    steve_set(E, pz, loc, q)
 
 
 def steve_meadow(E, t, shot):
@@ -815,7 +834,7 @@ def steve_meadow(E, t, shot):
             pt = ss(T["steve_jumped"] - 0.5, T["steve_jumped"] + 0.2, t) * (1 - ss(T["steve_jumped_end"] + 0.2,
                                                                                       T["noob_bridge"] - 0.2, t))
             sigh = math.exp(-((t - (T["steve_jumped"] - 0.35)) / 0.25) ** 2)
-            pz["arm_sl"] = {"fwd": lerp(6, 72, pt), "out": lerp(12, 48, pt), "elbow": lerp(14, 8, pt)}
+            pz["arm_sr"] = {"fwd": lerp(6, 28, pt), "out": lerp(12, 74, pt), "elbow": lerp(16, 10, pt)}
             pz["chest_lean"] = pz["chest_lean"] + 5 * sigh
             pz["head_nod"] = 2 - 6 * sigh
             pz["head_turn"] = -6 * pt
@@ -824,7 +843,8 @@ def steve_meadow(E, t, shot):
             pz["head_nod"] = 8 * (1 - laugh) - 6 * laugh + 3 * laugh * math.sin(t * 9.0) * (t < T["patch_did"])
             pz["chest_lean"] = 2 + 3 * laugh * math.sin(t * 9.0) * (t < T["patch_did"])
             pz["head_turn"] = 10 * (1 - laugh)
-        steve_set(E, pz, E.spot_s, Quaternion((0, 0, 1), math.radians(STEVE_YAW_FACE)))
+        open_ = ss(T["s5_hug"] - 0.3, T["s5_hug"] + 0.4, t)
+        steve_set(E, pz, E.spot_s, Quaternion((0, 0, 1), math.radians(STEVE_YAW_FACE - 35 * open_)))
         return
     # shot 6: sitting on the hill (a time cut), leaning back on his hands; looking at the valley, then at them
     sit_pose = {"hips_drop": 0.93, "chest_lean": -10, "arm_sl": {"fwd": -26, "out": 16, "elbow": 4},
@@ -883,12 +903,13 @@ def noob_meadow(E, t, shot):
             bend = ss(nd - 1.1, nd - 0.5, t) * (1 - ss(nd - 0.15, nd + 0.35, t))
             hug = ss(nd - 0.2, nd + 0.35, t)
             hold = {"chest_lean": 4 - 3 * hug, "head_nod": 14 - 18 * hug,
-                    "arm_sl": {"fwd": lerp(6, 64, hug), "out": lerp(8, -12, hug)},
-                    "arm_sr": {"fwd": lerp(6, 64, hug), "out": lerp(8, -12, hug)}}
+                    "arm_sl": {"fwd": lerp(6, 56, hug), "out": lerp(8, 1, hug)},
+                    "arm_sr": {"fwd": lerp(6, 56, hug), "out": lerp(8, 1, hug)}}
             pz = F4_mix(F4_mix(pz, hold, ss(nd - 0.6, nd, t)), PICKUP_N, bend)
             if hug > 0.5:                                     # a squeeze (a little rock side to side)
                 pz["chest_side"] = 5 * math.sin((t - nd) * 6.0) * (1 - ss(T["patch_did"], T["patch_did"] + 0.5, t))
-        noob_set(E, pz, E.spot_n, Quaternion((0, 0, 1), math.radians(NOOB_YAW_FACE)))
+        open_ = ss(T["s5_hug"] - 0.3, T["s5_hug"] + 0.4, t)
+        noob_set(E, pz, E.spot_n, Quaternion((0, 0, 1), math.radians(NOOB_YAW_FACE + 50 * open_)))
         return
     # shot 6: sitting beside Steve, the duck on his lap; looking at his hands, then the horizon
     hold = {"arm_sl": {"fwd": 52, "out": -12}, "arm_sr": {"fwd": 52, "out": -12}}
@@ -911,7 +932,8 @@ def steve_face_at(E, t):
               "bb_raise": 1.25, "bb_arch": 0.5, "m_arch": 0.4, "m_w": 1.5, "m_o": 0.35}
     relief = {**rest, "both_to": 0.1, "both_tm": 0.05, "both_ti": 0.05, "both_ps": 0.75, "bb_tilt": -0.4,
               "bb_raise": 0.5, "m_arch": -0.25, "m_w": 1.9, "m_o": 0.2}
-    exasp = {**rest, "both_to": 0.05, "both_ps": 0.7, "bb_tilt": -0.3, "bb_raise": 0.9, "m_arch": -0.1, "m_w": 1.8}
+    exasp = {**rest, "both_to": 0.28, "both_tm": 0.22, "both_ps": 0.75, "bb_tilt": -0.3, "bb_raise": 0.8,
+             "m_arch": -0.15, "m_w": 1.85}
     laugh = {**rest, "both_to": 0.3, "both_tm": 0.3, "both_ti": 0.25, "both_ps": 0.8, "bb_tilt": -0.35,
              "bb_raise": 0.35, "m_arch": -0.6, "m_w": 2.05, "m_o": 0.25}
     calm = {**rest, "both_to": 0.15, "both_tm": 0.12, "both_ti": 0.1, "both_ps": 0.8, "bb_tilt": -0.2,
@@ -971,7 +993,11 @@ def noob_face_at(E, t, f_render):
                 f["both_open"] = 0.06
     if T["s5"] <= t < T["noob_duck"] - 0.5:                   # eyes on the duck
         f["both_px"] = 0.9
-    E.F4.noob_face(E, f, E.mouth.get("noob", {}).get(f_render))
+    if t >= T["s6"] + 2.0:                                     # solemn: the plain mouth (no smile forced on)
+        from movie_finale2 import noob_face as plain
+        plain(E, f, E.mouth.get("noob", {}).get(f_render))
+    else:
+        E.F4.noob_face(E, f, E.mouth.get("noob", {}).get(f_render))
 
 
 def patch_hover(E, t):
@@ -982,7 +1008,7 @@ def patch_hover(E, t):
         fwd = ss(T["patch_did"] - 0.7, T["patch_did"] - 0.1, t)
         c = c + Vector((0, -0.35 * fwd, 0.05 * math.sin(t * 2.6) + 0.06 * fwd * math.sin(t * 5.0)))
         return c, 0.0
-    c = 0.5 * (E.sit_s + E.sit_n) + Vector((1.1, -0.3, 1.9 + 0.05 * math.sin(t * 2.2)))
+    c = 0.5 * (E.sit_s + E.sit_n) + Vector((-1.2, -0.3, 1.9 + 0.05 * math.sin(t * 2.2)))
     return c, 180.0 - 25.0
 
 
@@ -1040,13 +1066,15 @@ def duck(E, t, shot):
         p.z = (z if z is not None else p.z) + E.duck_z0 + 0.02 * abs(wad)
         E.duck.location = p
         E.duck.rotation_quaternion = Quaternion((0, 0, 1), yaw_walk) @ Quaternion((1, 0, 0), math.radians(6 * wad))
+        if os.environ.get("F5_DEBUG"):
+            print("DUCK at", tuple(round(v, 2) for v in p), "ground", z, nm, flush=True)
         return
     if t < T["s6"]:
         bpy.context.view_layer.update()
         tq = N.torso.matrix_world.to_quaternion()
         chest = N.torso.matrix_world @ Vector((0, 0, 1.0))
         front = tq @ Vector((0, -1, 0))
-        held = chest + front * 0.27 + Vector((0, 0, -0.05))
+        held = chest + front * 0.62 + Vector((0, 0, -0.12))      # in front of his chest, between his hands
         hl, hr = P6._noob_hand(N, "sl"), P6._noob_hand(N, "sr")
         lift = ss(grab, nd + 0.35, t)
         p = (0.5 * (hl + hr) + Vector((0, 0, E.duck_h * 0.25))).lerp(held, lift)
@@ -1237,8 +1265,8 @@ def void(E, t):
         ob.hide_render = not lit
         ob.location = eye + Vector((side * R * 0.55, R * 0.35, R * dz * 0.6))
         ob.rotation_euler = (0, rnd.uniform(-0.4, 0.4), 0)
-        ob.scale = (R * 0.45, 1, R * 0.45)
-    E.bolt_em.inputs["Strength"].default_value = 3.5
+        ob.scale = (R * 0.3, 1, R * 0.3)
+    E.bolt_em.inputs["Strength"].default_value = 1.6
     return state
 
 
@@ -1263,10 +1291,10 @@ def apply(E, t, shot=None):
         void(E, t)
     else:
         void_hide(E)
-    petals(E, t, shot)
     crack(E, t, shot)
     look = camera(E, t, shot)
     bpy.context.view_layer.update()
+    petals(E, t, shot)
     return look
 
 
@@ -1293,6 +1321,8 @@ def petals(E, t, shot):
         z = z % 5.5 - (0.6 if shot in ("S0A", "S0B", "S1") else -0.2)
         ob.location = c + Vector((x, p0.y * span / 9, z))
         ob.rotation_euler = (t * sw * 2 + ph, t * sw * 1.3, ph)
+        if (ob.location - E.cam.location).length < 1.4:
+            ob.hide_render = True
 
 
 def crack(E, t, shot):
@@ -1306,7 +1336,8 @@ def crack(E, t, shot):
     p = E.crack_at
     E.crack5.location = p + Vector((0, 0, 0.012))
     E.crack5.rotation_euler = (0, 0, 0.6)
-    E.crack_petal.location = p + Vector((0.32, 0.18, 0.03 + 0.005 * math.sin(t * 3)))
+    E.crack5.scale = (0.55, 0.55, 1.0)
+    E.crack_petal.location = p + Vector((0.2, 0.08, 0.03 + 0.005 * math.sin(t * 3)))
     E.crack_petal.rotation_euler = (0.15, 0.1, 1.1)
     E.crack_em.inputs["Strength"].default_value = 4.0 + 3.0 * (math.sin(t * 17.0) > 0.4)
 
@@ -1339,14 +1370,15 @@ def camera(E, t, shot):
     if shot == "S0B":                                          # 35 mm high over his shoulder: straight down at the Noob
         k = ss(T["seam_b"], T["s1"], t)
         nr = noob_fall_pos(t)
-        loc = Vector((EDGE_X + 0.9, STUB_Y - 1.6, DECK + 2.3)) + Vector((-0.15 * k, 0.1 * k, -0.15 * k))
-        tgt = Vector((EDGE_X - 0.8, STUB_Y - 0.2, DECK - 2.5)).lerp(nr, 0.55)
+        loc = Vector((EDGE_X - 0.35, STUB_Y - 1.7, DECK + 3.4)) + Vector((-0.1 * k, 0.15 * k, -0.2 * k))
+        feet = Vector((EDGE_X - 0.35, STUB_Y, DECK - 2.0))
+        tgt = feet.lerp(nr, 0.5)
         set_cam(E, loc, tgt, 35, 11.0, (hs - loc).length, yaw=handheld(t, 0.05)[0], pitch=handheld(t, 0.05)[1])
         look["clean"] = True
         return look
     if shot == "S1":                                           # 50 mm MCU on Patch, the sky and petals behind
-        w = Vector((-0.75, -0.66, 0.0)).normalized()
-        loc = Vector((1.75, -25.35, DECK + 0.75)) + w * 1.75 + Vector((0, 0, -0.42))
+        w = Vector((0.5, 0.87, 0.0)).normalized()
+        loc = Vector((1.75, -25.35, DECK + 0.75)) + w * 1.7 + Vector((0, 0, -0.35))
         tgt = pc + Vector((0, 0, 0.02))
         if t > 2.3:                                            # he banks away down: the lens follows a little
             tgt = tgt.lerp(pc + Vector((0, 0, -0.2)), ss(2.3, 3.0, t))
@@ -1380,10 +1412,10 @@ def camera(E, t, shot):
         k = ss(T["s3b"], T["s3_land"], t)
         tl_ = E.t_land
         pcam, h, _ = patch_path(E, min(t, tl_))
-        a = math.radians(lerp(-70, 10, k))
-        r = lerp(9.0, 7.6, k)
+        a = math.radians(lerp(-30, 22, k))
+        r = lerp(8.5, 7.2, k)
         c = pcam + Vector((0, 0, -1.2))
-        loc = c + Vector((math.sin(a) * r, -math.cos(a) * r, lerp(1.5, 0.2, k)))
+        loc = c + rz(h) @ Vector((math.sin(a) * r, -math.cos(a) * r, lerp(1.5, 0.3, k)))
         set_cam(E, loc, c, 28, 8.0, None, yaw=handheld(t, 0.04)[0])
         look["clean"] = True
         return look
@@ -1394,8 +1426,8 @@ def camera(E, t, shot):
             tgt = hn + Vector((0.12, 0.0, -0.12))
             set_cam(E, loc, tgt, 55, 2.4, (hn - loc).length, yaw=handheld(t, 0.04)[0], pitch=handheld(t, 0.04)[1])
         else:                                                  # 55 mm on Steve
-            loc = hs + Vector((1.9, -1.55, -0.05))
-            tgt = hs + Vector((-0.12, 0.0, -0.15))
+            loc = hs + Vector((1.55, -2.05, -0.05))
+            tgt = hs + Vector((-0.05, 0.12, -0.15))
             set_cam(E, loc, tgt, 55, 2.4, (hs - loc).length, yaw=handheld(t, 0.04)[0], pitch=handheld(t, 0.04)[1])
         look["clean"] = True
         return look
@@ -1432,7 +1464,7 @@ def camera(E, t, shot):
     if shot == "S8":                                           # 45 mm dead-centred slow push-in on Null's head
         hc = E.null_c
         k = ss(T["s8"], T["s8_flip"], t)
-        d = lerp(46.0, 25.0, k ** 0.85)
+        d = lerp(17.0, 10.5, k ** 0.85)
         loc = hc + Vector((0.0, -d, 0.6 + 0.4 * (1 - k)))
         set_cam(E, loc, hc + Vector((0, 0, 0.3)), 45, 8.0, d, yaw=handheld(t, 0.012)[0])
         look["void"] = True
@@ -1495,7 +1527,7 @@ def finish(E, path, mist_path, look, t):
     assemble.W, assemble.H = im.size
     if look.get("void"):
         if mist_path and os.path.exists(mist_path):
-            im = G.haze(im, mist_path, None, {"L": 230, "start": 40, "max": 0.35})
+            im = G.haze(im, mist_path, None, {"L": 160, "start": 8, "max": 0.4})
         assemble.grade(im, {"saturation": 1.1, "glow": 0.55, "threshold": 0.7, "tint": [1.02, 0.94, 1.06]}, 0, 0, None)
     elif look.get("golden"):
         assemble.grade(im, {"saturation": 1.12, "glow": 0.5, "threshold": 0.76, "tint": [1.05, 0.99, 0.92]}, 0, 0, None)
@@ -1532,8 +1564,8 @@ def align(tl):
 
 def setup_after_prepare(E):
     """The hill spots and the crack (from measurements)."""
-    E.sit_s = E.hill + Vector((-0.45, 0.0, 0.0))
-    E.sit_n = E.hill + Vector((0.45, 0.05, 0.0))
+    E.sit_s = E.hill + Vector((0.5, 0.0, 0.0))
+    E.sit_n = E.hill + Vector((-0.5, 0.05, 0.0))
     for nm in ("sit_s", "sit_n"):
         p = getattr(E, nm)
         z, _ = E.ground(p.x, p.y)
