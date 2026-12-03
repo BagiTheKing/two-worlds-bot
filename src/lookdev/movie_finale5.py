@@ -447,7 +447,8 @@ def _void(E):
 # ------------------------------------------------------------------ measured once per shard
 HANG_S = {"chest_lean": -3, "head_nod": 0, "arm_sl": {"fwd": 172, "out": 9, "elbow": 14},
           "arm_sr": {"fwd": 172, "out": 9, "elbow": 14}, "leg_sl": {"fwd": 4}, "leg_sr": {"fwd": -3}}
-CARRY_S = {"chest_lean": 2, "head_nod": 4, "arm_sl": {"fwd": 168, "out": 6, "elbow": 25},
+CARRY_S = {"chest_lean": 2, "head_nod": 4, "arm_sl": {"fwd": 160, "out": 30, "elbow": 25},   # up and out: the claw
+           # beside his head, never on it
            "arm_sr": {"fwd": 10, "out": 14, "elbow": 18}, "leg_sl": {"fwd": 8}, "leg_sr": {"fwd": -6}}
 STAND_S = {"chest_lean": 2, "head_nod": 2, "arm_sl": {"fwd": 6, "out": 12, "elbow": 14},
            "arm_sr": {"fwd": 6, "out": 12, "elbow": 16}}
@@ -666,7 +667,8 @@ def patch_path(E, t):
     if t < tg:
         u = ss(tc, tg, t)
         p = bez(C, C + Vector((-1.2, -2.4, 1.0)), G + Vector((-1.9, -0.6, -6.0)), G, u)
-        return p, E.h_catch + wrap(E.h_grab - E.h_catch) * ss(tc + 0.8, tg - 0.3, t), lerp(0, 8, math.sin(math.pi * u))
+        pit = lerp(-8.0, 0.0, ss(tc, tc + 0.4, t)) + lerp(0, 8, math.sin(math.pi * u))   # (the dive's -8 eased out)
+        return p, E.h_catch + wrap(E.h_grab - E.h_catch) * ss(tc + 0.8, tg - 0.3, t), pit
     L = E.land_pc
     tl_ = E.t_land
     if t < tl_:
@@ -713,7 +715,10 @@ def plan(E):
     # the grab: Steve's right hand up off the ledge to Patch's left wrist (Patch over the chasm, 1.4 m out)
     E.t_grab = 9.9
     E.h_grab = 180.0                                          # his screen to +y: the left claw toward +x (Steve)
-    hand_up = Vector((EDGE_X - 0.62, STUB_Y + 0.05, DECK + 0.55))
+    import ep10_p6_fall as P6
+    steve_hang(E, E.t_grab)                                   # his right hand where the reach ends (up and out)
+    bpy.context.view_layer.update()
+    hand_up = P6._steve_hand(E.S, "sl").copy()
     E.steve_grab_hand = hand_up
     E.grab_pc = hand_up - rz(E.h_grab) @ E.cl_l
     # the landing: both feet on the grass together (the root of each at the ground)
@@ -799,7 +804,7 @@ def cast(E, t, shot):
         bpy.context.view_layer.update()
         tgt = P13.REST["r"]
         if t >= tc - 0.9:                                     # reaching for the back of his collar
-            cw = N.root.matrix_world @ E.collar
+            cw = noob_fall_pos(t) + fall_quat(t) @ E.collar      # (as planned: E.collar is already at his scale)
             tgt = P13.REST["r"].lerp(mi @ cw, ss(tc - 0.9, tc, t))
         P13.chain(E, "r", m, *P13.ik(P13.SHOULDER["r"], tgt, P13.OUTV["r"]), k_arm, grip=ss(tc - 0.12, tc, t))
     elif t < tl_:
@@ -878,7 +883,7 @@ def steve_hang(E, t):
     tg = E.t_grab
     reach = ss(tg - 0.7, tg - 0.1, t)
     if reach > 0:                                             # his right hand off the planks, up to the wrist
-        pz["arm_sl"] = {"fwd": lerp(172, 178, reach), "out": lerp(9, 14, reach), "elbow": lerp(14, 25, reach)}
+        pz["arm_sl"] = {"fwd": lerp(172, 160, reach), "out": lerp(9, 30, reach), "elbow": lerp(14, 25, reach)}
         pz["head_turn"] = lerp(pz["head_turn"], -20, reach)
         pz["head_nod"] = lerp(pz["head_nod"], -25, reach)
     q = Quaternion((0, 0, 1), math.radians(STEVE_YAW_FACE + 0))
@@ -913,7 +918,7 @@ def steve_carried(E, t):
         hang_loc = Vector((EDGE_X - 0.05, STUB_Y, DECK + 0.04)) - qh @ E.hang_hands + Vector((-0.18, 0, 0))
         loc = hang_loc.lerp(loc, lift)
         q = qh.slerp(q, lift)
-        pz = F4_mix(dict(HANG_S, arm_sl={"fwd": 178, "out": 14, "elbow": 25}), pz, lift)
+        pz = F4_mix(dict(HANG_S, arm_sl={"fwd": 160, "out": 30, "elbow": 25}), pz, lift)
     if t > tl_ - 1.5:                                         # never below the grass (the pose relaxes as he lands)
         loc = Vector((loc.x, loc.y, max(loc.z, E.land_s.z)))
     steve_set(E, pz, loc, q)
@@ -960,10 +965,10 @@ def steve_meadow(E, t, shot):
                 "arm_sr": {"fwd": -30, "out": 16, "elbow": 4},
                 "leg_sl": {"fwd": 78, "out": 4}, "leg_sr": {"fwd": 66, "out": 6}}   # legs out in front: sitting
     lk = ss(T["s6"] + 1.6, T["s6"] + 2.3, t)                  # 34.6: he turns his head to them (the Noob at -x)
-    sit_pose["head_turn"] = 34 * lk
+    sit_pose["head_turn"] = -6 + 22 * lk                       # (3/4 to the lens: his face reads as it fades)
     sit_pose["head_nod"] = lerp(-6, 4, lk) + 1.2 * br
     sit_pose["chest_lean"] = -10 + 1.0 * br
-    steve_set(E, sit_pose, E.sit_s, Quaternion((0, 0, 1), math.radians(SIT_YAW)))
+    steve_set(E, sit_pose, E.sit_s, Quaternion((0, 0, 1), math.radians(SIT_YAW - 14)))   # cheated to the lens
 
 
 SIT_YAW = 180.0                 # sitting on the hill facing +y (the valley, the island)
@@ -1014,8 +1019,8 @@ def noob_meadow(E, t, shot):
             bend = ss(nd - 1.1, nd - 0.5, t) * (1 - ss(nd - 0.15, nd + 0.35, t))
             hug = ss(nd - 0.2, nd + 0.35, t)
             hold = {"chest_lean": 4 - 3 * hug, "head_nod": 14 - 18 * hug,
-                    "arm_sl": {"fwd": lerp(6, 56, hug), "out": lerp(8, 6, hug)},
-                    "arm_sr": {"fwd": lerp(6, 56, hug), "out": lerp(8, 6, hug)}}
+                    "arm_sl": {"fwd": lerp(6, 48, hug), "out": lerp(8, -20, hug)},     # both arms in under it:
+                    "arm_sr": {"fwd": lerp(6, 48, hug), "out": lerp(8, -20, hug)}}     # cradled, not glued
             pz = F4_mix(F4_mix(pz, hold, ss(nd - 0.6, nd, t)), PICKUP_N, bend)
             if hug > 0.5:                                     # a squeeze (a little rock side to side)
                 pz["chest_side"] = 5 * math.sin((t - nd) * 6.0) * (1 - ss(T["patch_did"], T["patch_did"] + 0.5, t))
@@ -1083,7 +1088,8 @@ def noob_face_at(E, t, f_render):
     cheeky = {"both_h": 1.5, "both_ps": 1.0, "both_open": 0.0, "both_to": 0.35, "m_arch": -0.6, "m_w": 1.95}
     joy = dict(NF["happy"])
     joy.update({"both_ps": 1.0, "m_arch": -0.6})
-    quiet = {"both_h": 1.55, "both_ps": 1.0, "both_open": 1.0, "both_to": 0.15, "m_arch": -0.08, "m_w": 1.5}
+    quiet = {"both_h": 1.55, "both_ps": 1.0, "both_open": 0.85, "both_to": 0.0, "both_tm": 0.0, "both_ti": -0.12,
+             "m_arch": 0.0, "m_w": 1.3}
     f = dict(asleep)
     f = P6._mixf(f, daze, ss(T["s3"] + 0.2, T["s3"] + 1.0, t))
     f = P6._mixf(f, relief, ss(T["s3b"] + 0.4, T["s3b"] + 1.4, t))
@@ -1104,7 +1110,24 @@ def noob_face_at(E, t, f_render):
                 f["both_open"] = 0.06
     if T["s5"] <= t < T["noob_duck"] - 0.5:                   # eyes on the duck
         f["both_px"] = 0.9
+    if T["noob_void"] - 0.6 <= t < T["s7"]:                   # the question: solemn, soft (no smile, no frown)
+        noob_face_quiet(E, f, E.mouth.get("noob", {}).get(f_render))
+        return
     E.F4.noob_face(E, f, E.mouth.get("noob", {}).get(f_render))   # (4/5's mouth: never the frown shape)
+
+
+def noob_face_quiet(E, face, mouth):
+    """4/5's noob_face with the talking mouth kept small and level: a quiet, solemn delivery."""
+    from faceplate import set_face, NOOB_EYES, NOOB_EYE_DEFAULTS, MOUTH_DEFAULTS, NOOB_MOUTH
+    from ep09_new import talk
+    from movie_finale2 import face_dict
+    fn = face_dict(NOOB_EYE_DEFAULTS, NOOB_EYES, face, (MOUTH_DEFAULTS, NOOB_MOUTH))
+    talk(fn, mouth)
+    fn["m_arch"] = max(-0.06, min(fn.get("m_arch", 0.0), 0.04))
+    fn["m_w"] = min(fn.get("m_w", 1.5), 1.3)
+    fn["m_o"] = 0.6 * fn.get("m_o", 0.0)
+    fn["m_vee"] = 0.0
+    set_face(E.N.face, fn)
 
 
 def patch_hover(E, t):
@@ -1169,8 +1192,9 @@ def duck(E, t, shot):
         u = ss(T["s5"] + 0.35, nd - 0.55, t)                  # hidden behind the flowers first, then out
         wad = math.sin(t * 13.0) * (1 - ss(0.95, 1.0, u)) * (u > 0) * (u < 1)
         p = d0.lerp(d1, u)
-        z, nm = E.ground(p.x, p.y)
-        p.z = (z if z is not None else p.z) + E.duck_z0 + 0.02 * abs(wad)
+        # (the meadow is level here: its height from the two measured ends; a ray per frame could land a block low)
+        z, nm = None, ""
+        p.z = lerp(E.duck0.z, E.spot_n.z, u) + E.duck_z0 + 0.02 * abs(wad)
         E.duck.location = p
         E.duck.rotation_quaternion = Quaternion((0, 0, 1), yaw_walk) @ Quaternion((1, 0, 0), math.radians(6 * wad))
         if os.environ.get("F5_DEBUG"):
@@ -1181,14 +1205,15 @@ def duck(E, t, shot):
         tq = N.torso.matrix_world.to_quaternion()
         chest = N.torso.matrix_world @ Vector((0, 0, 1.0))
         front = tq @ Vector((0, -1, 0))
-        held = chest + front * 0.8 + Vector((0, 0, -0.12))       # in front of his chest, between his hands
         hl, hr = P6._noob_hand(N, "sl"), P6._noob_hand(N, "sr")
+        # resting on his forearms where his hands meet, a little out from his chest (never inside it)
+        held = 0.5 * (hl + hr) + Vector((0, 0, E.duck_h * 0.55)) + front * 0.06
         lift = ss(grab, nd + 0.35, t)
         p = (0.5 * (hl + hr) + Vector((0, 0, E.duck_h * 0.25))).lerp(held, lift)
         E.duck.location = p
         fyaw = math.atan2(front.y, front.x)
-        qd = Quaternion((0, 0, 1), fyaw + 0.45 - (0.0 if E.duck_len_axis == "x" else math.pi / 2)) @ \
-            Quaternion((0, 1, 0), math.radians(-9 * lift))       # beak turned aside and up, never at Steve
+        qd = Quaternion((0, 0, 1), fyaw + 1.15 - (0.0 if E.duck_len_axis == "x" else math.pi / 2)) @ \
+            Quaternion((0, 1, 0), math.radians(-20 * lift))      # beak turned sideways and up (its profile to us)
         E.duck.rotation_quaternion = Quaternion((0, 0, 1), yaw_walk).slerp(qd, lift)
         return
     # on his lap on the hill
@@ -1508,8 +1533,12 @@ def camera(E, t, shot):
         return look
     if shot == "S2A":                                          # 28 mm high follow-cam: past Steve, down into the valley
         k = ss(T["s2"], T["s2b"], t)
-        loc = pc + Vector((1.2 - 0.3 * k, 1.9 - 0.5 * k, 2.4 - 0.3 * k))
-        tgt = pc.lerp(hn, 0.08 + 0.12 * k)
+        # it opens over the ledge with Steve clinging in the frame as Patch dives straight past him, then follows
+        follow = pc + Vector((1.2 - 0.3 * k, 1.9 - 0.5 * k, 2.4 - 0.3 * k))
+        anchor = Vector((EDGE_X - 1.3, STUB_Y + 2.5, DECK + 2.3))
+        g = ss(T["s2"] + 0.45, T["s2b"] - 0.1, t)
+        loc = anchor.lerp(follow, g)
+        tgt = pc.lerp(hs, 0.35).lerp(pc.lerp(hn, 0.08 + 0.12 * k), g)
         set_cam(E, loc, tgt, 28, 9.0, (pc - loc).length, yaw=handheld(t, 0.08)[0])
         look["clean"] = True
         return look
@@ -1569,8 +1598,8 @@ def camera(E, t, shot):
         return look
     if shot == "S6":                                           # 35 mm golden two-shot on the hill
         m0 = 0.5 * (E.sit_s + E.sit_n) + Vector((0, 0, 0.75))
-        loc = m0 + Vector((3.3 - 0.2 * u, 3.6 - 0.25 * u, 0.2))   # 3/4 front from the sun's side (+x): the gold
-        set_cam(E, loc, m0 + Vector((-0.35, 0, 0.3)), 35, 4.0, (m0 - loc).length, yaw=handheld(t, 0.02)[0])
+        loc = m0 + Vector((1.5 - 0.15 * u, 4.4 - 0.25 * u, 0.25))  # in front, a little to the sun's side (+x): both
+        set_cam(E, loc, m0 + Vector((-0.1, 0, 0.3)), 35, 4.0, (m0 - loc).length, yaw=handheld(t, 0.02)[0])   # faces
         look["clean"] = True
         look["golden"] = True
         return look

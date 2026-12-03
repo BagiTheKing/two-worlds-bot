@@ -274,6 +274,7 @@
   {
    "kind": "horror_slam",
    "at": "s8_flip",
+   "cut": "credits",
    "gain": 0.9
   },
   {

@@ -178,7 +178,7 @@ def main():
     if not any(o["type"] == "watermark" for o in overlays):
         overlays.append({"type": "watermark", "text": WATERMARK, "start": 0.0, "end": 1e9})
     for o in overlays:
-        if o["type"] == "watermark":
+        if o["type"] == "watermark" and not o.get("keep_end"):   # keep_end: the chapter's own end (5/5: not over the credits)
             o["end"] = 1e9
         if o["type"] == "timer":
             o["y"] = 104                 # the PLAN stopwatch at the top centre in landscape, clear of the action

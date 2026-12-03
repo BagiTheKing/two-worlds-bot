@@ -261,7 +261,8 @@
    "type": "watermark",
    "text": "@GLITCHBOUND2469",
    "start": 0.0,
-   "end": 62.0
+   "end": 62.0,
+   "keep_end": true
   }
  ],
  "vignette_off": [

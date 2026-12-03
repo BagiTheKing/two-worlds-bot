@@ -85,7 +85,7 @@ def main(src, out):
     tl["id"] = "movie_finale5"
     # the watermark only: REALITY is back to normal (the meter stays hidden), no badge, no end prompt
     tl["overlays"] = [{"type": "watermark", "text": "@GLITCHBOUND2469", "start": 0.0,
-                      "end": round(tl["beats"]["credits"][0], 3)}]          # not over the credits (they end on it)
+                      "end": round(tl["beats"]["credits"][0], 3), "keep_end": True}]          # not over the credits (they end on it)
     # no vignette over the sunlit world (the blueprint: Shots 1-6); it comes back in the void
     tl["vignette_off"] = [[-1.0, round(tl["beats"]["s7"][0] + 2.0, 3), 1.2]]
     json.dump(tl, open(os.path.join(out, "timeline.json"), "w"), indent=1)
