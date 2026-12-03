@@ -514,19 +514,19 @@ def _storm(E):
     tc = nt.nodes.new("ShaderNodeTexCoord")
     nz = nt.nodes.new("ShaderNodeTexNoise")
     nz.noise_dimensions = "4D"
-    nz.inputs["Scale"].default_value = 0.06
+    nz.inputs["Scale"].default_value = 0.09
     nz.inputs["Detail"].default_value = 4.0
     nz.inputs["Roughness"].default_value = 0.6
     nt.links.new(tc.outputs["Object"], nz.inputs["Vector"])
     mr = nt.nodes.new("ShaderNodeMapRange")
-    mr.inputs["From Min"].default_value = 0.42
-    mr.inputs["From Max"].default_value = 0.68
+    mr.inputs["From Min"].default_value = 0.48
+    mr.inputs["From Max"].default_value = 0.62
     mr.inputs["To Min"].default_value = 0.0
-    mr.inputs["To Max"].default_value = 0.22
+    mr.inputs["To Max"].default_value = 0.7
     nt.links.new(nz.outputs["Fac"], mr.inputs["Value"])
     pv = nt.nodes.new("ShaderNodeVolumePrincipled")
-    pv.inputs["Color"].default_value = (0.32, 0.06, 0.38, 1)
-    pv.inputs["Absorption Color"].default_value = (0.05, 0.0, 0.07, 1)
+    pv.inputs["Color"].default_value = (0.07, 0.015, 0.09, 1)              # dark smoke: it hides, it doesn't glow
+    pv.inputs["Absorption Color"].default_value = (0.0, 0.0, 0.0, 1)
     pv.inputs["Anisotropy"].default_value = 0.5
     nt.links.new(mr.outputs[0], pv.inputs["Density"])
     nt.links.new(pv.outputs[0], nt.nodes["Material Output"].inputs["Volume"])
@@ -1280,7 +1280,7 @@ def finish(path, mist_path):
     import assemble
     im = Image.open(path).convert("RGB")
     if mist_path and os.path.exists(mist_path):
-        im = Gr.haze(im, mist_path, None, {"L": 260, "start": 35, "max": 0.22, "haze_storm": True})
+        im = Gr.haze(im, mist_path, None, {"L": 260, "start": 35, "max": 0.06 if LOOK.get("shot") in ("storm", "ledge") else 0.22, "haze_storm": True})
     assemble.W, assemble.H = im.size
     assemble.grade(im, {"saturation": 1.14, "glow": 0.5, "threshold": 0.74, "tint": [1.02, 0.98, 1.02]}, 0, 0, None)
     a = np.asarray(im, np.float32) / 255.0
