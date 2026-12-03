@@ -1141,3 +1141,27 @@ episode key `unduck` (windows where a reverb tail must not hold a hit under it; 
 - The Noob's rig has no elbows: the blueprint's "elbows bent 70 deg" is arms angled in from the shoulder.
 - Null's face drawing is the head material's own front-projected image (`null_smile`): redrawing its pixels per
   frame (`image.pixels` + `update()`) animates his mouth with no decal and no Z-fighting.
+
+## Episode 0 v6 (the creator's blueprint of 2026-12-02, `story/movie/ep00_blueprint_2026-12-02.md`)
+
+Episode file `episodes/movie_ep00_v6.json`, folder `movie/ep00_v6/`. The sound passed review in round 4: rewind → the
+noise `reverse_whoosh`, `held` margin windows in `src/audio.py`. Renderer `src/lookdev/movie_ep00_v6.py`: v5's scene,
+FINALE 2/5's twilight ramp, a fog cube that fades over its top 14 m, Null hidden in a storm (a voxel-swarm silhouette,
+a volume cloud, a 6-frame face plate), the hang, the fall peeling off the wall, the 8B violet depth (a finish pass on
+the mist plus world-static dark blocks), the meadow rift, and the landing. Preview runs:
+- run 1: 47013354276;
+- run 2: 47130403259 (it reused run 1);
+- run 3: 47156568670 (it reused run 2; branch `preview-movie_ep00_v6-r3`), which passed review and was sent.
+
+`tools/movie_cam_clearance.py` checks the lens for nearby surfaces.
+
+**Lessons.**
+- After the freeze the world clock (`world_t`) runs 0.8 s behind the real one. The meter's drops and the fall run on
+  the real clock, so the 6A planks are erased with `t`, not `tw`.
+- Steve's rig is instanced by `E.S.holder`. An object in his hand is in world space only as
+  `holder.matrix_world @ ob.matrix_world`. Its own `matrix_world` was 26 m away, which made the loose pickaxe start
+  far from his hand.
+- The Noob's builder scale is about 0.38 (`E.n_k`). A squash must scale that, never 1.
+
+**Still to do.** Steve's spot and the Noob's pose in Ep0's last frame changed (Steve walks in at (-5.0, 1.0); the
+Noob turns his head to him), so Episode 1's opening must be re-rendered to pick up from it (`--join`).
