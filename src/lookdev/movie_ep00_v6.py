@@ -413,17 +413,33 @@ def _storm(E):
                              Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-1, 1)))))
     # the silhouette: near-black slabs, only ever glimpsed through the debris
     sil = _mat_emit("storm_sil", (0.4, 0.02, 0.3, 1), 0.02, (0.002, 0.001, 0.003, 1))
+    # not solid slabs (they read as a plain block figure): a swarm of dark voxel chunks that only *forms* the shape -
+    # torso, two shoulders, a neck, a head - with gaps the backlight comes through, each chunk drifting
     E.sil = []
-    for name, loc, sc_ in (("sil_torso", (0, 0, -6.0), (9.0, 4.0, 14.0)), ("sil_sh_l", (-6.5, 0, 0.8), (6.0, 4.4, 4.0)),
-                           ("sil_sh_r", (6.5, 0, 0.8), (6.0, 4.4, 4.0)), ("sil_neck", (0, 0, 3.0), (2.6, 2.6, 2.0)),
-                           ("sil_head", (0, 0, 6.5), (5.2, 5.2, 5.2))):
-        bpy.ops.mesh.primitive_cube_add(size=1)
-        ob = add(bpy.context.active_object)
-        ob.name = name
-        ob.scale = sc_
-        ob.data.materials.append(sil)
-        ob.visible_shadow = False
-        E.sil.append((ob, Vector(loc)))
+    srng = random.Random(41)
+    mesh = None
+    for part, loc, sc_, n in (("torso", (0, 0, -6.0), (9.0, 4.0, 14.0), 150), ("sh_l", (-6.5, 0, 0.8), (6.0, 4.4, 4.0), 45),
+                              ("sh_r", (6.5, 0, 0.8), (6.0, 4.4, 4.0), 45), ("neck", (0, 0, 3.0), (2.6, 2.6, 2.0), 8),
+                              ("head", (0, 0, 6.5), (5.2, 5.2, 5.2), 55)):
+        for k in range(n):
+            if mesh is None:
+                bpy.ops.mesh.primitive_cube_add(size=1)
+                ob = add(bpy.context.active_object)
+                ob.data.materials.append(sil)
+                mesh = ob.data
+            else:
+                ob = bpy.data.objects.new("x", mesh)
+                col.objects.link(ob)
+            ob.name = f"sil_{part}_{k}"
+            q = [srng.uniform(-0.5, 0.5) for _ in range(3)]
+            ax = srng.randrange(3)                                    # biased to the surface: the outline reads
+            q[ax] = math.copysign(srng.uniform(0.32, 0.5), q[ax])
+            s_ = srng.uniform(0.7, 1.9)
+            ob.scale = (s_, s_, s_)
+            ob.rotation_euler = (srng.uniform(-0.4, 0.4), srng.uniform(-0.4, 0.4), srng.uniform(-0.4, 0.4))
+            ob.visible_shadow = False
+            ob["ph"] = srng.uniform(0, 2 * math.pi)
+            E.sil.append((ob, Vector(loc) + Vector((q[0] * sc_[0], q[1] * sc_[1], q[2] * sc_[2]))))
     # the face flicker: magenta static and a white glare on a plate over the head (6 frames)
     fm = bpy.data.materials.new("storm_face")
     fm.use_nodes = True
@@ -1103,8 +1119,9 @@ def storm(E, t, shot):
         ob.rotation_euler = tuple(w * t)
     for ob, rel in E.sil:
         # broadside to the pier: the shoulders spread along y (parallel to the pier's face), never toward us
-        ob.location = c + Vector((0, 0, 4.0)) + Vector((rel.y, rel.x, rel.z)) if vis else Vector((0, 0, -3000))
-        ob.rotation_euler = (0, 0, math.radians(90))        # broadside to the pier (faces +x)
+        ph = ob["ph"]
+        wob = Vector((0.35 * math.sin(t * 0.9 + ph), 0.5 * math.sin(t * 0.7 + 2 * ph), 0.4 * math.sin(t * 1.1 + ph)))
+        ob.location = c + Vector((0, 0, 4.0)) + Vector((rel.y, rel.x, rel.z)) + wob if vis else Vector((0, 0, -3000))
     # the face flicker: 6 frames
     f0 = b("null_1") + 2.3
     on = vis and f0 <= t < f0 + 6.0 / FPS
