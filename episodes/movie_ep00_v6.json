@@ -129,7 +129,7 @@
    "kind": "erase",
    "from": "s4a+0.15",
    "to": "s4b.end-0.1",
-   "count": 10,
+   "count": 8,
    "size": 1.1,
    "gain": 0.4
   },
@@ -142,7 +142,7 @@
    "kind": "erase",
    "from": "s4d-1.6",
    "to": "s5a.end-0.1",
-   "count": 24,
+   "count": 34,
    "size": 1.6,
    "gain": 0.5
   },
@@ -240,13 +240,27 @@
    "at": "null_1+0.3",
    "dur": 2.6,
    "pitch": 0.7,
-   "gain": 0.85
+   "gain": 1.7
+  },
+  {
+   "kind": "brass_hit",
+   "at": "null_1+2.6",
+   "dur": 2.6,
+   "pitch": 0.66,
+   "gain": 1.7
+  },
+  {
+   "kind": "brass_hit",
+   "at": "null_1+4.8",
+   "dur": 2.2,
+   "pitch": 0.62,
+   "gain": 1.7
   },
   {
    "kind": "pressure",
    "at": "null_1",
    "dur": 6.8,
-   "gain": 1.0
+   "gain": 0.6
   },
   {
    "kind": "flash",
@@ -291,9 +305,9 @@
    "gain": 0.6
   },
   {
-   "kind": "rewind",
-   "at": "black-0.4",
-   "dur": 0.4,
+   "kind": "reverse_whoosh",
+   "at": "black-0.45",
+   "dur": 0.45,
    "gain": 1.0
   },
   {
@@ -370,7 +384,11 @@
  "unduck": [
   {
    "from": "shockwave",
-   "to": "screams"
+   "to": "screams+0.4"
+  },
+  {
+   "from": "black-0.45",
+   "to": "black"
   },
   {
    "from": "black",
@@ -720,8 +738,20 @@
  "loud": [
   {
    "from": "shockwave",
-   "to": "ledge_gone.end",
+   "to": "screams+0.45",
    "cap_db": -8
+  },
+  {
+   "from": "black-0.45",
+   "to": "black",
+   "cap_db": -10
+  }
+ ],
+ "held": [
+  {
+   "from": "null_1-0.05",
+   "to": "null_1.end+0.2",
+   "margin_db": 9
   }
  ]
 }

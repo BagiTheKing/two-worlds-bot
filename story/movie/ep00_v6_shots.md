@@ -94,8 +94,9 @@ tearing away behind his heels.
   (squash 0.85, rebound 1.08 in 12 frames), a puff of grass and 15-20 petals, pushes up off the grass with both
   hands, stands, shakes his head.
 - **Glossy faceted Noob head, arms locked, mini-Steve on his head (0:52.5-0:55.5)** -> the matte head (as the finale
-  chapters: smooth-shaded, roughness ~0.6, low specular); arms alive; Steve's walk 2.5 m screen-left, over the Noob's
-  left shoulder in 9C (choice 4 for the Ep1 join).
+  chapters: smooth-shaded, roughness ~0.6, low specular); arms alive; Steve's walk moved screen-left until he sits
+  in the left third of 9C, clear of the Noob's head (the Noob faces us there, so that is his right shoulder; 2.5 m was
+  not enough at that lens: his head fills the middle third), walking down the hill and freezing mid-stride (choice 4).
 - **Shorts UI and vignette** -> the master has no watermark, no captions, no vignette (`no_watermark`, `no_captions`,
   `vignette_off` on the timeline; `src/movie_assemble.py` honours the first two, added keys); the meter, the
   achievement (top left) and the 24 HOURS EARLIER card stay.

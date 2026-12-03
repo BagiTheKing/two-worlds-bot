@@ -24,7 +24,7 @@ from movie_finale5_join import lufs, soft_limit          # noqa: E402
 TARGET_LUFS = -15.0
 # spikes already in the published takes (the same spike sits in the published mix): (line, seconds into its span)
 # the Noob's glottal "Oh" onset; the void voice's first bit-crushed syllable
-SPIKES = [("noob_oh", 0.157), ("noob_oh", 0.197), ("null_1", 0.515)]
+SPIKES = [("noob_oh", 0.157, 3.0), ("noob_oh", 0.197, 3.0), ("null_1", 0.162, 2.0), ("null_1", 0.515, 1.5)]
 
 
 def tame(x, at, sr, k=3.0, half=0.015):
@@ -74,8 +74,8 @@ def main(src, out):
     n = int(round(tl["length"] * sr))
     a, v = a[:n], v[:n]
     spans = {ln["name"]: ln["start"] for ln in tl["lines"]}
-    for name, off in SPIKES:
-        a, v = tame(a, spans[name] + off, sr), tame(v, spans[name] + off, sr)
+    for name, off, k in SPIKES:
+        a, v = tame(a, spans[name] + off, sr, k=k), tame(v, spans[name] + off, sr, k=k)
     g = 10 ** ((TARGET_LUFS - lufs(a, sr)) / 20)
     for _ in range(3):
         g *= 10 ** ((TARGET_LUFS - lufs(soft_limit(a * g), sr)) / 20)

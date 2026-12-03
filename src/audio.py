@@ -149,7 +149,7 @@ def master(out, voice, speech_db=-16.0, ceiling=0.95, sr=SR):
     return np.clip(y * g, -ceiling, ceiling)
 
 
-def keep_under(voice, bg, margin_db=15.0, cap_db=-26.0, sr=SR, loud=None, free=None):
+def keep_under(voice, bg, margin_db=15.0, cap_db=-26.0, sr=SR, loud=None, free=None, held=None):
     """The background (music, effects, ambience) never covers a word: while
     someone speaks it stays margin_db under the voice; and whenever it rises
     above cap_db (a big moment) it is compressed 3:1, so nothing is ever much
@@ -160,7 +160,17 @@ def keep_under(voice, bg, margin_db=15.0, cap_db=-26.0, sr=SR, loud=None, free=N
     speaking = ev > 10 ** (-45 / 20)
     for f0_, f1_ in (free or []):               # (5/5) windows where a reverb tail must not hold a hit under it
         speaking[max(0, f0_):max(0, f1_)] = False
-    g[speaking] = np.minimum(1.0, ev[speaking] * 10 ** (-margin_db / 20) / eb[speaking])
+    marg = np.full(len(bg), 10 ** (-margin_db / 20))
+    if held:                                    # (Ep0 v6) a booming line with music meant to speak under it: the voice
+        from scipy.ndimage import maximum_filter1d  # level held over its short gaps (0.4 s), its own smaller margin
+        evh = maximum_filter1d(ev, int(0.4 * sr))
+        for h0, h1, mdb in held:
+            ev[max(0, h0):max(0, h1)] = evh[max(0, h0):max(0, h1)]
+            marg[max(0, h0):max(0, h1)] = 10 ** (-mdb / 20)
+        speaking = ev > 10 ** (-45 / 20)
+        for f0_, f1_ in (free or []):
+            speaking[max(0, f0_):max(0, f1_)] = False
+    g[speaking] = np.minimum(1.0, ev[speaking] * marg[speaking] / eb[speaking])
     cap = np.full(len(bg), 10 ** (cap_db / 20))
     for l0, l1, cdb in (loud or []):            # a big moment allowed over the cap (samples, its own cap in dB)
         cap[max(0, l0):max(0, l1)] = 10 ** (cdb / 20)
@@ -1340,6 +1350,20 @@ def sfx_rewind(dur):
     return norm((chirp + air) * np.minimum(1, x / 0.08) * np.minimum(1, (dur - x) / 0.05 + 0.001), 0.6)
 
 
+def sfx_reverse_whoosh(dur=0.45, seed=71):
+    """A reverse whoosh (Ep0 v6, the drop into black): air only, no tone - a reversed reverb swell of broadband noise,
+    its band opening upward as it builds, at full level on the very last sample (the slam cuts it)."""
+    r = np.random.default_rng(seed)
+    x = t(dur)
+    u = x / dur
+    lo = band(r.standard_normal(len(x)), 150, 900)
+    mid = band(r.standard_normal(len(x)), 900, 3500)
+    hi = band(r.standard_normal(len(x)), 3500, 9000)
+    env = (np.exp(4.0 * u) - 1) / (np.exp(4.0) - 1)            # a reverb tail, reversed
+    sig = lo * (0.9 - 0.4 * u) + mid * (0.3 + 0.7 * u) + hi * u ** 2 * 0.8
+    return norm(sig * env * np.minimum(1, (dur - x) / 0.003 + 0.0), 0.7)
+
+
 def sfx_charge(dur):
     """Patch's eye charging: a whine rising in pitch, a tremolo speeding up,
     air rushing in underneath, ending on a deep hit and a burst of air."""
@@ -1734,6 +1758,7 @@ SFX = {"step": lambda e: sfx_step(), "run": lambda e: sfx_run(e.get("dur", 2.0),
        "whoosh": lambda e: sfx_whoosh(e.get("dur", 0.7)), "break": lambda e: sfx_break(),
        "jingle": lambda e: sfx_jingle(), "sub_drop": lambda e: sfx_sub_drop(e.get("dur", 1.0)),
        "fuse": lambda e: sfx_fuse(e.get("dur", 1.0)), "rewind": lambda e: sfx_rewind(e.get("dur", 1.0)),
+       "reverse_whoosh": lambda e: sfx_reverse_whoosh(e.get("dur", 0.45), e.get("seed", 71)),
        "charge": lambda e: sfx_charge(e.get("dur", 1.8)), "creak": lambda e: sfx_creak(e.get("dur", 1.0)),
        "punch": lambda e: sfx_punch_wood(), "bird": lambda e: sfx_bird(),
        "heart": lambda e: sfx_heart(e.get("dub", False)),
@@ -2788,8 +2813,9 @@ def build(episode_path, out_dir, keep=None):
     if free_:                                   # (5/5) no ducking there either (the voice is only a tail)
         for f0_, f1_ in free_:
             duck[max(0, f0_):max(0, f1_)] = 0.0
+    held_ = [(int(R(w["from"]) * SR), int(R(w["to"]) * SR), float(w.get("margin_db", 9))) for w in ep.get("held", [])]
     out = voice + keep_under(voice, mix * (1 - 0.45 * duck) + score * (1 - 0.75 * duck), loud=loud_ or None,
-                             free=free_ or None)
+                             free=free_ or None, held=held_ or None)
     if ep.get("voice_hall"):
         # a wide digital hall on the dialogue (Ep7's Memory Grid: an infinite hollow archive): a dense noise tail
         # falling 60 dB over `decay` s after a 25 ms pre-delay, fed the voices high-passed at `hp`; `wet` is the
