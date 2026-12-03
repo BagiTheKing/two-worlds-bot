@@ -385,7 +385,7 @@ def _storm(E):
     blocks round a towering dark silhouette (two shoulders, a head), magenta lightning, a face-flicker plate (magenta
     static and white glare, 6 frames), a shockwave ring."""
     rng = random.Random(23)
-    E.storm_c = Vector((E.XE - 15.0, E.Y0 - 2.0, E.deck))
+    E.storm_c = Vector((E.XE - 24.0, E.Y0 - 2.0, E.deck))
     col = bpy.data.collections.new("storm")
     E.sc.collection.children.link(col)
 
@@ -629,6 +629,10 @@ def apply(E, t):
     splinters(E, t, name)
     avatars(E, t, tw, name)
     camera(E, t, name, t0, t1)
+    cl = E.cam.location                                          # no debris block right on the lens
+    for ob, *_ in E.storm_bits:
+        if (Vector(ob.location) - cl).length < 4.0:
+            ob.location = (0, 0, -3000)
     LOOK["shot"] = name
 
 
@@ -1060,7 +1064,8 @@ def storm(E, t, shot):
         ob.location = c + Vector((r * math.cos(ang), r * math.sin(ang) * 0.75, h + dz * math.sin(t * 2.0 + a0)))
         ob.rotation_euler = tuple(w * t)
     for ob, rel in E.sil:
-        ob.location = c + Vector((0, 0, 4.0)) + rel if vis else Vector((0, 0, -3000))
+        # broadside to the pier: the shoulders spread along y (parallel to the pier's face), never toward us
+        ob.location = c + Vector((0, 0, 4.0)) + Vector((rel.y, rel.x, rel.z)) if vis else Vector((0, 0, -3000))
         ob.rotation_euler = (0, 0, math.radians(90))        # broadside to the pier (faces +x)
     # the face flicker: 6 frames
     f0 = b("null_1") + 2.3
@@ -1188,7 +1193,7 @@ def _cam(E, t, shot, t0, t1):
     if shot == "drop":
         # 6A: three-quarter low, under the bridge's level (32 mm): the planks go, the pickaxe, the grab
         c = Vector((WALL - 0.9, E.y_s + 0.3, deck - 0.6))
-        loc = c + Vector((-5.5, -6.5, 0.9))
+        loc = c + Vector((-1.5, -6.5, 0.6))                  # deck level, out to the side: clear of the rails and posts
         sh = 0.12 + 1.8 * math.exp(-((t - b("s6_grab")) / 0.07) ** 2)
         return loc, c, 32, 8.0, None, sh, up
     if shot == "below":
@@ -1212,7 +1217,7 @@ def _cam(E, t, shot, t0, t1):
         # 7B: the slow trembling push-in toward it (35 mm), from beside the hang
         head = E.storm_c + Vector((0, 0, 9.0))
         a = Vector((WALL - 0.5, E.y_s - 5.5, deck - 0.8))
-        loc = a.lerp(head, 0.32 * ss(t0, t1, t))
+        loc = a.lerp(head, 0.2 * ss(t0, t1, t))
         return loc, head + Vector((0, 0, -2.5)), lerp(35, 38, u), 64.0, None, 0.12, up
     if shot == "ledge":
         # 8A: low, 1.5 m+ clear of the wall (28 mm): the pier shatters, they peel off it
@@ -1272,6 +1277,7 @@ def build_forest(tl, tex_dir, assets, res, samples):
     E1._oak(E, assets)
     E.P.root.location = (0, 0, -500)                         # no obsidian portal
     _head_fix(E.N)
+    E.n_k = E.N.root.scale[0]                               # his built size (the squash scales relative to it)
     _rift(E)
     _petals(E)
     return E
@@ -1476,7 +1482,7 @@ def apply_forest(E, t):
             if t < g3 + 0.5:
                 face = dict(NF["confused"]) if t >= g2 else dict(NF["shock"])
             M.set_noob(E, E.spot, 0, pose_d, face, t)
-            E.N.root.scale = (1 / math.sqrt(sz), 1 / math.sqrt(sz), sz)
+            E.N.root.scale = (E.n_k / math.sqrt(sz), E.n_k / math.sqrt(sz), E.n_k * sz)
         else:
             # 9C: he walks toward us and slows to a stop in the pose chapter 1 opens on (v5's ending, unchanged)
             u = min(1.0, (t - walk0) / (b("s9c", 1) - walk0))
@@ -1490,11 +1496,11 @@ def apply_forest(E, t):
                       "arm_sl": {"fwd": -28 * sw + 12 * k, "out": 10 * k}, "arm_sr": {"fwd": 28 * sw + 12 * k, "out": 10 * k},
                       "leg_sl": {"fwd": 30 * sw}, "leg_sr": {"fwd": -30 * sw}}
             M.set_noob(E, p + Vector((0, 0, 0.04 * abs(sw))), 0, pose_d, NF["awe"], t)
-            E.N.root.scale = (1, 1, 1)
+            E.N.root.scale = (E.n_k,) * 3
         if t < tl_ + 0.5 / 1:
             pass
     if t < tl_:
-        E.N.root.scale = (1, 1, 1)
+        E.N.root.scale = (E.n_k,) * 3
     # ---- the petals: round his fall, then the puff
     for k, (o, d, ph, w) in enumerate(E.petals):
         if k < 30 and tout - 0.1 <= t < tl_ + 0.3:            # through the petals as he falls
