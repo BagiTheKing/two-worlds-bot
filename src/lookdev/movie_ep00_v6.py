@@ -135,7 +135,7 @@ def build(tl, tex_dir, assets, res, samples):
     had = hasattr(E, "mouth")
     E.mouth = getattr(E, "mouth", {})
     _hold_pose_at(E, b("s6_pick"))
-    E.pick_m0 = E.pick.matrix_world.copy()
+    E.pick_m0 = E.S.holder.matrix_world @ E.pick.matrix_world   # his rig is instanced by the holder: in world space
     if not had:
         del E.mouth
     return E
@@ -1099,13 +1099,13 @@ def pickaxe(E, t):
     if E.pick_m0 is None:                                   # where it was the instant it slipped
         save = getattr(E, "frame_t", None)
         _hold_pose_at(E, tr)
-        E.pick_m0 = E.pick.matrix_world.copy()
+        E.pick_m0 = E.S.holder.matrix_world @ E.pick.matrix_world
     s = t - tr
     m0 = E.pick_m0
     p0 = m0.to_translation()
-    # it pops out of his opening hand toward the lens (in front of them both: never hidden behind his own arm),
-    # hangs a beat at the top of its arc, then tumbles away into the chasm
-    v0 = Vector((-0.6, -1.9, 1.5))
+    # it slips out of his opening hand toward the lens (in front of them both: never hidden behind his own arm)
+    # and tumbles past them into the chasm
+    v0 = Vector((-0.8, -1.2, 0.4))
     pos = p0 + v0 * s + Vector((0, 0, -0.5 * G * s * s))
     if s > 0.35:                                           # it clips the edge on the way: a kick out from the wall
         s2 = s - 0.35
