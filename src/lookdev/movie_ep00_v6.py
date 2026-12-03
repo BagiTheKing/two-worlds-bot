@@ -130,6 +130,14 @@ def build(tl, tex_dir, assets, res, samples):
     _storm(E)
     _splinters(E)
     _depth_cubes(E)
+    # where the pickaxe is the instant it slips: taken here, outside the render's frame handler (inside it the
+    # rig's pose isn't evaluated yet, and the loose copy started far from his hand)
+    had = hasattr(E, "mouth")
+    E.mouth = getattr(E, "mouth", {})
+    _hold_pose_at(E, b("s6_pick"))
+    E.pick_m0 = E.pick.matrix_world.copy()
+    if not had:
+        del E.mouth
     return E
 
 
@@ -1615,7 +1623,7 @@ def apply_forest(E, t):
         walk0 = b("s9c") - 0.35                              # he walks only once 9C has him (never into 9B's lens)
         # wide-eyed wonder once he's up: the arms lift and open a little, never still ("Whoa..."), and spread on
         # "...where am I?"; they ease into his walk
-        wn = ss(g3 + 0.1, g3 + 0.55, t) * (1 - 0.7 * ss(walk0, walk0 + 0.5, t))
+        wn = ss(g3 + 0.1, g3 + 0.55, t) * (1 - 0.85 * ss(walk0, walk0 + 0.5, t))
         wh = ss(b("noob_where") + 1.3, b("noob_where") + 1.7, t)
         ph_ = t - g3
         wl = (wn * (26 + 9 * math.sin(2.1 * ph_) + 10 * wh), wn * (16 + 7 * math.sin(1.6 * ph_ + 1.0) + 18 * wh))
@@ -1726,7 +1734,9 @@ def apply_forest(E, t):
     else:
         # 9C: chapter 0's last camera, as v5 (chapter 1 picks up on this frame)
         loc = Vector((0.9, -2.6, E.ground(0.9, -2.6) + 1.2))
-        look = hn + Vector((0, 0, -0.2))
+        # a touch toward Steve (v5's camera, turned): him in the left third, clear of the Noob's arm
+        sv = Vector((STEVE_V6.x, STEVE_V6.y, E.ground(STEVE_V6.x, STEVE_V6.y) + 1.2))
+        look = (hn + Vector((0, 0, -0.2))).lerp(sv, 0.2)
         lens, fs, sh = 28, 3.5, 0.12
         focus = (hn - loc).length
     y1, p1, r1_ = handheld(t, sh)
