@@ -1406,8 +1406,8 @@ def finish(path, mist_path):
 
 
 # ------------------------------------------------------------------ the meadow (shot 9)
-STEVE_V6 = Vector((-17.5, 11.5, 0.0))     # Steve on the hillside, screen x 0.22 of the last shot: clear of the Noob's
-STEVE_V6_FROM = Vector((-18.4, 14.4, 0.0))  # head and shoulder, in front of the trees (found by ray casts)
+STEVE_V6 = Vector((-5.0, 1.0, 0.0))       # Steve in the last shot: the left third (screen x 0.12-0.2), ~6 m back over
+STEVE_V6_FROM = Vector((-6.6, 2.7, 0.0))  # the Noob's left shoulder, fully in view (found by ray casts); he walks in
 RIFT = Vector((-1.6, 3.2, 11.0))          # the rift over the trees, from the landing spot
 
 
@@ -1642,7 +1642,8 @@ def apply_forest(E, t):
             ph = (t - walk0) * 1.8 * 2 * math.pi * (1 - 0.35 * u)
             sw = math.sin(ph) * (1 - ss(0.55, 1.0, u))
             k = ss(0.55, 1.0, u)
-            pose_d = {"head_turn": lerp(18 * math.sin((t - walk0) * 1.7), -7.4, k), "head_nod": -4 * (1 - k),
+            spot_s = ss(b("s9c", 1) - 0.95, b("s9c", 1) - 0.55, t)    # he hears Steve: a turn over his right shoulder
+            pose_d = {"head_turn": lerp(18 * math.sin((t - walk0) * 1.7), -7.4, k) - 32 * spot_s, "head_nod": -4 * (1 - k),
                       "arm_sl": {"fwd": -28 * sw + 12 * k + wl[0], "out": 10 * k + wl[1]},
                       "arm_sr": {"fwd": 28 * sw + 12 * k + wr[0], "out": 10 * k + wr[1]},
                       "leg_sl": {"fwd": 30 * sw}, "leg_sr": {"fwd": -30 * sw}}
