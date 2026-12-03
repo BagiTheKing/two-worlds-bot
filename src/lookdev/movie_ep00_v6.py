@@ -522,10 +522,10 @@ def _storm(E):
     nt.links.new(tc.outputs["Object"], mp.inputs["Vector"])
     nt.links.new(mp.outputs[0], nz.inputs["Vector"])
     mr = nt.nodes.new("ShaderNodeMapRange")
-    mr.inputs["From Min"].default_value = 0.42
-    mr.inputs["From Max"].default_value = 0.6
+    mr.inputs["From Min"].default_value = 0.47
+    mr.inputs["From Max"].default_value = 0.62
     mr.inputs["To Min"].default_value = 0.0
-    mr.inputs["To Max"].default_value = 0.45
+    mr.inputs["To Max"].default_value = 0.16
     nt.links.new(nz.outputs["Fac"], mr.inputs["Value"])
     pv = nt.nodes.new("ShaderNodeVolumePrincipled")
     pv.inputs["Color"].default_value = (0.07, 0.015, 0.09, 1)              # dark smoke: it hides, it doesn't glow
