@@ -308,7 +308,8 @@
    "kind": "reverse_whoosh",
    "at": "black-0.45",
    "dur": 0.45,
-   "gain": 1.0
+   "gain": 1.0,
+   "burn": 0.4
   },
   {
    "kind": "horror_slam",
