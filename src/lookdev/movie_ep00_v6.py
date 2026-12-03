@@ -209,8 +209,19 @@ def _fog(E):
             nt.nodes.remove(n)
     pv = nt.nodes.new("ShaderNodeVolumePrincipled")
     pv.inputs["Color"].default_value = hexc("#6E3FA3")
-    pv.inputs["Density"].default_value = 0.006
     pv.inputs["Anisotropy"].default_value = 0.25
+    # no edge: the density fades out over the top 14 m (a flat top read as a hard line from above)
+    geo = nt.nodes.new("ShaderNodeNewGeometry")
+    sz = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(geo.outputs["Position"], sz.inputs[0])
+    mr = nt.nodes.new("ShaderNodeMapRange")
+    mr.interpolation_type = "SMOOTHSTEP"
+    mr.inputs["From Min"].default_value = top - 14.0
+    mr.inputs["From Max"].default_value = top
+    mr.inputs["To Min"].default_value = 0.006
+    mr.inputs["To Max"].default_value = 0.0
+    nt.links.new(sz.outputs["Z"], mr.inputs["Value"])
+    nt.links.new(mr.outputs[0], pv.inputs["Density"])
     nt.links.new(pv.outputs[0], nt.nodes["Material Output"].inputs["Volume"])
     v.data.materials.append(m)
     v.visible_shadow = False
