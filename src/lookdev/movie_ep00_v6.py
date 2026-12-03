@@ -429,9 +429,9 @@ def _storm(E):
     E.sil = []
     srng = random.Random(41)
     mesh = None
-    for part, loc, sc_, n in (("torso", (0, 0, -6.0), (9.0, 4.0, 14.0), 150), ("sh_l", (-6.5, 0, 0.8), (6.0, 4.4, 4.0), 45),
-                              ("sh_r", (6.5, 0, 0.8), (6.0, 4.4, 4.0), 45), ("neck", (0, 0, 3.0), (2.6, 2.6, 2.0), 8),
-                              ("head", (0, 0, 6.5), (5.2, 5.2, 5.2), 55)):
+    for part, loc, sc_, n in (("torso", (0, 0, -6.0), (9.0, 4.0, 14.0), 240), ("sh_l", (-6.5, 0, 0.8), (6.0, 4.4, 4.0), 80),
+                              ("sh_r", (6.5, 0, 0.8), (6.0, 4.4, 4.0), 80), ("neck", (0, 0, 3.0), (2.6, 2.6, 2.0), 14),
+                              ("head", (0, 0, 6.5), (5.2, 5.2, 5.2), 90)):
         for k in range(n):
             if mesh is None:
                 bpy.ops.mesh.primitive_cube_add(size=1)
@@ -445,7 +445,7 @@ def _storm(E):
             q = [srng.uniform(-0.5, 0.5) for _ in range(3)]
             ax = srng.randrange(3)                                    # biased to the surface: the outline reads
             q[ax] = math.copysign(srng.uniform(0.32, 0.5), q[ax])
-            s_ = srng.uniform(0.7, 1.9)
+            s_ = srng.uniform(0.9, 2.0)
             ob.scale = (s_, s_, s_)
             ob.rotation_euler = (srng.uniform(-0.4, 0.4), srng.uniform(-0.4, 0.4), srng.uniform(-0.4, 0.4))
             ob.visible_shadow = False
@@ -605,7 +605,7 @@ def steve_keys(E):
     (unseen, during 4D), back with him to the sign."""
     a = E.steve_home
     edge = Vector((E.XE + 0.45, E.y_s + 0.3, E.deck))
-    out = Vector((-1.2, E.y_s, E.deck))
+    out = Vector((1.4, E.y_s, E.deck))                       # onto the planks, to meet him (never onto the obby)
     stop = Vector((E.x_meet_s, E.y_s, E.deck))
     return [(13.4, a), (14.6, edge), (20.95, edge), (21.7, out), (21.95, out), (b("noob_bridge") - 0.1, stop)]
 
@@ -659,6 +659,8 @@ def apply(E, t):
     tw = world_t(t)
     dk = ss(b("darken"), b("darken", 1), t)
     set_light(E, dk)
+    if name in ("reveal", "storm"):                              # as bright as the original's Null scene
+        E.sc.view_settings.exposure += 0.6
     E.X.root.location = (0, 0, -3000)
     place_null_lights(E.X, fade=0.0)
     # the world's pieces
@@ -871,7 +873,7 @@ def noob_up(E, t, tw, shot):
 # right hand ("sl") straight down round the Noob's left wrist (the Noob's "sr"); both turned out to the chasm
 YAW_HANG = -72.0
 HANG_S = {"chest_lean": -3, "head_nod": -8, "arm_sr": {"fwd": 188, "out": 4, "elbow": 2},
-          "arm_sl": {"fwd": 24, "out": 9, "elbow": 3}, "foot_sl": {"y": 0.04, "z": 0.02}, "foot_sr": {"y": -0.1, "z": 0.08}}
+          "arm_sl": {"fwd": 24, "out": 24, "elbow": 3}, "foot_sl": {"y": 0.04, "z": 0.02}, "foot_sr": {"y": -0.1, "z": 0.08}}
 HANG_N = {"chest_lean": -4, "head_nod": -10, "head_tilt": -6, "arm_sr": {"fwd": 180, "out": 3},
           "arm_sl": {"fwd": 30, "out": 28}, "leg_sl": {"fwd": 4}, "leg_sr": {"fwd": -4}}
 WALL = 3.0                                 # the pier's face (x)
@@ -940,6 +942,12 @@ def steve_hang(E, t):
         jolt = math.exp(-5.0 * max(0.0, s - 0.12)) * math.cos(9.0 * max(0.0, s - 0.12)) if s > 0.12 else 0.0
         p["chest_lean"] = -3 - 7 * jolt
         p["arm_sl"]["fwd"] = 24 + 6 * jolt
+        # his legs scrabble for the wall (never standing on anything): knees up, feet pedalling, off the wood
+        sc1 = math.sin(t * 2 * math.pi * 1.6)
+        sc2 = math.sin(t * 2 * math.pi * 1.6 + 2.2)
+        p["foot_sl"] = {"x": 0.0, "y": 0.18 + 0.16 * sc1, "z": 0.22 + 0.16 * max(0.0, sc1)}
+        p["foot_sr"] = {"x": 0.0, "y": 0.1 + 0.16 * sc2, "z": 0.3 + 0.16 * max(0.0, sc2)}
+        p["chest_side"] = 4 * math.sin(t * 1.3)
         if t >= b("noob_respawn") + 0.6:                    # "...can you respawn": he looks down at the Noob
             k = ss(b("noob_respawn") + 0.6, b("noob_respawn") + 1.0, t)
             p["head_nod"] = lerp(-8, 24, k)
@@ -972,7 +980,7 @@ def noob_swing(t):
     """The Noob's pendulum (radians, parallel to the wall): set going by the catch, slowly dying, kept alive by his
     kicks; L ~1.2 m: omega ~2.9."""
     s = max(0.0, t - b("s6_grab") - 0.12)
-    return math.radians(9.0 * math.exp(-0.28 * s) * math.sin(2.9 * s) + 2.0 * math.sin(1.7 * s + 0.6) * min(1.0, s))
+    return math.radians(14.0 * math.exp(-0.22 * s) * math.sin(2.9 * s) + 5.0 * math.sin(1.9 * s + 0.6) * min(1.0, s))
 
 
 def noob_hang(E, t):
@@ -983,8 +991,11 @@ def noob_hang(E, t):
     tc = b("s6_grab") + 0.12
     s = t - tc
     kick = math.sin(t * 2 * math.pi * 0.9) * 0.5 + 0.5 * math.sin(t * 2 * math.pi * 1.7 + 1.0)
-    p["leg_sl"] = {"fwd": 6 + 14 * kick, "out": 4}
-    p["leg_sr"] = {"fwd": -6 - 12 * math.sin(t * 2 * math.pi * 1.3 + 2.0), "out": 3}
+    p["leg_sl"] = {"fwd": 10 + 30 * kick, "out": 6}
+    p["leg_sr"] = {"fwd": -8 - 26 * math.sin(t * 2 * math.pi * 1.3 + 2.0), "out": 5}
+    reach = math.sin(t * 2 * math.pi * 0.7)                 # his free arm grabbing up at Steve's ankle, never held out
+    p["arm_sl"] = {"fwd": 120 + 35 * reach, "out": 12 + 10 * math.sin(t * 2 * math.pi * 1.1)}
+    p["chest_twist"] = 8 * math.sin(t * 1.7)
     if t < tc:
         # falling past Steve, arms up, his left wrist into Steve's hand
         u = ss(E.fall_t, tc, t)
@@ -1087,11 +1098,11 @@ def fall(E, t, k):
         E.S.holder.rotation_euler = (math.radians(-75) * tip + roll, 0.25 * roll, math.radians(YAW_HANG))
     else:
         p = {"chest_lean": -8, "chest_twist": 14 * math.sin(t * 2.0 + 1.0), "head_nod": -16,
-             "arm_sl": {"fwd": 150 - 25 * beat, "out": 55}, "arm_sr": {"fwd": 150 + 25 * beat, "out": 50},
-             "leg_sl": {"fwd": 30 + 20 * sm, "out": 8}, "leg_sr": {"fwd": -10 - 25 * math.sin(t * 2 * math.pi * 1.5), "out": 6}}
+             "arm_sl": {"fwd": 140 - 45 * beat, "out": 40 + 30 * beat}, "arm_sr": {"fwd": 140 + 45 * beat, "out": 40 - 30 * beat},
+             "leg_sl": {"fwd": 30 + 35 * sm, "out": 8}, "leg_sr": {"fwd": -10 - 40 * math.sin(t * 2 * math.pi * 1.5), "out": 6}}
         sep = 0.6 * ss(0.0, 0.8, s)                          # his wrist slips out of Steve's hand: they part
         base = Vector((WALL - 0.75 - out * 1.05 - sep, E.y_s + 0.4 + 1.2 * sep, E.deck - 4.2 + zs * 1.03))
-        M.set_noob(E, base, YAW_HANG, p, dict(NF["shout"]), t)
+        M.set_noob(E, base, YAW_HANG, p, dict(NF["shout"], m_o=1.0, m_w=1.4), t)
         E.N.root.rotation_mode = "XYZ"
         E.N.root.rotation_euler = (math.radians(-72) * tip - roll, -0.25 * roll, E.N.root.rotation_euler[2])
 
@@ -1152,7 +1163,7 @@ def storm(E, t, shot):
     E.storm_light.location = c + Vector((-7.0, 0, 9.0))           # behind it: a silhouette, rim-lit through the cloud
     E.storm_cloud.location = c + Vector((0, 0, -14.0)) if vis else Vector((0, 0, -3000))
     E.cloud_w.default_value = t * 0.35
-    E.storm_light.data.energy = (vis * (60000.0 * rise + 240000.0 * strike + 600000.0 * on))
+    E.storm_light.data.energy = (vis * (100000.0 * rise + 240000.0 * strike + 600000.0 * on))
     # the shockwave: from the storm up to the pier (46.87 -> 47.77)
     a, e = b("shockwave"), b("ledge_gone")
     if a <= t < e + 0.15 and shot in ("storm", "ledge"):
@@ -1240,7 +1251,7 @@ def _cam(E, t, shot, t0, t1):
     if shot == "runs":
         # 4D: low, in front, retreating ahead of him (32 mm): the platforms tearing away behind his heels
         p, _, _ = noob_track(E, t)
-        cam = Vector((p.x + 3.4, E.y_n - 1.0, deck + 1.9))
+        cam = Vector((p.x + 3.4, E.y_n - 2.6, deck + 1.7))      # out to the side: clear of Steve as he meets him
         look = Vector((p.x - 3.0, E.y_n + 0.2, deck + 0.2))
         return cam, look, 32, 64.0, None, 0.22, up
     if shot == "side":
@@ -1267,9 +1278,9 @@ def _cam(E, t, shot, t0, t1):
         return loc, look, 32, 8.0, None, sh, up
     if shot == "below":
         # 6B: low, looking up at them dangling off the pier (35 mm)
-        c = Vector((WALL - 0.6, E.y_s, deck - 1.9))
-        loc = c + Vector((-4.2, -3.2, -3.0)) + Vector((0.25, 0.2, 0.25)) * ul
-        return loc, c + Vector((0.1, 0, 0.3)), 35, 8.0, None, 0.1, up
+        c = Vector((WALL - 0.6, E.y_s + 0.5, deck - 1.6))
+        loc = c + Vector((-4.3, 3.2, -1.2)) + Vector((0.25, -0.2, 0.15)) * ul
+        return loc, c + Vector((0.1, -0.1, 0.2)), 35, 8.0, None, 0.1, up
     if shot == "faces":
         # 6C: the tight two-shot (50 mm), the magenta rising from below
         c = hn.lerp(hs, 0.45)
@@ -1290,16 +1301,15 @@ def _cam(E, t, shot, t0, t1):
         return loc, head + Vector((0, 0, -5.0)), lerp(30, 33, u), 64.0, None, 0.12, up
     if shot == "ledge":
         # 8A: low, 1.5 m+ clear of the wall (28 mm): the pier shatters, they peel off it
-        c = Vector((WALL - 1.0, E.y_s, deck - 2.4))
-        loc = c + Vector((-3.6, -4.2, -3.4))
-        return loc, c + Vector((-0.8 * u, 0.4, -1.0 * u)), 28, 8.0, None, 0.5, up
+        # broadside along the wall (its face edge-on at the right): the gap opening between them and the wood reads
+        c = Vector((WALL - 1.2, E.y_s + 0.3, deck - 2.4))
+        loc = c + Vector((-1.6, -7.6, -0.6))
+        return loc, c + Vector((-0.9 * u, 0.0, -1.2 * u)), 28, 8.0, None, 0.5, up
     if shot == "plunge":
         # 8B: top-down, falling with them into the violet depth (32 mm)
-        s = t - b("ledge_gone") - 0.13
-        z = deck - 2.0 - 0.5 * 7.5 * max(0.0, s) ** 2
-        c = Vector((WALL - 2.2, E.y_s + 0.6, z - 1.0))
-        loc = c + Vector((0.3, -0.5, 5.2 + 0.6 * ul))
-        return loc, c + Vector((-0.2, 0.25, -6.0)), 32, 64.0, None, 0.45, Vector((1, 0, 0))
+        c = 0.5 * (hs + hn) + Vector((0, 0, -0.6))           # on both of them: both heads in frame
+        loc = c + Vector((0.3, -0.5, 6.0 + 0.6 * ul))
+        return loc, c + Vector((-0.2, 0.25, -6.0)), 28, 64.0, None, 0.45, Vector((1, 0, 0))
     return Vector((0, -10, deck + 5)), Vector((0, 0, deck)), 30, 64.0, None, 0.0, up
 
 
@@ -1464,11 +1474,11 @@ def _petals(E):
 
 
 def noob_land_time():
-    return b("s9b")
+    return b("s9b") + 0.33                                  # on screen in 9B (the cut is 0.3 s before)
 
 
 def noob_out_time():
-    return b("s9a") + 0.42
+    return b("s9a") + 0.3
 
 
 def apply_forest(E, t):
@@ -1535,8 +1545,8 @@ def apply_forest(E, t):
             sz = lerp(1.08, 1.0, (f - 8) / 4)
         else:
             sz = 1.0
-        g0, g1, g2, g3 = tl_ + 0.5, tl_ + 0.78, tl_ + 1.05, tl_ + 1.45     # sitting -> hands down -> up -> standing
-        walk0 = b("noob_where") + 1.75
+        g0, g1, g2, g3 = tl_ + 0.4, tl_ + 0.62, tl_ + 0.85, tl_ + 1.12     # sitting -> hands down -> up -> standing
+        walk0 = b("s9c") - 0.35                              # he walks only once 9C has him (never into 9B's lens)
         if t < walk0:
             up_ = ss(g1, g3, t)
             push = ss(g0, g1, t) * (1 - ss(g2, g3, t))
@@ -1619,19 +1629,23 @@ def apply_forest(E, t):
     from ep10_p2_omg import handheld
     bpy.context.view_layer.update()
     hn = P6._head(E.N.face)
-    if t < tl_:
-        # 9A (28 mm): up at the sky over the trees, the rift; it shuts, then the tilt down after him
-        loc = E.spot + Vector((1.2, -7.8, 1.0))
-        sky = E.rift_at + Vector((0, 0, -0.5))
-        down = E.spot + Vector((0, 0, 1.2))
-        k = ss(r1 + 0.02, tl_ - 0.02, t)
+    tc9 = tl_ - 0.3
+    if t < tc9:
+        # 9A (24 mm, a clear line to the rift and the whole fall - found by ray casts): the rift, him tumbling out
+        # through the petals; it shuts, then a whip-tilt down after him
+        g9 = Vector((E.spot.x - 4.5, E.spot.y - 7.8, 0.0))
+        loc = Vector((g9.x, g9.y, E.ground(g9.x, g9.y) + 2.2))
+        sky = E.rift_at + Vector((0, 0, -2.5))
+        down = E.N.root.location + Vector((0, 0, 0.5)) if E.N.root.location.z > -100 else E.spot
+        k = ss(r1 - 0.1, tc9, t)
         look = sky.lerp(down, k)
-        lens, fs, sh = 28, 64.0, 0.07
+        lens, fs, sh = 24, 64.0, 0.07
         focus = (sky - loc).length
     elif t < b("s9c"):
         # 9B (45 mm): ground level on him
-        loc = E.spot + Vector((0.7, -4.6, 0.55))
-        look = E.spot + Vector((0, 0, 1.0 if t < tl_ + 1.2 else 1.8))
+        g9 = Vector((-3.8, 0.4, 0.0))                          # front-left, clear (ray casts), off his walking line
+        loc = Vector((g9.x, g9.y, E.ground(g9.x, g9.y) + 1.2))
+        look = E.spot + Vector((0, 0, 1.0 if t < tl_ + 1.0 else 1.7))
         lens, fs, sh = 45, 3.5, 0.08 + 0.5 * math.exp(-((t - tl_) / 0.08) ** 2)
         focus = (E.spot - loc).length
     else:
@@ -1726,7 +1740,7 @@ def main():
             M._render(E, fr, out, apply_island, finish)
         else:
             tl_ = noob_land_time()
-            E.cuts = [b("s9a"), tl_, b("s9c")]
+            E.cuts = [b("s9a"), tl_ - 0.3, b("s9c")]
             M._render(E, fr, out, apply_forest, finish_forest)
 
 
