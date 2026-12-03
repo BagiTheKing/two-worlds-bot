@@ -61,7 +61,8 @@ def main():
         md, mo = 99.0, None
         for d in dirs:
             h, loc, _, _, ob, _ = sc.ray_cast(dg, L, d, distance=3.0)
-            if h and (loc - L).length < md:
+            if h and (loc - L).length < md and not (ob.active_material and ob.active_material.node_tree and any(
+                    n.type == "VOLUME_PRINCIPLED" for n in ob.active_material.node_tree.nodes)):   # fog: not a surface
                 md, mo = (loc - L).length, ob.name
         for o in hidden:
             o.hide_viewport = False

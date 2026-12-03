@@ -700,6 +700,9 @@ def apply(E, t):
     for ob, *_ in E.storm_bits:
         if (Vector(ob.location) - cl).length < 4.0:
             ob.location = (0, 0, -3000)
+    for ob, *_ in E.splinters:                                   # a plank spinning past, never across the lens
+        if (Vector(ob.location) - cl).length < 1.2:
+            ob.location = (0, 0, -3000)
     LOOK["shot"] = name
 
 
