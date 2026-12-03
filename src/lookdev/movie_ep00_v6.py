@@ -129,6 +129,7 @@ def build(tl, tex_dir, assets, res, samples):
     _pick_free(E)
     _storm(E)
     _splinters(E)
+    _depth_cubes(E)
     return E
 
 
@@ -586,6 +587,31 @@ def _splinters(E):
                             Vector((rng.uniform(-6, 6), rng.uniform(-6, 6), rng.uniform(-6, 6))), rng.uniform(0, 1)))
 
 
+def _depth_cubes(E):
+    """8B's depth: dark voxel blocks hanging in the violet below them (as v5's fall), still in the world, so they
+    rise past the falling pair and the drop reads as depth, not a flat screen."""
+    m = bpy.data.materials.new("depth_cube")
+    m.use_nodes = True
+    bs = m.node_tree.nodes.get("Principled BSDF")
+    bs.inputs["Base Color"].default_value = (0.035, 0.02, 0.05, 1)
+    bs.inputs["Roughness"].default_value = 0.8
+    rng = random.Random(57)
+    E.depth_cubes = []
+    for k in range(26):
+        bpy.ops.mesh.primitive_cube_add(size=1)
+        ob = bpy.context.active_object
+        ob.name = f"depth_cube_{k}"
+        s = rng.uniform(0.5, 1.5)
+        ob.scale = (s, s, s)
+        ob.data.materials.append(m)
+        a = rng.uniform(0, 2 * math.pi)
+        r = rng.uniform(2.6, 9.0)
+        home = Vector((WALL - 2.0 + r * math.cos(a), E.y_s + r * math.sin(a), E.deck - rng.uniform(6.0, 60.0)))
+        rot = Vector((rng.uniform(0, 3), rng.uniform(0, 3), rng.uniform(0, 3)))
+        ob.location = (0, 0, -3000)
+        E.depth_cubes.append((ob, home, rot))
+
+
 # ------------------------------------------------------------------ the paths
 def _track(keys, t):
     return M._track(keys, t)
@@ -661,6 +687,8 @@ def apply(E, t):
     set_light(E, dk)
     if name in ("reveal", "storm"):                              # as bright as the original's Null scene
         E.sc.view_settings.exposure += 0.6
+    if name == "plunge":                                         # the fall as bright as v5's
+        E.sc.view_settings.exposure += 1.0
     E.X.root.location = (0, 0, -3000)
     place_null_lights(E.X, fade=0.0)
     # the world's pieces
@@ -670,9 +698,11 @@ def apply(E, t):
             _erase_state(E, ob, tw)
     for p in E.pieces + E.rainbow:
         p.place(-100.0)
-        _erase_state(E, p.ob, tw)
+        # the oak planks go on the meter's own clock (the real one, as the fall): under them first, then they drop
+        te = t if p in E.pieces else tw
+        _erase_state(E, p.ob, te)
         for o, _ in p.extra:
-            _erase_state(E, o, tw)
+            _erase_state(E, o, te)
         if p.ob.name in E.under_rb:
             p.ob.hide_render = True
     gone = t >= E.stub_gone
@@ -700,6 +730,10 @@ def apply(E, t):
     for ob, *_ in E.storm_bits:
         if (Vector(ob.location) - cl).length < 4.0:
             ob.location = (0, 0, -3000)
+    for ob, home, rot in E.depth_cubes:                          # 8B: the dark blocks in the violet depth
+        on = name == "plunge" and (home - cl).length > 2.5
+        ob.location = home if on else Vector((0, 0, -3000))
+        ob.rotation_euler = tuple(rot + Vector((0.3, 0.2, 0.1)) * t)
     for ob, *_ in E.splinters:                                   # a plank spinning past, never across the lens
         if (Vector(ob.location) - cl).length < 1.2:
             ob.location = (0, 0, -3000)
@@ -1298,10 +1332,11 @@ def _cam(E, t, shot, t0, t1):
         return loc, look, 24, 64.0, None, 0.05, up
     if shot == "storm":
         # 7B: the slow trembling push-in toward it (35 mm), from beside the hang
-        head = E.storm_c + Vector((0, 0, 9.0))
+        head = E.storm_c + Vector((0, 0, 10.5))                # the silhouette's head (the face flicker's plate)
         a = Vector((WALL + 4.0, E.y_s - 11.0, deck + 1.0))     # back past the pier: the whole dark mass in frame
         loc = a.lerp(head, 0.12 * ss(t0, t1, t))
-        return loc, head + Vector((0, 0, -5.0)), lerp(30, 33, u), 64.0, None, 0.12, up
+        # framed on the shoulders and the head (the flicker lands in frame), the pier's edge low in the corner
+        return loc, head + Vector((0, 0, -3.0)), lerp(24, 27, u), 64.0, None, 0.12, up
     if shot == "ledge":
         # 8A: low, 1.5 m+ clear of the wall (28 mm): the pier shatters, they peel off it
         # broadside along the wall (its face edge-on at the right): the gap opening between them and the wood reads
@@ -1318,6 +1353,29 @@ def _cam(E, t, shot, t0, t1):
 
 
 # ------------------------------------------------------------------ the finish (no vignette)
+def _violet_depth(im, mist_path):
+    """8B: the empty depth below them is misty violet (v5's lavender), brightest in the middle, deeper at the
+    edges: never one flat dark colour. Only the open void is touched (by the depth pass), the two of them never."""
+    import numpy as np
+    from PIL import Image
+    a = np.asarray(im, np.float32) / 255.0
+    d = np.asarray(Image.open(mist_path).resize(im.size, Image.BILINEAR), np.float32)
+    if d.ndim == 3:
+        d = d[..., 0]
+    d = d / (65535.0 if d.max() > 255 else 255.0)
+    h, w = d.shape
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    r = np.sqrt(((xx - 0.52 * w) / w) ** 2 + ((yy - 0.55 * h) / h) ** 2)
+    glow = np.clip(1.0 - r / 0.75, 0.0, 1.0)[..., None]
+    deep = np.array((0.30, 0.17, 0.42), np.float32)
+    lav = np.array((0.70, 0.52, 0.86), np.float32)
+    col = deep * (1 - glow) + lav * glow
+    f = (np.clip((d - 0.55) / 0.4, 0.0, 1.0) ** 1.5 * 0.85)[..., None]   # far: the mist; near: untouched
+    a = a * (1 - f) + col * f
+    return Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8))
+
+
+
 def finish(path, mist_path):
     import numpy as np
     from PIL import Image
@@ -1326,6 +1384,8 @@ def finish(path, mist_path):
     im = Image.open(path).convert("RGB")
     if mist_path and os.path.exists(mist_path):
         im = Gr.haze(im, mist_path, None, {"L": 260, "start": 35, "max": 0.06 if LOOK.get("shot") in ("storm", "ledge") else 0.22, "haze_storm": True})
+    if LOOK.get("shot") == "plunge" and mist_path and os.path.exists(mist_path):
+        im = _violet_depth(im, mist_path)
     assemble.W, assemble.H = im.size
     assemble.grade(im, {"saturation": 1.14, "glow": 0.5, "threshold": 0.74, "tint": [1.02, 0.98, 1.02]}, 0, 0, None)
     a = np.asarray(im, np.float32) / 255.0
@@ -1551,6 +1611,13 @@ def apply_forest(E, t):
             sz = 1.0
         g0, g1, g2, g3 = tl_ + 0.4, tl_ + 0.62, tl_ + 0.85, tl_ + 1.12     # sitting -> hands down -> up -> standing
         walk0 = b("s9c") - 0.35                              # he walks only once 9C has him (never into 9B's lens)
+        # wide-eyed wonder once he's up: the arms lift and open a little, never still ("Whoa..."), and spread on
+        # "...where am I?"; they ease into his walk
+        wn = ss(g3 + 0.1, g3 + 0.55, t) * (1 - 0.7 * ss(walk0, walk0 + 0.5, t))
+        wh = ss(b("noob_where") + 1.3, b("noob_where") + 1.7, t)
+        ph_ = t - g3
+        wl = (wn * (26 + 9 * math.sin(2.1 * ph_) + 10 * wh), wn * (16 + 7 * math.sin(1.6 * ph_ + 1.0) + 18 * wh))
+        wr = (wn * (22 + 9 * math.sin(2.1 * ph_ + 2.2) + 10 * wh), wn * (18 + 7 * math.sin(1.6 * ph_ + 2.5) + 18 * wh))
         if t < walk0:
             up_ = ss(g1, g3, t)
             push = ss(g0, g1, t) * (1 - ss(g2, g3, t))
@@ -1558,8 +1625,8 @@ def apply_forest(E, t):
             look = math.sin((t - b("noob_where")) * 2.2) * 30 * ss(b("noob_where") + 0.2, b("noob_where") + 0.6, t)
             pose_d = {"hips_drop": lerp(1.25, 0.0, up_), "chest_lean": lerp(-8, 0, up_) + 32 * push,
                       "head_turn": 22 * shake + look, "head_nod": lerp(-14, -4, up_) - 6 * ss(b("noob_where"), b("noob_where") + 0.3, t),
-                      "arm_sl": {"fwd": lerp(40, -18, push) * (1 - up_) + 6 * up_, "out": lerp(30, 14, push) * (1 - up_) + 8 * up_},
-                      "arm_sr": {"fwd": lerp(40, -18, push) * (1 - up_) + 6 * up_, "out": lerp(30, 14, push) * (1 - up_) + 8 * up_},
+                      "arm_sl": {"fwd": lerp(40, -18, push) * (1 - up_) + 6 * up_ + wl[0], "out": lerp(30, 14, push) * (1 - up_) + 8 * up_ + wl[1]},
+                      "arm_sr": {"fwd": lerp(40, -18, push) * (1 - up_) + 6 * up_ + wr[0], "out": lerp(30, 14, push) * (1 - up_) + 8 * up_ + wr[1]},
                       "leg_sl": {"fwd": lerp(80, 0, up_)}, "leg_sr": {"fwd": lerp(75, 0, up_)}}
             face = dict(NF["shock"]) if t < g3 else (dict(NF["awe"]) if t >= b("noob_where") - 0.15 else dict(NF["confused"]))
             if t < g3 + 0.5:
@@ -1576,7 +1643,8 @@ def apply_forest(E, t):
             sw = math.sin(ph) * (1 - ss(0.55, 1.0, u))
             k = ss(0.55, 1.0, u)
             pose_d = {"head_turn": lerp(18 * math.sin((t - walk0) * 1.7), -7.4, k), "head_nod": -4 * (1 - k),
-                      "arm_sl": {"fwd": -28 * sw + 12 * k, "out": 10 * k}, "arm_sr": {"fwd": 28 * sw + 12 * k, "out": 10 * k},
+                      "arm_sl": {"fwd": -28 * sw + 12 * k + wl[0], "out": 10 * k + wl[1]},
+                      "arm_sr": {"fwd": 28 * sw + 12 * k + wr[0], "out": 10 * k + wr[1]},
                       "leg_sl": {"fwd": 30 * sw}, "leg_sr": {"fwd": -30 * sw}}
             M.set_noob(E, p + Vector((0, 0, 0.04 * abs(sw))), 0, pose_d, NF["awe"], t)
             E.N.root.scale = (E.n_k,) * 3
@@ -1649,7 +1717,7 @@ def apply_forest(E, t):
         # 9B (45 mm): ground level on him
         g9 = Vector((-3.8, 0.4, 0.0))                          # front-left, clear (ray casts), off his walking line
         loc = Vector((g9.x, g9.y, E.ground(g9.x, g9.y) + 1.2))
-        look = E.spot + Vector((0, 0, 1.0 if t < tl_ + 1.0 else 1.7))
+        look = E.spot + Vector((0, 0, lerp(1.0, 1.7, ss(tl_ + 0.55, tl_ + 1.25, t))))   # rises with him as he stands
         lens, fs, sh = 45, 3.5, 0.08 + 0.5 * math.exp(-((t - tl_) / 0.08) ** 2)
         focus = (E.spot - loc).length
     else:
