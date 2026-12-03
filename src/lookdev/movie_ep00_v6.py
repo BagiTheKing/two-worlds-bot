@@ -731,7 +731,7 @@ def apply(E, t):
         if (Vector(ob.location) - cl).length < 4.0:
             ob.location = (0, 0, -3000)
     for ob, home, rot in E.depth_cubes:                          # 8B: the dark blocks in the violet depth
-        on = name == "plunge" and (home - cl).length > 2.5
+        on = name == "plunge" and (home - cl).length > 4.0
         ob.location = home if on else Vector((0, 0, -3000))
         ob.rotation_euler = tuple(rot + Vector((0.3, 0.2, 0.1)) * t)
     for ob, *_ in E.splinters:                                   # a plank spinning past, never across the lens
@@ -1095,12 +1095,14 @@ def pickaxe(E, t):
     s = t - tr
     m0 = E.pick_m0
     p0 = m0.to_translation()
-    v0 = Vector((-0.9, 0.3, 0.6))
+    # it pops out of his opening hand toward the lens (in front of them both: never hidden behind his own arm),
+    # hangs a beat at the top of its arc, then tumbles away into the chasm
+    v0 = Vector((-0.6, -1.9, 1.5))
     pos = p0 + v0 * s + Vector((0, 0, -0.5 * G * s * s))
-    if s > 0.2:                                            # it clips the edge on the way: a kick out from the wall
-        s2 = s - 0.2
-        pos += Vector((-0.8 * s2, 0, 0.3 * s2))
-    rot = m0.to_quaternion() @ Quaternion(Vector((0.3, 1.0, 0.2)).normalized(), 11.0 * s)
+    if s > 0.35:                                           # it clips the edge on the way: a kick out from the wall
+        s2 = s - 0.35
+        pos += Vector((-0.9 * s2, 0, 0.3 * s2))
+    rot = m0.to_quaternion() @ Quaternion(Vector((0.3, 1.0, 0.2)).normalized(), 6.0 * s)
     pf.matrix_world = Matrix.Translation(pos) @ rot.to_matrix().to_4x4() @ Matrix.Diagonal(m0.to_scale()).to_4x4()
     pf.hide_render = s > 3.0
 
