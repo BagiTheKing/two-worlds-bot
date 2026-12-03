@@ -1282,8 +1282,8 @@ def _cam(E, t, shot, t0, t1):
     if shot == "below":
         # 6B: low, looking up at them dangling off the pier (35 mm)
         c = Vector((WALL - 0.6, E.y_s + 0.5, deck - 1.6))
-        loc = c + Vector((-4.3, 3.2, -1.2)) + Vector((0.25, -0.2, 0.15)) * ul
-        return loc, c + Vector((0.1, -0.1, 0.2)), 35, 8.0, None, 0.1, up
+        loc = c + Vector((-5.0, 1.2, 0.3)) + Vector((0.25, -0.1, 0.1)) * ul   # in front, square to his swing
+        return loc, c + Vector((0.1, -0.1, 0.4)), 35, 8.0, None, 0.1, up
     if shot == "faces":
         # 6C: the tight two-shot (50 mm), the magenta rising from below
         c = hn.lerp(hs, 0.45)
@@ -1305,9 +1305,10 @@ def _cam(E, t, shot, t0, t1):
     if shot == "ledge":
         # 8A: low, 1.5 m+ clear of the wall (28 mm): the pier shatters, they peel off it
         # broadside along the wall (its face edge-on at the right): the gap opening between them and the wood reads
-        c = Vector((WALL - 1.2, E.y_s + 0.3, deck - 2.4))
-        loc = c + Vector((-1.6, -7.6, -0.6))
-        return loc, c + Vector((-0.9 * u, 0.0, -1.2 * u)), 28, 8.0, None, 0.5, up
+        # the lens almost in the wall's plane: the wall a thin edge at the right, the gap opening beside it
+        loc = Vector((WALL - 0.25, E.y_s - 8.5, deck - 2.6))
+        look = Vector((WALL - 1.4 - 0.6 * u, E.y_s, deck - 2.0 - 1.6 * u))
+        return loc, look, 24, 8.0, None, 0.5, up
     if shot == "plunge":
         # 8B: top-down, falling with them into the violet depth (32 mm)
         c = 0.5 * (hs + hn) + Vector((0, 0, -0.6))           # on both of them: both heads in frame
