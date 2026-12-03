@@ -1274,9 +1274,9 @@ def _cam(E, t, shot, t0, t1):
     if shot == "storm":
         # 7B: the slow trembling push-in toward it (35 mm), from beside the hang
         head = E.storm_c + Vector((0, 0, 9.0))
-        a = Vector((WALL - 0.5, E.y_s - 5.5, deck - 0.8))
-        loc = a.lerp(head, 0.2 * ss(t0, t1, t))
-        return loc, head + Vector((0, 0, -2.5)), lerp(35, 38, u), 64.0, None, 0.12, up
+        a = Vector((WALL + 4.0, E.y_s - 11.0, deck + 1.0))     # back past the pier: the whole dark mass in frame
+        loc = a.lerp(head, 0.12 * ss(t0, t1, t))
+        return loc, head + Vector((0, 0, -5.0)), lerp(30, 33, u), 64.0, None, 0.12, up
     if shot == "ledge":
         # 8A: low, 1.5 m+ clear of the wall (28 mm): the pier shatters, they peel off it
         c = Vector((WALL - 1.0, E.y_s, deck - 2.4))
