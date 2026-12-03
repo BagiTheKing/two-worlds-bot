@@ -514,15 +514,18 @@ def _storm(E):
     tc = nt.nodes.new("ShaderNodeTexCoord")
     nz = nt.nodes.new("ShaderNodeTexNoise")
     nz.noise_dimensions = "4D"
-    nz.inputs["Scale"].default_value = 0.09
+    nz.inputs["Scale"].default_value = 1.0
     nz.inputs["Detail"].default_value = 4.0
     nz.inputs["Roughness"].default_value = 0.6
-    nt.links.new(tc.outputs["Object"], nz.inputs["Vector"])
+    mp = nt.nodes.new("ShaderNodeMapping")                  # object space (-1..1) to metres x 0.1: ~10 m clumps
+    mp.inputs["Scale"].default_value = (1.7, 1.3, 6.4)
+    nt.links.new(tc.outputs["Object"], mp.inputs["Vector"])
+    nt.links.new(mp.outputs[0], nz.inputs["Vector"])
     mr = nt.nodes.new("ShaderNodeMapRange")
-    mr.inputs["From Min"].default_value = 0.48
-    mr.inputs["From Max"].default_value = 0.62
+    mr.inputs["From Min"].default_value = 0.42
+    mr.inputs["From Max"].default_value = 0.6
     mr.inputs["To Min"].default_value = 0.0
-    mr.inputs["To Max"].default_value = 0.7
+    mr.inputs["To Max"].default_value = 0.45
     nt.links.new(nz.outputs["Fac"], mr.inputs["Value"])
     pv = nt.nodes.new("ShaderNodeVolumePrincipled")
     pv.inputs["Color"].default_value = (0.07, 0.015, 0.09, 1)              # dark smoke: it hides, it doesn't glow
