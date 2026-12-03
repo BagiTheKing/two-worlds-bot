@@ -500,6 +500,41 @@ def _storm(E):
     E.ring.name = "shock_ring"
     E.ring.data.materials.append(_mat_emit("shock_ring", (1.0, 0.55, 1.0, 1), 25.0, (1, 0.6, 1, 1)))
     E.ring.visible_shadow = False
+    # the churning cloud round it (black and magenta, never clear): a noisy volume the silhouette stands inside
+    bpy.ops.mesh.primitive_cylinder_add(vertices=32, radius=1.0, depth=1.0)
+    cl = add(bpy.context.active_object)
+    cl.name = "storm_cloud_vol"
+    cl.scale = (17.0, 13.0, 64.0)
+    cm = bpy.data.materials.new("storm_cloud_vol")
+    cm.use_nodes = True
+    nt = cm.node_tree
+    for n_ in list(nt.nodes):
+        if n_.type == "BSDF_PRINCIPLED":
+            nt.nodes.remove(n_)
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    nz = nt.nodes.new("ShaderNodeTexNoise")
+    nz.noise_dimensions = "4D"
+    nz.inputs["Scale"].default_value = 0.06
+    nz.inputs["Detail"].default_value = 4.0
+    nz.inputs["Roughness"].default_value = 0.6
+    nt.links.new(tc.outputs["Object"], nz.inputs["Vector"])
+    mr = nt.nodes.new("ShaderNodeMapRange")
+    mr.inputs["From Min"].default_value = 0.42
+    mr.inputs["From Max"].default_value = 0.68
+    mr.inputs["To Min"].default_value = 0.0
+    mr.inputs["To Max"].default_value = 0.22
+    nt.links.new(nz.outputs["Fac"], mr.inputs["Value"])
+    pv = nt.nodes.new("ShaderNodeVolumePrincipled")
+    pv.inputs["Color"].default_value = (0.32, 0.06, 0.38, 1)
+    pv.inputs["Absorption Color"].default_value = (0.05, 0.0, 0.07, 1)
+    pv.inputs["Anisotropy"].default_value = 0.5
+    nt.links.new(mr.outputs[0], pv.inputs["Density"])
+    nt.links.new(pv.outputs[0], nt.nodes["Material Output"].inputs["Volume"])
+    cl.data.materials.append(cm)
+    cl.visible_shadow = False
+    cl.location = (0, 0, -3000)
+    E.storm_cloud = cl
+    E.cloud_w = nz.inputs["W"]
     E.storm_col = col
 
 
@@ -1083,7 +1118,9 @@ def storm(E, t, shot):
         live = vis and any(x <= t < x + 2.0 / FPS for x in E.bolt_times[k::len(E.bolts)])
         for ob, mid in segs:
             ob.location = c + Vector((0, 0, 4.0)) + mid if live else Vector((0, 0, -3000))
-    E.storm_light.location = c + Vector((3.0, 0, 6.0))
+    E.storm_light.location = c + Vector((-7.0, 0, 9.0))           # behind it: a silhouette, rim-lit through the cloud
+    E.storm_cloud.location = c + Vector((0, 0, -14.0)) if vis else Vector((0, 0, -3000))
+    E.cloud_w.default_value = t * 0.35
     E.storm_light.data.energy = (vis * (60000.0 * rise + 240000.0 * strike + 600000.0 * on))
     # the shockwave: from the storm up to the pier (46.87 -> 47.77)
     a, e = b("shockwave"), b("ledge_gone")
@@ -1195,7 +1232,8 @@ def _cam(E, t, shot, t0, t1):
         c = Vector((WALL - 0.9, E.y_s + 0.3, deck - 0.6))
         loc = c + Vector((-1.5, -6.5, 0.6))                  # deck level, out to the side: clear of the rails and posts
         sh = 0.12 + 1.8 * math.exp(-((t - b("s6_grab")) / 0.07) ** 2)
-        return loc, c, 32, 8.0, None, sh, up
+        look = c + Vector((0, 0, lerp(1.5, 0.0, ss(E.fall_t - 0.1, b("s6_grab"), t))))   # on them, then down with them
+        return loc, look, 32, 8.0, None, sh, up
     if shot == "below":
         # 6B: low, looking up at them dangling off the pier (35 mm)
         c = Vector((WALL - 0.6, E.y_s, deck - 1.9))
@@ -1263,8 +1301,8 @@ def finish(path, mist_path):
 
 
 # ------------------------------------------------------------------ the meadow (shot 9)
-STEVE_V6 = Vector((-12.0, 8.5, 0.0))      # Steve on the hill at the left third of the last shot (clear of the Noob)
-STEVE_V6_FROM = Vector((-12.8, 11.6, 0.0))
+STEVE_V6 = Vector((-17.5, 11.5, 0.0))     # Steve on the hillside, screen x 0.22 of the last shot: clear of the Noob's
+STEVE_V6_FROM = Vector((-18.4, 14.4, 0.0))  # head and shoulder, in front of the trees (found by ray casts)
 RIFT = Vector((-1.6, 3.2, 11.0))          # the rift over the trees, from the landing spot
 
 
