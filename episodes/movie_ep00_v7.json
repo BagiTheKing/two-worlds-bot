@@ -115,10 +115,10 @@
   },
   {
    "kind": "chasm",
-   "from": "freeze+0.25",
+   "from": "freeze+0.05",
    "to": "black",
    "level_db": -22,
-   "fade_in": 0.6,
+   "fade_in": 0.4,
    "seed": 17
   },
   {
@@ -203,7 +203,7 @@
    "to": "s4d+2.45",
    "count": 5,
    "seed": 2,
-   "level_db": -17
+   "level_db": -11
   },
   {
    "kind": "skid",
@@ -230,11 +230,6 @@
    "at": "s6a+0.12",
    "dur": 1.0,
    "level_db": -11
-  },
-  {
-   "kind": "clink",
-   "at": "s6a+0.37",
-   "level_db": -15
   },
   {
    "kind": "air_fall",

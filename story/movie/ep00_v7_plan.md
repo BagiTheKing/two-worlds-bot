@@ -137,10 +137,9 @@ Shot boundaries (offsets on the existing beats):
 - Steve stands by the sign on the Minecraft end, leaning toward the obby, waving
   urgently: "Noob! Run!".
 - He walked there during 4A, and from 15.3 he stays anchored at (2.45, -27) until E2.
-- **Pushback, which hand:** the creator wrote "pickaxe in left hand, right hand
-  waving". He has held the pick in his right hand in every shot since 2A, and the
-  hang drops it from that hand. Switching hands between cuts would be a continuity
-  jump, so he keeps it in his right hand and waves with his left. It reads the same.
+- **Which hand:** the creator asked for the pickaxe in his left hand and the wave with his right. That is
+  how he has held it since 2A (the rig's "sr" is his left), so it stays exactly as asked. An earlier draft of
+  this plan wrongly called this a pushback.
 
 **Shot B, 30 mm, low front-3/4, pulling back ahead of the Noob.**
 - He runs his lane, leaning 18°, pumping his arms.

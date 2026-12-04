@@ -55,6 +55,14 @@ def main(out):
     # Read it with 40 ms of the folder's silence in front (the takes sit half a second apart), so that median is 0.
     nl = next(x for x in tl["lines"] if x["name"] == "null_1")
     nl["start"] = round(nl["start"] - 0.04, 6)
+    # the take of "...reality just stopped." carries four 5 kHz ticks 0.3 s after the word (3.26-3.36 s in; the word
+    # has died to -80 dB by 3.24): v6's crackle hid them, the flat mix bared them right after the freeze glitch.
+    # The take ends at 3.22 s (10 ms fade).
+    l5 = next(x for x in tl["lines"] if x["name"] == "vo_5")
+    a5, b5 = int(round(l5["start"] * SR)), int(round(l5["end"] * SR))
+    c5, f = a5 + int(3.22 * SR), int(0.010 * SR)
+    v[c5 - f:c5] *= np.linspace(1, 0, f)[:, None] if v.ndim > 1 else np.linspace(1, 0, f)
+    v[c5:b5] = 0.0
     sf.write(os.path.join(work, "voice.flac"), v.astype(np.float32), SR)
     json.dump(tl, open(os.path.join(work, "timeline.json"), "w"), indent=1)
     os.environ["VOICES_FROM"] = work

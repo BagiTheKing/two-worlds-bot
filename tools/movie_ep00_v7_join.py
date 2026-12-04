@@ -46,6 +46,31 @@ def tame(x, at, sr, k=3.0, half=0.015):
     return x
 
 
+# a hot sibilant, after the mix (the voice compressor would give half of a take-level cut back): (line, from, to
+# (seconds into its span), split frequency, gain of the top band in dB). "What... IS that?": the take's "is" is clipped
+# (energy past its band limit) and 8 dB hotter than any other sibilant in the chapter.
+DEESS = [("steve_what", 0.99, 1.27, 4500.0, -9.0)]
+
+
+def deess(x, t0, t1, sr, fc, gain_db):
+    """The band above fc taken down by gain_db over [t0, t1] (zero-phase split, so low + high = x), 10 ms ramps."""
+    from scipy.signal import butter, sosfiltfilt
+    a, b = int(t0 * sr), int(t1 * sr)
+    pad = int(0.05 * sr)
+    seg = x[a - pad:b + pad]
+    low = sosfiltfilt(butter(6, fc, fs=sr, output="sos"), seg, axis=0)
+    k = 10 ** (gain_db / 20)
+    g = np.zeros(len(seg))
+    f = int(0.010 * sr)
+    g[pad:pad + (b - a)] = 1.0
+    g[pad - f:pad] = np.linspace(0, 1, f)
+    g[pad + (b - a):pad + (b - a) + f] = np.linspace(1, 0, f)
+    g = g[:, None] if x.ndim > 1 else g
+    x = x.copy()
+    x[a - pad:b + pad] = low + (seg - low) * (1 - g * (1 - k))
+    return x
+
+
 def spread(a, b, n):
     return [round(a + (b - a) * (i + 0.5) / n, 3) for i in range(n)]
 
@@ -80,6 +105,8 @@ def main(src, out):
     spans = {ln["name"]: ln["start"] for ln in tl["lines"]}
     for name, off, k in SPIKES:
         a, v = tame(a, spans[name] + off, sr, k=k), tame(v, spans[name] + off, sr, k=k)
+    for name, o0, o1, fc, gain_db in DEESS:
+        a, v = deess(a, spans[name] + o0, spans[name] + o1, sr, fc, gain_db), deess(v, spans[name] + o0, spans[name] + o1, sr, fc, gain_db)
     g = 10 ** ((TARGET_LUFS - lufs(a, sr)) / 20)
     for _ in range(3):
         g *= 10 ** ((TARGET_LUFS - lufs(soft_limit(a * g), sr)) / 20)

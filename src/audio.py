@@ -3271,6 +3271,8 @@ def sfx_portal_close(dur=0.35, seed=99):
     out = np.zeros(len(x) + int(0.15 * SR))
     place(out, norm(s, 0.6), 0, 1.0)
     place(out, sfx_thump(110, 0.15, 0.1) * 0.5, dur - 0.01, 1.0)
+    f = int(0.06 * SR)                       # no hard stop: the pop's tail fades out
+    out[-f:] *= np.linspace(1, 0, f) ** 2
     return norm(out, 0.7)
 
 
