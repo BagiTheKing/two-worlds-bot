@@ -1,0 +1,712 @@
+{
+ "id": "movie_ep00_v7",
+ "number": 0,
+ "title": "The End",
+ "movie_note": "Episode 0 v7 (story/movie/ep00_v7_plan.md; the creator's notes of 2026-12-04, story/movie/ep00_notes_2026-12-04.md): the flat mix (no ducking anywhere: the dialogue through a gentle 2:1 compressor, the music flat under it with slow hand-written ramps, a continuous ambience floor under every shot; levels in dB relative to the dialogue's loud level). One musical spine in D minor: the opening motif flat to 'stopped', a single 0.25 s freeze glitch; the BTools chase (taikos, toms, dark bass, the motif) from a pickup into 4A, dipping for 'Noob! Run!' / 'I am running!', stopping dead on the downbeat of 'Oh!'; no music in the bridge gag and the hang, only the chasm wind; one deep drone swelling under the void's voice to the slam into black; the morning: a crisp portal woosh, a leafy thud, birdsong and a light breeze, a soft piano reprise of the opening chord. No rattling clicks, no per-percent pops, no hiss.",
+ "voices_cache_only": true,
+ "declick": 0.004,
+ "declick_blank": 0.0025,
+ "voice_air": 0.1,
+ "cast": {
+  "noob": {
+   "voice": "am_puck",
+   "speed": 1.12,
+   "pitch": 1.0,
+   "caption": "#FFD23F",
+   "emotion": 0.6,
+   "pace": 0.45,
+   "stability": 0.0,
+   "gemini_voice": "Puck",
+   "acting": "bright, fast, cheerful cartoon character, impulsive and oblivious, great comic timing"
+  },
+  "steve": {
+   "voice": "am_michael",
+   "speed": 0.95,
+   "pitch": 1.0,
+   "caption": "#3FE0D0",
+   "emotion": 0.4,
+   "pace": 0.5,
+   "stability": 0.5,
+   "gemini_voice": "Charon",
+   "acting": "calm, low, dry and deadpan; a practical survivor who rarely raises his voice"
+  },
+  "null": {
+   "voice": "am_puck",
+   "speed": 0.92,
+   "pitch": 1.0,
+   "caption": "#FF3BD4",
+   "fx": "null",
+   "emotion": 0.25,
+   "pace": 0.3,
+   "stability": 0.5,
+   "gemini_voice": "Puck",
+   "acting": "slow, cold, completely emotionless, like a machine announcing a verdict"
+  }
+ },
+ "music": [
+  {
+   "cue": "theme_soft",
+   "from": 0,
+   "to": "freeze",
+   "seed": 0,
+   "hard_end": true,
+   "level_db": -11
+  },
+  {
+   "cue": "chase_dm",
+   "from": "s4a-0.4167",
+   "to": "noob_bridge+0.6",
+   "seed": 4,
+   "hard_end": true,
+   "open_tail": true,
+   "cue_kw": {
+    "pickup": 0.4167,
+    "end_at": "noob_bridge"
+   },
+   "auto": [
+    [
+     "s4a",
+     -6
+    ],
+    [
+     "steve_run-1.0",
+     -6
+    ],
+    [
+     "steve_run",
+     -11
+    ],
+    [
+     "noob_running.end",
+     -11
+    ],
+    [
+     "noob_running.end+0.9",
+     -6
+    ]
+   ]
+  },
+  {
+   "cue": "null_drone",
+   "from": "s7a",
+   "to": "black",
+   "seed": 5,
+   "hard_end": true,
+   "cue_kw": {
+    "swell_over": 3.0
+   },
+   "level_db": -5
+  },
+  {
+   "cue": "piano_reprise",
+   "from": "s9b+0.35",
+   "to": "end",
+   "seed": 6,
+   "level_db": -13
+  }
+ ],
+ "ambience": [
+  {
+   "kind": "meadow",
+   "from": 0,
+   "to": "freeze",
+   "level_db": -22,
+   "fade_in": 0.3
+  },
+  {
+   "kind": "chasm",
+   "from": "freeze+0.25",
+   "to": "black",
+   "level_db": -22,
+   "fade_in": 0.6,
+   "seed": 17
+  },
+  {
+   "kind": "morning_soft",
+   "from": "s9a",
+   "to": "end",
+   "level_db": -22,
+   "fade_in": 0.25,
+   "seed": 13
+  }
+ ],
+ "sfx": [
+  {
+   "kind": "rumble_rise",
+   "at": "s3a+0.2",
+   "dur": 2.0,
+   "smooth": true,
+   "level_db": -14
+  },
+  {
+   "kind": "dissolve",
+   "at": "s4a+0.2",
+   "dur": 0.6,
+   "level_db": -16
+  },
+  {
+   "kind": "dissolve",
+   "at": "noob_running+0.15",
+   "dur": 0.45,
+   "seed": 94,
+   "level_db": -12
+  },
+  {
+   "kind": "equip",
+   "at": "noob_running+0.75",
+   "level_db": -14
+  },
+  {
+   "kind": "whoosh",
+   "at": "noob_running+1.75",
+   "dur": 0.3,
+   "level_db": -16
+  },
+  {
+   "kind": "block_snap",
+   "at": "noob_running+2.04",
+   "level_db": -11
+  },
+  {
+   "kind": "thump",
+   "at": "noob_running+2.45",
+   "freq": 120,
+   "level_db": -14
+  },
+  {
+   "kind": "dissolve",
+   "at": "noob_running+2.47",
+   "dur": 0.35,
+   "seed": 96,
+   "level_db": -15
+  },
+  {
+   "kind": "whoosh",
+   "at": "noob_running+2.75",
+   "dur": 0.3,
+   "level_db": -16
+  },
+  {
+   "kind": "block_snap",
+   "at": "noob_running+3.04",
+   "level_db": -11
+  },
+  {
+   "kind": "wood_step",
+   "at": "noob_running+3.13",
+   "seed": 1,
+   "level_db": -12
+  },
+  {
+   "kind": "wood_step",
+   "from": "s4d+1.65",
+   "to": "s4d+2.45",
+   "count": 5,
+   "seed": 2,
+   "level_db": -17
+  },
+  {
+   "kind": "skid",
+   "at": "s4d+2.5",
+   "dur": 0.32,
+   "level_db": -12
+  },
+  {
+   "kind": "dissolve",
+   "at": "s5c_deadpan+0.5",
+   "dur": 0.25,
+   "seed": 98,
+   "level_db": -20
+  },
+  {
+   "kind": "dissolve",
+   "at": "s6a",
+   "dur": 0.55,
+   "seed": 100,
+   "level_db": -9
+  },
+  {
+   "kind": "splinter",
+   "at": "s6a+0.12",
+   "dur": 1.0,
+   "level_db": -11
+  },
+  {
+   "kind": "clink",
+   "at": "s6a+0.37",
+   "level_db": -15
+  },
+  {
+   "kind": "air_fall",
+   "at": "s6a+0.42",
+   "dur": 1.2,
+   "level_db": -18
+  },
+  {
+   "kind": "thump",
+   "at": "s6_grab",
+   "freq": 85,
+   "level_db": -10
+  },
+  {
+   "kind": "wood_scrape",
+   "at": "s6_grab+0.08",
+   "dur": 0.75,
+   "level_db": -14
+  },
+  {
+   "kind": "gust",
+   "at": "s6_grab+0.6",
+   "dur": 5.5,
+   "level_db": -20
+  },
+  {
+   "kind": "sub_drop",
+   "at": "darken",
+   "dur": 1.2,
+   "level_db": -12
+  },
+  {
+   "kind": "rumble_rise",
+   "at": "s7a",
+   "dur": 2.4,
+   "smooth": true,
+   "level_db": -15
+  },
+  {
+   "kind": "flash",
+   "at": "null_1+2.3",
+   "dur": 0.5,
+   "level_db": -17
+  },
+  {
+   "kind": "riser",
+   "at": "shockwave-0.9",
+   "dur": 0.9,
+   "level_db": -14
+  },
+  {
+   "kind": "detonation",
+   "at": "shockwave",
+   "dur": 2.0,
+   "level_db": -4
+  },
+  {
+   "kind": "splinter",
+   "at": "ledge_gone",
+   "dur": 0.9,
+   "seed": 64,
+   "level_db": -10
+  },
+  {
+   "kind": "air_rush",
+   "at": "ledge_gone+0.15",
+   "dur": 2.4,
+   "level_db": -18,
+   "fade_at": "black"
+  },
+  {
+   "kind": "chime",
+   "at": "s8b+0.25",
+   "pitch": 1.0,
+   "level_db": -10
+  },
+  {
+   "kind": "reverse_whoosh",
+   "at": "black-0.45",
+   "dur": 0.45,
+   "burn": 0.4,
+   "level_db": -8
+  },
+  {
+   "kind": "horror_slam",
+   "at": "black",
+   "fade_at": "black+0.4",
+   "level_db": -6
+  },
+  {
+   "kind": "typewriter",
+   "from": "black+0.42",
+   "to": "black+1.0",
+   "count": 8,
+   "level_db": -16
+  },
+  {
+   "kind": "portal_woosh",
+   "at": "s9a+0.03",
+   "dur": 0.8,
+   "level_db": -12
+  },
+  {
+   "kind": "portal_close",
+   "at": "s9a+0.52",
+   "level_db": -17
+  },
+  {
+   "kind": "vines",
+   "at": "s9b-0.35",
+   "dur": 0.6,
+   "level_db": -19
+  },
+  {
+   "kind": "leaf_thud",
+   "at": "s9b+0.33",
+   "level_db": -8
+  },
+  {
+   "kind": "gstep",
+   "at": "s9b+0.95",
+   "level_db": -18
+  },
+  {
+   "kind": "gstep",
+   "at": "s9b+1.15",
+   "level_db": -18
+  }
+ ],
+ "overlays": [
+  {
+   "type": "hud",
+   "text": "REALITY: {pct}%",
+   "from": "s4a",
+   "to": "black",
+   "steps": [
+    "meter"
+   ],
+   "count_from": 100,
+   "count_to": 1
+  },
+  {
+   "type": "achievement",
+   "title": "ACHIEVEMENT UNLOCKED",
+   "text": "SURVIVE THE APOCALYPSE",
+   "sub": "0.1% of players have this",
+   "from": "s8b+0.25",
+   "to": "black"
+  },
+  {
+   "type": "card",
+   "text": "24 HOURS EARLIER",
+   "from": "black",
+   "to": "s9a"
+  }
+ ],
+ "events": [
+  {
+   "beat": "s1",
+   "dur": 0.1
+  },
+  {
+   "line": "steve",
+   "name": "vo_1",
+   "text": "There used to be two worlds.",
+   "direction_text": "There used to be two worlds.",
+   "solo_only": true,
+   "solo_text": "There used to be two worlds.",
+   "slot": 3.4,
+   "take_note": "the published take (run 39075607720), lifted from the mix and gated",
+   "vo": true
+  },
+  {
+   "beat": "s2a",
+   "dur": 0.1
+  },
+  {
+   "line": "steve",
+   "name": "vo_2",
+   "text": "Mine...",
+   "direction_text": "Mine...",
+   "solo_only": true,
+   "solo_text": "Mine...",
+   "slot": 1.6,
+   "take_note": "the published take (run 39075607720), lifted from the mix and gated",
+   "vo": true
+  },
+  {
+   "beat": "s2b",
+   "dur": 0.05
+  },
+  {
+   "line": "steve",
+   "name": "vo_3",
+   "text": "...and his.",
+   "direction_text": "...and his.",
+   "solo_only": true,
+   "solo_text": "...and his.",
+   "slot": 1.75,
+   "take_note": "the published take (run 39075607720), lifted from the mix and gated",
+   "vo": true
+  },
+  {
+   "beat": "s3a",
+   "dur": 0.05
+  },
+  {
+   "line": "steve",
+   "name": "vo_4",
+   "text": "Then they crashed into each other.",
+   "direction_text": "Then they crashed into each other.",
+   "solo_only": true,
+   "solo_text": "Then they crashed into each other.",
+   "slot": 2.1,
+   "take_note": "the published take (run 39075607720), lifted from the mix and gated",
+   "vo": true
+  },
+  {
+   "beat": "s3b",
+   "dur": 0.0
+  },
+  {
+   "line": "steve",
+   "name": "vo_5",
+   "text": "And one day... reality just stopped.",
+   "direction_text": "And one day... reality just stopped.",
+   "solo_only": true,
+   "solo_text": "And one day... reality just stopped.",
+   "slot": 3.0,
+   "take_note": "the published take (run 39075607720), lifted from the mix and gated",
+   "vo": true
+  },
+  {
+   "beat": "freeze",
+   "dur": 0.8
+  },
+  {
+   "beat": "s4a",
+   "dur": 2.0
+  },
+  {
+   "beat": "s4b",
+   "dur": 1.0
+  },
+  {
+   "line": "steve",
+   "name": "steve_run",
+   "text": "Noob! Run!",
+   "direction_text": "Noob! Run!",
+   "solo_only": true,
+   "solo_text": "Noob! Run!",
+   "slot": 1.6,
+   "take_note": "the published take (run 39075607720), lifted from the mix and gated",
+   "presence": 3.0,
+   "hall": {
+    "decay": 0.5,
+    "wet": 0.08,
+    "lp": 7000
+   }
+  },
+  {
+   "line": "noob",
+   "name": "noob_running",
+   "text": "I am running!",
+   "direction_text": "I am running!",
+   "solo_only": true,
+   "solo_text": "I am running!",
+   "slot": 1.8,
+   "take_note": "the published take (run 39075607720), lifted from the mix and gated",
+   "hall": {
+    "decay": 0.5,
+    "wet": 0.08,
+    "lp": 7000
+   }
+  },
+  {
+   "beat": "s4d",
+   "dur": 2.6
+  },
+  {
+   "beat": "s5a",
+   "dur": 1.0
+  },
+  {
+   "line": "noob",
+   "name": "noob_bridge",
+   "text": "Oh! The bridge is under maintenance!",
+   "direction_text": "Oh! The bridge is under maintenance!",
+   "solo_only": true,
+   "solo_text": "Oh! The bridge is under maintenance!",
+   "slot": 2.4,
+   "take_note": "the published take (run 39075607720), lifted from the mix and gated",
+   "hall": {
+    "decay": 0.4,
+    "wet": 0.07,
+    "lp": 7000
+   }
+  },
+  {
+   "beat": "s5c_deadpan",
+   "dur": 0.8
+  },
+  {
+   "beat": "s6a",
+   "dur": 0.5
+  },
+  {
+   "beat": "s6_pick",
+   "dur": 0.5
+  },
+  {
+   "beat": "s6_grab",
+   "dur": 0.8
+  },
+  {
+   "line": "noob",
+   "name": "noob_respawn",
+   "text": "Steve... can you respawn if there's no world?",
+   "direction_text": "Steve... can you respawn if there's no world?",
+   "solo_only": true,
+   "solo_text": "Steve... can you respawn if there's no world?",
+   "slot": 4.563,
+   "take_note": "the published take (run 39075607720), lifted from the mix and gated",
+   "hall": {
+    "decay": 0.6,
+    "wet": 0.08,
+    "lp": 6500
+   }
+  },
+  {
+   "line": "steve",
+   "name": "steve_no",
+   "text": "No.",
+   "direction_text": "No.",
+   "solo_only": true,
+   "solo_text": "No.",
+   "slot": 1.6,
+   "take_note": "the published take (run 39075607720), lifted from the mix and gated",
+   "hall": {
+    "decay": 0.6,
+    "wet": 0.08,
+    "lp": 6500
+   }
+  },
+  {
+   "line": "noob",
+   "name": "noob_oh",
+   "text": "...Oh.",
+   "direction_text": "...Oh.",
+   "solo_only": true,
+   "solo_text": "...Oh.",
+   "slot": 0.72,
+   "take_note": "the published take (run 39075607720), lifted from the mix and gated",
+   "hall": {
+    "decay": 0.6,
+    "wet": 0.08,
+    "lp": 6500
+   }
+  },
+  {
+   "beat": "look_down",
+   "dur": 0.6
+  },
+  {
+   "beat": "darken",
+   "dur": 1.0
+  },
+  {
+   "line": "steve",
+   "name": "steve_what",
+   "text": "What... is that?",
+   "direction_text": "What... is that?",
+   "solo_only": true,
+   "solo_text": "What... is that?",
+   "slot": 1.64,
+   "take_note": "the published take (run 39075607720), lifted from the mix and gated",
+   "hall": {
+    "decay": 0.8,
+    "wet": 0.1,
+    "lp": 6000
+   }
+  },
+  {
+   "beat": "s7a",
+   "dur": 2.2
+  },
+  {
+   "line": "null",
+   "name": "null_1",
+   "text": "Reality has been corrected.",
+   "direction_text": "Reality has been corrected.",
+   "solo_only": true,
+   "solo_text": "Reality has been corrected.",
+   "slot": 6.6,
+   "take_note": "the published take (its processing kept), in a void reverb",
+   "gain_db": 1.0,
+   "hall": {
+    "decay": 3.5,
+    "wet": 0.32,
+    "lp": 4000
+   }
+  },
+  {
+   "beat": "shockwave",
+   "dur": 0.9
+  },
+  {
+   "beat": "ledge_gone",
+   "dur": 0.35
+  },
+  {
+   "beat": "s8a_air",
+   "dur": 0.6
+  },
+  {
+   "beat": "s8b",
+   "dur": 0.25
+  },
+  {
+   "line": "steve",
+   "name": "screams",
+   "text": "AAAAAAAAH!",
+   "direction_text": "AAAAAAAAH!",
+   "solo_only": true,
+   "solo_text": "AAAAAAAAH!",
+   "slot": 1.35,
+   "take_note": "both screams (they overlap in the published mix: one take), placed so the hard cut to black lands near their peak (the blueprint: 'Hard cut to pure black at peak scream')"
+  },
+  {
+   "beat": "black",
+   "dur": 2.0
+  },
+  {
+   "beat": "s9a",
+   "dur": 1.6
+  },
+  {
+   "beat": "s9b",
+   "dur": 1.4
+  },
+  {
+   "line": "noob",
+   "name": "noob_where",
+   "text": "Whoa... where am I?",
+   "direction_text": "Whoa... where am I?",
+   "solo_only": true,
+   "solo_text": "Whoa... where am I?",
+   "slot": 2.6,
+   "take_note": "the published take (run 39075607720), lifted from the mix and gated",
+   "hall": {
+    "decay": 0.35,
+    "wet": 0.07,
+    "lp": 7000
+   }
+  },
+  {
+   "beat": "s9c",
+   "dur": 2.0
+  }
+ ],
+ "mix_mode": "flat",
+ "flat": {
+  "ratio": 2.0,
+  "thresh_db": -6.0,
+  "line_window": [
+   -2.0,
+   1.0
+  ]
+ },
+ "freeze_glitch": {
+  "at": "freeze",
+  "slice": 0.042,
+  "n": 6
+ }
+}

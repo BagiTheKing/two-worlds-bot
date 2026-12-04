@@ -1011,3 +1011,107 @@ def meadow_warm(sec, seed=0, fade_at=None, cello_end=None, start_at=0.0):
 
 
 CUES.update({"rescue": rescue, "meadow_warm": meadow_warm})
+
+
+# ------------------------------------------------------------- the movie's Ep0 v7 (added; nothing above changed)
+# The creator, 2026-12-04: one musical spine in the opening's key (D minor): the opening motif, a driving chase in
+# the same key (no rattle, no clicks, no dissonant cluster) that stops dead on a downbeat, one deep drone under the
+# void's voice, and a soft piano reprise of the opening's warm chord in the morning.
+
+def chase_dm(sec, seed=0, tempo=144, pickup=None, end_at=None):
+    """The BTools escape: taikos and mid toms on a driving pattern, a dark saw bass on eighths following the
+    opening's roots (Dm Dm Bb C), the opening motif (D F A G F E) as a soft plucked ostinato over it, a low string
+    pad on the chord. pickup: seconds of tom pickup before the first downbeat (the cue starts there). end_at: cue
+    time of the final downbeat: one short low hit there and everything stops dead (a 15 ms fade, no tail)."""
+    r = np.random.default_rng(seed)
+    beat = 60 / tempo
+    e8 = beat / 2
+    p = beat if pickup is None else pickup
+    out = np.zeros(int((sec + 2) * SR))
+    stop = end_at if end_at is not None else sec
+    # the pickup: two rising toms into the downbeat
+    for k, at in enumerate((p - e8, p - e8 / 2)):
+        if at >= 0:
+            place(out, taiko(r, D - 16 + 3 * k, 0.55 + 0.15 * k), at, 0.5)
+    roots = [0, 0, -4, -2]                                      # Dm Dm Bb C
+    pat = [1.0, 0, 0.5, 0, 0.8, 0.35, 0.5, 0]                   # taiko on eighths, one bar
+    tom = [0, 0.4, 0, 0.45, 0, 0, 0.5, 0.55]
+    i = 0
+    while p + i * e8 < stop - 1e-6:
+        at = p + i * e8
+        bar = i // 8
+        root = roots[bar % 4]
+        k8 = i % 8
+        lift = min(1.0, 0.8 + 0.05 * bar)                        # a little more drive each bar
+        if pat[k8]:
+            place(out, taiko(r, D - 26 + root, pat[k8] * lift), at, 0.9)
+        if tom[k8]:
+            place(out, taiko(r, D - 14 + root + (2 if k8 > 4 else 0), tom[k8]), at, 0.55)
+        # the bass: a dark saw on every eighth, the root, the octave on the off-beats of beat 4
+        m = D - 24 + root + (12 if k8 == 7 else 0)
+        nb = int(e8 * 0.85 * SR)
+        bline = lowpass(saw(hz(m), e8 * 0.85), 420 + 160 * (k8 == 0)) * env(nb, 0.004, 0.12, 0.35, 0.02)
+        place(out, bline, at, 0.42 if k8 % 2 == 0 else 0.3)
+        # the motif: soft plucks on the eighths, the opening's own notes over the root
+        mo = (MOTIF + [0, -2])[k8]
+        place(out, soft_pluck(D + 12 + mo, 0.3), at, 0.2)
+        # spiccato low strings on the eighths (root and fifth, consonant): the drive a phone speaker can carry
+        sm = D - 12 + root + (7 if k8 % 2 else 0)
+        ns = int(e8 * 0.6 * SR)
+        xs = np.arange(ns) / SR
+        ph = 2 * np.pi * hz(sm) * xs
+        st = (np.sin(ph) + 0.6 * np.sin(2 * ph) + 0.35 * np.sin(3 * ph) + 0.2 * np.sin(4 * ph)) * env(ns, 0.006, 0.06, 0.12, 0.02)
+        place(out, st, at, 0.32 + 0.08 * (k8 == 0))
+        i += 1
+    # a low string pad on each bar's chord (the opening's timbre family, darker)
+    nbars = int(np.ceil((stop - p) / (8 * e8)))
+    for bar in range(nbars):
+        root = roots[bar % 4]
+        chord = [D - 12 + root, D - 5 + root, D - 12 + root + (3 if root == 0 else 4)]   # Dm, Bb, C
+        place(out, pad(chord, 8 * e8 + 0.3), p + bar * 8 * e8, 0.35)
+    out = reverb(out, 1.4, 0.22, seed)
+    # stop dead on the downbeat, then the one final hit (short, low)
+    cut = int(stop * SR)
+    f = int(0.015 * SR)
+    out[cut - f:cut] *= np.linspace(1, 0, f)
+    out[cut:] = 0.0
+    if end_at is not None:
+        hit = taiko(r, D - 26, 1.2)[:int(0.55 * SR)]
+        hit = lowpass(hit, 900)
+        hit[-int(0.2 * SR):] *= np.linspace(1, 0, int(0.2 * SR)) ** 2
+        b_ = lowpass(saw(hz(D - 24), 0.45), 300) * env(int(0.45 * SR), 0.004, 0.15, 0.0, 0.15)
+        place(out, hit, stop, 0.4)                                 # at the groove's level: "Oh!" lands on it
+        place(out, b_, stop, 0.2)
+    return out[:int(sec * SR)]
+
+
+def null_drone(sec, seed=0, swell_over=3.0):
+    """The void's voice (Ep0 v7): one deep drone in D: a sub D (two sines a hair apart: a slow beat), a low brass
+    fifth (D, A) and its octave swelling in over `swell_over` seconds, then held, breathing. No beat, no hits."""
+    x = _t(sec + 2)
+    g = np.minimum(1, x / max(0.5, swell_over)) ** 1.6
+    sub = (np.sin(2 * np.pi * hz(D - 36) * x) + 0.6 * np.sin(2 * np.pi * hz(D - 36) * 1.006 * x)) * 0.55
+    sub2 = np.sin(2 * np.pi * hz(D - 24) * x) * 0.35
+    br = brass([D - 24, D - 17], sec + 2, bright=0.55, attack=0.3)          # held (the swell is g, below)
+    br2 = brass([D - 12], sec + 2, bright=0.4, attack=0.3) * 0.35
+    breathe = 0.85 + 0.15 * np.sin(2 * np.pi * 0.11 * x + seed)
+    out = (sub + sub2) * g + (br + br2) * 1.6 * g * breathe
+    return reverb(out, 3.0, 0.3, seed)[:int(sec * SR)]
+
+
+def piano_reprise(sec, seed=0):
+    """The morning (Ep0 v7): the opening's warm D minor chord on a soft felt piano (D, A, D, F), the motif's first
+    notes answering it slowly (D F A), then a Bb chord settling under. Quiet, a lot of air."""
+    out = np.zeros(int((sec + 4) * SR))
+    for m, v in ((D - 24, 0.6), (D - 17, 0.45), (D - 12, 0.4), (D - 9, 0.38)):
+        place(out, piano(m, 4.5, v), 0.0, 1.0)
+    for m, at, v in ((D, 1.4, 0.4), (D + 3, 2.1, 0.38), (D + 7, 2.8, 0.42)):
+        if at < sec - 0.5:
+            place(out, piano(m, 3.0, v), at, 1.0)
+    if sec > 4.2:
+        for m, v in ((D - 28, 0.5), (D - 16, 0.38), (D - 12, 0.32), (D - 9, 0.3)):
+            place(out, piano(m, 4.0, v), 3.9, 1.0)
+    return reverb(out, 3.0, 0.38, seed)[:int(sec * SR)]
+
+
+CUES.update({"chase_dm": chase_dm, "null_drone": null_drone, "piano_reprise": piano_reprise})
