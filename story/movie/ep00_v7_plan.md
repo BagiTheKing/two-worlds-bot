@@ -105,7 +105,7 @@ review gate, and send.
   - C: the landing on the ramp (20.68);
   - D: 5 soft wooden steps and a dusty skid (21.85–22.15);
   - 6A: the planks' erase (one soft tear), the grab grunt and wood creak (as v6);
-  - 6A: the pickaxe clinking away (26.5);
+  - 6A: the pickaxe let go at 26.5, falling clean into the chasm (no clink: the plank splinter and the air-fall cover the moment; a sound of its own is left for the creator to ask for);
   - 7A: the shockwave (one low boom);
   - the hang and the morning as v6, minus anything listed above.
 

@@ -266,6 +266,7 @@ _build6 = V.build
 def build(tl, tex_dir, assets, res, samples):
     T.set()
     E = _build6(tl, tex_dir, assets, res, samples)
+    E.grip_y = E.y_s + GRIP_DY
     _hammer(E)
     _blocks(E)
     _dust(E)
@@ -396,6 +397,8 @@ def _storm_fixes(E):
     pv = next(n for n in nt.nodes if n.type == "PRINCIPLED_VOLUME")
     src = pv.inputs["Density"].links[0].from_socket
     tc = next(n for n in nt.nodes if n.type == "TEX_COORD")
+    mp = next(n for n in nt.nodes if n.type == "MAPPING")   # twice as wide: the noise's clumps keep their size
+    mp.inputs["Scale"].default_value = (3.4, 2.6, 6.4)
     sep = nt.nodes.new("ShaderNodeSeparateXYZ")
     nt.links.new(tc.outputs["Object"], sep.inputs[0])
     vl = nt.nodes.new("ShaderNodeVectorMath")
@@ -404,9 +407,9 @@ def _storm_fixes(E):
     nt.links.new(sep.outputs["X"], cmb.inputs["X"])
     nt.links.new(sep.outputs["Y"], cmb.inputs["Y"])
     nt.links.new(cmb.outputs[0], vl.inputs[0])
-    fr = nt.nodes.new("ShaderNodeMapRange")                 # radial: full to 0.35 of the radius, nothing by 0.9
+    fr = nt.nodes.new("ShaderNodeMapRange")                 # radial: full to v6's 17 m, nothing by 0.9 (31 m)
     fr.interpolation_type = "SMOOTHSTEP"
-    fr.inputs["From Min"].default_value = 0.35
+    fr.inputs["From Min"].default_value = 0.5
     fr.inputs["From Max"].default_value = 0.9
     fr.inputs["To Min"].default_value = 1.0
     fr.inputs["To Max"].default_value = 0.0
@@ -700,6 +703,7 @@ HANG_S7 = {"chest_lean": -3, "head_nod": -8, "arm_sr": {"fwd": 186, "out": 4, "e
            "arm_sl": {"fwd": 3, "out": 7, "elbow": 2}, "foot_sl": {"y": 0.04, "z": 0.02}, "foot_sr": {"y": -0.1, "z": 0.08}}
 HANG_N7 = {"chest_lean": -4, "head_nod": -10, "head_tilt": -6, "arm_sr": {"fwd": 180, "out": 2},
            "arm_sl": {"fwd": 38, "out": -18}, "leg_sl": {"fwd": 4}, "leg_sr": {"fwd": -4}}
+GRIP_DY = 0.0                              # along the pier from Steve's line: clear of the fence posts
 GRIP_IN = 0.1                              # his left hand on top of the top plank: this far in from the face
 GRIP_Z = 0.07                              # the fist's middle above the deck (palm on the wood)
 WRIST_IN = 0.14                            # the Noob's hand this far up inside Steve's fist (closed round the wrist)
