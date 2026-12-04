@@ -1369,7 +1369,119 @@ SFX = {"step": lambda e: sfx_step(), "run": lambda e: sfx_run(e.get("dur", 2.0),
        "ring": lambda e: sfx_ring(e.get("dur", 4.0)),
        "clip": lambda e: _clip_file(e["path"]), "quack": lambda e: sfx_quack(e.get("n", 2)),
        "servo": lambda e: sfx_servo(e.get("dur", 0.5), e.get("pitch", 1.0)), "clunk": lambda e: sfx_clunk(e.get("pitch", 1.0)),
-       "hiss": lambda e: sfx_hiss(e.get("dur", 0.4))}
+       "hiss": lambda e: sfx_hiss(e.get("dur", 0.4)),
+       "thunk": lambda e: sfx_wood_thunk(), "leaf": lambda e: sfx_leaf(e.get("dur", 0.9)),
+       "knuckles": lambda e: sfx_knuckles(), "wood_hit": lambda e: sfx_wood_hit(e.get("pitch", 1.0)),
+       "crack_pop": lambda e: sfx_crack_pop(), "tumble": lambda e: sfx_tumble(e.get("n", 6), e.get("dur", 0.9)),
+       "tear": lambda e: sfx_tear(e.get("dur", 2.5)), "air_rise": lambda e: sfx_air_rise(e.get("dur", 4.0)),
+       "crackle_air": lambda e: sfx_crackle_air(e.get("dur", 4.0)), "low_thrum": lambda e: sfx_low_thrum(e.get("dur", 1.6))}
+
+
+# ---- Episode 1 in the movie: wood that sounds like wood, and a sky that sounds like a sky (no blips)
+
+def sfx_wood_thunk():
+    """A fist on a thick trunk that doesn't give: a dull, hollow knock (a low body, a boxy resonance, no crack)."""
+    x = t(0.6)
+    body = np.sin(2 * np.pi * 92 * x * (1 - 0.15 * x)) * env(len(x), 0.002, 0.09)
+    box = band(rng.standard_normal(len(x)), 220, 520) * env(len(x), 0.001, 0.06)
+    knock = band(rng.standard_normal(len(x)), 600, 1800) * env(len(x), 0.0005, 0.008)
+    return norm(body + 0.8 * norm(box) + 0.3 * norm(knock), 0.9)
+
+
+def sfx_leaf(dur=0.9):
+    """One leaf letting go and fluttering: a soft, uneven rustle."""
+    x = t(dur)
+    flutter = 0.5 + 0.5 * np.sin(2 * np.pi * 7 * x + 2 * np.sin(2 * np.pi * 1.3 * x))
+    return norm(band(rng.standard_normal(len(x)), 2500, 7000) * flutter * np.sin(np.pi * x / dur) ** 2, 0.25)
+
+
+def sfx_knuckles():
+    """Knuckles cracked: three small, soft knuckle pops (rounded, low-mid; never a digital tick)."""
+    out = np.zeros(int(0.35 * SR))
+    for k, at in enumerate((0.0, 0.08, 0.19)):
+        n = int(0.03 * SR)
+        pop_ = band(rng.standard_normal(n), 500, 2500) * env(n, 0.002, 0.006)
+        body = np.sin(2 * np.pi * (260 - 40 * k) * t(0.03)) * env(n, 0.0015, 0.007)
+        place(out, norm(pop_) * 0.6 + body, at, 1.0 - 0.15 * k)
+    return norm(out, 0.45)
+
+
+def sfx_wood_hit(pitch=1.0):
+    """A bare-handed hit on a log, Minecraft style: a short woody knock with a splinter tick on top.
+    pitch > 1 rises with the flurry."""
+    x = t(0.25)
+    knock = np.sin(2 * np.pi * 170 * pitch * x) * env(len(x), 0.001, 0.035)
+    wood = band(rng.standard_normal(len(x)), 500 * pitch, 2200 * pitch) * env(len(x), 0.0005, 0.018)
+    tick = band(rng.standard_normal(len(x)), 3000, 8000) * env(len(x), 0.0003, 0.004)
+    return norm(knock + 0.9 * norm(wood) + 0.25 * norm(tick), 0.9)
+
+
+def sfx_crack_pop():
+    """The log gives: a woody crack, a chunky pop (low, short, no pitch sweep) and splinters."""
+    out = np.zeros(int(0.9 * SR))
+    for i in range(5):                                         # the crack: a few fast splintering bursts
+        n = int(0.05 * SR)
+        place(out, norm(band(rng.standard_normal(n), 700, 5000)) * env(n, 0.0004, 0.012), i * 0.018, 0.9 - 0.12 * i)
+    place(out, sfx_thump(120, 0.35, 0.9), 0.0, 0.9)              # the chunk
+    for i in range(9):                                         # splinters
+        n = int(0.02 * SR)
+        place(out, band(rng.standard_normal(n), 2500, 8000) * env(n, 0.0003, 0.004), 0.06 + rng.uniform(0, 0.4), 0.25)
+    return norm(out, 0.9)
+
+
+def sfx_tumble(n=6, dur=0.9):
+    """Wooden chunks landing and rolling on grass: soft low knocks, each with a grassy brush."""
+    out = np.zeros(int((dur + 0.4) * SR))
+    for k in range(n):
+        at = dur * (k / n) ** 0.8 + rng.uniform(0, 0.05)
+        place(out, sfx_thump(rng.uniform(140, 220), 0.2, 0.3), at, 0.7 - 0.06 * k)
+        m = int(0.12 * SR)
+        place(out, band(rng.standard_normal(m), 1500, 5000) * env(m, 0.005, 0.04), at, 0.12)
+    return norm(out, 0.8)
+
+
+def sfx_tear(dur=2.5):
+    """The sky tearing open: a deep ripping rumble that grows, splits and settles (no tones, no blips)."""
+    x = t(dur + 1.0)
+    grow = np.minimum(1, x / (dur * 0.45)) * np.exp(-np.maximum(0, x - dur * 0.6) / 0.9)
+    rip = band(rng.standard_normal(len(x)), 60, 900) * (0.6 + 0.4 * np.abs(np.sin(2 * np.pi * 9 * x * (1 + x))))
+    sub = np.sin(2 * np.pi * (48 - 8 * x / dur) * x)
+    grit = band(rng.standard_normal(len(x)) * (rng.random(len(x)) < 0.004), 900, 4000)
+    return norm((norm(rip) + 0.6 * sub + 0.4 * norm(grit)) * grow, 0.9)
+
+
+def sfx_air_rise(dur=4.0):
+    """Petals and chips lifting off the grass: a soft, airy rise (band noise climbing slowly)."""
+    x = t(dur)
+    out = np.zeros(len(x))
+    blk = int(0.1 * SR)
+    noise = rng.standard_normal(len(x) + blk)
+    for i in range(0, len(x), blk):
+        c = 400 + 2200 * (i / len(x))
+        out[i:i + blk] = band(noise[i:i + 2 * blk], c * 0.6, c * 1.6)[:len(out[i:i + blk])]
+    return norm(out * np.sin(np.pi * np.clip(x / dur, 0, 1)) ** 1.5, 0.35)
+
+
+def sfx_crackle_air(dur=4.0):
+    """The rift's air: a soft, high, breathing hiss with a few gentle fizzes in it (each a few ms, eased in: no
+    single-sample ticks, which would be heard as the stereo glitch the creator flags), eased in."""
+    x = t(dur)
+    air = band(rng.standard_normal(len(x)), 2500, 9000) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.23 * x + 1.0))
+    out = 0.5 * norm(air)
+    at = 0.4
+    while at < dur - 0.2:
+        n = int(rng.uniform(0.02, 0.05) * SR)
+        fizz = band(rng.standard_normal(n), 1800, 6000) * np.sin(np.pi * np.arange(n) / n) ** 2
+        place(out, norm(fizz), at, rng.uniform(0.2, 0.45))
+        at += rng.uniform(0.15, 0.6)
+    return norm(out * np.minimum(1, x / 1.5), 0.3)
+
+
+def sfx_low_thrum(dur=1.6):
+    """Reality slipping a percent: one low, soft pulse felt more than heard (in place of the glitch blips)."""
+    x = t(dur)
+    f = 58 - 10 * x / dur
+    return norm(np.sin(2 * np.pi * np.cumsum(f) / SR) * env(len(x), 0.04, dur * 0.35), 0.9)
 
 
 def _clip_file(path):
@@ -1585,7 +1697,7 @@ def build(episode_path, out_dir, keep=None):
         for ln in json.load(open(os.path.join(vdir, "timeline.json")))["lines"]:
             prep[ln["name"]] = np.asarray(vw[int(round(ln["start"] * SR)):int(round(ln["end"] * SR))], dtype=np.float64)
         print(f"voices from {vdir}: {sorted(prep)}")
-    need = [ev.get("name") for ev in ep["events"] if "line" in ev and not ev.get("unused")]
+    need = [ev.get("from_line") or ev.get("name") for ev in ep["events"] if "line" in ev and not ev.get("unused")]
     if prep and all(n in prep for n in need):
         pre = {}
     else:
@@ -1610,6 +1722,11 @@ def build(episode_path, out_dir, keep=None):
             beats[name] = [cursor, cursor + dur]
             if name == "punch":
                 impacts.append(cursor + PUNCH_AT)
+            for k_, h_ in enumerate(ev.get("hits", [])):   # hand-timed hits: each one an impact and a sound
+                impacts.append(cursor + h_)
+                p_ = ev.get("hit_pitch", [1.0, 1.0])
+                pitch = p_[0] + (p_[1] - p_[0]) * k_ / max(1, len(ev["hits"]) - 1)
+                clips.append(("hit", cursor + h_, (ev.get("hit_sfx", "wood_hit"), pitch, ev.get("hit_gain", 0.6))))
             if name == "flurry":
                 h = cursor + 0.12
                 while h < cursor + dur - 0.05:
@@ -1642,7 +1759,14 @@ def build(episode_path, out_dir, keep=None):
             who = ev["line"]
             c = ep["cast"][who]
             pre_name = ev.get("name", f"{who}_{counts.get(who, 0) + 1}")
-            if pre_name in prep:                           # finished already: placed as it is
+            if ev.get("from_line") in prep:               # a piece of a finished take (one line split across shots)
+                c0, c1 = ev.get("voice_cut", [0.0, None])
+                src = prep[ev["from_line"]]
+                audio = src[int(c0 * SR):int(c1 * SR) if c1 is not None else len(src)].copy()
+                f_ = int(0.02 * SR)                         # cut in a pause: eased, never a click
+                audio[:f_] *= np.linspace(0, 1, f_)
+                audio[-f_:] *= np.linspace(1, 0, f_)
+            elif pre_name in prep:                         # finished already: placed as it is
                 audio = prep[pre_name]
             else:
                 if pre_name in pre:
@@ -1757,6 +1881,9 @@ def build(episode_path, out_dir, keep=None):
         if a.get("fade_in"):
             f = int(a["fade_in"] * SR)
             seg[:f] *= np.linspace(0, 1, f)
+        if a.get("fade_out"):                                   # the birds go quiet (no hard cut)
+            f = min(len(seg), int(a["fade_out"] * SR))
+            seg[-f:] *= np.linspace(1, 0, f) ** 1.5
         place(mix, seg, a0, a.get("gain", 0.10))
     for kind, at, arg in clips:
         if kind == "voice":
@@ -1798,6 +1925,9 @@ def build(episode_path, out_dir, keep=None):
             place(mix, x, at, 1.0)
         elif kind == "plunge":
             place(mix, sfx_plunge(arg), at, 0.6)
+        elif kind == "hit":
+            k_, pitch, g_ = arg
+            place(mix, SFX[k_]({"pitch": pitch}), at, g_)
         elif kind == "ledge":
             place(mix, sfx_thump(160, 0.3, 1.0), at, 0.7)
     from kit.timeref import spread
@@ -1828,7 +1958,12 @@ def build(episode_path, out_dir, keep=None):
             kw["offset"] = float(m["offset"])
         if m.get("open_tail"):                  # the next chapter carries it on: no fade at the end
             kw["open_tail"] = True
+        kw.update(m.get("args", {}))            # a cue's own settings (e.g. romp's bpm)
         x = music.render(m["cue"], m1 - m0, seed=m.get("seed", k), **kw)
+        if m.get("fade_in"):
+            n = min(len(x), int(m["fade_in"] * SR))
+            x = x.copy()
+            x[:n] *= np.linspace(0, 1, n) ** 2
         if m.get("fade_out"):                   # dies away by its own end (no hard stop), whatever tail the cue has
             end = min(len(x), int((m1 - m0) * SR))
             n = min(end, int(m["fade_out"] * SR))
@@ -1846,10 +1981,15 @@ def build(episode_path, out_dir, keep=None):
                     g[a_:b_] = 1 + (sw["gain"] - 1) * (r if up else 1 - r)
             x = x * g
         place(score, x, m0, m.get("gain", 0.2))
-    duck = np.convolve(np.abs(voice) > 0.02, np.ones(SR // 10) / (SR // 10), "same")
-    duck = np.clip(duck * 3, 0, 1)
-    out = voice + keep_under(voice, mix * (1 - 0.45 * duck) + score * (1 - 0.75 * duck))
-    out = master(out, voice)
+    if ep.get("steady_mix"):
+        # the creator's audio rule (movie Ep1): no ducking on words, no pumping. Every layer sits at a fixed level
+        # set in the episode file, low enough to stay under the voices; only the final limiter touches peaks.
+        out = voice + mix + score
+    else:
+        duck = np.convolve(np.abs(voice) > 0.02, np.ones(SR // 10) / (SR // 10), "same")
+        duck = np.clip(duck * 3, 0, 1)
+        out = voice + keep_under(voice, mix * (1 - 0.45 * duck) + score * (1 - 0.75 * duck))
+    out = master(out, voice, ceiling=ep.get("ceiling", 0.95))
     if ep.get("end_fade"):                         # the chapter's own ending: everything fades out by its last beat
         e1 = int(length * SR)
         n = int(ep["end_fade"] * SR)
@@ -1859,6 +1999,9 @@ def build(episode_path, out_dir, keep=None):
     sf.write(os.path.join(out_dir, "audio.wav"), np.stack([out, out], 1).astype(np.float32), SR)
     if os.getenv("VOICE_STEM"):                    # the voices alone, for checking dubs
         sf.write(os.path.join(out_dir, "voice.wav"), voice.astype(np.float32), SR)
+    if os.getenv("STEMS"):                         # each layer alone, before the master (for checking levels)
+        for nm, x in (("stem_voice", voice), ("stem_fx", mix), ("stem_music", score)):
+            sf.write(os.path.join(out_dir, nm + ".wav"), x.astype(np.float32), SR)
 
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from kit.timeref import resolve_overlays
