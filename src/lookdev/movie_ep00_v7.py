@@ -266,7 +266,6 @@ _build6 = V.build
 def build(tl, tex_dir, assets, res, samples):
     T.set()
     E = _build6(tl, tex_dir, assets, res, samples)
-    E.grip_y = E.y_s + GRIP_DY
     _hammer(E)
     _blocks(E)
     _dust(E)
@@ -360,9 +359,9 @@ def _blocks(E):
     me.materials.append(neon)
     ramp = bpy.data.objects.new("btools_ramp", me)
     E.sc.collection.objects.link(ramp)
-    E.ramp = ramp
-    E.ramp_at = Vector((c.x, E.y_n, c.z))
-    E.ramp_box = (Vector((x1 - x0, 2 * hy, max(z0, z1) - zb)), Vector(((x0 + x1) / 2, E.y_n, (zb + max(z0, z1)) / 2)))
+    E.bramp = ramp
+    E.bramp_at = Vector((c.x, E.y_n, c.z))
+    E.bramp_box = (Vector((x1 - x0, 2 * hy, max(z0, z1) - zb)), Vector(((x0 + x1) / 2, E.y_n, (zb + max(z0, z1)) / 2)))
     ramp.location = (0, 0, -3000)
 
 
@@ -510,8 +509,8 @@ def steve_up(E, t, tw, shot):
         wv = math.sin((t - keys[-1][0]) * 2 * math.pi * 2.1)
         yell = ss(b("steve_run") - 0.2, b("steve_run") + 0.05, t)
         p = {"chest_lean": 6 + 10 * yell, "head_nod": -6, "chest_side": -2,
-             "arm_sl": {"fwd": lerp(20, 150, ar) + 8 * wv, "out": lerp(15, 32, ar) + 24 * wv, "elbow": 22 + 22 * (0.5 + 0.5 * wv)},
-             "arm_sr": {"fwd": 30, "out": 26, "elbow": 70, "twist": 30},
+             "arm_sl": {"fwd": lerp(20, 168, ar) + 6 * wv, "out": lerp(15, 28, ar) + 26 * wv, "elbow": 6 + 10 * (0.5 + 0.5 * wv)},
+             "arm_sr": {"fwd": 14, "out": 12, "elbow": 22, "twist": 0},                 # the pickaxe low in his left hand
              "foot_sl": {"y": -0.22, "z": 0.0}, "foot_sr": {"y": 0.16, "z": 0.0}}
         yaw = to_obby + 6 * math.sin(t * 1.3)
         face = dict(SF["scared"])
@@ -519,8 +518,8 @@ def steve_up(E, t, tw, shot):
         # D: his right arm out to catch him as he comes in; the Noob skids to a stop in front of him
         k = ss(b("s4d") + 1.55, b("s4d") + 1.9, t)
         p = {"chest_lean": lerp(16, 8, k), "head_nod": -4,
-             "arm_sl": {"fwd": lerp(150, 78, k), "out": lerp(32, 12, k), "elbow": lerp(30, 12, k)},
-             "arm_sr": {"fwd": 30, "out": 26, "elbow": 70, "twist": 30},
+             "arm_sl": {"fwd": lerp(168, 78, k), "out": lerp(28, 12, k), "elbow": lerp(10, 12, k)},
+             "arm_sr": {"fwd": 14, "out": 12, "elbow": 22, "twist": 0},
              "foot_sl": {"y": -0.22, "z": 0.0}, "foot_sr": {"y": 0.16, "z": 0.0}}
         yaw = to_obby + 4 * ss(T.stop, T.stop + 0.3, t)
         face = dict(SF["scared"])
@@ -534,7 +533,7 @@ def steve_up(E, t, tw, shot):
         p = {"chest_lean": lerp(8, 2, drop), "hips_drop": 0.03, "head_turn": lerp(0, -12, turn), "head_nod": 3,
              "chest_side": 2 * drop,
              "arm_sl": {"fwd": lerp(78, 4, drop), "out": lerp(12, 4, drop), "elbow": lerp(12, 8, drop)},
-             "arm_sr": {"fwd": lerp(30, 8, drop), "out": lerp(26, 6, drop), "elbow": lerp(70, 20, drop), "twist": lerp(30, 0, drop)}}
+             "arm_sr": {"fwd": lerp(14, 8, drop), "out": lerp(12, 6, drop), "elbow": lerp(22, 20, drop), "twist": 0}}
         yaw = lerp(-86.0, -60.0, turn)
         face = dict(SF["flat"])
         sb = a + 1.65                                        # one slow blink
@@ -674,14 +673,14 @@ def btools(E, t):
     else:
         E.blk.location = (0, 0, -3000)
     if T.snap2 <= t < E.ramp_gone + 0.22:
-        E.ramp.location = E.ramp_at
-        M._swap(E.ramp, E.checker if t >= E.ramp_gone else None)
+        E.bramp.location = E.bramp_at
+        M._swap(E.bramp, E.checker if t >= E.ramp_gone else None)
     else:
-        E.ramp.location = (0, 0, -3000)
+        E.bramp.location = (0, 0, -3000)
     # the gizmos: the cyan selection box with the RGB move arrows, from two frames before the snap (the wireframe,
     # white on its first frame) until 0.35 s after
     specs = []
-    for ts, size, c in ((T.snap1, (BLK, 1.4, BLK), E.blk_at), (T.snap2, tuple(E.ramp_box[0]), E.ramp_box[1])):
+    for ts, size, c in ((T.snap1, (BLK, 1.4, BLK), E.blk_at), (T.snap2, tuple(E.bramp_box[0]), E.bramp_box[1])):
         if ts - 2.0 / FPS <= t < ts + 0.35:
             specs.append({"m": Matrix.Translation(c), "size": size, "mode": "move",
                           "k": 1.0 if t < ts - 1.0 / FPS else 0.0, "w": 0.04})
@@ -704,13 +703,13 @@ HANG_S7 = {"chest_lean": -3, "head_nod": -8, "arm_sr": {"fwd": 186, "out": 4, "e
 HANG_N7 = {"chest_lean": -4, "head_nod": -10, "head_tilt": -6, "arm_sr": {"fwd": 180, "out": 2},
            "arm_sl": {"fwd": 38, "out": -18}, "leg_sl": {"fwd": 4}, "leg_sr": {"fwd": -4}}
 GRIP_DY = 0.0                              # along the pier from Steve's line: clear of the fence posts
-GRIP_IN = 0.1                              # his left hand on top of the top plank: this far in from the face
+GRIP_IN = 0.06                             # his left hand on top of the pier's top plank: this far in from the face
 GRIP_Z = 0.07                              # the fist's middle above the deck (palm on the wood)
-WRIST_IN = 0.14                            # the Noob's hand this far up inside Steve's fist (closed round the wrist)
+WRIST_IN = 0.07                            # the end of the Noob's arm this far up through Steve's fist (round his wrist)
 
 
 def _grip(E):
-    return Vector((WALL + GRIP_IN, E.grip_y, E.deck + GRIP_Z))
+    return Vector((WALL + GRIP_IN, E.y_s + GRIP_DY, E.deck + GRIP_Z))
 
 
 def steve_hang(E, t):
@@ -765,8 +764,8 @@ def steve_hang(E, t):
         sw = V.noob_swing(t) * 0.18
         V._rot_about(E.S.holder, grip, "X", sw)
     bpy.context.view_layer.update()
-    for _ in range(8):
-        mx = V._clear_of_wall(V._steve_world_pts(E), deck - 0.15)
+    for _ in range(8):                                     # his body below the shoulder (the gripping arm wraps the rim)
+        mx = V._clear_of_wall(V._steve_world_pts(E), deck - 0.75)
         if mx < WALL - CLEAR:
             break
         V._rot_about(E.S.holder, grip, "Y", math.radians(3.0))
@@ -813,12 +812,13 @@ def noob_hang(E, t):
 
 
 def _hang_on_wrist(E, t, p, face, swing):
-    """The Noob's left hand ("sr") up inside Steve's right fist ("sl"): the fist closed round his wrist."""
+    """The Noob's left hand ("sr") up through Steve's right fist ("sl"): the fist closed round his wrist. Placed by
+    the end of his arm on its own axis (not its bounding box's top, which shifts as he swings)."""
     bpy.context.view_layer.update()
     h = P6._steve_hand(E.S, "sl")
     M.set_noob(E, h + Vector((0, 0, -2.6)), YAW_HANG, p, face, t)
     bpy.context.view_layer.update()
-    top = M._noob_arm_top(E.N, ("sr",))
+    top = P6._noob_hand(E.N, "sr")
     E.N.root.location = Vector(E.N.root.location) + (h + Vector((0, 0, WRIST_IN)) - top)
     bpy.context.view_layer.update()
     V._rot_about(E.N.root, h, "X", swing)
@@ -834,6 +834,20 @@ def _hang_on_wrist(E, t, p, face, swing):
 V.steve_hang, V.noob_hang, V._hang_on_wrist = steve_hang, noob_hang, _hang_on_wrist
 
 
+def _steve_world_pts(E):
+    """Steve's mesh corners in the world: his rig is instanced by the holder (v6's version left them in the rig's
+    own space, so its wall checks never caught anything: the calves in the wall at 0:48)."""
+    hm = E.S.holder.matrix_world
+    out = []
+    for o in V._steve_meshes(E):
+        mw = hm @ o.matrix_world
+        out += [mw @ Vector(c) for c in o.bound_box]
+    return out
+
+
+V._steve_world_pts = _steve_world_pts
+
+
 def pickaxe(E, t):
     """Held until 26.5, then let go: it spins down into the chasm, away from the Noob, out of frame in ~10 frames."""
     tr = T.pick
@@ -846,7 +860,7 @@ def pickaxe(E, t):
     s = t - tr
     m0 = E.pick_m0
     p0 = m0.to_translation()
-    pos = p0 + Vector((-0.5, -0.35, -4.5)) * s + Vector((0, 0, -0.5 * G * s * s))
+    pos = p0 + Vector((-1.5, -0.3, -5.0)) * s + Vector((0, 0, -0.5 * G * s * s))   # out, clear of their legs
     rot = m0.to_quaternion() @ Quaternion(Vector((0.2, 1.0, 0.35)).normalized(), 14.0 * s)
     pf.matrix_world = Matrix.Translation(pos) @ rot.to_matrix().to_4x4() @ Matrix.Diagonal(m0.to_scale()).to_4x4()
     pf.hide_render = s > 1.2
@@ -919,7 +933,7 @@ def storm(E, t, shot):
     silhouette toward us, always square to the lens: it sweeps out past the frame's edges, never across the lens."""
     _storm6(E, t, shot)
     a, e = b("shockwave"), b("ledge_gone")
-    if not (a <= t < e + 0.15 and shot in ("storm", "ledge")):
+    if not (a <= t < e and shot == "storm"):
         E.ring.location = (0, 0, -3000)
         return
     rise = ss(b("s7a"), b("null_1") + 0.6, t)
@@ -960,20 +974,19 @@ def _cam(E, t, shot, t0, t1):
     if shot == "gap":
         # B (30 mm): low, front three-quarter, pulling back fast ahead of him; the gap opening between us
         p = noob_pos(E, t)[0]
-        x = max(p.x, -15.0)
-        cam = Vector((x + 4.6 + 1.2 * ul, E.y_n - 2.4, deck + 0.75))
-        return cam, Vector((p.x - 0.4, E.y_n + 0.2, deck + 0.85)), 30, 64.0, None, 0.25, up
+        cam = Vector((lerp(-4.9, -3.7, ss(t0, t1, t)), E.y_n - 2.6, deck + 0.95))
+        return cam, Vector((p.x + 0.6, E.y_n + 0.1, deck + 0.7)), 30, 64.0, None, 0.25, up
     if shot == "leap":
         # C (28 mm): low side angle tracking the leap; the low sun and the collapsing pillars behind him
         p = noob_pos(E, t)[0]
         x = lerp(-8.8, -6.2, ss(t0, t1, t)) * 0.6 + p.x * 0.4
-        cam = Vector((x + 0.3, E.y_n - 7.2, deck - 0.4))
-        return cam, Vector((x + 0.1, E.y_n + 1.0, deck + 0.7)), 28, 64.0, None, 0.2, up
+        cam = Vector((x + 0.3, E.y_n - 7.2, deck + 0.45))
+        return cam, Vector((x + 0.1, E.y_n + 1.0, deck + 1.1)), 28, 64.0, None, 0.2, up
     if shot == "skid":
         # D (35 mm): from behind Steve (over his right shoulder), back across the bridge: the Noob sprints in
         s_ = Vector((E.x_meet_s, E.y_s, deck))
-        cam = s_ + Vector((2.3, -1.1, 1.75)) + Vector((-0.15, 0.0, 0.0)) * ul
-        return cam, Vector((-2.6, E.y_n - 0.3, deck + 0.9)), 35, 64.0, None, 0.14, up
+        cam = s_ + Vector((3.1, -2.9, 1.45)) + Vector((-0.2, 0.1, 0.0)) * ul
+        return cam, Vector((-1.2, E.y_n + 0.6, deck + 1.0)), 35, 64.0, None, 0.14, up
     if shot == "ledge":
         loc, look, lens, fs, fo, sh, up_ = _cam6(E, t, shot, t0, t1)
         u = ss(t0, t1, t)

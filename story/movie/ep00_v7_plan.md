@@ -216,6 +216,13 @@ Shot boundaries (offsets on the existing beats):
   them jump at the cut.
 - A per-frame probe checks the clearance of both rigs' bounding boxes from the wall.
 - The 49 toast and the framing are unchanged.
+- **Found while building v7, the real cause of the clip:** v6's wall check for Steve
+  (`_steve_world_pts`) left his points in his rig's own space (his rig is instanced
+  by a holder), so it never caught anything, in the hang or the fall. v7 measures
+  in the world: in the fall both stay 1.4–3 m clear of the wall (probe, 47.8–48.8).
+- The hang's wrist grip: the Noob is placed by the end of his arm on its own axis
+  (v6 used the bounding box's top, which shifts as he swings, the visible gap). The
+  arm's end now sits 0.07 m up through Steve's fist at every frame of the hang.
 
 **The portal (9A, 52.32–53.92).**
 - The 3D obsidian portal (`portal.py`, already built in the forest scene and hidden
