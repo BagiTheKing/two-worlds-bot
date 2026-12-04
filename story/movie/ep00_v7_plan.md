@@ -250,5 +250,5 @@ Shot boundaries (offsets on the existing beats):
   - CI renders only the changed ranges.
 - **After the render:** `review_part.py --previous <v6> --changed <ranges> --aspect
   16:9`, then the part-reviewer, fix until PASS, then send.
-- **Ep1:** its opening still continues from this chapter's last frame, which is
-  unchanged (Steve and the Noob at 59.9), so no re-render is needed for v7.
+- **Ep1:** the last frame's staging is unchanged; only Steve's squint is new. The
+  Ep1 opening re-render, still pending since v6, will match it.
