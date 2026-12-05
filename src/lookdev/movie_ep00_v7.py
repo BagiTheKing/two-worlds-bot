@@ -715,7 +715,9 @@ HANG_N7 = {"chest_lean": -4, "head_nod": -10, "head_tilt": -6, "arm_sr": {"fwd":
 GRIP_DY = 0.0                              # along the pier from Steve's line: clear of the fence posts
 GRIP_IN = 0.06                             # his left hand on top of the pier's top plank: this far in from the face
 GRIP_Z = 0.07                              # the fist's middle above the deck (palm on the wood)
-WRIST_IN = 0.07                            # the end of the Noob's arm this far up through Steve's fist (round his wrist)
+WRIST_IN = -0.11                           # the visible end of the Noob's arm this far above Steve's hand point: Steve's
+#                                            fist's mesh ends 0.14 below that point, so the arm's end sits 3 cm up in the
+#                                            fist (his arm is twice the fist's width: deeper, it hides the fist in the 40 mm)
 
 
 def _grip(E):
@@ -823,12 +825,13 @@ def noob_hang(E, t):
 
 def _hang_on_wrist(E, t, p, face, swing):
     """The Noob's left hand ("sr") up through Steve's right fist ("sl"): the fist closed round his wrist. Placed by
-    the end of his arm on its own axis (not its bounding box's top, which shifts as he swings)."""
+    the visible end of his arm on its own axis (not its bounding box's top, which shifts as he swings; not the
+    axis point at N.arm_len, which lies 0.30 m past the mesh: the gap at 0:28-0:32 in the v7 r1 render)."""
     bpy.context.view_layer.update()
     h = P6._steve_hand(E.S, "sl")
     M.set_noob(E, h + Vector((0, 0, -2.6)), YAW_HANG, p, face, t)
     bpy.context.view_layer.update()
-    top = P6._noob_hand(E.N, "sr")
+    top = _noob_arm_end(E.N, "sr")
     E.N.root.location = Vector(E.N.root.location) + (h + Vector((0, 0, WRIST_IN)) - top)
     bpy.context.view_layer.update()
     V._rot_about(E.N.root, h, "X", swing)
@@ -839,6 +842,19 @@ def _hang_on_wrist(E, t, p, face, swing):
             break
         V._rot_about(E.N.root, h, "Y", math.radians(3.0))
         bpy.context.view_layer.update()
+
+
+def _noob_arm_end(N, side):
+    """The far end of the Noob's arm mesh on the arm's own axis, in the world (the mesh is rigid on its pivot, so
+    the end's depth in the pivot's space is measured once)."""
+    piv = N.arms[side]
+    cache = N.__dict__.setdefault("_arm_end_z", {})
+    if side not in cache:
+        inv = piv.matrix_world.inverted()
+        zs = [(inv @ ch.matrix_world @ v.co).z for ch in piv.children_recursive if ch.type == "MESH"
+              for v in ch.data.vertices]
+        cache[side] = min(zs)
+    return piv.matrix_world @ Vector((0, 0, cache[side]))
 
 
 V.steve_hang, V.noob_hang, V._hang_on_wrist = steve_hang, noob_hang, _hang_on_wrist
