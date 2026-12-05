@@ -66,7 +66,7 @@ class T:
         T.land2 = nr + 3.13            # 20.68 on the ramp
         T.skid0 = d4 + 2.5             # 21.85
         T.stop = d4 + 2.8              # 22.15
-        T.unequip = b("noob_bridge") + 0.05
+        T.unequip = b("s5c_deadpan") + 0.5   # 25.85: it dissolves into pixels in his hand (on the dissolve sound)
         T.pick = b("s6a") + 0.35       # 26.50 the pickaxe released
         T.flicker = b("s5c_deadpan") + 0.5   # 25.85 the first checkerboard flicker under them
 
@@ -211,7 +211,9 @@ def _erase_plan7(E):
             E.gap_parts.append(ob.name)
         elif p["kind"] == "under" and abs(at.x + 9.0) < 0.1:                     # the pillar under it
             if at.z > 7.0:
-                E.erase[ob.name] = wB[min(4, len(wB) - 1)]                       # its top: no floor in the gap
+                E.erase[ob.name] = wB[0] + 0.04                                   # its top, with the tiles: a hole
+                #                                                                   onto the void (r2: it stayed 0.35 s,
+                #                                                                   a grey floor under the gap)
             else:
                 E.erase[ob.name] = wC[min(3 if at.z > 3.5 else 9, len(wC) - 1)]  # the rest collapses in C
             E.gap_parts.append(ob.name)
@@ -374,12 +376,12 @@ def _blocks(E):
 
 def _dust(E):
     """The skid's dust: small tan puffs kicked up from his feet."""
-    m = _neon("skid_dust", (214, 190, 150), 0.15)
+    m = _neon("skid_dust", (226, 204, 168), 0.35)
     m.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 1.0
     rng = random.Random(19)
     E.dust = []
-    for k in range(22):
-        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=0.06)
+    for k in range(40):
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=0.14)
         o = bpy.context.active_object
         o.name = f"skid_dust_{k}"
         o.data.materials.append(m)
@@ -390,21 +392,20 @@ def _dust(E):
 
 
 def _storm_fixes(E):
-    """Fix 1: no lightning bolts (the thin white wire). Fix 2: the cloud fades to nothing well before its sides and
-    top (no box edges), and is twice as wide. Fix 3: the shockwave ring translucent (Fresnel)."""
+    """Fix 1: no lightning bolts (the thin white wire). Fix 2: the cloud fades to nothing before its sides and top
+    (no box edges), inside v6's own volume (r1 made it twice as wide: the lens sat inside the fog, the silhouette
+    washed out and the haze reached the toast shot); only in the storm shot, v6's cloud everywhere else. Fix 3: the
+    shockwave ring thin and translucent (Fresnel): the background shows through it everywhere."""
     for segs in E.bolts:
         for ob, _ in segs:
             bpy.data.objects.remove(ob, do_unlink=True)
     E.bolts = []
     cl = E.storm_cloud
-    cl.scale = (34.0, 26.0, 64.0)
     m = cl.data.materials[0]
     nt = m.node_tree
     pv = next(n for n in nt.nodes if n.type == "PRINCIPLED_VOLUME")
     src = pv.inputs["Density"].links[0].from_socket
     tc = next(n for n in nt.nodes if n.type == "TEX_COORD")
-    mp = next(n for n in nt.nodes if n.type == "MAPPING")   # twice as wide: the noise's clumps keep their size
-    mp.inputs["Scale"].default_value = (3.4, 2.6, 6.4)
     sep = nt.nodes.new("ShaderNodeSeparateXYZ")
     nt.links.new(tc.outputs["Object"], sep.inputs[0])
     vl = nt.nodes.new("ShaderNodeVectorMath")
@@ -413,10 +414,10 @@ def _storm_fixes(E):
     nt.links.new(sep.outputs["X"], cmb.inputs["X"])
     nt.links.new(sep.outputs["Y"], cmb.inputs["Y"])
     nt.links.new(cmb.outputs[0], vl.inputs[0])
-    fr = nt.nodes.new("ShaderNodeMapRange")                 # radial: full to v6's 17 m, nothing by 0.9 (31 m)
-    fr.interpolation_type = "SMOOTHSTEP"
-    fr.inputs["From Min"].default_value = 0.5
-    fr.inputs["From Max"].default_value = 0.9
+    fr = nt.nodes.new("ShaderNodeMapRange")                 # radial (the cylinder's radius is 1): full to 0.55,
+    fr.interpolation_type = "SMOOTHSTEP"                   # nothing by 0.97
+    fr.inputs["From Min"].default_value = 0.55
+    fr.inputs["From Max"].default_value = 0.97
     fr.inputs["To Min"].default_value = 1.0
     fr.inputs["To Max"].default_value = 0.0
     nt.links.new(vl.outputs["Value"], fr.inputs["Value"])
@@ -426,7 +427,7 @@ def _storm_fixes(E):
     fz = nt.nodes.new("ShaderNodeMapRange")                 # top and bottom too
     fz.interpolation_type = "SMOOTHSTEP"
     fz.inputs["From Min"].default_value = 0.3
-    fz.inputs["From Max"].default_value = 0.48
+    fz.inputs["From Max"].default_value = 0.485
     fz.inputs["To Min"].default_value = 1.0
     fz.inputs["To Max"].default_value = 0.0
     nt.links.new(absz.outputs[0], fz.inputs["Value"])
@@ -439,6 +440,14 @@ def _storm_fixes(E):
     nt.links.new(m1.outputs[0], m2.inputs[0])
     nt.links.new(fz.outputs[0], m2.inputs[1])
     nt.links.new(m2.outputs[0], pv.inputs["Density"])
+    E.cloud_fall = (fr, fz)                                 # off outside the storm shot (v6's cloud there)
+    # a thin tube (v6's was 0.08 of the radius: at 26 m a 2 m band)
+    rme = E.ring.data
+    bpy.ops.mesh.primitive_torus_add(major_radius=1.0, minor_radius=0.028, major_segments=96, minor_segments=8)
+    tmp = bpy.context.active_object
+    E.ring.data = tmp.data
+    bpy.data.objects.remove(tmp, do_unlink=True)
+    bpy.data.meshes.remove(rme)
     # the ring: Transparent mixed with a magenta-white Emission 4.0 by Layer Weight Fresnel 0.25
     rm = bpy.data.materials.new("shock_ring_v7")
     rm.use_nodes = True
@@ -458,7 +467,12 @@ def _storm_fixes(E):
     inv.operation = "SUBTRACT"
     inv.inputs[0].default_value = 1.0
     nt.links.new(lw.outputs["Facing"], inv.inputs[1])
-    nt.links.new(inv.outputs[0], mx.inputs["Fac"])
+    cap = nt.nodes.new("ShaderNodeMath")                    # never opaque: at most 45 % emission over the background
+    cap.operation = "MULTIPLY"
+    cap.inputs[1].default_value = 0.45
+    nt.links.new(inv.outputs[0], cap.inputs[0])
+    E.ring_cap = cap.inputs[1]
+    nt.links.new(cap.outputs[0], mx.inputs["Fac"])
     nt.links.new(tr.outputs[0], mx.inputs[1])
     nt.links.new(em.outputs[0], mx.inputs[2])
     nt.links.new(mx.outputs[0], out.inputs["Surface"])
@@ -593,6 +607,15 @@ def noob_up(E, t, tw, shot):
         sw = math.sin(ph)
         p["arm_sl"] = {"fwd": 75 * sw, "out": 10}                # pumping hard
         p["arm_sr"] = {"fwd": -75 * sw, "out": 10}
+        if mode == "run":                                         # the tile ahead goes: a flinch, then he digs in
+            fl = ss(T.tile, T.tile + 0.12, t) * (1 - ss(T.tile + 0.3, T.tile + 0.55, t))
+            p["chest_lean"] = 18 - 24 * fl
+            p["head_nod"] = -10 * fl
+            p["arm_sr"] = {"fwd": -75 * sw * (1 - fl) + 60 * fl, "out": 10 + 45 * fl}
+            if t < T.equip:
+                p["arm_sl"] = {"fwd": 75 * sw * (1 - fl) + 60 * fl, "out": 10 + 45 * fl}
+            if T.tile <= t < T.tile + 0.6:
+                face = dict(NF["shock"])
         if t >= T.equip:                                          # the hammer out in his right hand
             e = ss(T.equip, T.equip + 0.18, t) * (1 - ss(T.equip + 0.18, T.equip + 0.45, t))
             p["arm_sl"] = {"fwd": 40 + 35 * sw * (1 - e) + 60 * e, "out": 14}
@@ -635,7 +658,8 @@ def noob_up(E, t, tw, shot):
             pt = ss(a + 0.05, a + 0.4, t)
             bob = math.sin((t - a) * 5.0) * (1 - ss(a + 2.4, a + 2.6, t))
             p = {"chest_lean": 4 + 3 * bob, "head_turn": lerp(-26, -28, pt), "head_nod": -4, "head_tilt": 5 * bob,
-                 "arm_sr": {"fwd": lerp(10, 90, pt), "out": lerp(6, 35, pt)},
+                 "arm_sr": {"fwd": lerp(10, 138, pt), "out": lerp(6, 22, pt)},     # up at the sign (clear
+                 #                                                                           of Steve's arm)
                  "arm_sl": {"fwd": 12 + 4 * bob, "out": 10}}
             yaw = lerp(90.0, 30.0, ss(a - 0.05, a + 0.35, t))
             face = dict(NF["happy"]) if t < b("s6a") else dict(NF["shock"])
@@ -664,14 +688,16 @@ def btools(E, t):
     """The hammer (out at 18.3, gone into pixels as the line starts), the snapped block (19.6, checkerboard at the
     kick, gone), the ramp (20.6, gone behind him), the move gizmos, the skid's dust."""
     # the hammer
-    if T.equip <= t < T.unequip + 0.3:
-        u = (t - T.equip) / 0.22
-        s = (1.0 + 0.25 * math.sin(math.pi * min(1.0, u))) * min(1.0, u) if u < 1 else 1.0
-        if t >= T.unequip:                                  # the unequip: it flickers out
+    if T.equip - 0.04 <= t < T.unequip + 0.3:
+        # whipped out over ~9 frames: it grows out of his fist, overshoots and settles, flaring cyan as it forms
+        u = (t - T.equip + 0.04) / 0.36
+        s = 1.0 if u >= 1 else (1 + 2.2 * (u - 1) ** 3 + 1.2 * (u - 1) ** 2) * min(1.0, u * 1.6)
+        if t >= T.unequip:                                  # the unequip: it flickers out into pixels
             v = (t - T.unequip) / 0.3
-            s = (1 - v) * (1.0 if int(t * FPS) % 2 else 0.6)
+            s = (1 - v) * (1.0 if int(t * FPS) % 2 else 0.55)
         E.ham.scale = (s, s, s)
-        E.ham_glow.default_value = 1.8 + 6.0 * math.exp(-((t - T.equip - 0.15) / 0.12) ** 2) \
+        E.ham_glow.default_value = 1.8 + 7.0 * math.exp(-((t - T.equip - 0.12) / 0.16) ** 2) \
+            + 6.0 * ss(T.unequip, T.unequip + 0.1, t) \
             + 5.0 * sum(math.exp(-((t - x) / 0.06) ** 2) for x in (T.snap1, T.snap2))
     else:
         E.ham.scale = (0, 0, 0)
@@ -709,15 +735,17 @@ def btools(E, t):
 
 # ------------------------------------------------------------------ the hang (v7)
 HANG_S7 = {"chest_lean": -3, "head_nod": -8, "arm_sr": {"fwd": 186, "out": 4, "elbow": 4},
-           "arm_sl": {"fwd": 3, "out": 7, "elbow": 2}, "foot_sl": {"y": 0.04, "z": 0.02}, "foot_sr": {"y": -0.1, "z": 0.08}}
+           "arm_sl": {"fwd": 3, "out": 1, "elbow": 2}, "foot_sl": {"y": 0.04, "z": 0.02}, "foot_sr": {"y": -0.1, "z": 0.08}}
 HANG_N7 = {"chest_lean": -4, "head_nod": -10, "head_tilt": -6, "arm_sr": {"fwd": 180, "out": 2},
            "arm_sl": {"fwd": 38, "out": -18}, "leg_sl": {"fwd": 4}, "leg_sr": {"fwd": -4}}
 GRIP_DY = 0.0                              # along the pier from Steve's line: clear of the fence posts
 GRIP_IN = 0.06                             # his left hand on top of the pier's top plank: this far in from the face
 GRIP_Z = 0.07                              # the fist's middle above the deck (palm on the wood)
-WRIST_IN = -0.11                           # the visible end of the Noob's arm this far above Steve's hand point: Steve's
-#                                            fist's mesh ends 0.14 below that point, so the arm's end sits 3 cm up in the
-#                                            fist (his arm is twice the fist's width: deeper, it hides the fist in the 40 mm)
+WRIST_IN = -0.02                           # the visible end of the Noob's arm this far above Steve's hand point: Steve's
+#                                            fist's mesh ends 0.14 below that point, so his hand closes 12 cm down his arm
+WRIST_BACK = 0.135                         # ...with the arm's end just behind the fist (toward the wall; every hang camera
+#                                            looks at the wall): his arm is 0.47 m across, the fist 0.27 m; level, his arm's
+#                                            face was 0.10 m nearer the lens and hid the fist (the reviewer's "end to end")
 
 
 def _grip(E):
@@ -832,7 +860,7 @@ def _hang_on_wrist(E, t, p, face, swing):
     M.set_noob(E, h + Vector((0, 0, -2.6)), YAW_HANG, p, face, t)
     bpy.context.view_layer.update()
     top = _noob_arm_end(E.N, "sr")
-    E.N.root.location = Vector(E.N.root.location) + (h + Vector((0, 0, WRIST_IN)) - top)
+    E.N.root.location = Vector(E.N.root.location) + (h + Vector((WRIST_BACK, 0, WRIST_IN)) - top)
     bpy.context.view_layer.update()
     V._rot_about(E.N.root, h, "X", swing)
     bpy.context.view_layer.update()
@@ -958,6 +986,10 @@ def storm(E, t, shot):
     """v6's storm (bolts gone at build), and the shockwave as a translucent ring that grows from behind the
     silhouette toward us, always square to the lens: it sweeps out past the frame's edges, never across the lens."""
     _storm6(E, t, shot)
+    fr, fz = E.cloud_fall
+    soft = shot == "storm"
+    fr.inputs["From Min"].default_value, fr.inputs["From Max"].default_value = (0.55, 0.97) if soft else (5.0, 6.0)
+    fz.inputs["From Min"].default_value, fz.inputs["From Max"].default_value = (0.3, 0.485) if soft else (5.0, 6.0)
     a, e = b("shockwave"), b("ledge_gone")
     if not (a <= t < e and shot == "storm"):
         E.ring.location = (0, 0, -3000)
@@ -971,12 +1003,13 @@ def storm(E, t, shot):
     to_cam = cam - c
     dist = to_cam.length
     centre = c + to_cam.normalized() * (dist - 14.0) * w * 0.85     # never nearer than ~14 m to the lens
-    r = lerp(3.0, 26.0, w)
+    r = lerp(3.0, 22.0, ss(0.0, 1.0, u) * 0.6 + u * 0.4)        # a smooth, steady growth (r1: 13 m in 0.2 s)
     E.ring.location = centre
     E.ring.rotation_mode = "QUATERNION"
     E.ring.rotation_quaternion = to_cam.to_track_quat("Z", "Y")
     E.ring.scale = (r, r, r * 1.6)
-    E.ring_power.default_value = 4.0 * (1 - 0.6 * ss(0.7, 1.0, u))
+    E.ring_power.default_value = 4.0
+    E.ring_cap.default_value = 0.45 * (1 - ss(0.35, 0.8, u))           # faded out before it reaches the frame's edges
     LOOK["flash"] = max(LOOK.get("flash", 0.0), 0.35 * math.exp(-((t - a) / 0.06) ** 2))
 
 
@@ -1002,23 +1035,28 @@ def _cam(E, t, shot, t0, t1):
     if shot == "gap":
         # B (30 mm): low, front three-quarter, pulling back fast ahead of him; the gap opening between us
         p = noob_pos(E, t)[0]
-        # close to his lane, so the tile in front of him (-7.5) and he are both in the 30 mm frame
-        cam = Vector((lerp(-4.6, -3.8, ss(t0, t1, t)), E.y_n - 1.2, deck + 1.4))
-        return cam, Vector((p.x * 0.5 - 7.5 * 0.5, E.y_n, deck + 0.4)), 30, 64.0, None, 0.25, up
+        # low over the bridge's first piece, just past the gap: the hole (-9..-6) fills the lower foreground, he runs
+        # at us beyond it (30 % of the frame's height growing to 60 %), the camera pulling back
+        cam = Vector((lerp(-5.4, -4.5, ss(t0, t1, t)), E.y_n - 0.9, deck + 0.95))
+        return cam, Vector((p.x + 1.5, E.y_n, deck + 0.6)), 30, 64.0, None, 0.25, up
     if shot == "leap":
         # C (28 mm): low side angle tracking the leap; the low sun and the collapsing pillars behind him
+        # front three-quarter, ahead of him and off his lane (his face, never his back; he comes at us and to the
+        # right, as in B and D), the obby's pillars behind him; clear of the finish pad (y < -28.7) on the -y side
         p = noob_pos(E, t)[0]
-        x = lerp(-8.8, -6.2, ss(t0, t1, t)) * 0.6 + p.x * 0.4
-        # above the obby's finish pad (top 11.6; level with it, the lens sat inside it), 4.45 m off his lane: the
-        # whole leap in frame, the line to the snapped block clears the pad's edge
-        cam = Vector((x + 0.3, E.y_n - 4.45, deck + 1.4))
-        return cam, Vector((x + 0.1, E.y_n + 1.0, deck + 1.0)), 28, 64.0, None, 0.2, up
+        x = lerp(-8.6, -5.6, ss(t0, t1, t)) * 0.5 + p.x * 0.5
+        cam = Vector((x + 2.9, E.y_n - 2.9, deck + 1.3))
+        return cam, Vector((x - 0.4, E.y_n + 0.2, deck + 1.25 + 0.6 * (p.z - deck))), 28, 64.0, None, 0.2, up
     if shot == "skid":
         # D (35 mm): from behind Steve (over his right shoulder), back across the bridge: the Noob sprints in
         # over the stub, behind him on his right (clear of the island's plants): Steve at the left edge, the Noob
         # skidding in at the middle
-        cam = Vector((3.9, -26.3, deck + 1.45)) + Vector((-0.1, 0.0, 0.0)) * ul
-        return cam, Vector((-1.5, -26.4, deck + 0.9)), 32, 64.0, None, 0.14, up
+        # 35 mm; tilting down as he arrives, so the skid and its dust (at his feet) are in frame
+        # over his right shoulder, high: all of the Noob in frame as he arrives 3.3 m away (head to the dust at his
+        # feet), tilting from 12 to 20 degrees down as he comes in
+        cam = Vector((4.3, -26.3, deck + 2.3)) + Vector((-0.1, 0.0, 0.0)) * ul
+        pitch = math.radians(lerp(12.0, 20.0, ss(T.skid0 - 0.4, T.stop, t)))
+        return cam, Vector((-1.5, -26.4, deck + 2.3 - 5.7 * math.tan(pitch))), 35, 64.0, None, 0.14, up
     if shot == "ledge":
         loc, look, lens, fs, fo, sh, up_ = _cam6(E, t, shot, t0, t1)
         u = ss(t0, t1, t)
@@ -1039,6 +1077,12 @@ _forest6 = V.build_forest
 def build_forest(tl, tex_dir, assets, res, samples):
     T.set()
     E = _forest6(tl, tex_dir, assets, res, samples)
+    mm = bpy.data.materials.get("rift_mote")              # the sparks purple, not blown to white
+    if mm:
+        bs = mm.node_tree.nodes["Principled BSDF"]
+        bs.inputs["Base Color"].default_value = (0.35, 0.08, 0.6, 1)
+        bs.inputs["Emission Color"].default_value = (0.55, 0.12, 1.0, 1)
+        bs.inputs["Emission Strength"].default_value = 5.0
     E.rift.hide_render = True
     E.rift.location = (0, 0, -500)
     E.P.root.location = (0, 0, -500)
@@ -1054,7 +1098,7 @@ def noob_out_time():
 
 def portal_times():
     o0 = b("s9a")
-    c0 = noob_out_time() + 0.05
+    c0 = noob_out_time() + 0.27            # once he is clear of its frame (r2: from +0.05 it squeezed him out); shut 53.49
     return o0, o0 + PORTAL_OPEN, c0, c0 + PORTAL_SHUT
 
 
