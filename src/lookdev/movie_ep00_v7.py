@@ -241,6 +241,11 @@ def _erase_plan7(E):
             # side tiles (r3: in C they stood in front of the lens, then flashed across half the frame)
             E.erase[ob.name] = wB[min(3, len(wB) - 1)] + rng.uniform(0.04, 0.1)
             continue
+        if p["kind"] == "tile" and min(abs(at.x + 10.5), abs(at.x + 13.5)) < 0.1 and at.y >= E.y_n - 1.5:
+            # the takeoff tile and the ones beyond it: they crumble behind his heel as he leaves the ground, so the
+            # snapped block hangs over open air in C, not in front of the deck (r4)
+            E.erase[ob.name] = T.takeoff + 0.12 + rng.uniform(0, 0.14)
+            continue
         if passed is not None and passed < T.takeoff + 0.3:
             E.erase[ob.name] = after(max(passed + 0.25, T.tile + 0.1)) + rng.uniform(0, 0.03)
         else:
