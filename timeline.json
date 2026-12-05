@@ -1,0 +1,480 @@
+{
+ "id": "movie_ep00_v7",
+ "fps": 24,
+ "length": 59.923,
+ "beats": {
+  "s1": [
+   0.0,
+   0.1
+  ],
+  "vo_1": [
+   0.1,
+   2.994
+  ],
+  "s2a": [
+   3.5,
+   3.6
+  ],
+  "vo_2": [
+   3.6,
+   5.15
+  ],
+  "s2b": [
+   5.2,
+   5.25
+  ],
+  "vo_3": [
+   5.25,
+   6.691
+  ],
+  "s3a": [
+   7.0,
+   7.05
+  ],
+  "vo_4": [
+   7.05,
+   9.231
+  ],
+  "s3b": [
+   9.15,
+   9.15
+  ],
+  "vo_5": [
+   9.15,
+   12.57
+  ],
+  "freeze": [
+   12.15,
+   12.95
+  ],
+  "s4a": [
+   12.95,
+   14.95
+  ],
+  "s4b": [
+   14.95,
+   15.95
+  ],
+  "steve_run": [
+   15.95,
+   17.507
+  ],
+  "noob_running": [
+   17.55,
+   19.276
+  ],
+  "s4d": [
+   19.35,
+   21.95
+  ],
+  "s5a": [
+   21.95,
+   22.95
+  ],
+  "noob_bridge": [
+   22.95,
+   25.607
+  ],
+  "s5c_deadpan": [
+   25.35,
+   26.15
+  ],
+  "s6a": [
+   26.15,
+   26.65
+  ],
+  "s6_pick": [
+   26.65,
+   27.15
+  ],
+  "s6_grab": [
+   27.15,
+   27.95
+  ],
+  "noob_respawn": [
+   27.95,
+   32.538
+  ],
+  "steve_no": [
+   32.513,
+   33.363
+  ],
+  "noob_oh": [
+   34.113,
+   34.91
+  ],
+  "look_down": [
+   34.833,
+   35.433
+  ],
+  "darken": [
+   35.433,
+   36.433
+  ],
+  "steve_what": [
+   36.433,
+   38.25
+  ],
+  "s7a": [
+   38.073,
+   40.273
+  ],
+  "null_1": [
+   40.273,
+   46.979
+  ],
+  "shockwave": [
+   46.873,
+   47.773
+  ],
+  "ledge_gone": [
+   47.773,
+   48.123
+  ],
+  "s8a_air": [
+   48.123,
+   48.723
+  ],
+  "s8b": [
+   48.723,
+   48.973
+  ],
+  "screams": [
+   48.973,
+   50.323
+  ],
+  "black": [
+   50.323,
+   52.323
+  ],
+  "s9a": [
+   52.323,
+   53.923
+  ],
+  "s9b": [
+   53.923,
+   55.323
+  ],
+  "noob_where": [
+   55.323,
+   58.242
+  ],
+  "s9c": [
+   57.923,
+   59.923
+  ]
+ },
+ "impacts": [],
+ "fx_times": {
+  "meter": [
+   13.08,
+   13.14,
+   13.2,
+   13.26,
+   13.32,
+   13.429,
+   13.487,
+   13.544,
+   13.602,
+   13.66,
+   13.717,
+   13.775,
+   13.833,
+   13.89,
+   13.948,
+   14.006,
+   14.063,
+   14.121,
+   14.179,
+   14.237,
+   14.294,
+   14.352,
+   14.41,
+   14.467,
+   14.525,
+   14.583,
+   14.64,
+   14.698,
+   14.756,
+   14.813,
+   14.871,
+   15.013,
+   15.04,
+   15.066,
+   15.093,
+   15.119,
+   15.146,
+   15.172,
+   15.199,
+   15.225,
+   15.251,
+   15.278,
+   15.304,
+   15.331,
+   15.357,
+   15.384,
+   15.41,
+   15.437,
+   17.743,
+   17.829,
+   17.914,
+   18.0,
+   18.086,
+   18.171,
+   18.257,
+   18.343,
+   18.429,
+   18.514,
+   18.6,
+   18.686,
+   18.771,
+   18.857,
+   20.017,
+   20.052,
+   20.087,
+   20.122,
+   20.157,
+   20.192,
+   20.227,
+   20.262,
+   20.297,
+   20.332,
+   20.367,
+   20.402,
+   20.438,
+   20.473,
+   20.508,
+   20.543,
+   20.578,
+   20.613,
+   20.648,
+   20.683,
+   21.243,
+   21.329,
+   21.414,
+   21.5,
+   21.586,
+   21.671,
+   21.757,
+   21.843,
+   21.929,
+   22.014,
+   22.1,
+   22.186,
+   22.271,
+   22.357,
+   26.2,
+   26.33,
+   26.47
+  ]
+ },
+ "lines": [
+  {
+   "name": "vo_1",
+   "who": "steve",
+   "text": "There used to be two worlds.",
+   "vo": true,
+   "caption": true,
+   "start": 0.1,
+   "end": 2.994
+  },
+  {
+   "name": "vo_2",
+   "who": "steve",
+   "text": "Mine...",
+   "vo": true,
+   "caption": true,
+   "start": 3.6,
+   "end": 5.15
+  },
+  {
+   "name": "vo_3",
+   "who": "steve",
+   "text": "...and his.",
+   "vo": true,
+   "caption": true,
+   "start": 5.25,
+   "end": 6.691
+  },
+  {
+   "name": "vo_4",
+   "who": "steve",
+   "text": "Then they crashed into each other.",
+   "vo": true,
+   "caption": true,
+   "start": 7.05,
+   "end": 9.231
+  },
+  {
+   "name": "vo_5",
+   "who": "steve",
+   "text": "And one day... reality just stopped.",
+   "vo": true,
+   "caption": true,
+   "start": 9.15,
+   "end": 12.57
+  },
+  {
+   "name": "steve_run",
+   "who": "steve",
+   "text": "Noob! Run!",
+   "vo": false,
+   "caption": true,
+   "start": 15.95,
+   "end": 17.507
+  },
+  {
+   "name": "noob_running",
+   "who": "noob",
+   "text": "I am running!",
+   "vo": false,
+   "caption": true,
+   "start": 17.55,
+   "end": 19.276
+  },
+  {
+   "name": "noob_bridge",
+   "who": "noob",
+   "text": "Oh! The bridge is under maintenance!",
+   "vo": false,
+   "caption": true,
+   "start": 22.95,
+   "end": 25.607
+  },
+  {
+   "name": "noob_respawn",
+   "who": "noob",
+   "text": "Steve... can you respawn if there's no world?",
+   "vo": false,
+   "caption": true,
+   "start": 27.95,
+   "end": 32.538
+  },
+  {
+   "name": "steve_no",
+   "who": "steve",
+   "text": "No.",
+   "vo": false,
+   "caption": true,
+   "start": 32.513,
+   "end": 33.363
+  },
+  {
+   "name": "noob_oh",
+   "who": "noob",
+   "text": "...Oh.",
+   "vo": false,
+   "caption": true,
+   "start": 34.113,
+   "end": 34.91
+  },
+  {
+   "name": "steve_what",
+   "who": "steve",
+   "text": "What... is that?",
+   "vo": false,
+   "caption": true,
+   "start": 36.433,
+   "end": 38.25
+  },
+  {
+   "name": "null_1",
+   "who": "null",
+   "text": "Reality has been corrected.",
+   "vo": false,
+   "caption": true,
+   "start": 40.273,
+   "end": 46.979
+  },
+  {
+   "name": "screams",
+   "who": "steve",
+   "text": "AAAAAAAAH!",
+   "vo": false,
+   "caption": true,
+   "start": 48.973,
+   "end": 50.323
+  },
+  {
+   "name": "noob_where",
+   "who": "noob",
+   "text": "Whoa... where am I?",
+   "vo": false,
+   "caption": true,
+   "start": 55.323,
+   "end": 58.242
+  }
+ ],
+ "cast": {
+  "noob": {
+   "voice": "am_puck",
+   "speed": 1.12,
+   "pitch": 1.0,
+   "caption": "#FFD23F",
+   "emotion": 0.6,
+   "pace": 0.45,
+   "stability": 0.0,
+   "gemini_voice": "Puck",
+   "acting": "bright, fast, cheerful cartoon character, impulsive and oblivious, great comic timing"
+  },
+  "steve": {
+   "voice": "am_michael",
+   "speed": 0.95,
+   "pitch": 1.0,
+   "caption": "#3FE0D0",
+   "emotion": 0.4,
+   "pace": 0.5,
+   "stability": 0.5,
+   "gemini_voice": "Charon",
+   "acting": "calm, low, dry and deadpan; a practical survivor who rarely raises his voice"
+  },
+  "null": {
+   "voice": "am_puck",
+   "speed": 0.92,
+   "pitch": 1.0,
+   "caption": "#FF3BD4",
+   "fx": "null",
+   "emotion": 0.25,
+   "pace": 0.3,
+   "stability": 0.5,
+   "gemini_voice": "Puck",
+   "acting": "slow, cold, completely emotionless, like a machine announcing a verdict"
+  }
+ },
+ "overlays": [
+  {
+   "type": "hud",
+   "text": "REALITY: {pct}%",
+   "steps": [
+    "meter"
+   ],
+   "count_from": 100,
+   "count_to": 1,
+   "start": 12.95,
+   "end": 50.323
+  },
+  {
+   "type": "achievement",
+   "title": "ACHIEVEMENT UNLOCKED",
+   "text": "SURVIVE THE APOCALYPSE",
+   "sub": "0.1% of players have this",
+   "start": 48.973,
+   "end": 50.323
+  },
+  {
+   "type": "card",
+   "text": "24 HOURS EARLIER",
+   "start": 50.323,
+   "end": 52.323
+  }
+ ],
+ "no_watermark": true,
+ "no_captions": true,
+ "vignette_off": [
+  [
+   -1.0,
+   60.923,
+   0.1
+  ]
+ ]
+}
