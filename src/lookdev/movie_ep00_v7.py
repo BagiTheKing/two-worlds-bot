@@ -1083,12 +1083,14 @@ def _cam(E, t, shot, t0, t1):
         # C (28 mm): low side angle tracking the leap; the low sun and the collapsing pillars behind him
         # front three-quarter, ahead of him and off his lane (his face, never his back; he comes at us and to the
         # right, as in B and D), the obby's pillars behind him; clear of the finish pad (y < -28.7) on the -y side
-        # r3: out past the island's -y side, low (just over the deck), looking across the open gap row: the drop
+        # r3: out past the island's -y side, low, looking across the open gap row: the drop
         # under him fills the lower half (the gap's tiles, its pillars and the finish pad gone); still front 3/4
         p = noob_pos(E, t)[0]
         x = lerp(-8.6, -5.6, ss(t0, t1, t)) * 0.5 + p.x * 0.5
-        cam = Vector((x + 1.1, E.y_n - 7.0, deck + 0.35))
-        return cam, Vector((x - 0.3, E.y_n, deck + 0.75 + 0.6 * (p.z - deck))), 28, 64.0, None, 0.2, up
+        # below the deck, looking up (r3: at deck height every tile's top lined up with his feet): the tiles are
+        # slabs seen from under, the open air of the gap under his feet and the snapped block
+        cam = Vector((x + 1.1, E.y_n - 7.0, deck - 1.5))
+        return cam, Vector((x - 0.3, E.y_n, deck + 0.7 + 0.6 * (p.z - deck))), 28, 64.0, None, 0.2, up
     if shot == "skid":
         # D (35 mm): from behind Steve (over his right shoulder), back across the bridge: the Noob sprints in
         # over the stub, behind him on his right (clear of the island's plants): Steve at the left edge, the Noob
