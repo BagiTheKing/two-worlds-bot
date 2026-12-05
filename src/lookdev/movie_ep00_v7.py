@@ -243,6 +243,13 @@ def _erase_plan7(E):
         passed = next((T.land2 + 0.02 * i for i in range(200)
                        if noob_pos(E, T.land2 + 0.02 * i)[0].x >= pc.c0.x + pc.size[0] / 2 + 1.2), T.stop)
         E.erase[pc.ob.name] = next((d for d in wD if d >= passed + 0.2), wD[-1])
+    # the obby and the rainbow are erased on the world's clock (v6: it stops for the freeze, 0.8 s behind the real
+    # one after it); everything above is on the real clock (his path, the meter's drops): moved onto the world's
+    lag = b("freeze", 1) - b("freeze")
+    for ob, _ in near:
+        E.erase[ob.name] -= lag
+    for pc in E.rainbow:
+        E.erase[pc.ob.name] -= lag
     E.ramp_gone = next((d for d in wD if d >= T.land2 + 0.6), wD[0])
     w6 = (w6 + [b("s6a") + 0.3] * 3)[:3]
     for p in E.pieces:
@@ -502,23 +509,26 @@ def steve_up(E, t, tw, shot):
         p["arm_sr"] = {"fwd": 18, "out": 22, "elbow": 118, "twist": 40}      # the pickaxe stays on his shoulder
     elif t < keys[0][0]:
         return _steve6(E, t, tw, shot)
-    elif t < b("s4d") + 1.55:
+    elif t < b("s4d") + 1.15:
         # A: planted at the bridge's end by the sign, leaning out toward the obby, the pickaxe in his left hand,
         # his right arm waving over his head ("Noob! Run!"); then (C) still there, urging
         ar = ss(keys[-1][0], keys[-1][0] + 0.3, t)
         wv = math.sin((t - keys[-1][0]) * 2 * math.pi * 2.1)
         yell = ss(b("steve_run") - 0.2, b("steve_run") + 0.05, t)
         p = {"chest_lean": 6 + 10 * yell, "head_nod": -6, "chest_side": -2,
-             "arm_sl": {"fwd": lerp(20, 168, ar) + 6 * wv, "out": lerp(15, 28, ar) + 26 * wv, "elbow": 6 + 10 * (0.5 + 0.5 * wv)},
+             # a Minecraft arm raised straight up only reaches his hair (it reads as a hand on his head): the wave
+             # swings out to his side, in the picture's plane (A's lens is square in front of him)
+             "arm_sl": {"fwd": lerp(20, 24, ar), "out": lerp(15, 124, ar) + 24 * wv,
+                        "elbow": lerp(10, 12, ar) + 30 * ar * (0.5 + 0.5 * wv)},
              "arm_sr": {"fwd": 14, "out": 12, "elbow": 22, "twist": 0},                 # the pickaxe low in his left hand
              "foot_sl": {"y": -0.22, "z": 0.0}, "foot_sr": {"y": 0.16, "z": 0.0}}
         yaw = to_obby + 6 * math.sin(t * 1.3)
         face = dict(SF["scared"])
     elif t < b("noob_bridge") + 0.3:
         # D: his right arm out to catch him as he comes in; the Noob skids to a stop in front of him
-        k = ss(b("s4d") + 1.55, b("s4d") + 1.9, t)
+        k = ss(b("s4d") + 1.15, b("s4d") + 1.5, t)          # out before D's first frame (21.0)
         p = {"chest_lean": lerp(16, 8, k), "head_nod": -4,
-             "arm_sl": {"fwd": lerp(168, 78, k), "out": lerp(28, 12, k), "elbow": lerp(10, 12, k)},
+             "arm_sl": {"fwd": lerp(24, 78, k), "out": lerp(124, 12, k), "elbow": lerp(27, 12, k)},
              "arm_sr": {"fwd": 14, "out": 12, "elbow": 22, "twist": 0},
              "foot_sl": {"y": -0.22, "z": 0.0}, "foot_sr": {"y": 0.16, "z": 0.0}}
         yaw = to_obby + 4 * ss(T.stop, T.stop + 0.3, t)
@@ -969,24 +979,30 @@ def _cam(E, t, shot, t0, t1):
         # A (40 mm): Steve by the sign at the bridge's end, leaning out toward the obby; the sign behind him
         hs = P6._head(E.S.face, E.S.holder)
         f = Vector((E.x_meet_s, E.y_s, deck + 1.25))
-        loc = f + Vector((-3.7, -2.3, 0.35)) + Vector((0.25, 0.1, 0.0)) * ul
-        return loc, f + Vector((0.35, 0.45, 0.1)), 40, 4.0, None, 0.16, up
+        # square in front of him (he faces the obby): his waving arm swings in the picture's plane; the sign at his
+        # right shoulder
+        loc = f + Vector((-5.2, -1.0, 0.2)) + Vector((0.25, 0.05, 0.0)) * ul
+        return loc, f + Vector((0.2, 0.55, 0.35)), 40, 4.0, None, 0.16, up
     if shot == "gap":
         # B (30 mm): low, front three-quarter, pulling back fast ahead of him; the gap opening between us
         p = noob_pos(E, t)[0]
-        cam = Vector((lerp(-4.9, -3.7, ss(t0, t1, t)), E.y_n - 2.6, deck + 0.95))
-        return cam, Vector((p.x + 0.6, E.y_n + 0.1, deck + 0.7)), 30, 64.0, None, 0.25, up
+        # close to his lane, so the tile in front of him (-7.5) and he are both in the 30 mm frame
+        cam = Vector((lerp(-4.6, -3.8, ss(t0, t1, t)), E.y_n - 1.2, deck + 1.4))
+        return cam, Vector((p.x * 0.5 - 7.5 * 0.5, E.y_n, deck + 0.4)), 30, 64.0, None, 0.25, up
     if shot == "leap":
         # C (28 mm): low side angle tracking the leap; the low sun and the collapsing pillars behind him
         p = noob_pos(E, t)[0]
         x = lerp(-8.8, -6.2, ss(t0, t1, t)) * 0.6 + p.x * 0.4
-        cam = Vector((x + 0.3, E.y_n - 7.2, deck + 0.45))
-        return cam, Vector((x + 0.1, E.y_n + 1.0, deck + 1.1)), 28, 64.0, None, 0.2, up
+        # above the obby's finish pad (top 11.6; level with it, the lens sat inside it), 4.45 m off his lane: the
+        # whole leap in frame, the line to the snapped block clears the pad's edge
+        cam = Vector((x + 0.3, E.y_n - 4.45, deck + 1.4))
+        return cam, Vector((x + 0.1, E.y_n + 1.0, deck + 1.0)), 28, 64.0, None, 0.2, up
     if shot == "skid":
         # D (35 mm): from behind Steve (over his right shoulder), back across the bridge: the Noob sprints in
-        s_ = Vector((E.x_meet_s, E.y_s, deck))
-        cam = s_ + Vector((3.1, -2.9, 1.45)) + Vector((-0.2, 0.1, 0.0)) * ul
-        return cam, Vector((-1.2, E.y_n + 0.6, deck + 1.0)), 35, 64.0, None, 0.14, up
+        # over the stub, behind him on his right (clear of the island's plants): Steve at the left edge, the Noob
+        # skidding in at the middle
+        cam = Vector((3.9, -26.3, deck + 1.45)) + Vector((-0.1, 0.0, 0.0)) * ul
+        return cam, Vector((-1.5, -26.4, deck + 0.9)), 32, 64.0, None, 0.14, up
     if shot == "ledge":
         loc, look, lens, fs, fo, sh, up_ = _cam6(E, t, shot, t0, t1)
         u = ss(t0, t1, t)
