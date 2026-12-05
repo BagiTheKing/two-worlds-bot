@@ -1089,7 +1089,8 @@ def _cam(E, t, shot, t0, t1):
         x = lerp(-8.6, -5.6, ss(t0, t1, t)) * 0.5 + p.x * 0.5
         # below the deck, looking up (r3: at deck height every tile's top lined up with his feet): the tiles are
         # slabs seen from under, the open air of the gap under his feet and the snapped block
-        cam = Vector((x + 1.1, E.y_n - 7.0, deck - 1.5))
+        # r4: forward toward the bridge (front 3/4, ~45 deg off his heading): his face, never his back
+        cam = Vector((x + 4.6, E.y_n - 5.0, deck - 1.5))
         return cam, Vector((x - 0.3, E.y_n, deck + 0.7 + 0.6 * (p.z - deck))), 28, 64.0, None, 0.2, up
     if shot == "skid":
         # D (35 mm): from behind Steve (over his right shoulder), back across the bridge: the Noob sprints in
