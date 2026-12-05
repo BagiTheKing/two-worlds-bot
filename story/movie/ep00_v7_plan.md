@@ -258,3 +258,18 @@ Shot boundaries (offsets on the existing beats):
   16:9`, then the part-reviewer, fix until PASS, then send.
 - **Ep1:** the last frame's staging is unchanged; only Steve's squint is new. The
   Ep1 opening re-render, still pending since v6, will match it.
+
+## What the review rounds changed (2026-12-05)
+
+Preview `preview-movie_ep00_v7-r5` (CI run 47571705998) passed the part-reviewer after 4 rounds.
+- C (the leap): camera below the deck on the -y side, front three-quarter (x+2.4, y_n-6.8, deck-1.0); the
+  finish pad beside the gap and the takeoff row's near tiles go in B's wave; the takeoff tile and the ones behind
+  it crumble behind his heel (19.27-19.55), so the block snaps over open air.
+- E2: the Noob acts the line (bounce, head rock, a jab/nod/dip on each stressed syllable); the planks blink
+  checkerboard at 25.85 / 26.02 / 26.10 (on the hammer's dissolve sound), before 6A erases them.
+- The hammer stays in his hand until 25.85 and dissolves there; the grip is placed by the Noob's visible arm end
+  (WRIST_IN 0.10, WRIST_BACK 0.135).
+- The shockwave ring: emission mix capped at 0.16, faded out by ~47.23 (before the frame edges).
+- 8B (the 0:49 toast) uses v6's own fall: v6's picture frame for frame. v6's wall check measured Steve's mesh
+  in the rig's local space and never moved anything; v7's real check (and the 1.5 m offset) applies to 8A only.
+- Portal: the Noob exits from 52.57; the collapse starts 52.92 and is gone by 53.33.
