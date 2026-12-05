@@ -199,6 +199,23 @@ the note wins. Add to it whenever the creator gives a new standing note.
   "bom bom" for each POV, in silence.
 - **Reuse the original audio** when a moment returns (Episode 0's "Noob,
   RUN!").
+- **The mix (the movie's Episode 0 notes, 2026-12-04: "the pain in your
+  ears"):**
+  - **No sidechain ducking, ever:** the music never dips word by word. One
+    flat, steady gain structure: the dialogue on top (a gentle 2:1
+    compressor only), the music bed about 11 dB under it, and one slow
+    manual ramp (0.8–1.2 s) when a scene goes from talk to pure action.
+  - **An ambience floor under every shot** (room tone or breeze, about
+    22 dB under the dialogue): a cut never snaps into sterile digital
+    silence.
+  - **One musical spine per chapter, in one key:** cues that belong
+    together, not a new disconnected track per scene. No rattling clicks,
+    bouncy pops or harsh static; no loud white-noise hiss beds.
+  - A chase drops once under its dialogue, and the music stops cleanly
+    on a downbeat for the gag.
+  - The chapters are mastered to -15 LUFS: the creator's dB figures are
+    kept as the spacing between the stems (see
+    `story/movie/ep00_v7_plan.md`).
 
 ## Picture and animation
 
