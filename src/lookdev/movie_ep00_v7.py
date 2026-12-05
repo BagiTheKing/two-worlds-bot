@@ -236,6 +236,11 @@ def _erase_plan7(E):
                 if noob_pos(E, tt)[0].x >= at.x + 1.2 + p["size"][0] / 2:
                     passed = tt
                     break
+        if p["kind"] == "tile" and abs(at.x + 10.5) < 0.1 and at.y < E.y_n - 1.5:
+            # the takeoff row's tiles on C's side (between the lens and him): they go as he leaves the ground, so
+            # nothing stands level with his feet over the gap (r3)
+            E.erase[ob.name] = T.takeoff + 0.08 + rng.uniform(0, 0.06)
+            continue
         if passed is not None and passed < T.takeoff + 0.3:
             E.erase[ob.name] = after(max(passed + 0.25, T.tile + 0.1)) + rng.uniform(0, 0.03)
         else:
@@ -1082,8 +1087,8 @@ def _cam(E, t, shot, t0, t1):
         # under him fills the lower half (the gap's tiles, its pillars and the finish pad gone); still front 3/4
         p = noob_pos(E, t)[0]
         x = lerp(-8.6, -5.6, ss(t0, t1, t)) * 0.5 + p.x * 0.5
-        cam = Vector((x + 2.2, E.y_n - 7.0, deck + 0.35))
-        return cam, Vector((x - 0.1, E.y_n, deck + 0.75 + 0.6 * (p.z - deck))), 28, 64.0, None, 0.2, up
+        cam = Vector((x + 1.1, E.y_n - 7.0, deck + 0.35))
+        return cam, Vector((x - 0.3, E.y_n, deck + 0.75 + 0.6 * (p.z - deck))), 28, 64.0, None, 0.2, up
     if shot == "skid":
         # D (35 mm): from behind Steve (over his right shoulder), back across the bridge: the Noob sprints in
         # over the stub, behind him on his right (clear of the island's plants): Steve at the left edge, the Noob
