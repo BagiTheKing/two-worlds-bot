@@ -209,6 +209,12 @@ def _erase_plan7(E):
             lane = abs(at.y - E.y_n) < 1.5
             E.erase[ob.name] = wB[0] if lane else wB[min(2, len(wB) - 1)] + 0.02 * (at.y > E.y_n)
             E.gap_parts.append(ob.name)
+        elif (p["kind"] == "obby" and at.z < 12.0 and at.x - p["size"][0] / 2 < -6.0 < at.x + p["size"][0] / 2
+              and at.y < E.y_n):
+            # the finish pad beside the gap (-8.5..-2.9, y < -28.7): with the side tiles, so C sees the drop under
+            # him (r2: it stood level with his feet, the leap read as a hop on a floor)
+            E.erase[ob.name] = wB[min(2, len(wB) - 1)] + 0.05
+            E.gap_parts.append(ob.name)
         elif p["kind"] == "under" and abs(at.x + 9.0) < 0.1:                     # the pillar under it
             # the whole pillar with the tiles: a hole straight down onto the void (r2: its top stayed 0.35 s, a grey
             # floor; its lower blocks stood under the gap, a grey wall seen from B's low lens)
@@ -264,6 +270,21 @@ def _erase_plan7(E):
 
 V._erase_plan6 = _erase_plan7
 
+_erase_state6 = V._erase_state
+FLICKER = ((0.0, 2), (0.17, 1), (0.25, 1))   # E2's last beat: the planks under them blink checkerboard (from T.flicker:
+#                                              offset, frames), on the dissolve sound, before 6A erases them for real
+
+
+def _erase_state7(E, ob, t):
+    _erase_state6(E, ob, t)
+    if ob.hide_render or not hasattr(E, "plank_names") or ob.name not in E.plank_names:
+        return
+    if any(T.flicker + o <= t < T.flicker + o + n / FPS for o, n in FLICKER):
+        M._swap(ob, E.checker)
+
+
+V._erase_state = _erase_state7
+
 
 # ------------------------------------------------------------------ the build (v6's, then v7's additions)
 _build6 = V.build
@@ -276,6 +297,7 @@ def build(tl, tex_dir, assets, res, samples):
     _blocks(E)
     _dust(E)
     _storm_fixes(E)
+    E.plank_names = {o.name for p in E.pieces for o in [p.ob] + [x for x, _ in p.extra]}
     had = hasattr(E, "mouth")
     E.mouth = getattr(E, "mouth", {})
     V._hold_pose_at(E, T.pick)                              # the pickaxe's last held place (26.5)
@@ -492,13 +514,13 @@ def cast(E, t, tw, shot):
     elif t < tg:
         V.steve_hang(E, t)
     else:
-        fall(E, t, "S")
+        (_fall6 if shot == "plunge" else fall)(E, t, "S")       # 8B (the 0:49 toast): v6's exactly, as asked
     if t < tf:
         V.noob_up(E, t, tw, shot)
     elif t < tg:
         V.noob_hang(E, t)
     else:
-        fall(E, t, "N")
+        (_fall6 if shot == "plunge" else fall)(E, t, "N")
     pickaxe(E, t)
     btools(E, t)
 
@@ -654,11 +676,19 @@ def noob_up(E, t, tw, shot):
             face = dict(NF["confused"]) if look > 0.5 else dict(NF["scared"])
         else:
             pt = ss(a + 0.05, a + 0.4, t)
-            bob = math.sin((t - a) * 5.0) * (1 - ss(a + 2.4, a + 2.6, t))
-            p = {"chest_lean": 4 + 3 * bob, "head_turn": lerp(-26, -28, pt), "head_nod": -4, "head_tilt": 5 * bob,
-                 "arm_sr": {"fwd": lerp(10, 138, pt), "out": lerp(6, 22, pt)},     # up at the sign (clear
-                 #                                                                           of Steve's arm)
-                 "arm_sl": {"fwd": 12 + 4 * bob, "out": 10}}
+            # delivered cheerfully (r2: one held pose for 2.5 s): a bounce on the knees, the head rocking side to
+            # side, and a jab of the pointing hand, a nod and a dip on each stressed syllable of the take
+            # ("Oh!" +0.23, "bridge" +1.23, "mainte-" +1.65, "-nance!" +1.97); he settles, proud, after it
+            st = sum(k * math.exp(-((t - a - c) / 0.09) ** 2) for c, k in ((0.23, 1.0), (1.23, 1.0), (1.65, 0.8),
+                                                                              (1.97, 1.0)))
+            live = 1 - 0.6 * ss(a + 2.25, a + 2.7, t)
+            bob = math.sin((t - a) * 7.5) * live
+            sway = math.sin((t - a) * 3.6 + 0.6) * live
+            p = {"chest_lean": 4 + 4 * bob + 7 * st, "chest_side": 4 * sway, "hips_drop": 0.03 * (1 + bob) + 0.07 * st,
+                 "head_turn": lerp(-26, -28, pt), "head_nod": -4 - 8 * st, "head_tilt": 10 * sway,
+                 "arm_sr": {"fwd": lerp(10, 138, pt) + 14 * st - 5 * bob, "out": lerp(6, 22, pt)},   # up at the
+                 #                                                                         sign (clear of Steve's arm)
+                 "arm_sl": {"fwd": 12 + 8 * bob + 10 * st, "out": 10}}
             yaw = lerp(90.0, 30.0, ss(a - 0.05, a + 0.35, t))
             face = dict(NF["happy"]) if t < b("s6a") else dict(NF["shock"])
             if T.flicker <= t < b("s6a"):
@@ -923,6 +953,7 @@ V.pickaxe = pickaxe
 
 
 # ------------------------------------------------------------------ the fall (v7: clear of the wall)
+_fall6 = V.fall                            # 8B keeps v6's (the creator: "keep the 0:49 toast and framing")
 FALL_START = 1.5                           # metres further from the wall (screen-left in 8A) from the cut on
 FALL_PUSH = 1.4                            # and pushed this much more by the blast
 WALL_GAP = 0.35                            # nothing of either of them within this of the wall's face, ever
@@ -1008,7 +1039,9 @@ def storm(E, t, shot):
     E.ring.rotation_quaternion = to_cam.to_track_quat("Z", "Y")
     E.ring.scale = (r, r, r * 1.6)
     E.ring_power.default_value = 4.0
-    E.ring_cap.default_value = 0.45 * (1 - ss(0.35, 0.8, u))           # faded out before it reaches the frame's edges
+    # see-through (r2: a 0.45 cap read as a solid white tube) and gone by u 0.4 (47.23): it crosses the frame's
+    # edges at 47.27, so it has faded out before it gets there
+    E.ring_cap.default_value = 0.16 * (1 - ss(0.12, 0.4, u))
     LOOK["flash"] = max(LOOK.get("flash", 0.0), 0.35 * math.exp(-((t - a) / 0.06) ** 2))
 
 
@@ -1045,10 +1078,12 @@ def _cam(E, t, shot, t0, t1):
         # C (28 mm): low side angle tracking the leap; the low sun and the collapsing pillars behind him
         # front three-quarter, ahead of him and off his lane (his face, never his back; he comes at us and to the
         # right, as in B and D), the obby's pillars behind him; clear of the finish pad (y < -28.7) on the -y side
+        # r3: out past the island's -y side, low (just over the deck), looking across the open gap row: the drop
+        # under him fills the lower half (the gap's tiles, its pillars and the finish pad gone); still front 3/4
         p = noob_pos(E, t)[0]
         x = lerp(-8.6, -5.6, ss(t0, t1, t)) * 0.5 + p.x * 0.5
-        cam = Vector((x + 2.9, E.y_n - 2.9, deck + 1.3))
-        return cam, Vector((x - 0.4, E.y_n + 0.2, deck + 1.25 + 0.6 * (p.z - deck))), 28, 64.0, None, 0.2, up
+        cam = Vector((x + 2.2, E.y_n - 7.0, deck + 0.35))
+        return cam, Vector((x - 0.1, E.y_n, deck + 0.75 + 0.6 * (p.z - deck))), 28, 64.0, None, 0.2, up
     if shot == "skid":
         # D (35 mm): from behind Steve (over his right shoulder), back across the bridge: the Noob sprints in
         # over the stub, behind him on his right (clear of the island's plants): Steve at the left edge, the Noob
