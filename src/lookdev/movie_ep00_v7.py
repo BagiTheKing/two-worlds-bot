@@ -237,9 +237,9 @@ def _erase_plan7(E):
                     passed = tt
                     break
         if p["kind"] == "tile" and abs(at.x + 10.5) < 0.1 and at.y < E.y_n - 1.5:
-            # the takeoff row's tiles on C's side (between the lens and him): they go as he leaves the ground, so
-            # nothing stands level with his feet over the gap (r3)
-            E.erase[ob.name] = T.takeoff + 0.08 + rng.uniform(0, 0.06)
+            # the takeoff row's tiles on C's side (between the lens and him): they go in B's wave, with the gap's
+            # side tiles (r3: in C they stood in front of the lens, then flashed across half the frame)
+            E.erase[ob.name] = wB[min(3, len(wB) - 1)] + rng.uniform(0.04, 0.1)
             continue
         if passed is not None and passed < T.takeoff + 0.3:
             E.erase[ob.name] = after(max(passed + 0.25, T.tile + 0.1)) + rng.uniform(0, 0.03)
