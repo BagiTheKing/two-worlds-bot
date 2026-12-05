@@ -210,12 +210,9 @@ def _erase_plan7(E):
             E.erase[ob.name] = wB[0] if lane else wB[min(2, len(wB) - 1)] + 0.02 * (at.y > E.y_n)
             E.gap_parts.append(ob.name)
         elif p["kind"] == "under" and abs(at.x + 9.0) < 0.1:                     # the pillar under it
-            if at.z > 7.0:
-                E.erase[ob.name] = wB[0] + 0.04                                   # its top, with the tiles: a hole
-                #                                                                   onto the void (r2: it stayed 0.35 s,
-                #                                                                   a grey floor under the gap)
-            else:
-                E.erase[ob.name] = wC[min(3 if at.z > 3.5 else 9, len(wC) - 1)]  # the rest collapses in C
+            # the whole pillar with the tiles: a hole straight down onto the void (r2: its top stayed 0.35 s, a grey
+            # floor; its lower blocks stood under the gap, a grey wall seen from B's low lens)
+            E.erase[ob.name] = wB[0] + (0.04 if at.z > 7.0 else 0.1 if at.z > 3.5 else 0.16)
             E.gap_parts.append(ob.name)
         else:
             rest.append((ob, p, at))
@@ -387,8 +384,9 @@ def _dust(E):
         o.data.materials.append(m)
         o.visible_shadow = False
         o.location = (0, 0, -3000)
-        E.dust.append((o, rng.uniform(T.skid0, T.stop - 0.05), Vector((rng.uniform(-0.6, 0.6), rng.uniform(-0.8, 0.8),
-                                                                       rng.uniform(0.5, 1.4))), rng.uniform(0.7, 1.4)))
+        side = 1.0 if k % 2 else -1.0                       # kicked out to both sides of his feet (seen past his legs)
+        E.dust.append((o, rng.uniform(T.skid0, T.stop - 0.05), Vector((rng.uniform(0.6, 1.6), side * rng.uniform(0.7, 1.6),
+                                                                       rng.uniform(0.6, 1.5))), rng.uniform(0.8, 1.4)))
 
 
 def _storm_fixes(E):
@@ -642,7 +640,7 @@ def noob_up(E, t, tw, shot):
         face = dict(NF["shout"], m_o=0.9)
     elif mode == "skid":
         u = (t - T.skid0) / (T.stop - T.skid0)
-        p = {"chest_lean": lerp(18, -14, ss(0, 0.4, u)), "head_nod": -4, "arm_sl": {"fwd": 50, "out": 35},
+        p = {"chest_lean": lerp(18, -14, ss(0, 0.4, u)), "head_nod": -4, "arm_sl": {"fwd": 26, "out": 16},
              "arm_sr": {"fwd": 30, "out": 45}, "leg_sl": {"fwd": 38}, "leg_sr": {"fwd": -18}}
         face = dict(NF["scared"])
     else:                                                        # stand: then 5C (as v6) once the line starts
@@ -651,7 +649,7 @@ def noob_up(E, t, tw, shot):
             k = ss(T.stop, T.stop + 0.3, t)
             look = ss(T.stop + 0.1, T.stop + 0.4, t)
             p = {"chest_lean": lerp(-14, 2, k), "head_nod": lerp(-4, -10, look), "head_turn": -26 * look,
-                 "arm_sl": {"fwd": lerp(50, 14, k), "out": lerp(35, 10, k)}, "arm_sr": {"fwd": lerp(30, 8, k), "out": lerp(45, 8, k)}}
+                 "arm_sl": {"fwd": lerp(26, 14, k), "out": lerp(16, 10, k)}, "arm_sr": {"fwd": lerp(30, 8, k), "out": lerp(45, 8, k)}}
             yaw = 90.0
             face = dict(NF["confused"]) if look > 0.5 else dict(NF["scared"])
         else:
@@ -726,7 +724,7 @@ def btools(E, t):
         s = t - t0
         if 0 <= s < 0.9:
             foot = noob_pos(E, t0)[0]
-            o.location = foot + Vector((0, 0, 0.08)) + Vector((v.x - 1.0, v.y, v.z)) * s * 0.9 + Vector((0, 0, -0.6 * s * s))
+            o.location = foot + Vector((0, 0, 0.08)) + Vector((v.x, v.y, v.z)) * s * 0.9 + Vector((0, 0, -0.6 * s * s))
             k = sc * (0.6 + 1.6 * s) * (1 - s / 0.9)
             o.scale = (k, k, k)
         else:
@@ -741,8 +739,9 @@ HANG_N7 = {"chest_lean": -4, "head_nod": -10, "head_tilt": -6, "arm_sr": {"fwd":
 GRIP_DY = 0.0                              # along the pier from Steve's line: clear of the fence posts
 GRIP_IN = 0.06                             # his left hand on top of the pier's top plank: this far in from the face
 GRIP_Z = 0.07                              # the fist's middle above the deck (palm on the wood)
-WRIST_IN = -0.02                           # the visible end of the Noob's arm this far above Steve's hand point: Steve's
-#                                            fist's mesh ends 0.14 below that point, so his hand closes 12 cm down his arm
+WRIST_IN = 0.10                            # the visible end of the Noob's arm this far above Steve's hand point: Steve's
+#                                            fist's mesh ends 0.14 below that point, so his hand closes 24 cm down his arm
+#                                            (12 cm read end to end from the low lenses: the arm's sides must show by the fist)
 WRIST_BACK = 0.135                         # ...with the arm's end just behind the fist (toward the wall; every hang camera
 #                                            looks at the wall): his arm is 0.47 m across, the fist 0.27 m; level, his arm's
 #                                            face was 0.10 m nearer the lens and hid the fist (the reviewer's "end to end")
@@ -1037,8 +1036,11 @@ def _cam(E, t, shot, t0, t1):
         p = noob_pos(E, t)[0]
         # low over the bridge's first piece, just past the gap: the hole (-9..-6) fills the lower foreground, he runs
         # at us beyond it (30 % of the frame's height growing to 60 %), the camera pulling back
-        cam = Vector((lerp(-5.4, -4.5, ss(t0, t1, t)), E.y_n - 0.9, deck + 0.95))
-        return cam, Vector((p.x + 1.5, E.y_n, deck + 0.6)), 30, 64.0, None, 0.25, up
+        # back over the bridge (x -3), 2 m up, 17 degrees down: the hole's near edge (-6) at the frame's bottom, the
+        # hole across the lower third, the Noob running at it (his head just under the top edge at the start)
+        cam = Vector((lerp(-3.2, -2.5, ss(t0, t1, t)), E.y_n - 0.9, deck + 2.0))
+        pitch = math.radians(17.0)
+        return cam, cam + Vector((-10.0, 0.9 * 0.3, -10.0 * math.tan(pitch))), 30, 64.0, None, 0.25, up
     if shot == "leap":
         # C (28 mm): low side angle tracking the leap; the low sun and the collapsing pillars behind him
         # front three-quarter, ahead of him and off his lane (his face, never his back; he comes at us and to the
@@ -1054,9 +1056,10 @@ def _cam(E, t, shot, t0, t1):
         # 35 mm; tilting down as he arrives, so the skid and its dust (at his feet) are in frame
         # over his right shoulder, high: all of the Noob in frame as he arrives 3.3 m away (head to the dust at his
         # feet), tilting from 12 to 20 degrees down as he comes in
-        cam = Vector((4.3, -26.3, deck + 2.3)) + Vector((-0.1, 0.0, 0.0)) * ul
-        pitch = math.radians(lerp(12.0, 20.0, ss(T.skid0 - 0.4, T.stop, t)))
-        return cam, Vector((-1.5, -26.4, deck + 2.3 - 5.7 * math.tan(pitch))), 35, 64.0, None, 0.14, up
+        # (y -26.35: between Steve's head and the bridge's fence, which hid his legs from -25.8)
+        cam = Vector((5.2, -26.35, deck + 2.4)) + Vector((-0.1, 0.0, 0.0)) * ul
+        pitch = math.radians(lerp(10.0, 19.5, ss(T.skid0 - 0.4, T.stop, t)))
+        return cam, Vector((-1.5, -26.2, deck + 2.4 - 6.7 * math.tan(pitch))), 35, 64.0, None, 0.14, up
     if shot == "ledge":
         loc, look, lens, fs, fo, sh, up_ = _cam6(E, t, shot, t0, t1)
         u = ss(t0, t1, t)
@@ -1093,12 +1096,13 @@ V.build_forest = build_forest
 
 
 def noob_out_time():
-    return b("s9a") + 0.48                                 # 52.8: he drops out
+    return b("s9a") + 0.25                                 # 52.57: he drops out as soon as it is fully open
 
 
 def portal_times():
     o0 = b("s9a")
-    c0 = noob_out_time() + 0.27            # once he is clear of its frame (r2: from +0.05 it squeezed him out); shut 53.49
+    c0 = b("s9a") + 0.60                   # 52.92 (2 frames into the portal-close sound at 52.84), once he has dropped past
+    #                                        its lower edge (r2 squeezed him out of it: he dropped at 52.8, slowly); shut 53.34
     return o0, o0 + PORTAL_OPEN, c0, c0 + PORTAL_SHUT
 
 
@@ -1164,13 +1168,10 @@ def apply_forest(E, t):
         T_ = tl_ - tout
         bpy.context.view_layer.update()
         p0 = E.rift_at + Vector((0, 0, -0.6))
-        v0 = 1.0
         goal = E.spot
-        z = p0.z - v0 * s - 0.5 * G * s * s
-        zf = p0.z - v0 * T_ - 0.5 * G * T_ * T_
-        k = (p0.z - goal.z) / max(1e-3, (p0.z - zf))
-        z = p0.z - (p0.z - z) * k
-        xy = p0.lerp(goal, s / T_)
+        u = s / T_                                         # shot out of it: fast from the first frame (mostly linear),
+        z = p0.z - (p0.z - goal.z) * (0.8 * u + 0.2 * u * u)   # clear of the portal's frame in ~6 frames
+        xy = p0.lerp(goal, 1 - (1 - u) ** 1.6)
         pose_d = {"chest_lean": -10, "head_nod": -12, "arm_sl": {"out": 150, "fwd": 30 + 30 * math.sin(t * 13)},
                   "arm_sr": {"out": 140, "fwd": 20 - 30 * math.sin(t * 13)}, "leg_sl": {"fwd": 35 * math.sin(t * 11)},
                   "leg_sr": {"fwd": -30 * math.sin(t * 11)}}
