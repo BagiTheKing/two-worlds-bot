@@ -1260,17 +1260,34 @@ def _drop(E, t, cam_loc):
     p0 = E.rift_at + Rt @ Vector((0, 0.9, 0))                # his middle, behind the membrane
     v0 = front * 2.5                                        # pushed out through it (toward us, then gravity)
     goal = E.spot + Vector((0, 0, E.n_mid))
-    acc = (goal - p0 - v0 * T_) * (2.0 / (T_ * T_))
-    c = p0 + v0 * s + acc * (0.5 * s * s)
+    # across: one smooth arc (out toward us, curving onto his spot)
+    h0, hv, hg = Vector((p0.x, p0.y, 0)), Vector((v0.x, v0.y, 0)), Vector((goal.x, goal.y, 0))
+    hacc = (hg - h0 - hv * T_) * (2.0 / (T_ * T_))
+    hpos = h0 + hv * s + hacc * (0.5 * s * s)
+    # down: gravity (quadratic ease-in) until he is falling ~10 m/s, then steady to the ground, so the 9B landing
+    # shot sees him drop in from the top of frame over several frames (a pure gravity arc from this high is a blur)
+    D, vd0 = p0.z - goal.z, -v0.z
+    t1 = 0.45 * T_
+    vmax = (D - 0.5 * vd0 * t1) / (T_ - 0.5 * t1)
+    a_ = (vmax - vd0) / t1
+    dz = vd0 * s + 0.5 * a_ * s * s if s < t1 else vd0 * t1 + 0.5 * a_ * t1 * t1 + vmax * (s - t1)
+    c = Vector((hpos.x, hpos.y, p0.z - dz))
     tc9 = tl_ - 0.3
     u = min(1.0, s / max(0.1, tc9 - 0.12 - tout))
     pitch = 120.0 * (1 - u) ** 2 if u < 1 else 0.0          # +120 (head-first, face down) -> 0 (upright)
     yaw = lerp(32.0, 0.0, ss(0.0, 1.0, u))                  # three-quarter to us, turning square by the cut (9B: 0)
     wm = math.degrees(2 * math.pi * 2.2 * t)
     kick = math.sin(2 * math.pi * 3.2 * t)
-    pose_d = {"chest_lean": 6, "head_nod": -10, "head_tilt": 8 * math.sin(t * 9),
-              "arm_sl": {"fwd": wm % 360.0, "out": 28}, "arm_sr": {"fwd": (wm + 180.0) % 360.0, "out": 28},
-              "leg_sl": {"fwd": 38 * kick}, "leg_sr": {"fwd": -38 * kick}}
+    # the last quarter second: limbs brace into the landing's first pose (arms 40 fwd / 30 out, legs up to sit)
+    br = ss(tl_ - 0.28, tl_ - 0.02, t)
+
+    def _arm(cur, tgt):
+        d = ((tgt - cur + 180.0) % 360.0) - 180.0           # the short way round
+        return cur + d * br
+    pose_d = {"chest_lean": lerp(6, -8, br), "head_nod": lerp(-10, -14, br), "head_tilt": 8 * math.sin(t * 9) * (1 - br),
+              "arm_sl": {"fwd": _arm(wm % 360.0, 40.0), "out": lerp(28, 30, br)},
+              "arm_sr": {"fwd": _arm((wm + 180.0) % 360.0, 40.0), "out": lerp(28, 30, br)},
+              "leg_sl": {"fwd": lerp(38 * kick, 80, br)}, "leg_sr": {"fwd": lerp(-38 * kick, 75, br)}}
     M.set_noob(E, Vector((0, 0, 0)), yaw, pose_d, NF["shout"], t)
     E.N.root.rotation_mode = "XYZ"
     e = E.N.root.rotation_euler
