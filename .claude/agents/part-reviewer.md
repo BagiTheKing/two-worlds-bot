@@ -105,7 +105,16 @@ review against the notes alone; never guess what the creator asked.
      - faces: no back to the camera in any frame of an action;
      - music: continuous under every line (a riser crossfades into a held
        bed; nothing stops cold as a line starts; look at a spectrogram of
-       the stretch, not only the loudness).
+       the stretch, not only the loudness); a character's music enters
+       ONCE and builds (measure the level above 150 Hz every 0.25 s across
+       the entrance: no fall back to the ambience, no second entrance);
+     - holds (hangs, idles, talking poses): track a body part over 8-12
+       consecutive frames and measure its frame-to-frame jerk; any
+       vibration, popping or flicking of a limb is a must fix (fast
+       trembles alias at 24 fps; stepped collision fixes pop);
+     - the creator's complaint itself: confirm the fault they described is
+       gone where THEY saw it, not only at the times their note gives (a
+       note's timestamps can point at the wrong shot).
 6. Things you cannot check (how a voice sounds, a joke's timing, whether a
    whisper sounds like a whisper) are not passes: list them for the creator
    to judge, with the times.

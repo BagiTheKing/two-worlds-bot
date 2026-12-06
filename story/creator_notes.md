@@ -118,6 +118,31 @@ time a fault gets through.
     rate from the shot's own camera before sending, and write down what each
     limb does; "it looks fine in the contact sheet" is not a check.
 
+**Added after the v8 preview (2026-12-06, round 2: two faults sent as "fixed" that weren't)**
+17. **Vibration in a held pose (Ep0 hang, 26-37: "glitching and vibrating
+    weirdly, not a normal movement caused by the wind").** Three causes:
+    a 7.3 Hz "tremble" (anything faster than ~3 Hz aliases at 24 fps into a
+    frame-to-frame shake, and whoever hangs from that hand shakes too); a
+    collision fix that pushed bodies out of a wall in 3-degree steps (the
+    step count flips between frames as they swing: the bodies pop); a leg
+    kick with a hard corner solved through the knee each frame. Rule: every
+    idle, sway or tremble is slow (under ~1.5 Hz) and smooth; corrections
+    are solved continuously, never in steps; measure a hold's frame-to-frame
+    jerk (track a body part over 8-12 consecutive frames) before sending.
+18. **A character's music enters once (Ep0, Null, 35-41: "the soundtrack
+    of null comes two times before and after he appeared").** A sting at the
+    darkening, near-silence as he appeared (a swell that was all sub-bass,
+    inaudible on a phone), then a second entrance (a braam and a drone).
+    Rule: one cue that starts once and builds without a break into the
+    line; check the level above 150 Hz (what a phone plays) every 0.25 s
+    across the whole entrance; no stretch may fall back to the ambience.
+19. **When a note's words don't match what we can find, ask.** The
+    creator's notes for v8 placed the shaking at 21.0-22.25 (the run); the
+    shaking the creator meant was the hang. We fixed the run and called the
+    shaking fixed. Rule: if the described fault isn't visible where the note
+    puts it, or a note could mean two things, show what we see and ask
+    (one short question with options) before building.
+
 ## How we work together
 
 - **Don't waste renders (2026-11-23):** "Please don't render the whole episode

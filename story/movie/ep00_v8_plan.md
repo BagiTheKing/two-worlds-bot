@@ -20,7 +20,9 @@ part-reviewer's list, and a pointer in `story/movie_handoff.md`.
   three-quarter to the lens; gravity until ~10 m/s then steady (readable in 9B); limbs brace into the sitting
   landing. Collapse 53.00-53.42 (1.0 -> 1.1 in 2 frames, -> 0 in 8) with an ember ring at 53.4. No flip at the cut.
 
-Review: the sound passed after three rounds (the drone's beating and range, a 0.3 s "crossfade", the swell
+Round 2 (the creator, 2026-12-06): the hang still vibrated (a 7.3 Hz arm tremble, 3-degree wall-clearance steps, a hard-cornered leg kick: all removed or made slow and continuous) and Null's music entered twice (a sting, a near-silent gap as he appeared, a second entrance): now one drone from the darkening, building without a break to 40.2 and held to the black (the separate swell cue dropped). Re-rendered 25.5-48.75 (run 47685457108).
+
+Review of round 1: the sound passed after three rounds (the drone's beating and range, a 0.3 s "crossfade", the swell
 replaced and then 2 dB low); the picture passed after two (the skid snapped in a frame, the portal faced the lens
 squarely so its tilt didn't show, the last frame of shot C re-rendered). Preview: CI run 47675209177
 (`preview-ep00_v8_r2`).
