@@ -602,6 +602,21 @@ def steve_up(E, t, tw, shot):
 _steve6 = V.steve_up
 
 
+SKID_LEG = (40.0, 22.0)                  # v8: the heels out in front through the skid (seen from D's lens)
+
+
+def _blend_pose(a, b_, k):
+    """Every pose value lerped a -> b_ (nested dicts too; a value missing on one side counts as 0)."""
+    out = {}
+    for key in set(a) | set(b_):
+        va, vb = a.get(key, 0.0), b_.get(key, 0.0)
+        if isinstance(va, dict) or isinstance(vb, dict):
+            out[key] = _blend_pose(va if isinstance(va, dict) else {}, vb if isinstance(vb, dict) else {}, k)
+        else:
+            out[key] = lerp(float(va), float(vb), k)
+    return out
+
+
 def noob_up(E, t, tw, shot):
     from ep09_new import NF
     loc, ph, mode = noob_pos(E, t)
@@ -676,12 +691,21 @@ def noob_up(E, t, tw, shot):
         ham_arm = _swing(t, T.swing2)
         face = dict(NF["shout"], m_o=0.9)
     elif mode == "skid":
-        # v8: heels planted forward, the spine leaning BACK 15 (braking), the arms angled a little back for balance
+        # v8: heels planted forward, the spine leaning BACK 15 (braking), the arms angled a little back for balance.
+        # Blended from the run's own pose at 21.75 over the 5 frames of the slide (r1 jumped legs ~35 deg in a frame);
+        # from D's lens (in front of him) the brake shows as his heels shooting out toward us and his hips dropping
         u = (t - T.skid0) / (T.stop - T.skid0)
-        k = ss(0.0, 0.45, u)
-        p = {"chest_lean": lerp(14, -15, k), "head_nod": lerp(-2, 4, k),
-             "arm_sl": {"fwd": lerp(22, -12, k), "out": lerp(5, 9, k)}, "arm_sr": {"fwd": lerp(-20, -18, k), "out": lerp(4, 10, k)},
-             "leg_sl": {"fwd": lerp(10, 32, k)}, "leg_sr": {"fwd": lerp(-10, 14, k)}, "hips_drop": 0.06 * k}
+        k = ss(0.0, 1.0, u)
+        ph0 = (T.skid0 - T.land2) * 3.0 * 2 * math.pi            # the run's phase as the heels plant
+        p0 = V.run_cycle(ph0, steve=False)
+        sw0 = math.sin(ph0)
+        p0["chest_lean"] = 14
+        p0["arm_sr"] = {"fwd": -35 * sw0, "out": 4}
+        p0["arm_sl"] = {"fwd": 22 + 12 * sw0, "out": 5}
+        p1 = {"chest_lean": -15, "head_nod": 4, "arm_sl": {"fwd": -12, "out": 9}, "arm_sr": {"fwd": -18, "out": 10},
+              "leg_sl": {"fwd": SKID_LEG[0]}, "leg_sr": {"fwd": SKID_LEG[1]}, "hips_drop": 0.06}
+        p = _blend_pose(p0, p1, k)
+        p["hips_drop"] = p.get("hips_drop", 0.0) + 0.05 * math.sin(math.pi * k)   # sinks into the slide
         face = dict(NF["scared"])
     else:                                                        # stand: then 5C (as v6) once the line starts
         a = b("noob_bridge")
@@ -691,7 +715,7 @@ def noob_up(E, t, tw, shot):
             look = ss(T.stop + 0.1, T.stop + 0.4, t)
             p = {"chest_lean": lerp(-15, 0, k) + 3 * math.sin(math.pi * k), "head_nod": lerp(4, -10, look),
                  "head_turn": -26 * look, "hips_drop": 0.06 * (1 - k),
-                 "leg_sl": {"fwd": lerp(32, 0, k)}, "leg_sr": {"fwd": lerp(14, 0, k)},
+                 "leg_sl": {"fwd": lerp(SKID_LEG[0], 0, k)}, "leg_sr": {"fwd": lerp(SKID_LEG[1], 0, k)},
                  "arm_sl": {"fwd": lerp(-12, 14, k), "out": lerp(9, 10, k)}, "arm_sr": {"fwd": lerp(-18, 8, k), "out": lerp(10, 8, k)}}
             yaw = 90.0
             face = dict(NF["confused"]) if look > 0.5 else dict(NF["scared"])
@@ -1138,6 +1162,7 @@ PORTAL_OPEN = 6.0 / FPS                   # it opens in 6 frames from the first 
 PORTAL_SHUT = 10.0 / FPS                  # collapses in 10 frames: 2 of anticipation (1.0 -> 1.1), 8 down to 0 (v8)
 PORTAL_K = 1.6                            # v8: 1.6x bigger (a full-size Noob drops through it; r5's read as a toy box)
 PORTAL_TILT = 45.0                        # v8: its face pitched 45 deg down: a trapdoor in the sky
+PORTAL_YAW = -60.0                        # v8 r2: turned off the 9A lens so the tilt reads
 RIFT8 = Vector((0.8, 1.4, 15.0))          # v8: high in open sky above the canopy (from 9A ~50 deg up), set back along his arc
 _forest6 = V.build_forest
 
@@ -1184,6 +1209,10 @@ def _portal_rot(E, cam_loc):
     """Its front (-y) toward the camera, pitched PORTAL_TILT down (the top leaning toward us): a trapdoor."""
     to_cam = cam_loc - E.rift_at
     flat = Vector((to_cam.x, to_cam.y, 0)).normalized()
+    # r1: faced square to 9A, the 45 deg pitch cancelled the camera's ~50 deg look up and it read as a flat upright
+    # door. Turned PORTAL_YAW away (its opening toward screen-left, the cherry side), the pitch shows: keystoned,
+    # its underside and thickness in view, a trapdoor in the sky
+    flat = Quaternion(Vector((0, 0, 1)), math.radians(PORTAL_YAW)) @ flat
     R = Vector((0, -1, 0)).rotation_difference(flat)
     return R @ Quaternion(Vector((1, 0, 0)), math.radians(PORTAL_TILT))
 
