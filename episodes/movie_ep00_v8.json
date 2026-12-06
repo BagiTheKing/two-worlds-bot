@@ -87,62 +87,35 @@
    ]
   },
   {
-   "cue": "ominous_swell",
-   "from": "darken+0.567",
-   "to": "null_1+0.927",
+   "cue": "null_drone",
+   "from": "darken",
+   "to": "black",
    "seed": 5,
+   "hard_end": true,
    "cue_kw": {
-    "braam_at": "s7a+1.4"
+    "swell_over": 0.3,
+    "steady": true,
+    "carve_db": -3.0
    },
+   "note": "v8 r3: Null's music enters ONCE, with the sky's darkening (the sub-drop sting is its attack), and builds without a break through his appearance (38.07) to its peak at 40.2 (-30 -> -15 dB as the creator's figures, here -18 -> -3 relative), easing 2 dB into the steady hold by 41.2 (-17), dead level under the line to the black; 45-90 Hz sub chord, -3 dB carve at 180-600 Hz. r2 had a second entrance at 39.5 (a separate swell and a braam hit after a near-silent 38-39.5): the creator heard Null's music come twice",
    "auto": [
     [
-     "darken+0.567",
+     "darken",
      -40
     ],
     [
-     "darken+0.867",
-     -14
+     "darken+0.35",
+     -18
     ],
     [
      "null_1-0.073",
      -3
     ],
     [
-     "null_1+0.177",
-     -3.7
-    ],
-    [
-     "null_1+0.427",
-     -6
-    ],
-    [
-     "null_1+0.677",
-     -11.3
-    ],
-    [
-     "null_1+0.827",
-     -19
-    ],
-    [
      "null_1+0.927",
-     -60
+     -5
     ]
-   ],
-   "note": "v8: the v7 swell (its sub and braam, the braam where it was) re-made as a held cue: in at 36.0, rising 15 dB to its peak at 40.2 (2 dB over the drone, as -15 over -17), then a 1 s equal-power crossfade out (40.2 -> 41.2) under the held drone"
-  },
-  {
-   "cue": "null_drone",
-   "from": "null_1-0.773",
-   "to": "black",
-   "seed": 5,
-   "hard_end": true,
-   "cue_kw": {
-    "swell_over": 0.7,
-    "steady": true,
-    "carve_db": -3.0
-   },
-   "level_db": -5,
-   "note": "v8: in from 39.5, full by 40.2 (the hand-off), dead level to the black; -3 dB at 180-600 Hz for the voice"
+   ]
   },
   {
    "cue": "piano_reprise",

@@ -828,6 +828,28 @@ def _grip(E):
     return Vector((WALL + GRIP_IN, E.y_s + GRIP_DY, E.deck + GRIP_Z))
 
 
+def _clear_rot(ob, pivot, axis, clear_fn, limit, max_deg=24.0):
+    """Turn `ob` about `pivot` by the smallest angle that brings clear_fn() under `limit`, found by bisection (to
+    ~0.02 deg), so the angle moves smoothly with the pose from frame to frame (no 3-degree steps popping)."""
+    bpy.context.view_layer.update()
+    if clear_fn() < limit:
+        return
+    base = ob.matrix_world.copy()
+    lo, hi = 0.0, max_deg
+    for _ in range(11):
+        mid = 0.5 * (lo + hi)
+        ob.matrix_world = base
+        V._rot_about(ob, pivot, axis, math.radians(mid))
+        bpy.context.view_layer.update()
+        if clear_fn() < limit:
+            hi = mid
+        else:
+            lo = mid
+    ob.matrix_world = base
+    V._rot_about(ob, pivot, axis, math.radians(hi))
+    bpy.context.view_layer.update()
+
+
 def steve_hang(E, t):
     """6A's drop and grab, then the dead hang: his left hand on top of the pier's top plank, his right arm straight
     down round the Noob's left wrist."""
@@ -838,8 +860,9 @@ def steve_hang(E, t):
     face = dict(SF["scared"])
     tg = b("s6_grab")
     s = t - tg
-    trem = 2.0 * math.sin(t * 2 * math.pi * 7.3) * (0.6 + 0.4 * math.sin(t * 2.1))
-    p["arm_sr"]["fwd"] += trem
+    # v8 r3: no 7.3 Hz "tremble" (at 24 fps it aliased into a frame-to-frame shake, and the Noob hangs from that hand):
+    # a slow strain in the arm instead
+    p["arm_sr"]["fwd"] += 1.2 * math.sin(t * 2 * math.pi * 0.7)
     if t < tg:
         u = ss(E.fall_t, tg, t)
         s0 = t - E.fall_t
@@ -879,13 +902,9 @@ def steve_hang(E, t):
         bpy.context.view_layer.update()
         sw = V.noob_swing(t) * 0.18
         V._rot_about(E.S.holder, grip, "X", sw)
-    bpy.context.view_layer.update()
-    for _ in range(8):                                     # his body below the shoulder (the gripping arm wraps the rim)
-        mx = V._clear_of_wall(V._steve_world_pts(E), deck - 0.75)
-        if mx < WALL - CLEAR:
-            break
-        V._rot_about(E.S.holder, grip, "Y", math.radians(3.0))
-        bpy.context.view_layer.update()
+    # his body below the shoulder clear of the wall (the gripping arm wraps the rim): turned by the smallest angle that
+    # clears, solved continuously (r2's 3-degree steps flipped between frames as he swung: the hang's vibration)
+    _clear_rot(E.S.holder, grip, "Y", lambda: V._clear_of_wall(V._steve_world_pts(E), deck - 0.75), WALL - CLEAR)
 
 
 def noob_hang(E, t):
@@ -939,13 +958,8 @@ def _hang_on_wrist(E, t, p, face, swing):
     E.N.root.location = Vector(E.N.root.location) + (h + Vector((WRIST_BACK, 0, WRIST_IN)) - top)
     bpy.context.view_layer.update()
     V._rot_about(E.N.root, h, "X", swing)
-    bpy.context.view_layer.update()
-    for _ in range(8):
-        pts = V._bbox([o for o in [E.N.root] + list(E.N.root.children_recursive) if o.type == "MESH"])
-        if V._clear_of_wall(pts, E.deck) < WALL - CLEAR:
-            break
-        V._rot_about(E.N.root, h, "Y", math.radians(3.0))
-        bpy.context.view_layer.update()
+    meshes = [o for o in [E.N.root] + list(E.N.root.children_recursive) if o.type == "MESH"]
+    _clear_rot(E.N.root, h, "Y", lambda: V._clear_of_wall(V._bbox(meshes), E.deck), WALL - CLEAR)
 
 
 def _noob_arm_end(N, side):
