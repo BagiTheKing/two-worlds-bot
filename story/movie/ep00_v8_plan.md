@@ -22,6 +22,15 @@ part-reviewer's list, and a pointer in `story/movie_handoff.md`.
 
 Round 2 (the creator, 2026-12-06): the hang still vibrated (a 7.3 Hz arm tremble, 3-degree wall-clearance steps, a hard-cornered leg kick: all removed or made slow and continuous) and Null's music entered twice (a sting, a near-silent gap as he appeared, a second entrance): now one drone from the darkening, building without a break to 40.2 and held to the black (the separate swell cue dropped). Re-rendered 25.5-48.75 (run 47685457108).
 
+Rounds 3-4 (review): r3's per-frame wall-clearance search made the hang pop (the Noob's head and grip jumped up to
+12-19 px on single frames, his legs at 30.50 and 30.96) and Steve's head snapped from the idle pose at 28.4; the
+storm frames 47.46-47.58 also came out different from r2. Fix: the clearance is measured once over the whole hang
+(every 2nd frame), smoothed (a running max over +-0.5 s, then a Gaussian), and read back per frame; Steve's head
+starts from the idle pose's own value. r4 re-rendered only 25.5-39.65 and reused r2 for the rest (run 47695146762,
+`preview-ep00_v8_r4`). The reviewer passed r4: worst frame-to-frame acceleration in the hang about 1 px for every
+tracked part (r3: 19), the storm frames identical to r2, the sound bit-identical to r3 (one Null entrance from the
+darkening, -38.7 -> -20.6 dB above 150 Hz across 35.5-40.25, no gap).
+
 Review of round 1: the sound passed after three rounds (the drone's beating and range, a 0.3 s "crossfade", the swell
 replaced and then 2 dB low); the picture passed after two (the skid snapped in a frame, the portal faced the lens
 squarely so its tilt didn't show, the last frame of shot C re-rendered). Preview: CI run 47675209177
