@@ -879,10 +879,12 @@ def steve_hang(E, t):
         jolt = math.exp(-5.0 * max(0.0, s - 0.12)) * math.cos(9.0 * max(0.0, s - 0.12)) if s > 0.12 else 0.0
         p["chest_lean"] = -3 - 6 * jolt
         p["arm_sl"]["fwd"] = 3 + 4 * jolt
-        sc1 = math.sin(t * 2 * math.pi * 1.1)
-        sc2 = math.sin(t * 2 * math.pi * 1.1 + 2.2)
-        p["foot_sl"] = {"x": 0.0, "y": 0.12 + 0.1 * sc1, "z": 0.16 + 0.1 * max(0.0, sc1)}
-        p["foot_sr"] = {"x": 0.0, "y": 0.08 + 0.1 * sc2, "z": 0.22 + 0.1 * max(0.0, sc2)}
+        # v8 r3: his legs hang and sway slowly (r2's 1.1 Hz kick with a hard corner, solved through the knee each
+        # frame, flicked the legs' shape from frame to frame)
+        sc1 = math.sin(t * 2 * math.pi * 0.35)
+        sc2 = math.sin(t * 2 * math.pi * 0.35 + 1.9)
+        p["foot_sl"] = {"x": 0.0, "y": 0.12 + 0.04 * sc1, "z": 0.18 + 0.03 * sc2}
+        p["foot_sr"] = {"x": 0.0, "y": 0.08 + 0.04 * sc2, "z": 0.24 + 0.03 * sc1}
         p["chest_side"] = 3 * math.sin(t * 1.3)
         if t >= b("noob_respawn") + 0.6:
             k = ss(b("noob_respawn") + 0.6, b("noob_respawn") + 1.0, t)
