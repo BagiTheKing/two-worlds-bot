@@ -64,8 +64,8 @@ class T:
         T.swing2 = nr + 2.75           # 20.30
         T.snap2 = nr + 3.05            # 20.60 the ramp
         T.land2 = nr + 3.13            # 20.68 on the ramp
-        T.skid0 = d4 + 2.5             # 21.85
-        T.stop = d4 + 2.8              # 22.15
+        T.skid0 = d4 + 2.4             # 21.75 heels planted: the braking slide (v8: a real 10-frame skid stop)
+        T.stop = d4 + 2.6              # 21.95 the slide ends; he settles upright until 22.25
         T.unequip = b("s5c_deadpan") + 0.5   # 25.85: it dissolves into pixels in his hand (on the dissolve sound)
         T.pick = b("s6a") + 0.35       # 26.50 the pickaxe released
         T.flicker = b("s5c_deadpan") + 0.5   # 25.85 the first checkerboard flicker under them
@@ -76,7 +76,7 @@ V1, VZ1 = 4.0, 3.0                     # the first leap
 Z_BLK = 11.30                          # the snapped block's top
 BLK = 1.0                              # its size (x, z); 1.4 across the lane
 RAMP = (-6.75, 10.75, -5.43, 11.0)     # the ramp's top: (x, z) low end -> high end (onto the rainbow piece -5.06)
-X_RUN_END, X_STOP = 0.6, 1.0           # the skid: from 0.6 to his mark (x_meet_n)
+X_RUN_END, X_STOP = 0.4, 1.0           # the skid: from 0.4 to his mark (x_meet_n): 0.6 m, quad ease-out (~6 m/s in)
 WONDER = {"both_py": 0.35, "both_h": 1.85, "m_o": 0.62, "m_w": 0.85, "m_up": 0.9, "m_r": 0.95, "m_vee": 0.0,
           "m_arch": -0.14}             # the Noob's curious round "O" (no downturn)
 SQUINT = {"both_to": -0.12, "both_tm": -0.15, "both_ti": -0.08, "both_bm": 0.08, "both_ps": 0.95,
@@ -650,6 +650,11 @@ def noob_up(E, t, tw, shot):
             e = ss(T.equip, T.equip + 0.18, t) * (1 - ss(T.equip + 0.18, T.equip + 0.45, t))
             p["arm_sl"] = {"fwd": 40 + 35 * sw * (1 - e) + 60 * e, "out": 14}
         if mode == "run2":
+            # D (v8): the sprint arms swing forward/back only, +-35 (r5's +-75 read from the front as arms flapping
+            # in and out), no sideways flare; the hammer held low and a little forward (never up across Steve)
+            p["chest_lean"] = 14
+            p["arm_sr"] = {"fwd": -35 * sw, "out": 4}
+            p["arm_sl"] = {"fwd": 22 + 12 * sw, "out": 5}
             face = dict(NF["shout"], m_o=0.6)
     elif mode == "air1":
         s = (t - T.takeoff) / (_land1()[0] - T.takeoff)
@@ -671,17 +676,23 @@ def noob_up(E, t, tw, shot):
         ham_arm = _swing(t, T.swing2)
         face = dict(NF["shout"], m_o=0.9)
     elif mode == "skid":
+        # v8: heels planted forward, the spine leaning BACK 15 (braking), the arms angled a little back for balance
         u = (t - T.skid0) / (T.stop - T.skid0)
-        p = {"chest_lean": lerp(18, -14, ss(0, 0.4, u)), "head_nod": -4, "arm_sl": {"fwd": 26, "out": 16},
-             "arm_sr": {"fwd": 30, "out": 45}, "leg_sl": {"fwd": 38}, "leg_sr": {"fwd": -18}}
+        k = ss(0.0, 0.45, u)
+        p = {"chest_lean": lerp(14, -15, k), "head_nod": lerp(-2, 4, k),
+             "arm_sl": {"fwd": lerp(22, -12, k), "out": lerp(5, 9, k)}, "arm_sr": {"fwd": lerp(-20, -18, k), "out": lerp(4, 10, k)},
+             "leg_sl": {"fwd": lerp(10, 32, k)}, "leg_sr": {"fwd": lerp(-10, 14, k)}, "hips_drop": 0.06 * k}
         face = dict(NF["scared"])
     else:                                                        # stand: then 5C (as v6) once the line starts
         a = b("noob_bridge")
         if t < a:
+            # v8: he settles upright (-15 -> 0) with a small knee-bend recoil (0.06 m -> 0) by 22.25
             k = ss(T.stop, T.stop + 0.3, t)
             look = ss(T.stop + 0.1, T.stop + 0.4, t)
-            p = {"chest_lean": lerp(-14, 2, k), "head_nod": lerp(-4, -10, look), "head_turn": -26 * look,
-                 "arm_sl": {"fwd": lerp(26, 14, k), "out": lerp(16, 10, k)}, "arm_sr": {"fwd": lerp(30, 8, k), "out": lerp(45, 8, k)}}
+            p = {"chest_lean": lerp(-15, 0, k) + 3 * math.sin(math.pi * k), "head_nod": lerp(4, -10, look),
+                 "head_turn": -26 * look, "hips_drop": 0.06 * (1 - k),
+                 "leg_sl": {"fwd": lerp(32, 0, k)}, "leg_sr": {"fwd": lerp(14, 0, k)},
+                 "arm_sl": {"fwd": lerp(-12, 14, k), "out": lerp(9, 10, k)}, "arm_sr": {"fwd": lerp(-18, 8, k), "out": lerp(10, 8, k)}}
             yaw = 90.0
             face = dict(NF["confused"]) if look > 0.5 else dict(NF["scared"])
         else:
@@ -764,8 +775,10 @@ def btools(E, t):
         s = t - t0
         if 0 <= s < 0.9:
             foot = noob_pos(E, t0)[0]
-            o.location = foot + Vector((0, 0, 0.08)) + Vector((v.x, v.y, v.z)) * s * 0.9 + Vector((0, 0, -0.6 * s * s))
-            k = sc * (0.6 + 1.6 * s) * (1 - s / 0.9)
+            # kicked up fast (into frame above his feet while he slides), then drifting (air drag)
+            o.location = (foot + Vector((0, 0, 0.08)) + Vector((v.x, v.y, 1.3 * v.z)) * 0.75 * (1 - math.exp(-5.0 * s))
+                          + Vector((0, 0, -0.3 * s * s)))
+            k = sc * (0.9 + 1.4 * s) * (1 - s / 0.9)
             o.scale = (k, k, k)
         else:
             o.location = (0, 0, -3000)
@@ -1122,7 +1135,10 @@ V._cam = _cam
 
 # ------------------------------------------------------------------ the meadow (v7: the obsidian portal)
 PORTAL_OPEN = 6.0 / FPS                   # it opens in 6 frames from the first frame after the black
-PORTAL_SHUT = 10.0 / FPS                  # collapses on its X/Z in 10 frames
+PORTAL_SHUT = 10.0 / FPS                  # collapses in 10 frames: 2 of anticipation (1.0 -> 1.1), 8 down to 0 (v8)
+PORTAL_K = 1.6                            # v8: 1.6x bigger (a full-size Noob drops through it; r5's read as a toy box)
+PORTAL_TILT = 45.0                        # v8: its face pitched 45 deg down: a trapdoor in the sky
+RIFT8 = Vector((0.8, 1.4, 15.0))          # v8: high in open sky above the canopy (from 9A ~50 deg up), set back along his arc
 _forest6 = V.build_forest
 
 
@@ -1138,6 +1154,16 @@ def build_forest(tl, tex_dir, assets, res, samples):
     E.rift.hide_render = True
     E.rift.location = (0, 0, -500)
     E.P.root.location = (0, 0, -500)
+    E.rift_at = E.spot + RIFT8
+    # the Noob's half height at his built size (he turns about his middle as he tumbles, not about his feet)
+    from noob import pose_noob
+    pose_noob(E.N, {"root_yaw": 0})
+    E.N.root.location = (0, 0, 0)
+    bpy.context.view_layer.update()
+    pts = V._bbox([o for o in [E.N.root] + list(E.N.root.children_recursive) if o.type == "MESH"])
+    E.n_half = 0.5 * (max(q.z for q in pts) - min(q.z for q in pts))
+    E.n_mid = 0.5 * (max(q.z for q in pts) + min(q.z for q in pts))   # his middle above his root
+    E.N.root.location = (0, 0, -500)
     return E
 
 
@@ -1150,55 +1176,110 @@ def noob_out_time():
 
 def portal_times():
     o0 = b("s9a")
-    c0 = b("s9a") + 0.60                   # 52.92 (2 frames into the portal-close sound at 52.84), once he has dropped past
-    #                                        its lower edge (r2 squeezed him out of it: he dropped at 52.8, slowly); shut 53.34
+    c0 = b("s9a") + 0.677                  # v8: 53.00 (on the portal-close sound), gone by 53.42
     return o0, o0 + PORTAL_OPEN, c0, c0 + PORTAL_SHUT
+
+
+def _portal_rot(E, cam_loc):
+    """Its front (-y) toward the camera, pitched PORTAL_TILT down (the top leaning toward us): a trapdoor."""
+    to_cam = cam_loc - E.rift_at
+    flat = Vector((to_cam.x, to_cam.y, 0)).normalized()
+    R = Vector((0, -1, 0)).rotation_difference(flat)
+    return R @ Quaternion(Vector((1, 0, 0)), math.radians(PORTAL_TILT))
+
+
+def _portal_scale(t):
+    o0, o1, c0, c1 = portal_times()
+    if t < o0 or t >= c1:
+        return None
+    if t >= c0:                                            # 2 frames out to 1.1, then 8 frames in to 0, easing in
+        f = (t - c0) * FPS
+        if f < 2:
+            return (lerp(1.0, 1.1, f / 2),) * 3
+        u = min(1.0, (f - 2) / 8)
+        k = 1.1 * (1 - u ** 2.2)
+        return (max(k, 1e-3),) * 3
+    sx = ss(o0, o1, t) * 0.4 + 0.6 if t < o1 else 1.0
+    return (sx, 1.0, sx)
 
 
 V.noob_out_time = noob_out_time
 
 
 def _portal(E, t, cam_loc):
-    """The 3D obsidian portal, upright and square to the camera, high over the canopy; it collapses on its local
-    X/Z with a ring of fading sparks (the rift's motes)."""
+    """v8: the obsidian portal, 1.6x, a trapdoor pitched 45 deg down high in the open sky; it opens in 6 frames and
+    collapses in 10 (1.0 -> 1.1 -> 0, uniformly), with a burst of purple embers as it goes (53.4)."""
     P = E.P
     o0, o1, c0, c1 = portal_times()
     C = E.rift_at
-    to_cam = cam_loc - C
-    flat = Vector((to_cam.x, to_cam.y, 0)).normalized()
-    R = Vector((0, -1, 0)).rotation_difference(flat)        # its -y (the front) toward the camera
-    if t < o0 or t >= c1:
+    Rt = _portal_rot(E, cam_loc)
+    sc = _portal_scale(t)
+    if sc is None:
         P.root.location = (0, 0, -500)
-        sx = 0.0
+        k = 0.0
     else:
-        sx = ss(o0, o1, t) * 0.4 + 0.6 if t < o1 else 1.0
-        if t >= c0:
-            sx = 1.0 - (t - c0) / (c1 - c0)
-        sx = max(sx, 1e-3)
         P.root.rotation_mode = "QUATERNION"
-        P.root.rotation_quaternion = R
-        P.root.scale = (sx, 1.0, sx)
-        P.root.location = C - (R @ Vector((0, 0, P.h / 2 * sx)))
-    E.rift_light.location = C + to_cam.normalized() * 1.0
-    E.rift_light.data.energy = 4000.0 * (sx if o0 <= t < c1 else 0.0)
-    try:
-        P.light.data.energy = P.light.data.energy
-    except Exception:                                      # noqa: BLE001
-        pass
-    # the sparks: a ring in the portal's plane, bursting out and fading, gone by 53.5
-    ax = R @ Vector((1, 0, 0))
-    az = R @ Vector((0, 0, 1))
-    end = b("s9a") + 1.18                                  # 53.5
-    for k, (o, a0, r, dz, w) in enumerate(E.rift_motes):
-        if not (c0 <= t < end):
+        P.root.rotation_quaternion = Rt
+        P.root.scale = tuple(PORTAL_K * c for c in sc)
+        P.root.location = C - (Rt @ Vector((0, 0, P.h / 2 * PORTAL_K * sc[2])))
+        k = sc[0]
+    front = Rt @ Vector((0, -1, 0))
+    E.rift_light.location = C + front * 1.5
+    E.rift_light.data.energy = 4000.0 * min(1.0, k)
+    # the embers: a burst from its middle as it snaps shut, flying out and fading (53.37 -> 53.9)
+    ax, az = Rt @ Vector((1, 0, 0)), Rt @ Vector((0, 0, 1))
+    e0, e1 = c1 - 0.05, c1 + 0.5
+    for i, (o, a0, r, dz, w) in enumerate(E.rift_motes):
+        if not (e0 <= t < e1):
             o.location = (0, 0, -500)
             continue
-        s = (t - c0) / (end - c0)
-        ang = 2 * math.pi * k / len(E.rift_motes) + a0 * 0.2
-        rad = (1.2 + 2.4 * s) * (0.8 + 0.2 * r / 2.4)
-        o.location = C + ax * (rad * math.cos(ang) * 1.2) + az * (rad * math.sin(ang)) + to_cam.normalized() * 0.3
-        k_ = max(1e-3, (1 - s) * 1.6)
+        s_ = (t - e0) / (e1 - e0)
+        ang = 2 * math.pi * i / len(E.rift_motes) + a0 * 0.3
+        rad = (0.3 + 4.2 * (1 - (1 - s_) ** 2)) * (0.75 + 0.25 * r / 2.4)
+        o.location = C + ax * (rad * math.cos(ang)) + az * (rad * math.sin(ang)) + front * 0.4 + Vector((0, 0, -1.2 * s_ * s_))
+        k_ = max(1e-3, (1 - s_) * 1.5)
         o.scale = (k_, k_, k_)
+
+
+def _cam9a(E):
+    """9A's camera position (the portal and the drop are staged to it, in every shot)."""
+    g9 = Vector((E.spot.x - 4.5, E.spot.y - 7.8, 0.0))
+    return Vector((g9.x, g9.y, E.ground(g9.x, g9.y) + 2.2))
+
+
+def _drop(E, t, cam_loc):
+    """v8: out through the portal's light at full size (he starts behind its membrane), facing the camera three-
+    quarter, windmilling and kicking, a 120-degree backward tumble (head-first out, upright by the cut), on one
+    gravity arc that lands him on his spot at the landing time. Returns his middle."""
+    from ep09_new import NF
+    tl_, tout = V.noob_land_time(), noob_out_time()
+    T_ = tl_ - tout
+    s = t - tout
+    Rt = _portal_rot(E, cam_loc)
+    front = Rt @ Vector((0, -1, 0))
+    p0 = E.rift_at + Rt @ Vector((0, 0.9, 0))                # his middle, behind the membrane
+    v0 = front * 2.5                                        # pushed out through it (toward us, then gravity)
+    goal = E.spot + Vector((0, 0, E.n_mid))
+    acc = (goal - p0 - v0 * T_) * (2.0 / (T_ * T_))
+    c = p0 + v0 * s + acc * (0.5 * s * s)
+    tc9 = tl_ - 0.3
+    u = min(1.0, s / max(0.1, tc9 - 0.12 - tout))
+    pitch = 120.0 * (1 - u) ** 2 if u < 1 else 0.0          # +120 (head-first, face down) -> 0 (upright)
+    yaw = lerp(32.0, 0.0, ss(0.0, 1.0, u))                  # three-quarter to us, turning square by the cut (9B: 0)
+    wm = math.degrees(2 * math.pi * 2.2 * t)
+    kick = math.sin(2 * math.pi * 3.2 * t)
+    pose_d = {"chest_lean": 6, "head_nod": -10, "head_tilt": 8 * math.sin(t * 9),
+              "arm_sl": {"fwd": wm % 360.0, "out": 28}, "arm_sr": {"fwd": (wm + 180.0) % 360.0, "out": 28},
+              "leg_sl": {"fwd": 38 * kick}, "leg_sr": {"fwd": -38 * kick}}
+    M.set_noob(E, Vector((0, 0, 0)), yaw, pose_d, NF["shout"], t)
+    E.N.root.rotation_mode = "XYZ"
+    e = E.N.root.rotation_euler
+    E.N.root.rotation_euler = (math.radians(pitch), math.radians(6 * math.sin(t * 6)), e[2])
+    E.N.root.scale = (E.n_k,) * 3                           # never scaled: his built size from the first frame
+    bpy.context.view_layer.update()
+    mid = E.N.root.matrix_world @ Vector((0, 0, E.n_mid / E.n_k))
+    E.N.root.location = c - (mid - E.N.root.location)
+    return c
 
 
 def apply_forest(E, t):
@@ -1213,19 +1294,7 @@ def apply_forest(E, t):
     if t < tout:
         M.set_noob(E, Vector((0, 0, -500)), 0, {}, NF["shout"], t)
     elif t < tl_:
-        s = t - tout
-        T_ = tl_ - tout
-        bpy.context.view_layer.update()
-        p0 = E.rift_at + Vector((0, 0, -0.6))
-        goal = E.spot
-        u = s / T_                                         # shot out of it: fast from the first frame (mostly linear),
-        z = p0.z - (p0.z - goal.z) * (0.8 * u + 0.2 * u * u)   # clear of the portal's frame in ~6 frames
-        xy = p0.lerp(goal, 1 - (1 - u) ** 1.6)
-        pose_d = {"chest_lean": -10, "head_nod": -12, "arm_sl": {"out": 150, "fwd": 30 + 30 * math.sin(t * 13)},
-                  "arm_sr": {"out": 140, "fwd": 20 - 30 * math.sin(t * 13)}, "leg_sl": {"fwd": 35 * math.sin(t * 11)},
-                  "leg_sr": {"fwd": -30 * math.sin(t * 11)}}
-        M.set_noob(E, Vector((xy.x, xy.y, z)), 20 + 260 * (s / T_), pose_d, NF["shout"], t)
-        E.N.root.rotation_euler = (math.radians(-60 + 70 * (s / T_)), math.radians(25 * math.sin(t * 5)), E.N.root.rotation_euler[2])
+        E.n_mid_at = _drop(E, t, _cam9a(E))                # v8: full size, through the membrane, a tumbling arc
     else:
         s = t - tl_
         f = s * FPS
@@ -1330,7 +1399,7 @@ def apply_forest(E, t):
         g9 = Vector((E.spot.x - 4.5, E.spot.y - 7.8, 0.0))
         loc = Vector((g9.x, g9.y, E.ground(g9.x, g9.y) + 2.2))
         sky = E.rift_at + Vector((0, 0, -2.5))
-        down = E.N.root.location + Vector((0, 0, 0.5)) if E.N.root.location.z > -100 else E.spot
+        down = E.n_mid_at if (tout <= t < tl_ and getattr(E, "n_mid_at", None) is not None) else E.spot
         k = ss(tout + 0.15, tc9, t)
         look = sky.lerp(down, k)
         lens, fs, sh = 24, 64.0, 0.07
@@ -1347,7 +1416,7 @@ def apply_forest(E, t):
         look = (hn + Vector((0, 0, -0.2))).lerp(sv, 0.2)
         lens, fs, sh = 28, 3.5, 0.12
         focus = (hn - loc).length
-    _portal(E, t, loc)
+    _portal(E, t, _cam9a(E))
     y1, p1, r1_ = handheld(t, sh)
     E.cam.location = loc
     E.cam.rotation_mode = "QUATERNION"

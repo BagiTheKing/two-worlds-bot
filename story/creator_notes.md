@@ -24,6 +24,100 @@ the note wins. Add to it whenever the creator gives a new standing note.
 - **Honest work:** the scenes are real 3D, built and animated; the voices are
   AI and we say so. Never claim "no AI" for anything that used it.
 
+## The textbook: our mistakes, never to repeat (2026-12-06)
+
+The creator: "your errors and i need you to update the textbook so when im
+fixing the rest of the movie i won't repeat them each time." Each entry is a
+fault that reached the creator (or the reviewer) in a movie chapter, what
+caused it, and the rule that prevents it. **Before building any shot, read
+the rules for what it contains (a run, a stop, a fall, a portal, music under
+a line, a fix to one shot); before sending, check each one.** Add to it every
+time a fault gets through.
+
+**Movement**
+1. **Arms flapping on a run (Ep0 v7, 21.0-22.0).** The Noob's run swung his
+   arms ±75° forward/back. Seen from the front (the camera behind Steve, him
+   running at us) a big forward swing foreshortens into arms snapping in and
+   out sideways. Rule: a sprint swings forward/back only, about ±35°, no
+   sideways flare (`out` near 0); a held prop stays low and forward; judge a
+   cycle **from the shot's own camera**, frame by frame, not from the side.
+2. **Stops that snap (Ep0 v7, 22.25).** The skid lasted 0.3 s, then he was
+   bolt upright; the dust popped after he stopped. Rule: every stop is
+   brake (heels forward, spine back ~15°, arms back for balance), a slide
+   that eases out (quadratic), the effect (dust, sparks) **during** the
+   slide, then a settle upright with a small knee recoil. ~10 frames. Never
+   switch from one pose to another in a frame.
+3. **Dead holds while talking (Ep0 v7, E2).** He held one pose for 2.5 s;
+   only the mouth moved. Rule: a character speaking a line moves with it (a
+   bounce, the head rocking, a gesture on each stressed word), then settles.
+4. **Stiff falls (Ep0 v7, 53.25-53.75).** A rigid vertical "elevator" drop
+   with the arms frozen in a V. Rule: a fall is a gravity arc (ease-in on Z),
+   the body tumbling, arms windmilling, legs kicking.
+5. **Faces to the lens.** A camera moved to fix one thing turned the Noob's
+   back to us again (Ep0 v7 shot C, twice; the portal drop). Rule: after
+   **any** camera or path change, check every frame of the shot for faces;
+   a falling or leaping character shows the chest and face (three-quarter).
+
+**Continuity**
+6. **A 180° flip across a cut (Ep0 v7, 54.0).** He fell with his back to
+   the camera, then landed facing it in the next shot. Rule: a character's
+   facing, side and pose carry across every cut; plan both shots' cameras
+   so the same orientation reads in both.
+7. **A fix that moved a shot the creator loved (Ep0 v7, the 0:49 toast).**
+   Moving the fall clear of the wall used a function shared by two shots, so
+   the approved shot moved too. Rule: scope every change to the shot it is
+   for; compare **every** shot outside the fix with the previous version
+   frame by frame (`review_part.py --previous`, with only the fixed seconds
+   marked as changed: never mark a whole range to make a check pass).
+8. **The cause of a fault, not the symptom.** v6's wall check measured the
+   mesh in the rig's own space and never moved anything; we "fixed" the
+   wall twice before finding it. Rule: when a fix doesn't show in the
+   picture, probe the numbers (ray casts, world positions) before tuning.
+
+**Scale and props**
+9. **Never scale a character to fit a prop (Ep0 v7 portal).** The portal was
+   too small for the Noob, and he left it tilted 60° to the lens, so he read
+   as a toy (40% size) growing to 100% in the air. Rule: size the prop for
+   the character (a portal a full-size character fits through); a character
+   is always at full scale; beware foreshortening (a body tilted toward or
+   away from the lens reads as shrunk); characters come through a portal by
+   passing through its surface, not by appearing in front of it.
+10. **Props that vanish in a frame (Ep0 v7, 53.0-53.25).** Rule: a prop
+    leaves over ~10 frames with anticipation (1.0 -> 1.1 over 2 frames,
+    then -> 0 over 8, easing in) and a burst (embers, sparks) as it goes;
+    things that appear do the reverse. Check every appear/vanish frame by
+    frame.
+11. **Contact that isn't contact (the hang grip).** A hand placed by a rig's
+    axis point sat 30 cm off the arm's visible end. Rule: place contact by
+    the visible mesh (its bounding box), then check it from the lens.
+12. **A gap that reads as a floor (Ep0 v7, shot C).** Other tiles at the
+    same height behind and beside him made the leap read as a hop. Rule:
+    for a gap, a fall or a height, look at what the lens actually sees
+    under and behind the character; clear it or move the camera until open
+    air shows.
+13. **"Translucent" that was solid (the shockwave).** Rule: an effect asked
+    to be see-through must show the background through it at its brightest
+    frame; check it at full size.
+
+**Sound**
+14. **Music that cuts off cold under a line (Ep0 v7, 40.5).** A swell
+    peaked and stopped as Null began to speak; the drone under him was all
+    sub-bass and was masked, so the floor fell out until the shockwave.
+    Rule: a riser crossfades (~1 s) into a sustained bed that starts
+    **before** the line and holds steady under it; the bed carries mid-low
+    content, not only sub (phones don't play sub), carved (-3 dB at
+    180-600 Hz) so the voice cuts through, never ducked word by word; check
+    the bed is continuous under every line on a spectrogram.
+15. **Sound and picture on one clock.** When a picture event moves (the
+    portal's collapse, a skid), move its sound with it.
+
+**Checking**
+16. **The creator watches every 0.25 s; we must check every frame.** Every
+    fault above was visible at 4 frames a second. Rule: step through every
+    action (runs, stops, leaps, falls, appear/vanish, cuts) at full frame
+    rate from the shot's own camera before sending, and write down what each
+    limb does; "it looks fine in the contact sheet" is not a check.
+
 ## How we work together
 
 - **Don't waste renders (2026-11-23):** "Please don't render the whole episode

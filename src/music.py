@@ -1085,18 +1085,54 @@ def chase_dm(sec, seed=0, tempo=144, pickup=None, end_at=None):
     return out[:int(sec * SR)]
 
 
-def null_drone(sec, seed=0, swell_over=3.0):
+def null_drone(sec, seed=0, swell_over=3.0, steady=False, carve_db=0.0):
     """The void's voice (Ep0 v7): one deep drone in D: a sub D (two sines a hair apart: a slow beat), a low brass
-    fifth (D, A) and its octave swelling in over `swell_over` seconds, then held, breathing. No beat, no hits."""
+    fifth (D, A) and its octave swelling in over `swell_over` seconds, then held, breathing. No beat, no hits.
+    steady (Ep0 v8): held dead level once in (no breathing). carve_db (Ep0 v8): a broad dip at 180-600 Hz (e.g. -3)
+    so a voice cuts through the drone without the drone's level moving."""
     x = _t(sec + 2)
-    g = np.minimum(1, x / max(0.5, swell_over)) ** 1.6
-    sub = (np.sin(2 * np.pi * hz(D - 36) * x) + 0.6 * np.sin(2 * np.pi * hz(D - 36) * 1.006 * x)) * 0.55
+    g = np.minimum(1, x / max(0.1, swell_over)) ** (1.0 if steady else 1.6)
+    beat = 0.12 if steady else 0.6                                          # steady: hardly any slow beating
+    sub = (np.sin(2 * np.pi * hz(D - 36) * x) + beat * np.sin(2 * np.pi * hz(D - 36) * 1.006 * x)) * 0.55
     sub2 = np.sin(2 * np.pi * hz(D - 24) * x) * 0.35
     br = brass([D - 24, D - 17], sec + 2, bright=0.55, attack=0.3)          # held (the swell is g, below)
     br2 = brass([D - 12], sec + 2, bright=0.4, attack=0.3) * 0.35
-    breathe = 0.85 + 0.15 * np.sin(2 * np.pi * 0.11 * x + seed)
+    breathe = 1.0 if steady else 0.85 + 0.15 * np.sin(2 * np.pi * 0.11 * x + seed)
     out = (sub + sub2) * g + (br + br2) * 1.6 * g * breathe
-    return reverb(out, 3.0, 0.3, seed)[:int(sec * SR)]
+    out = reverb(out, 3.0, 0.3, seed)[:int(sec * SR)]
+    if steady:                                   # the brass voices' slow beating levelled out: a dead-level hold
+        w = int(0.4 * SR)
+        c = np.concatenate([[0.0], np.cumsum(out ** 2)])
+        i0 = np.clip(np.arange(len(out)) - w // 2, 0, len(out))
+        i1 = np.clip(np.arange(len(out)) + w // 2, 0, len(out))
+        e = np.sqrt((c[i1] - c[i0]) / np.maximum(1, i1 - i0)) + 1e-9
+        k = int(max(0.1, swell_over) * SR)
+        tgt = np.median(e[k:]) if len(e) > k else np.median(e)
+        gl = np.where(np.arange(len(out)) < k, 1.0, tgt / e)
+        gl[k:] = np.clip(gl[k:], 0.5, 2.0)
+        out = out * gl
+    if carve_db:
+        from scipy.signal import butter, sosfiltfilt
+        mid = sosfiltfilt(butter(2, [180.0, 600.0], btype="bandpass", fs=SR, output="sos"), out)
+        out = out + (10 ** (carve_db / 20) - 1) * mid
+    return out
+
+
+def storm_riser(sec, seed=0):
+    """The swell into the void's line (Ep0 v8): a low brass cluster (D, A, and the void's Eb a half step above D)
+    under a band of noise climbing from a rumble to a hiss of air, flat in level: the episode's `auto` draws the
+    rise (-30 -> -15 dB) and its 1 s crossfade out under the held drone. Same key as the drone."""
+    x = _t(sec + 2)
+    u = np.minimum(1.0, x / max(0.5, sec))
+    rng = np.random.default_rng(seed + 7)
+    nz = rng.standard_normal(len(x))
+    lo, hi = lowpass(nz, 220), lowpass(nz, 1100)
+    lo, hi = lo / (np.max(np.abs(lo)) or 1), hi / (np.max(np.abs(hi)) or 1)
+    noise = lo * (1 - u) + hi * u * 0.6
+    br = brass([D - 24, D - 17, D - 11], sec + 2, bright=0.5, attack=0.4)
+    sub = np.sin(2 * np.pi * hz(D - 36) * x) * 0.5
+    out = noise * 0.55 + br * 1.3 + sub
+    return reverb(out, 2.5, 0.3, seed)[:int(sec * SR)]
 
 
 def piano_reprise(sec, seed=0):
@@ -1114,4 +1150,4 @@ def piano_reprise(sec, seed=0):
     return reverb(out, 3.0, 0.38, seed)[:int(sec * SR)]
 
 
-CUES.update({"chase_dm": chase_dm, "null_drone": null_drone, "piano_reprise": piano_reprise})
+CUES.update({"chase_dm": chase_dm, "null_drone": null_drone, "piano_reprise": piano_reprise, "storm_riser": storm_riser})
