@@ -842,7 +842,7 @@ def _clear_curves(E):
         return
     import numpy as np
     E.clear_curve = {}
-    ts = [E.fall_t + i / FPS for i in range(int((b("ledge_gone") - E.fall_t) * FPS) + 2)]
+    ts = [E.fall_t + 2 * i / FPS for i in range(int((b("ledge_gone") - E.fall_t) * FPS / 2) + 2)]   # every 2nd frame
     for key in ("steve", "noob"):
         E.clear_measuring, E.clear_meas = key, []
         for tt in ts:
@@ -851,11 +851,11 @@ def _clear_curves(E):
                 V.noob_hang(E, tt)
         a = np.array([m for _, m in E.clear_meas], dtype=float)
         tt_ = np.array([m for m, _ in E.clear_meas], dtype=float)
-        w = 12
+        w = 6                                               # +-0.5 s (samples are 2 frames apart)
         mx = np.array([a[max(0, i - w):i + w + 1].max() for i in range(len(a))])
-        g = np.exp(-0.5 * (np.arange(-12, 13) / 4.0) ** 2)
+        g = np.exp(-0.5 * (np.arange(-6, 7) / 2.0) ** 2)
         g /= g.sum()
-        sm = np.convolve(np.pad(mx, 12, mode="edge"), g, mode="valid")
+        sm = np.convolve(np.pad(mx, 6, mode="edge"), g, mode="valid")
         E.clear_curve[key] = (tt_, sm)
     E.clear_measuring = None
 
