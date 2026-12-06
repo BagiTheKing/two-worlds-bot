@@ -829,14 +829,14 @@ CUES.update({"sacrifice": sacrifice, "restoration": restoration})
 
 # ------------------------------------------------------------- the movie's FINALE 5/5 (added; nothing above changed)
 
-def brass(chord, sec, bright=1.0, attack=0.12, swell=False):
+def brass(chord, sec, bright=1.0, attack=0.12, swell=False, detune=0.05):
     """A horn section: each note two detuned saws through a filter that opens as the note is blown (the brassy
     bite), a slow vibrato, a soft round top. swell: the whole note grows (a held crescendo) instead of a blown
     attack and a gentle settle."""
     x = _t(sec)
     out = np.zeros(len(x))
     for i, m in enumerate(chord):
-        for k, det in enumerate((-0.05, 0.05)):
+        for k, det in enumerate((-detune, detune)):
             v = 1 + 0.004 * np.sin(2 * np.pi * (4.8 + 0.4 * k + 0.2 * i) * x + i + k)
             ph = np.cumsum(hz(m + det) * v) / SR
             out += 2 * (ph % 1.0) - 1
@@ -1092,13 +1092,21 @@ def null_drone(sec, seed=0, swell_over=3.0, steady=False, carve_db=0.0):
     so a voice cuts through the drone without the drone's level moving."""
     x = _t(sec + 2)
     g = np.minimum(1, x / max(0.1, swell_over)) ** (1.0 if steady else 1.6)
-    beat = 0.12 if steady else 0.6                                          # steady: hardly any slow beating
-    sub = (np.sin(2 * np.pi * hz(D - 36) * x) + beat * np.sin(2 * np.pi * hz(D - 36) * 1.006 * x)) * 0.55
-    sub2 = np.sin(2 * np.pi * hz(D - 24) * x) * 0.35
-    br = brass([D - 24, D - 17], sec + 2, bright=0.55, attack=0.3)          # held (the swell is g, below)
-    br2 = brass([D - 12], sec + 2, bright=0.4, attack=0.3) * 0.35
+    if steady:
+        # Ep0 v8: the sub chord in 45-90 Hz (A1 55 Hz, D2 73 Hz), pure and beat-free (no detuned partner, the brass
+        # in tune with it), and more of the low brass's own harmonics (what a phone plays) over it
+        sub = np.sin(2 * np.pi * hz(D - 29) * x) * 0.45 + np.sin(2 * np.pi * hz(D - 24) * x) * 0.45
+        sub2 = 0.0
+        br = brass([D - 24, D - 17], sec + 2, bright=0.85, attack=0.3, detune=0.0)
+        br2 = brass([D - 12, D - 5], sec + 2, bright=0.7, attack=0.3, detune=0.0) * 0.55
+    else:
+        beat = 0.6
+        sub = (np.sin(2 * np.pi * hz(D - 36) * x) + beat * np.sin(2 * np.pi * hz(D - 36) * 1.006 * x)) * 0.55
+        sub2 = np.sin(2 * np.pi * hz(D - 24) * x) * 0.35
+        br = brass([D - 24, D - 17], sec + 2, bright=0.55, attack=0.3)      # held (the swell is g, below)
+        br2 = brass([D - 12], sec + 2, bright=0.4, attack=0.3) * 0.35
     breathe = 1.0 if steady else 0.85 + 0.15 * np.sin(2 * np.pi * 0.11 * x + seed)
-    out = (sub + sub2) * g + (br + br2) * 1.6 * g * breathe
+    out = (sub + sub2) * g + (br + br2) * (2.2 if steady else 1.6) * g * breathe
     out = reverb(out, 3.0, 0.3, seed)[:int(sec * SR)]
     if steady:                                   # the brass voices' slow beating levelled out: a dead-level hold
         w = int(0.4 * SR)
@@ -1135,6 +1143,20 @@ def storm_riser(sec, seed=0):
     return reverb(out, 2.5, 0.3, seed)[:int(sec * SR)]
 
 
+def ominous_swell(sec, seed=0, braam_at=None):
+    """Ep0 v8: the v7 swell into the void's line (the `rumble_rise` effect the creator liked: a 36 Hz sub and the
+    smooth braam blooming), re-made as a cue of any length, held flat so the episode's `auto` draws its rise and
+    its 1 s crossfade out under the drone (in v7 the effect's own end cut it off cold at 40.5). braam_at: when the
+    braam starts (cue seconds; v7: 1.4 s before the end of its 2.4 s rise)."""
+    x = _t(sec + 2)
+    sub = np.sin(2 * np.pi * hz(D - 36) * x)                     # in tune with the braam's sub (36 vs 36.7 Hz beat)
+    b = np.zeros(len(x))
+    at = max(0.0, sec - 2.0) if braam_at is None else max(0.0, float(braam_at))
+    bm = braam(max(8.0, 2 * (sec - at) + 2.0), smooth=True)          # slow decay: the auto draws the fade
+    place(b, bm, at)
+    return (0.6 * sub + b)[:int(sec * SR)]
+
+
 def piano_reprise(sec, seed=0):
     """The morning (Ep0 v7): the opening's warm D minor chord on a soft felt piano (D, A, D, F), the motif's first
     notes answering it slowly (D F A), then a Bb chord settling under. Quiet, a lot of air."""
@@ -1150,4 +1172,5 @@ def piano_reprise(sec, seed=0):
     return reverb(out, 3.0, 0.38, seed)[:int(sec * SR)]
 
 
-CUES.update({"chase_dm": chase_dm, "null_drone": null_drone, "piano_reprise": piano_reprise, "storm_riser": storm_riser})
+CUES.update({"chase_dm": chase_dm, "null_drone": null_drone, "piano_reprise": piano_reprise, "storm_riser": storm_riser,
+             "ominous_swell": ominous_swell})

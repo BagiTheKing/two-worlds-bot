@@ -87,25 +87,48 @@
    ]
   },
   {
-   "cue": "storm_riser",
+   "cue": "ominous_swell",
    "from": "darken+0.567",
    "to": "null_1+0.927",
    "seed": 5,
+   "cue_kw": {
+    "braam_at": "s7a+1.4"
+   },
    "auto": [
     [
      "darken+0.567",
+     -40
+    ],
+    [
+     "darken+0.867",
      -18
     ],
     [
      "null_1-0.073",
-     -3
+     -7
+    ],
+    [
+     "null_1+0.177",
+     -7.7
+    ],
+    [
+     "null_1+0.427",
+     -10
+    ],
+    [
+     "null_1+0.677",
+     -15.3
+    ],
+    [
+     "null_1+0.827",
+     -23
     ],
     [
      "null_1+0.927",
      -60
     ]
    ],
-   "note": "v8: the swell into Null's line: -30 -> -15 dB (abs) peaking at 40.2, then a 1 s crossfade out under the held drone"
+   "note": "v8: the v7 swell (its sub and braam, the braam where it was) re-made as a held cue: in at 36.0, rising 15 dB to its peak at 40.2 (2 dB over the drone, as -15 over -17), then a 1 s equal-power crossfade out (40.2 -> 41.2) under the held drone"
   },
   {
    "cue": "null_drone",
