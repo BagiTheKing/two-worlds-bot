@@ -129,6 +129,12 @@ time a fault gets through.
     idle, sway or tremble is slow (under ~1.5 Hz) and smooth; corrections
     are solved continuously, never in steps; measure a hold's frame-to-frame
     jerk (track a body part over 8-12 consecutive frames) before sending.
+    Two more found in review (r3): a correction solved per frame still
+    jumps when what it measures changes shape (the swinging legs): measure
+    it over the whole shot once and smooth it in time; and a pose value
+    switched on mid-shot (a head turn set from 0) snaps away from the base
+    pose's own value (Steve's head at 28.54): start every animated value
+    from what the base pose already gives.
 18. **A character's music enters once (Ep0, Null, 35-41: "the soundtrack
     of null comes two times before and after he appeared").** A sting at the
     darkening, near-silence as he appeared (a swell that was all sub-bass,

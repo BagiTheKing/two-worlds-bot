@@ -522,6 +522,7 @@ def cast(E, t, tw, shot):
     if t < tf:
         V.steve_up(E, t, tw, shot)
     elif t < tg:
+        _clear_curves(E)
         V.steve_hang(E, t)
     else:
         (_fall6 if shot == "plunge" else fall)(E, t, "S")       # 8B (the 0:49 toast): v6's exactly, as asked
@@ -828,11 +829,51 @@ def _grip(E):
     return Vector((WALL + GRIP_IN, E.y_s + GRIP_DY, E.deck + GRIP_Z))
 
 
-def _clear_rot(ob, pivot, axis, clear_fn, limit, max_deg=24.0):
-    """Turn `ob` about `pivot` by the smallest angle that brings clear_fn() under `limit`, found by bisection (to
-    ~0.02 deg), so the angle moves smoothly with the pose from frame to frame (no 3-degree steps popping)."""
+def _idle_head(E, key):
+    from ep09_new import flat
+    return float(flat(E.lib["idle (Benly 2.2)"]).get(key, 0.0))
+
+
+def _clear_curves(E):
+    """v8 r3: the wall-clearance turn of each hanging body, measured at every frame of the hang once, then held over
+    +-0.5 s (running max) and smoothed (0.17 s): applied per frame, it can't jump between frames (r3's per-frame solve
+    jumped where the swinging legs changed the shape it measured: the Noob popped at 30.50 and 30.92)."""
+    if getattr(E, "clear_curve", None) is not None:
+        return
+    import numpy as np
+    E.clear_curve = {}
+    ts = [E.fall_t + i / FPS for i in range(int((b("ledge_gone") - E.fall_t) * FPS) + 2)]
+    for key in ("steve", "noob"):
+        E.clear_measuring, E.clear_meas = key, []
+        for tt in ts:
+            V.steve_hang(E, tt)
+            if key == "noob":
+                V.noob_hang(E, tt)
+        a = np.array([m for _, m in E.clear_meas], dtype=float)
+        tt_ = np.array([m for m, _ in E.clear_meas], dtype=float)
+        w = 12
+        mx = np.array([a[max(0, i - w):i + w + 1].max() for i in range(len(a))])
+        g = np.exp(-0.5 * (np.arange(-12, 13) / 4.0) ** 2)
+        g /= g.sum()
+        sm = np.convolve(np.pad(mx, 12, mode="edge"), g, mode="valid")
+        E.clear_curve[key] = (tt_, sm)
+    E.clear_measuring = None
+
+
+def _clear_rot(ob, pivot, axis, clear_fn, limit, max_deg=24.0, E=None, key=None, t=None):
+    """Turn `ob` about `pivot` by the smallest angle that brings clear_fn() under `limit` (bisection, ~0.02 deg).
+    With E/key/t: while the hang is being measured, record that angle; once measured, apply the smoothed curve."""
+    if E is not None:
+        cur = (getattr(E, "clear_curve", None) or {}).get(key)
+        if cur is not None and getattr(E, "clear_measuring", None) != key:
+            import numpy as np
+            V._rot_about(ob, pivot, axis, math.radians(float(np.interp(t, cur[0], cur[1]))))
+            bpy.context.view_layer.update()
+            return
     bpy.context.view_layer.update()
     if clear_fn() < limit:
+        if E is not None and getattr(E, "clear_measuring", None) == key:
+            E.clear_meas.append((t, 0.0))
         return
     base = ob.matrix_world.copy()
     lo, hi = 0.0, max_deg
@@ -848,6 +889,8 @@ def _clear_rot(ob, pivot, axis, clear_fn, limit, max_deg=24.0):
     ob.matrix_world = base
     V._rot_about(ob, pivot, axis, math.radians(hi))
     bpy.context.view_layer.update()
+    if E is not None and getattr(E, "clear_measuring", None) == key:
+        E.clear_meas.append((t, hi))
 
 
 def steve_hang(E, t):
@@ -886,10 +929,14 @@ def steve_hang(E, t):
         p["foot_sl"] = {"x": 0.0, "y": 0.12 + 0.04 * sc1, "z": 0.18 + 0.03 * sc2}
         p["foot_sr"] = {"x": 0.0, "y": 0.08 + 0.04 * sc2, "z": 0.24 + 0.03 * sc1}
         p["chest_side"] = 3 * math.sin(t * 1.3)
+        # v8 r3: his head turn starts from the idle base pose's own value (r2/r3 set it from 0 the frame the look
+        # began: the idle's turn snapped away in one frame at 28.54)
+        ht0 = _idle_head(E, "head_turn")
+        p["head_turn"] = ht0
         if t >= b("noob_respawn") + 0.6:
             k = ss(b("noob_respawn") + 0.6, b("noob_respawn") + 1.0, t)
             p["head_nod"] = lerp(-8, 24, k)
-            p["head_turn"] = lerp(0, -10, k)
+            p["head_turn"] = lerp(ht0, -10, k)
         if t >= b("steve_no") - 0.2:
             face = dict(SF["flat"])
         if t >= b("look_down"):
@@ -906,7 +953,8 @@ def steve_hang(E, t):
         V._rot_about(E.S.holder, grip, "X", sw)
     # his body below the shoulder clear of the wall (the gripping arm wraps the rim): turned by the smallest angle that
     # clears, solved continuously (r2's 3-degree steps flipped between frames as he swung: the hang's vibration)
-    _clear_rot(E.S.holder, grip, "Y", lambda: V._clear_of_wall(V._steve_world_pts(E), deck - 0.75), WALL - CLEAR)
+    _clear_rot(E.S.holder, grip, "Y", lambda: V._clear_of_wall(V._steve_world_pts(E), deck - 0.75), WALL - CLEAR,
+               E=E, key="steve", t=t)
 
 
 def noob_hang(E, t):
@@ -961,7 +1009,7 @@ def _hang_on_wrist(E, t, p, face, swing):
     bpy.context.view_layer.update()
     V._rot_about(E.N.root, h, "X", swing)
     meshes = [o for o in [E.N.root] + list(E.N.root.children_recursive) if o.type == "MESH"]
-    _clear_rot(E.N.root, h, "Y", lambda: V._clear_of_wall(V._bbox(meshes), E.deck), WALL - CLEAR)
+    _clear_rot(E.N.root, h, "Y", lambda: V._clear_of_wall(V._bbox(meshes), E.deck), WALL - CLEAR, E=E, key="noob", t=t)
 
 
 def _noob_arm_end(N, side):
