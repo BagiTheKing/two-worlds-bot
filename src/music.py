@@ -335,9 +335,16 @@ def pizz(m, sec=0.5, bright=0.5):
 
 
 def woodblock(hi=True):
-    t = _t(0.12)
-    f = 1250 if hi else 900
-    return np.sin(2 * np.pi * f * t) * np.exp(-t * 60) * 0.35
+    """A real woodblock: a noise strike ringing two wooden modes (inharmonic), short and dry, not a sine bip."""
+    t = _t(0.1)
+    f = 1150 if hi else 820
+    r = np.random.default_rng(11 if hi else 12)
+    strike = r.standard_normal(len(t)) * np.exp(-t * 900)
+    x = np.zeros(len(t))
+    for fm, dec, g in ((f, 70, 1.0), (f * 2.63, 110, 0.35)):
+        x += g * np.sin(2 * np.pi * fm * t) * np.exp(-t * dec)
+    y = lowpass(strike, 4000) * 0.5 + x * (0.5 + 0.5 * np.exp(-t * 300))
+    return y / (np.max(np.abs(y)) or 1) * 0.35
 
 
 def romp(sec, seed=0, bpm=121.5, intro_bars=1):
@@ -379,15 +386,15 @@ def romp(sec, seed=0, bpm=121.5, intro_bars=1):
     return reverb(out, 1.2, 0.18, seed)[:int(sec * SR)]
 
 
-def rift(sec, seed=0, hit_at=None):
+def rift(sec, seed=0, hit_at=None, rise_s=6.0, rise_pow=1.6):
     """The sky tear: one long swell, no hits, no melody. Low brass (detuned saws, the filter opening slowly)
     over a sub-bass (D2 73 Hz with A1 55 Hz), rising steadily from nothing over its first 6 s and then holding.
-    hit_at: where the tear opens: an airy high choir fades in above it and the brass opens a little more."""
+    hit_at: where the tear opens: the brass opens a little more (no choir: the spec asks for brass and sub only)."""
     x = _t(sec + 2)
     n = len(x)
-    rise = np.minimum(1, x / 6.0) ** 1.6
-    sub = (np.sin(2 * np.pi * 73.42 * x) + 0.7 * np.sin(2 * np.pi * 55.0 * x)
-           + 0.25 * np.sin(2 * np.pi * 36.71 * x)) * (0.85 + 0.15 * np.sin(2 * np.pi * 0.11 * x))
+    rise = np.minimum(1, x / rise_s) ** rise_pow
+    sub = (np.sin(2 * np.pi * 73.42 * x) + 0.7 * np.sin(2 * np.pi * 55.0 * x)) \
+        * (0.85 + 0.15 * np.sin(2 * np.pi * 0.11 * x))                     # 55-73 Hz: inside the spec's 45-90
     brass = np.zeros(n)
     for m in (D - 24, D - 17, D - 12):                        # D2 A2 D3: open, no third (awe, not sadness)
         for det in (-0.1, 0.0, 0.09):
@@ -401,9 +408,6 @@ def rift(sec, seed=0, hit_at=None):
         seg = lowpass(brass[lo:hi], 250 + 650 * opened[min(i, n - 1)])
         y[i:i + blk] = seg[i - lo:i - lo + len(y[i:i + blk])]
     out = (0.55 * sub + 0.9 * y) * rise
-    if hit_at is not None:
-        ch = choir([D + 12, D + 19, D + 24], max(1.0, sec - hit_at + 2))
-        place(out, ch * np.minimum(1, _t(len(ch) / SR) / 3.0), hit_at, 0.16)
     return reverb(out, 3.0, 0.35, seed)[:int(sec * SR)]
 
 

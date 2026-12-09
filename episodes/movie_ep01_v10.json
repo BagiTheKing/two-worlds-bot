@@ -76,7 +76,7 @@
     0.0
    ],
    "hit_sfx": "thunk",
-   "hit_gain": 0.55,
+   "hit_gain": 0.45,
    "note": "shot 2B: the haymaker lands at the start (the groove stops dead on the downbeat); 0.8 s of stillness, a leaf on his head, the wince"
   },
   {
@@ -127,7 +127,10 @@
     1.0,
     1.45
    ],
-   "hit_gain": 0.35,
+   "hit_gain": [
+    0.3,
+    0.42
+   ],
    "note": "shot 5A (0-2 s) alternating hooks, cracks 1 and 2; 5B (2-4 s) Steve blinks as chips bounce off him, the hits go on off screen"
   },
   {
@@ -145,7 +148,7 @@
     1.5,
     1.5
    ],
-   "hit_gain": 0.45,
+   "hit_gain": 0.36,
    "note": "the fist on the log at 0.0; a 2-frame hit-stop, the log bursts at +0.083; he lands, fist pump; the tree stays up"
   },
   {
@@ -163,7 +166,15 @@
    "line": "steve",
    "name": "steve_normal",
    "text": "That's normal.",
-   "pad": 1.933
+   "pad": 1.933,
+   "dip": [
+    [
+     0.49,
+     0.63,
+     -3.5
+    ]
+   ],
+   "dip_note": "the vocal fry at the end of 'normal' back to v8's level (the 2:1 leveling had lifted it)"
   },
   {
    "beat": "gravity",
@@ -216,28 +227,39 @@
    "cue": "rift",
    "from": "gravity",
    "to": "end",
-   "gain": 0.17,
+   "gain": 0.155,
    "hit_at": "rift",
    "open_tail": true,
    "seed": 3,
-   "note": "swells from the gravity shift, holds steady under '...That's not.', then grows into the eye (about +4 dB) to meet chapter 2's opening level; no fade at the end",
+   "note": "rises from the gravity shift (4 s), holds steady under '...That's not.', then grows about +7 dB into the eye; no fade at the end",
    "swell": [
     {
      "from": "eye+1.55",
      "to": "end",
-     "gain": 2.0,
+     "gain": 2.2,
      "ramp": 1.6
     }
-   ]
+   ],
+   "args": {
+    "rise_s": 4.0,
+    "rise_pow": 1.0
+   }
   }
  ],
  "ambience": [
   {
    "kind": "meadow",
    "from": 0,
-   "to": "gravity+1.5",
+   "to": "gravity+2.0",
    "gain": 0.12,
-   "fade_out": 1.5
+   "fade_out": 1.5,
+   "quiet": [
+    [
+     "noob_float.end",
+     "steve_normal"
+    ]
+   ],
+   "note": "no bird call in the deadpan pause"
   }
  ],
  "sfx": [
@@ -302,20 +324,20 @@
   {
    "kind": "crack_pop",
    "at": "final_hit+0.083",
-   "gain": 0.55
+   "gain": 0.36
   },
   {
    "kind": "tumble",
    "at": "final_hit+0.35",
    "n": 7,
    "dur": 0.9,
-   "gain": 0.6
+   "gain": 0.38
   },
   {
    "kind": "thump",
    "at": "final_hit+0.55",
    "freq": 60,
-   "gain": 0.45
+   "gain": 0.28
   },
   {
    "kind": "air_rise",
@@ -327,13 +349,13 @@
    "kind": "low_thrum",
    "at": "gravity+2.5",
    "dur": 1.6,
-   "gain": 0.32
+   "gain": 0.12
   },
   {
    "kind": "tear",
    "at": "rift",
    "dur": 2.6,
-   "gain": 0.5
+   "gain": 0.22
   },
   {
    "kind": "crackle_air",
@@ -345,7 +367,14 @@
    "kind": "low_thrum",
    "at": "eye+0.2",
    "dur": 2.4,
-   "gain": 0.32
+   "gain": 0.12
+  },
+  {
+   "kind": "leaves",
+   "at": 0,
+   "to": "gravity+2.0",
+   "gain": 0.05,
+   "note": "the breeze through the cherry leaves, under the birds"
   }
  ],
  "overlays": [
@@ -369,5 +398,13 @@
    "to": "end"
   }
  ],
- "ceiling": 0.87
+ "ceiling": 0.87,
+ "voice_chain": {
+  "threshold_db": -22.0,
+  "ratio": 2.0,
+  "wet": 0.06,
+  "size": 0.35,
+  "note": "the spec: gentle 2:1 vocal leveling, outdoor early reflections < 0.4 s, 6% wet",
+  "peak_db": -3.0
+ }
 }

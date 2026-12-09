@@ -64,25 +64,49 @@ The HUD (REALITY meter) and the watermark as in every chapter. The captions are 
 
 ## Sound (built; `episodes/movie_ep01_v10.json`)
 
-- Voices: v7's takes (`movie/ep01/voice.flac`), placed as they are; "Okay.
+- Voices: v7's takes (`movie/ep01/voice.flac`), placed as they are (the
+  vocal fry at the end of "normal" turned down 3.5 dB, back to v8's
+  balance after the leveling); "Okay.
   A tree." is cut from "One punch. Watch this." in the pause (1.10-1.46 s
   into the take). Nothing new recorded.
+- Built files: `movie/ep01_v10/` (`audio.flac` 48.0 s, `timeline.json`,
+  `rift_tail.flac` = the 3 s that follow, for chapter 2). Its `voice.flac`
+  has already been through the voice chain: use it for lip sync only. To
+  rebuild the sound, read the voices from v7 (`VOICES_FROM` a dir holding
+  `movie/ep01/voice.flac` + v7's timeline), or the chain runs twice.
 - **Steady mix** (`"steady_mix": true`): no ducking on words, no pumping.
-  Every layer sits at a fixed level. Measured, relative to the voices
-  (speech RMS -16.4 dBFS):
+  Every layer sits at a fixed level. The voices get the spec's chain
+  (`voice_chain`):
+  - 2:1 leveling;
+  - outdoor early reflections, under 0.35 s, 6% wet;
+  - their own peak limit at -3 dBFS, so the final limiter never acts during
+    the chapter: measured 0.00-0.01 dB on every line, so nothing under the
+    words moves.
+
+  Measured, relative to the voices (speech RMS -16.3 dBFS):
   - the groove: 12 dB under;
-  - the meadow: 22 dB under;
-  - the rift drone: 7 dB under while Steve speaks, and 16.6 dB under in the
-    speech band (250 Hz-4 kHz).
+  - the meadow (plus a leaf-rustle bed): 22 dB under;
+  - the rift drone: about 6 dB under "...That's not." (15 dB under in the
+    speech band, 250 Hz-4 kHz).
+- Hit levels: the thunk 2.4 dB under the voice peaks; the flurry hits
+  6-16 dB over the groove (the first one 8 dB) and building steadily (gain
+  0.30 to 0.42, pitch 1.0 to 1.45); the break under every line (momentary -14.3
+  against the lines' -10/-11 LUFS); the HUD pulse, the tear and the eye
+  within about 1 LU of the drone.
+- Integrated loudness: -17.8 LUFS, because of the long quiet stretches
+  (the floating joke). The dialogue sits at the same level as the other
+  chapters. The join pass should match dialogue levels, not integrated
+  loudness, or this chapter's voices would come out louder than chapter 0's.
+- Every hit plays its own sound only; v8's punch knock is no longer layered
+  under them.
 - Music:
   - `romp` (new, `src/music.py`): pizzicato and marimba on the series motif,
     121.5 BPM, so bar 5 falls on the punch (7.90). Cut dead there. Back in
     under Steve's line, easing in over a bar. Faded out 25.5-26.5.
   - `rift` (new): low brass (D-A-D, no third) and a sub-bass (55/73 Hz),
-    rising from 32.5. A high choir enters faintly when the tear opens.
-    About +6 dB into the eye after the last line. No fade at the end
-    (v8's last 0.2 s fade is gone): it ends at -19.5 dB against Ep2's
-    -17.5 opening.
+    rising from 32.5 over 4 s, then held. About +7 dB into the eye after
+    the last line (swell x2.2). No fade at the end (v8's last 0.2 s fade
+    is gone); it carries on into chapter 2 (below).
 - Effects:
   - removed: the pops after the break; the glitch blips; Null's theme at the
     crack (Null stays hidden);
@@ -90,10 +114,35 @@ The HUD (REALITY meter) and the watermark as in every chapter. The captions are 
     1.0-1.45 over the flurry), `crack_pop`, `tumble`;
   - new, sky: `air_rise`, `low_thrum` (the HUD drop, the eye), `tear`,
     `crackle_air`.
+  - the meadow: no bird call in the deadpan pause between "...Why is it
+    floating?" and "That's normal."; a soft leaf-rustle bed (`leaves`)
+    under it, as the spec's "breeze through cherry leaves".
+- The drone is brass and sub only, at 55-73 Hz. No choir, and no 37 Hz
+  partial: both were outside the spec.
+- The committed `audio.flac` is the first 48.0 s of a build that runs 3 s
+  longer. Its last 3 s are the drone's own continuation, which chapter 2's
+  opening needs (see below).
+
+### For the chapter 2 session: its opening sound
+
+Ep2 v7 opens with the `glitch` effect (0.0-0.35 s, square-wave bleeps: the
+"arcade bleeps" this spec deleted) and has no drone. Against chapter 1 v10
+the drone would stop dead at the cut and the bleeps would come back. When
+Ep2's first ~2 s are re-rendered on the 3D eye, also:
+- drop the `glitch` at 0.0;
+- carry chapter 1's `rift` cue under the `eye` beat, fading out over about
+  2.6 s under the heartbeat. Simplest: place the 3 s tail
+  `movie/ep01_v10/rift_tail.flac` (already at the right level) at 0.0 with a
+  2.6 s fade. To regenerate it instead: `"cue": "rift", "offset": 15.5`,
+  seed 3, gain 0.155 x 2.2 (chapter 1's end swell) for its whole length,
+  `args` rise_s 4.0, rise_pow 1.0.
+
+The join preview sent with chapter 1's sound shows exactly this:
+`movie_ep00end_ep01v10_ep02start_sound.m4a`.
 - **Where the spec was not followed exactly:** the spec puts the drone at
   -16 dB, about 5 dB under the dialogue peaks. That makes it louder than
   "...That's not." itself. The standing rule wins (music is under the
-  voices), so the drone sits 7 dB under the line and grows only after it.
+  voices), so the drone sits about 6 dB under the line and grows only after it.
 
 ## Next (after the sound preview is approved)
 

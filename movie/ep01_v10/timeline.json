@@ -1,0 +1,219 @@
+{
+ "id": "movie_ep01_v10",
+ "fps": 24,
+ "length": 48.0,
+ "beats": {
+  "look_around": [
+   0.0,
+   2.4
+  ],
+  "noob_tree_a": [
+   2.4,
+   3.52
+  ],
+  "spot_steve": [
+   5.0,
+   5.55
+  ],
+  "noob_tree_b": [
+   5.55,
+   7.429
+  ],
+  "wind_up": [
+   7.429,
+   7.9
+  ],
+  "one_punch": [
+   7.9,
+   9.5
+  ],
+  "steve_arrives": [
+   9.5,
+   11.3
+  ],
+  "steve_tool": [
+   11.3,
+   13.166
+  ],
+  "noob_turns": [
+   14.5,
+   14.7
+  ],
+  "noob_roblox": [
+   14.7,
+   17.894
+  ],
+  "turbo": [
+   18.5,
+   22.5
+  ],
+  "uppercut": [
+   22.5,
+   23.8
+  ],
+  "final_hit": [
+   23.8,
+   25.5
+  ],
+  "wait_timber": [
+   25.5,
+   27.3
+  ],
+  "noob_float": [
+   27.3,
+   28.883
+  ],
+  "steve_normal": [
+   29.683,
+   30.567
+  ],
+  "gravity": [
+   32.5,
+   38.5
+  ],
+  "rift": [
+   38.5,
+   43.0
+  ],
+  "steve_not": [
+   43.0,
+   43.73
+  ],
+  "eye": [
+   44.03,
+   48.0
+  ]
+ },
+ "impacts": [
+  7.9,
+  18.7,
+  18.95,
+  19.2,
+  19.45,
+  19.7,
+  19.95,
+  20.2,
+  20.45,
+  20.7,
+  20.91,
+  21.12,
+  21.33,
+  21.54,
+  21.75,
+  21.96,
+  22.17,
+  22.38,
+  23.8
+ ],
+ "fx_times": {},
+ "lines": [
+  {
+   "name": "noob_tree_a",
+   "who": "noob",
+   "text": "Okay. A tree.",
+   "vo": false,
+   "caption": true,
+   "start": 2.4,
+   "end": 3.52
+  },
+  {
+   "name": "noob_tree_b",
+   "who": "noob",
+   "text": "One punch. Watch this.",
+   "vo": false,
+   "caption": true,
+   "start": 5.55,
+   "end": 7.429
+  },
+  {
+   "name": "steve_tool",
+   "who": "steve",
+   "text": "It's a tree. You need a tool.",
+   "vo": false,
+   "caption": true,
+   "start": 11.3,
+   "end": 13.166
+  },
+  {
+   "name": "noob_roblox",
+   "who": "noob",
+   "text": "I don't need tools. I'm a Roblox player.",
+   "vo": false,
+   "caption": true,
+   "start": 14.7,
+   "end": 17.894
+  },
+  {
+   "name": "noob_float",
+   "who": "noob",
+   "text": "...Why is it floating?",
+   "vo": false,
+   "caption": true,
+   "start": 27.3,
+   "end": 28.883
+  },
+  {
+   "name": "steve_normal",
+   "who": "steve",
+   "text": "That's normal.",
+   "vo": false,
+   "caption": true,
+   "start": 29.683,
+   "end": 30.567
+  },
+  {
+   "name": "steve_not",
+   "who": "steve",
+   "text": "...That's not.",
+   "vo": false,
+   "caption": true,
+   "start": 43.0,
+   "end": 43.73
+  }
+ ],
+ "cast": {
+  "noob": {
+   "voice": "am_puck",
+   "speed": 1.12,
+   "pitch": 1.0,
+   "caption": "#FFD23F",
+   "emotion": 0.6,
+   "pace": 0.45,
+   "stability": 0.0,
+   "gemini_voice": "Puck",
+   "acting": "bright, fast, cheerful cartoon character, impulsive and oblivious, great comic timing"
+  },
+  "steve": {
+   "voice": "am_michael",
+   "speed": 0.95,
+   "pitch": 1.0,
+   "caption": "#3FE0D0",
+   "emotion": 0.4,
+   "pace": 0.5,
+   "stability": 0.5,
+   "gemini_voice": "Charon",
+   "acting": "calm, low, dry and deadpan; a practical survivor who rarely raises his voice"
+  }
+ },
+ "overlays": [
+  {
+   "type": "hud",
+   "text": "REALITY: 100%",
+   "start": 0.0,
+   "end": 35.0
+  },
+  {
+   "type": "hud",
+   "text": "REALITY: 99%",
+   "alert": true,
+   "start": 35.0,
+   "end": 48.4
+  },
+  {
+   "type": "watermark",
+   "text": "@GLITCHBOUND2469",
+   "start": 0.0,
+   "end": 48.4
+  }
+ ]
+}
