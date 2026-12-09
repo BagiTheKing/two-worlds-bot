@@ -63,6 +63,19 @@ def main(out):
     c5, f = a5 + int(3.22 * SR), int(0.010 * SR)
     v[c5 - f:c5] *= np.linspace(1, 0, f)[:, None] if v.ndim > 1 else np.linspace(1, 0, f)
     v[c5:b5] = 0.0
+    # v8 r5: "What... is that?" was lifted from the published mix with that mix's sub still in it (a 36-38 Hz rumble,
+    # -27 dB, as loud as the drone, loudest in the pause between "What..." and "is that?"). It played only while the
+    # take played, so when Steve finished, it stopped and Null's music seemed to change into another one (the
+    # creator: "exactly after Steve finished his sentence"). A steep high-pass under his voice (8th order at 70 Hz:
+    # -30 dB at 37 Hz; his voice sits above 80 Hz) removes it.
+    from scipy.signal import butter, sosfiltfilt
+    lw = next(x for x in tl["lines"] if x["name"] == "steve_what")
+    aw, bw = int(round(lw["start"] * SR)), int(round(lw["end"] * SR))
+    hp = butter(4, 70.0, btype="highpass", fs=SR, output="sos")      # 4th order, run both ways: 8th, no phase shift
+    if v.ndim > 1:
+        v[aw:bw] = sosfiltfilt(hp, v[aw:bw], axis=0)
+    else:
+        v[aw:bw] = sosfiltfilt(hp, v[aw:bw])
     sf.write(os.path.join(work, "voice.flac"), v.astype(np.float32), SR)
     json.dump(tl, open(os.path.join(work, "timeline.json"), "w"), indent=1)
     os.environ["VOICES_FROM"] = work
