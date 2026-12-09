@@ -406,5 +406,21 @@
   "size": 0.35,
   "note": "the spec: gentle 2:1 vocal leveling, outdoor early reflections < 0.4 s, 6% wet",
   "peak_db": -3.0
+ },
+ "assemble": {
+  "vignette": [
+   [
+    0,
+    1.5,
+    1.0,
+    0.0
+   ],
+   [
+    "gravity",
+    999,
+    0.47
+   ]
+  ],
+  "note": "vignette: the usual one at chapter 0's last frame, gone by 1.5 s (shots 1-6 have none), 0.15 (0.47 of the usual 0.32) from shot 7"
  }
 }

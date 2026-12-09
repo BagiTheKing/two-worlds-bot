@@ -215,5 +215,21 @@
    "start": 0.0,
    "end": 48.4
   }
- ]
+ ],
+ "assemble": {
+  "vignette": [
+   [
+    0.0,
+    1.5,
+    1.0,
+    0.0
+   ],
+   [
+    32.5,
+    999.0,
+    0.47
+   ]
+  ],
+  "note": "vignette: the usual one at chapter 0's last frame, gone by 1.5 s (shots 1-6 have none), 0.15 (0.47 of the usual 0.32) from shot 7"
+ }
 }

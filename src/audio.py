@@ -2104,6 +2104,13 @@ def build(episode_path, out_dir, keep=None):
                 "beats": {k: [round(a, 3), round(b, 3)] for k, (a, b) in beats.items()},
                 "impacts": [round(h, 3) for h in impacts], "fx_times": fx_times,
                 "lines": lines, "cast": ep["cast"], "overlays": overlays}
+    if "assemble" in ep:                          # opt-in settings for movie_assemble (vignette by time, plain gain)
+        from kit.timeref import resolve
+        asm = dict(ep["assemble"])
+        if "vignette" in asm:
+            asm["vignette"] = [[round(resolve(beats, a_, length), 3), round(resolve(beats, b_, length), 3), *k_]
+                               for a_, b_, *k_ in asm["vignette"]]
+        timeline["assemble"] = asm
     with open(os.path.join(out_dir, "timeline.json"), "w") as f:
         json.dump(timeline, f, indent=1)
     return timeline
