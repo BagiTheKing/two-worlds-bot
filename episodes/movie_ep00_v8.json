@@ -370,6 +370,13 @@
    "kind": "gstep",
    "at": "s9b+1.15",
    "level_db": -18
+  },
+  {
+   "kind": "thump",
+   "at": "s6_grab+0.12",
+   "freq": 110,
+   "level_db": -14,
+   "note": "v8 r5: the Noob caught by Steve's hand (0.12 s after Steve's own grab); last in the list: the effects draw from one shared random generator, so an entry added mid-list changes every effect after it"
   }
  ],
  "overlays": [

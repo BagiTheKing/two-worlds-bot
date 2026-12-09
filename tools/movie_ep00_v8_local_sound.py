@@ -33,6 +33,31 @@ def scream_room(ep):
     raise ValueError("no black beat after the screams")
 
 
+def _gate_air(x, p0, p1, f0=2000.0, over=2.5, floor_db=-24.0):
+    """Above f0, every STFT bin under `over` x its level in the pause [p0, p1] s is lowered by floor_db (the mask
+    smoothed over 3 frames); below f0 nothing changes."""
+    from scipy.signal import stft, istft
+    mono = x.ndim == 1
+    chans = [x] if mono else [x[:, c] for c in range(x.shape[1])]
+    out = []
+    for c in chans:
+        f, tt, Z = stft(c, SR, nperseg=1024, noverlap=768)
+        mag = np.abs(Z)
+        pa = (tt >= p0) & (tt <= p1)
+        ref = np.median(mag[:, pa], axis=1, keepdims=True) if pa.any() else np.zeros((len(f), 1))
+        keep = (mag > over * ref).astype(float)
+        k3 = np.copy(keep)
+        k3[:, 1:-1] = np.maximum(keep[:, :-2], np.maximum(keep[:, 1:-1], keep[:, 2:]))
+        g = np.where(k3 > 0, 1.0, 10 ** (floor_db / 20))
+        g[f < f0] = 1.0
+        _, y = istft(Z * g, SR, nperseg=1024, noverlap=768)
+        y = y[:len(c)]
+        if len(y) < len(c):
+            y = np.pad(y, (0, len(c) - len(y)))
+        out.append(y)
+    return out[0] if mono else np.stack(out, axis=1)
+
+
 def main(out):
     ep = json.load(open(EP))
     src = os.path.join(REPO, "movie", "ep00_published")
@@ -76,6 +101,10 @@ def main(out):
         v[aw:bw] = sosfiltfilt(hp, v[aw:bw], axis=0)
     else:
         v[aw:bw] = sosfiltfilt(hp, v[aw:bw])
+    # r5 review: the same take also carries the old mix's faint air above 2 kHz through its pause and tail (-54 dB in
+    # the mix, 7 dB over the drone there), which also stopped at the line's end: gated out above 2 kHz against its
+    # own floor (measured in the pause, 0.35-0.85 s in); the words' consonants are far above it
+    v[aw:bw] = _gate_air(v[aw:bw], 0.35, 0.85)
     sf.write(os.path.join(work, "voice.flac"), v.astype(np.float32), SR)
     json.dump(tl, open(os.path.join(work, "timeline.json"), "w"), indent=1)
     os.environ["VOICES_FROM"] = work

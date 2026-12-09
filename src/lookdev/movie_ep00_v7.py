@@ -929,6 +929,12 @@ def steve_hang(E, t):
             E.S.holder.location = Vector(E.S.holder.location) + (grip - h) * k
     else:
         jolt = math.exp(-5.0 * max(0.0, s - 0.12)) * math.cos(9.0 * max(0.0, s - 0.12)) if s > 0.12 else 0.0
+        live = getattr(E, "clear_measuring", None) is None
+        if live and s < 0.75:
+            # v8 r5: the catch's jolt starts at the grab, from 0 (r4's switched on whole at grab+0.12: a one-frame
+            # pop at 27.29), and hands over to r4's by 0.75 s (the next shot is r4's, unchanged)
+            j5 = 1.6 * math.exp(-5.0 * s) * math.sin(9.0 * s)
+            jolt = lerp(j5, jolt, ss(0.5, 0.75, s))
         p["chest_lean"] = -3 - 6 * jolt
         p["arm_sl"]["fwd"] = 3 + 4 * jolt
         # v8 r3: his legs hang and sway slowly (r2's 1.1 Hz kick with a hard corner, solved through the knee each
@@ -937,6 +943,13 @@ def steve_hang(E, t):
         sc2 = math.sin(t * 2 * math.pi * 0.35 + 1.9)
         p["foot_sl"] = {"x": 0.0, "y": 0.12 + 0.04 * sc1, "z": 0.18 + 0.03 * sc2}
         p["foot_sr"] = {"x": 0.0, "y": 0.08 + 0.04 * sc2, "z": 0.24 + 0.03 * sc1}
+        if live and s < 0.75:
+            # v8 r5: the legs carry the fall on past the grab (knees up and forward), then hang again
+            c2 = _bump(s, 0.14) * (1 - ss(0.5, 0.75, s))
+            p["foot_sl"]["z"] += 0.22 * c2
+            p["foot_sl"]["y"] += 0.10 * c2
+            p["foot_sr"]["z"] += 0.16 * _bump(s, 0.18) * (1 - ss(0.5, 0.75, s))
+            p["foot_sr"]["y"] += 0.06 * c2
         p["chest_side"] = 3 * math.sin(t * 1.3)
         # v8 r3: his head turn starts from the idle base pose's own value (r2/r3 set it from 0 the frame the look
         # began: the idle's turn snapped away in one frame at 28.54)
@@ -957,6 +970,8 @@ def steve_hang(E, t):
             face = dict(SF["scared"])
             face.update({"m_o": 0.3})
         M.set_steve(E, grip + Vector((0, 0, -2.0)), YAW_HANG, p, face, t, grip=grip, grip_sides=("sr",))
+        if live and s < 0.75:                                # v8 r5: the arm takes his weight: a 5 cm give, back
+            E.S.holder.location.z -= 0.05 * _bump(s, 0.08) * (1 - ss(0.5, 0.75, s))
         bpy.context.view_layer.update()
         sw = V.noob_swing(t) * 0.18
         V._rot_about(E.S.holder, grip, "X", sw)
@@ -1004,7 +1019,21 @@ def noob_hang(E, t):
         k = ss(b("look_down"), b("look_down", 1), t)
         p["head_nod"] = lerp(-30, 32, k)
         face = dict(NF["scared"])
+    sc = t - tc
+    live = getattr(E, "clear_measuring", None) is None and sc < 0.75
+    if live:                                                 # v8 r5: his legs carry the fall on past the catch
+        e_ = math.exp(-3.5 * sc) * (1 - ss(0.5, 0.75, sc))
+        p["leg_sl"]["fwd"] += 22 * e_ * math.sin(2 * math.pi * 1.6 * sc)
+        p["leg_sr"]["fwd"] -= 18 * e_ * math.sin(2 * math.pi * 1.6 * sc + 0.5)
     _hang_on_wrist(E, t, p, face, V.noob_swing(t) * 0.8)
+    if live:                                                 # ... and Steve's fist gives under his weight
+        E.N.root.location.z -= 0.06 * _bump(sc, 0.08) * (1 - ss(0.5, 0.75, sc))
+        bpy.context.view_layer.update()
+
+
+def _bump(s, tau):
+    """0 at s=0, a peak of 1 at s=tau, gone by ~6 tau: (s/tau) e^(1 - s/tau) (a critically damped give)."""
+    return 0.0 if s <= 0 else (s / tau) * math.exp(1.0 - s / tau)
 
 
 def _spy(name, call):
@@ -1080,6 +1109,24 @@ def _fall_body(E, t, who):
     loc = l0.lerp(l1, k)
     loc.z = l0.z + (l1.z - l0.z) * u * u                      # from rest, constant acceleration: gravity
     rot = q0.slerp(q1, k)
+    # r5 review: the limbs live while falling (the Noob fell as a statue; Steve's legs hung dead): slow enough not to
+    # alias (under 2 Hz), in from the planks going, out into the hang's pose by the catch
+    sf = t - t0
+    f = ss(0.0, 0.2, u) * (1 - ss(0.75, 1.0, u))
+    w = 2 * math.pi
+    if who == "steve":
+        pose["arm_sr.out"] = pose.get("arm_sr.out", 0.0) + 45 * math.sin(math.pi * reach)   # beside his head, not
+        #                                                                                       across his face
+        for side, ph in (("sl", 0.0), ("sr", math.pi)):
+            pose[f"foot_{side}.z"] = pose.get(f"foot_{side}.z", 0.0) + 0.24 * f * (0.5 + 0.5 * math.sin(w * 1.7 * sf + ph))
+            pose[f"foot_{side}.y"] = pose.get(f"foot_{side}.y", 0.0) + 0.12 * f * math.sin(w * 1.7 * sf + ph + 1.0)
+    else:
+        pose["arm_sl.fwd"] = pose.get("arm_sl.fwd", 0.0) + 60 * f * math.sin(w * 1.8 * sf)        # windmilling
+        pose["arm_sl.out"] = pose.get("arm_sl.out", 0.0) + 30 * f * (0.5 + 0.5 * math.cos(w * 1.8 * sf))
+        pose["leg_sl.fwd"] = pose.get("leg_sl.fwd", 0.0) + 32 * f * math.sin(w * 1.6 * sf + 0.4)    # kicking
+        pose["leg_sr.fwd"] = pose.get("leg_sr.fwd", 0.0) + 32 * f * math.sin(w * 1.6 * sf + 0.4 + math.pi)
+        pose["chest_lean"] = pose.get("chest_lean", 0.0) - 8 * f
+        pose["head_tilt"] = pose.get("head_tilt", 0.0) + 8 * f * math.sin(w * 0.9 * sf)
     if who == "steve":
         M.set_steve(E, Vector((0, 0, 0)), 0.0, unflat(pose), dict(SF["scared"]), t)
         ob = E.S.holder
