@@ -35,3 +35,14 @@ Review of round 1: the sound passed after three rounds (the drone's beating and 
 replaced and then 2 dB low); the picture passed after two (the skid snapped in a frame, the portal faced the lens
 squarely so its tilt didn't show, the last frame of shot C re-rendered). Preview: CI run 47675209177
 (`preview-ep00_v8_r2`).
+
+Round 5 (the creator, 2026-12-09, `story/movie/ep00_notes_2026-12-09.md`): (1) "Steve turned in his place before
+falling": r4's fall (26.59-27.15) jumped him off his spot on its first frame, tumbled him, lifted him and turned him
+over before the hang. Rebuilt: each body falls from its own last standing pose and place, from rest under gravity
+(Steve 1.75 m at 11 m/s2, the Noob 2.8 m at 8.8), drifting toward the pier, the catching arm reaching up ahead, the
+rest of the pose and the turn (Steve 16 deg) spread over the fall; the Noob now falls when his planks go (26.48; r4
+left him on air). The hang from the grab on is r4's (its clearance is measured exactly as before). (2) Null's music
+"changed ... exactly after Steve finished his sentence": the lifted take of "What... is that?" carried the published
+Short's sub (36-38 Hz, -27 dB, as loud as the drone), which stopped with the line. A steep 70 Hz high-pass on that
+take: below 70 Hz the mix now holds -35 -> -30 dB through the line (r4: -33 -> -18 -> -33), the voice band unchanged.
+Rendered 26.4-27.35 (run 48424092829), the rest reused from r4.
