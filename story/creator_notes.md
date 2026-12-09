@@ -149,6 +149,30 @@ time a fault gets through.
     puts it, or a note could mean two things, show what we see and ask
     (one short question with options) before building.
 
+**Added after the v8 r4 preview (2026-12-09)**
+20. **A lifted take carries the old mix under it (Ep0, 36.4-38.3: "the music
+    ... changed, like cut with some weird transition ... not the same one",
+    "exactly after Steve finished his sentence").** "What... is that?" was
+    lifted from the published Short's mix with that mix's sub still in it (a
+    36-38 Hz rumble, as loud as our drone, loudest in the pause between the
+    words). It played only while the take played: when he finished, a layer
+    of "music" stopped. Our music stem alone was steady, so the stem check
+    passed; the fault was in the voice. Rule: high-pass every lifted take
+    under the voice (70 Hz, steep) and check the full mix, not only the
+    music stem: measure below 70 Hz every 0.1 s across each line over the
+    music; it must not move when a line starts or ends.
+21. **A fall starts where the body stands, from rest, under gravity (Ep0,
+    26.6-27.2: "Steve turned in his place before falling ... What was that
+    turnabout? The physics needs to be corrected").** The fall's first frame
+    jumped Steve off his spot (a different placement code took over), then
+    blended him toward the hang while a collision fix and a hand-to-ledge
+    pull fought: he tumbled, rose, turned over. The Noob stood on air for
+    0.1 s after his planks went. Rule: a fall begins from the exact pose and
+    place of the frame before it (no new placement), accelerates from rest,
+    drifts only toward where it lands, turns only as much as the landing
+    needs; every body falls when what holds it goes. Step through the first
+    and last frames of every hand-over (stand -> fall -> grab) at full rate.
+
 ## How we work together
 
 - **Don't waste renders (2026-11-23):** "Please don't render the whole episode

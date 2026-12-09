@@ -274,6 +274,12 @@ def _erase_plan7(E):
             E.erase[o.name] = tt
             E.hold[o.name] = 0.12
     E.fall_t = w6[2] + 0.12
+    # v8 r5: the Noob falls when the planks under his feet go (r4 left him standing on air until Steve's went)
+    nx = noob_pos(E, E.fall_t)[0].x
+    under = [E.erase[p.ob.name] + E.hold.get(p.ob.name, 0.0) for p in E.pieces if abs(p.x - nx) < 0.75]
+    E.fall_tn = min(E.fall_t, max(under)) if under else E.fall_t
+    print(f"FALL planks: Steve's go at {E.fall_t:.3f}, the Noob's (x {nx:.2f}) at {E.fall_tn:.3f}; "
+          f"pieces {[round(p.x, 2) for p in E.pieces]}", flush=True)
     E.stub_gone = b("ledge_gone") + 0.1
     E.avatar_gone = [w4b[min(len(w4b) - 1, k * 3 + 1)] if w4b else b("s4b") + 0.3 * k for k in range(len(E.avatars))]
 
@@ -526,7 +532,7 @@ def cast(E, t, tw, shot):
         V.steve_hang(E, t)
     else:
         (_fall6 if shot == "plunge" else fall)(E, t, "S")       # 8B (the 0:49 toast): v6's exactly, as asked
-    if t < tf:
+    if t < getattr(E, "fall_tn", tf):                        # v8 r5: the Noob falls when his planks go
         V.noob_up(E, t, tw, shot)
     elif t < tg:
         V.noob_hang(E, t)
@@ -903,10 +909,13 @@ def steve_hang(E, t):
     face = dict(SF["scared"])
     tg = b("s6_grab")
     s = t - tg
+    if t < tg and getattr(E, "clear_measuring", None) is None:
+        return _fall_body(E, t, "steve")                    # v8 r5: the fall itself (see _fall_body)
     # v8 r3: no 7.3 Hz "tremble" (at 24 fps it aliased into a frame-to-frame shake, and the Noob hangs from that hand):
     # a slow strain in the arm instead
     p["arm_sr"]["fwd"] += 1.2 * math.sin(t * 2 * math.pi * 0.7)
-    if t < tg:
+    if t < tg:                                               # (r4's fall: kept only to measure the hang's clearance
+        #                                                       exactly as r4 did, so the hang itself is unchanged)
         u = ss(E.fall_t, tg, t)
         s0 = t - E.fall_t
         p["arm_sr"] = {"fwd": lerp(60, 186, u), "out": 6, "elbow": lerp(40, 4, u)}
@@ -970,7 +979,9 @@ def noob_hang(E, t):
     p["leg_sr"] = {"fwd": -4 + 7 * n2, "out": 4}
     p["arm_sl"] = {"fwd": 40 + 6 * math.sin(t * 2 * math.pi * 0.6), "out": -18}
     p["chest_twist"] = 5 * math.sin(t * 1.3)
-    if t < tc:
+    if t < tc and getattr(E, "clear_measuring", None) is None:
+        return _fall_body(E, t, "noob")                     # v8 r5: the fall itself (see _fall_body)
+    if t < tc:                                               # (r4's fall: kept only for the clearance measurement)
         u = ss(E.fall_t, tc, t)
         s0 = t - E.fall_t
         p["arm_sr"] = {"fwd": lerp(80, 180, u), "out": 4}
@@ -994,6 +1005,89 @@ def noob_hang(E, t):
         p["head_nod"] = lerp(-30, 32, k)
         face = dict(NF["scared"])
     _hang_on_wrist(E, t, p, face, V.noob_swing(t) * 0.8)
+
+
+def _spy(name, call):
+    """Run `call` and return the last (loc, yaw, pose, face) it gave M.<name> (set_steve / set_noob)."""
+    rec = {}
+    orig = getattr(M, name)
+
+    def spy(E_, loc, yaw, pose_d, face, t, *a, **kw):
+        rec.update(pose=json.loads(json.dumps(pose_d)), face=dict(face))
+        return orig(E_, loc, yaw, pose_d, face, t, *a, **kw)
+    setattr(M, name, spy)
+    try:
+        call()
+    finally:
+        setattr(M, name, orig)
+    bpy.context.view_layer.update()
+    return rec
+
+
+def _fall_ends(E):
+    """v8 r5, once: each body's last frame standing (its pose and placement in the world) and its first frame
+    hanging (Steve's grab at s6_grab, the Noob caught 0.12 s later): the fall runs between the two."""
+    if getattr(E, "_fall", None) is not None:
+        return E._fall
+    from ep09_new import flat
+    _clear_curves(E)
+    lag = b("freeze", 1) - b("freeze")
+    tg = b("s6_grab")
+    tc = tg + 0.12
+    F = {}
+    t0 = E.fall_t - 1e-4
+    r0 = _spy("set_steve", lambda: V.steve_up(E, t0, t0 - lag, "drop"))
+    m0 = E.S.holder.matrix_world.copy()
+    r1 = _spy("set_steve", lambda: V.steve_hang(E, tg))
+    m1 = E.S.holder.matrix_world.copy()
+    idle = flat(E.lib["idle (Benly 2.2)"])
+    full = lambda d: {**idle, **flat(d)}                     # Steve's pose: a missing value is the idle pose's own
+    F["steve"] = (E.fall_t, m0, full(r0["pose"]), tg, m1, full(r1["pose"]))
+    t0 = E.fall_tn - 1e-4
+    r0 = _spy("set_noob", lambda: V.noob_up(E, t0, t0 - lag, "drop"))
+    m0 = E.N.root.matrix_world.copy()
+    V.steve_hang(E, tc)
+    r1 = _spy("set_noob", lambda: V.noob_hang(E, tc))
+    m1 = E.N.root.matrix_world.copy()
+    F["noob"] = (E.fall_tn, m0, flat(r0["pose"]), tc, m1, flat(r1["pose"]))
+    for k, (a_, ma, _, b_, mb, _) in F.items():
+        d = ma.to_translation() - mb.to_translation()
+        ang = math.degrees(ma.to_quaternion().rotation_difference(mb.to_quaternion()).angle)
+        print(f"FALL {k}: {a_:.3f} -> {b_:.3f} drop {d.z:.2f} m, across {d.xy.length:.2f} m, "
+              f"accel {2 * d.z / (b_ - a_) ** 2:.1f} m/s2, turn {ang:.1f} deg", flush=True)
+    E._fall = F
+    return F
+
+
+def _fall_body(E, t, who):
+    """v8 r5: the fall from the vanished planks to the grab (the creator: Steve "turned in his place before falling";
+    r4 jumped him off his spot on the fall's first frame, tumbled him, lifted him and turned him over before the
+    hang). Now: still from where he stood, he drops with gravity (from rest, accelerating, timed to reach the hang
+    at the grab), drifts toward the pier as he goes, the grabbing arm reaching up ahead of the body, the rest of the
+    pose easing into the hang's; his small turn (the standing yaw to the hang's) spread over the whole fall. The
+    Noob the same, from the moment the plank under him goes, to Steve's catch."""
+    from ep09_new import SF, NF, unflat
+    F = _fall_ends(E)[who]
+    t0, m0, p0, t1, m1, p1 = F
+    u = min(1.0, max(0.0, (t - t0) / (t1 - t0)))
+    k = ss(0.0, 1.0, u)
+    reach = ss(0.0, 0.7, u)                                   # the catching arm leads
+    arm = "arm_sr."                                           # Steve's on the plank, the Noob's up to Steve's hand
+    pose = {key: lerp(float(p0.get(key, 0.0)), float(p1.get(key, 0.0)), reach if key.startswith(arm) else k)
+            for key in set(p0) | set(p1)}
+    l0, q0, _ = m0.decompose()
+    l1, q1, _ = m1.decompose()
+    loc = l0.lerp(l1, k)
+    loc.z = l0.z + (l1.z - l0.z) * u * u                      # from rest, constant acceleration: gravity
+    rot = q0.slerp(q1, k)
+    if who == "steve":
+        M.set_steve(E, Vector((0, 0, 0)), 0.0, unflat(pose), dict(SF["scared"]), t)
+        ob = E.S.holder
+    else:
+        M.set_noob(E, Vector((0, 0, 0)), 0.0, unflat(pose), dict(NF["scared"]), t)
+        ob = E.N.root
+    ob.matrix_world = Matrix.LocRotScale(loc, rot, m1.to_scale())
+    bpy.context.view_layer.update()
 
 
 def _hang_on_wrist(E, t, p, face, swing):
@@ -1610,7 +1704,8 @@ def main():
         if part == "island":
             # cuts for the motion blur: every shot, the ledge, the drop, the freeze, the pickaxe's release, the
             # snapped block and the ramp appearing and going, the hammer's equip
-            E.cuts = sorted([t0 for _, t0 in V.shot_bounds()] + [E.stub_gone, E.fall_t, b("freeze"), T.pick,
+            # (v8 r5: not the fall's start any more: the fall is continuous from the standing pose, so it blurs)
+            E.cuts = sorted([t0 for _, t0 in V.shot_bounds()] + [E.stub_gone, b("freeze"), T.pick,
                             T.snap1, T.kick + 0.22, T.snap2, E.ramp_gone + 0.22, T.equip])
             M._render(E, fr, out, V.apply_island, V.finish)
         else:

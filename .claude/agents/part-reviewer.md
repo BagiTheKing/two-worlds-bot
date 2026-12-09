@@ -95,7 +95,11 @@ review against the notes alone; never guess what the creator asked.
      - stops and landings: a brake (lean back), a slide that eases out,
        dust or sparks during the slide, a settle; no pose snapped in a frame;
      - falls: a gravity arc, a tumbling body, live limbs; never a rigid
-       vertical drop with frozen arms;
+       vertical drop with frozen arms; the fall's first frame continues the
+       standing frame before it (no jump off the spot, no spin or turnover
+       in place), every body falls the moment what holds it goes (nobody
+       stands on air), and the stand -> fall -> grab hand-overs are stepped
+       through at full rate;
      - scale: a character's on-screen size changes only with distance (no
        shrinking or growing, no foreshortened "toy" read); props are sized
        for the characters who use them;
@@ -107,7 +111,11 @@ review against the notes alone; never guess what the creator asked.
        bed; nothing stops cold as a line starts; look at a spectrogram of
        the stretch, not only the loudness); a character's music enters
        ONCE and builds (measure the level above 150 Hz every 0.25 s across
-       the entrance: no fall back to the ambience, no second entrance);
+       the entrance: no fall back to the ambience, no second entrance); on
+       the FULL mix (not only the music stem), measure below 70 Hz every
+       0.1 s across each line spoken over music: it must not jump when a
+       line starts or ends (a take lifted from an old mix carries that mix's
+       rumble, which stops with the line and sounds like the music changing);
      - holds (hangs, idles, talking poses): track a body part over 8-12
        consecutive frames and measure its frame-to-frame jerk; any
        vibration, popping or flicking of a limb is a must fix (fast
