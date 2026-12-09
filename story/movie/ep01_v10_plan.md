@@ -144,13 +144,47 @@ The join preview sent with chapter 1's sound shows exactly this:
   "...That's not." itself. The standing rule wins (music is under the
   voices), so the drone sits about 6 dB under the line and grows only after it.
 
-## Next (after the sound preview is approved)
+## The picture as built (`src/lookdev/movie_ep01_v10.py`, the creator approved the sound 2026-12-09)
+
+Where the build had to differ from the table above, and why:
+
+- **Where they stand.** The Noob takes his two steps (on the sound's 0.55 and
+  0.98) from chapter 0's spot to (0.75, -0.25), lunges into the haymaker to
+  (1.28, 0.5) (centred on the trunk, so both fists land on it), and the
+  uppercut's hop lands him at (0.82, -0.05). Steve walks the whole time, from
+  where chapter 0 leaves him to (-0.8, 2.6), and stops at 11.0 (his last four
+  steps are the sound's 9.6-10.86). Neither moves after that: no step sounds.
+- **Shot 1** ends with the Noob three-quarters to us, his head turned up the
+  trunk, the oak at the right. Steve can't be in this frame without standing
+  behind the oak or the Noob's head; he is seen at chapter 0's end and walking
+  in behind the Noob in 2B.
+- **The punches (2B, 5A, 5C) are side-on**, from the south. Any camera that sees
+  his face from the front is on the trunk's side, where the trunk hides the
+  fist on the bark. The punching arm is his right (the near one); the cameras
+  are near his eye level so it passes under his face. The fist pump uses his
+  far arm.
+- **The one punch leaves no crack** (it does nothing); the breaking stages climb
+  with the 17 turbo hits; the last stage shows for the uppercut's 2-frame
+  hit-stop, then the burst.
+- **3 and 4** are over-the-shoulder only at the edge; 4 is a clean single on the
+  Noob from beside Steve (no back of Steve's head in frame).
+- **6A/6B cut at 29.50**, so "That's normal." (29.68) is on Steve's face.
+- **8A** looks up from the meadow at open sky (no branches in front: the tear
+  reads better clear).
+- **The vignette**: chapter 0's usual vignette at the join frame, fading out by
+  1.5 s (cutting it at the join would jump); none through shot 6; 0.15 from
+  shot 7 (0.47 of the usual 0.32). Set in the timeline's `assemble` block.
+
+## Next
+
+1. ~~The renderer.~~ Built.
+
 
 1. The renderer: a new `src/lookdev/movie_ep01_v10.py` built on
    `movie_ep01.py` (its set, cast and tree; v8's file stays), with the 13
    new cameras, the new acting, the hit-stop and shake, the debris, the
    rising particles, the light shift and the 3D rift and eye.
-2. Test stills on CI (one per shot, 720p, 12-20 samples), reviewed against
+2. Test stills (rendered locally, one or two per shot), reviewed against
    this table.
 3. The 720p preview (`prep_dir` with this sound), the review gate, the
    creator.
