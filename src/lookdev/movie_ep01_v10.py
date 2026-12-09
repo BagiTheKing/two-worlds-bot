@@ -1391,7 +1391,7 @@ def _cam(E, t, shot, t0, t1):
         return loc, look, 22, 64.0, 0.05 + 0.25 * math.exp(-((t - b("rift") - 0.2) / 0.2) ** 2), 1.0
     if shot == "s8b":
         # 50 mm, from where they stand, a slow push in on the core; the eye opens; the last 1.5 s held
-        mid = 0.5 * (E.land + E.stop) + Vector((0, 0, 1.7))
+        mid = 0.5 * (E.land + E.stop) + Vector((-1.0, -0.5, 1.7))      # beside them, clear of the leaves
         u = ss(t0, b("eye", 1) - 1.5, t)
         look = E.rift_at + (E.eye3d.matrix_world.translation - E.rift_at) * u
         return mid, look, lerp(50, 72, u), 64.0, 0.03 * (1 - u) + 0.015, 1.0
