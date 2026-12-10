@@ -189,3 +189,24 @@ Where the build had to differ from the table above, and why:
 3. The 720p preview (`prep_dir` with this sound), the review gate, the
    creator.
 4. Ep2 session: re-render its first ~2 s on the 3D eye.
+
+## Test stills: passed review (3 rounds)
+
+The renderer at 3a58fd5 rendered 36 stills (540p, 16 samples), and the part-reviewer passed them in round 3.
+Fixed during review:
+- Steve on the left third of the hillside through shots 1 and 2A (camera from the south);
+- the leaf, tilted to the camera on his crown;
+- the 2B wince turned to us;
+- shot 3 clear of the Noob's arm;
+- the 5B chip outside Steve's shoulder;
+- the uppercut fist on the bottom log, with a low push-in, then back and left for the pump;
+- 6A from the south, low (his face left, the floating trunk and its gap right, Steve out);
+- no A-pose in shot 7 (turned 3/4 during 6B);
+- shot 4's thumb on his chest;
+- the tear: a magenta rim (6) with a thin core, dark #0A0314 walls with static only deep in, six glowing obby blocks, and rays of its glow as a finish pass;
+- 8A: dark soft cherry-branch silhouettes and rising grass blocks;
+- 8B: a dolly (13 m), not a zoom.
+
+For the creator to judge: no Noob brows (eyelids carry the looks), the wince face, the shot 7 light drop, Steve's worried face, the 3D eye.
+For the 720p preview: 37.0 (shot 7's end), the leaf's fall in motion, the 7.71 edge, 19.46.
+Next: the 720p CI preview (prep_dir movie/ep01_v10, new_look movie_ep01_v10.py) once the creator OKs the stills.
