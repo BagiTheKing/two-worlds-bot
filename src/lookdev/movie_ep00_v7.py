@@ -940,11 +940,9 @@ def steve_hang(E, t):
         if live and s < 0.75:
             # r5 review: the catches give: each catching arm closes bent and straightens under the weight (the
             # hand stays where it holds; the body decelerates over ~0.2 s, not in a frame): his on the plank at the
-            # grab, his other round the Noob's wrist at the catch, 0.12 s later
+            # grab (the Noob's catch: see below)
             fade = 1 - ss(0.5, 0.75, s)
             p["arm_sr"]["elbow"] = p["arm_sr"].get("elbow", 0.0) + 50 * math.exp(-s / 0.06) * fade
-            sn = s - 0.12
-            p["arm_sl"]["elbow"] = p["arm_sl"].get("elbow", 0.0) + 46 * (math.exp(-sn / 0.06) if sn > 0 else 1.0) * fade
         # v8 r3: his legs hang and sway slowly (r2's 1.1 Hz kick with a hard corner, solved through the knee each
         # frame, flicked the legs' shape from frame to frame)
         sc1 = math.sin(t * 2 * math.pi * 0.35)
@@ -981,10 +979,29 @@ def steve_hang(E, t):
         bpy.context.view_layer.update()
         sw = V.noob_swing(t) * 0.18
         V._rot_about(E.S.holder, grip, "X", sw)
+        sn = s - 0.12
+        if live and 0.0 < sn < 0.75:
+            # r5 review 2: the Noob's catch gives through Steve's whole body: the weight pulls him round his ledge
+            # hand (his free hand down with the Noob's wrist), a few degrees and back. (A bent waiting arm put the
+            # closed hand in the falling arm's path: the arm slid through it.) Turned the way that lowers that hand.
+            th = math.radians(6.0) * _bump(sn, 0.08) * (1 - ss(0.5, 0.75, s))
+            bpy.context.view_layer.update()
+            h0 = P6._steve_hand(E.S, "sl").z
+            m_ = E.S.holder.matrix_world.copy()
+            V._rot_about(E.S.holder, grip, "X", th)
+            bpy.context.view_layer.update()
+            if P6._steve_hand(E.S, "sl").z > h0:
+                E.S.holder.matrix_world = m_
+                V._rot_about(E.S.holder, grip, "X", -th)
+            bpy.context.view_layer.update()
     # his body below the shoulder clear of the wall (the gripping arm wraps the rim): turned by the smallest angle that
     # clears, solved continuously (r2's 3-degree steps flipped between frames as he swung: the hang's vibration)
     _clear_rot(E.S.holder, grip, "Y", lambda: V._clear_of_wall(V._steve_world_pts(E), deck - 0.75), WALL - CLEAR,
                E=E, key="steve", t=t)
+    if os.environ.get("CLEAR_DEBUG") and getattr(E, "clear_measuring", None) is None:
+        bpy.context.view_layer.update()
+        print(f"CLEAR steve t={t:.3f} {V._clear_of_wall(V._steve_world_pts(E), deck - 0.75):.3f} "
+              f"limit {WALL - CLEAR:.3f}", flush=True)
 
 
 def noob_hang(E, t):
@@ -1032,6 +1049,10 @@ def noob_hang(E, t):
         p["leg_sl"]["fwd"] += 22 * e_ * math.sin(2 * math.pi * 1.6 * sc)
         p["leg_sr"]["fwd"] -= 18 * e_ * math.sin(2 * math.pi * 1.6 * sc + 0.5)
     _hang_on_wrist(E, t, p, face, V.noob_swing(t) * 0.8)
+    if os.environ.get("CLEAR_DEBUG") and getattr(E, "clear_measuring", None) is None:
+        meshes = [o for o in [E.N.root] + list(E.N.root.children_recursive) if o.type == "MESH"]
+        print(f"CLEAR noob t={t:.3f} {V._clear_of_wall(V._bbox(meshes), E.deck):.3f} limit {WALL - CLEAR:.3f}",
+              flush=True)
 
 
 def _bump(s, tau):
