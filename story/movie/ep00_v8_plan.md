@@ -46,3 +46,9 @@ left him on air). The hang from the grab on is r4's (its clearance is measured e
 Short's sub (36-38 Hz, -27 dB, as loud as the drone), which stopped with the line. A steep 70 Hz high-pass on that
 take: below 70 Hz the mix now holds -35 -> -30 dB through the line (r4: -33 -> -18 -> -33), the voice band unchanged.
 Rendered 26.4-27.35 (run 48424092829), the rest reused from r4.
+
+### Round 5 review rounds (2026-12-10)
+
+- r5 (run 48424092829): reviewer FIX FIRST: the Noob fell like a statue; the catches stopped dead in one frame; a one-frame pop at 27.29. Fixed: live limbs during both falls, the jolt rebuilt from zero, legs carry on after the catch, a thump at the Noob's catch (last in the effects list).
+- r5b (run 48438670816): reviewer FIX FIRST: Steve's bent, closed free hand waited in the Noob's falling arm's path (27.13-27.25), so the arm slid through it. Fixed: no elbow bend; the catch's give is Steve's whole body turning about his ledge grip (6° bump). Probe (CLEAR_DEBUG HAND lines): the hand rides the arm's near side at the grip distance (0.127 m) while the arm slides to the wrist.
+- r5c (run 48450062847, preview-ep00_v8_r5c): PASS. Picture differs from r4 only at 26.50-27.79; sound as r5b. Sent to the creator with the reviewer's summary. Left for the creator: the fall and catches, the Noob's ~100° turn, the one-hand hang while holding the Noob, the music at 0:38, the thump.
