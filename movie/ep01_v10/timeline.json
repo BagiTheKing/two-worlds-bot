@@ -230,6 +230,8 @@
     0.47
    ]
   ],
-  "note": "vignette: the usual one at chapter 0's last frame, gone by 1.5 s (shots 1-6 have none), 0.15 (0.47 of the usual 0.32) from shot 7"
+  "note": "vignette: the usual one at chapter 0's last frame, gone by 1.5 s (shots 1-6 have none), 0.15 (0.47 of the usual 0.32) from shot 7",
+  "gain_db": 0.3,
+  "gain_note": "a plain +0.3 dB (peak -1.0 dBFS), no limiter: the approved mix exactly as it is, nothing squashed on the lines; the movie join matches dialogue levels"
  }
 }

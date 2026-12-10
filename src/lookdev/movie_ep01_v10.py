@@ -45,6 +45,7 @@ STEVE_PATH = [M.STEVE_FAR, V.STEVE_AT, V.STEVE2]   # chapter 0 leaves Steve far 
 STEVE_GO, STEVE_STOP_T = 0.9, 11.0            # he sets off; he stops (his last step is the sound's 10.86)
 RIM = (1.0, 0.027, 0.913)                     # #FF2EF5 (linear)
 HIT_STOP = 2.0 / FPS                          # the uppercut's hit-stop: 2 frames, then the burst
+HEAD0 = Vector((0.083, -1.33, 1.769))         # his head at t=0 (chapter 0's last frame), over the ground
 FIST_UP = 70.0                                # the uppercut's arm at the contact: the fist on the bottom log's bark
 
 
@@ -63,6 +64,12 @@ def shot_list():
             ("s4", b("noob_turns")), ("s5a", b("turbo")), ("s5b", b("turbo") + 2.0), ("s5c", b("uppercut")),
             ("s6a", b("wait_timber")), ("s6b", b("steve_normal") - 0.18), ("s7", b("gravity")),
             ("s8a", b("rift")), ("s8b", b("steve_not"))]
+
+
+def sss(a, c, x):
+    """Smootherstep: an ease that starts and stops with no jerk (a camera's move out of a held frame)."""
+    u = min(1.0, max(0.0, (x - a) / (c - a)))
+    return u * u * u * (u * (6 * u - 15) + 10)
 
 
 def which(t):
@@ -215,7 +222,10 @@ def _chips(E):
                 T = 0.32
                 c["v"] = (tgt - p0 - Vector((0, 0, -0.5 * 9.81 * T * T))) / T
                 c["t_hit"], c["tgt"] = c["t0"] + T, tgt
-                c["v2"] = Vector((-c["v"].x * 0.15, -c["v"].y * 0.15, 0.8)) + ydir(yaw + 60) * 0.9
+                c["v2"] = Vector((-c["v"].x * 0.1, -c["v"].y * 0.1, 1.0)) - ydir(yaw + 90) * 1.3 + ydir(yaw) * 0.25   # off, away from his head
+                # the first bounce (v10's render) crossed his head; from shot 5C on (where it is already lying in the
+                # grass, or out of frame) the chip keeps that path, so those frames stay as rendered
+                c["v2_5c"] = Vector((-c["v"].x * 0.15, -c["v"].y * 0.15, 0.8)) + ydir(yaw + 60) * 0.9
             else:                             # out to the sides and back, past him
                 a = math.radians(rng.uniform(100, 160) if (k + j) % 2 else rng.uniform(200, 260))
                 sp_ = rng.uniform(1.6, 3.2)
@@ -812,7 +822,7 @@ def noob(E, t, NF):
         p = E.noob0.lerp(E.talk, s_)
         p.z = E.ground(p.x, p.y)
         walk_yaw = _yawto(E.noob0, E.talk)
-        yaw = _keys(t, [(0.25, 0.0), (0.75, walk_yaw - 62), (1.3, yaw_tree - 75)])     # 3/4 to us, head turned to the trunk
+        yaw = _keys(t, [(0.35, 0.0), (0.9, walk_yaw - 62), (1.4, yaw_tree - 75)])      # 3/4 to us; the head leads the turn
         amp = ss(0.28, 0.42, t) * (1 - ss(1.02, 1.25, t))
         ph = math.pi / 2 + math.pi * (t - 0.55) / 0.43                  # his feet land on the sound's steps
         wonder = ss(0.2, 0.9, t) * (1 - ss(1.4, 1.8, t))
@@ -821,7 +831,7 @@ def noob(E, t, NF):
         think = ss(2.95, 3.25, t) * (1 - ss(4.55, 4.85, t))
         tap = think * max(0.0, math.sin((t - 3.3) * 2 * math.pi * 2.2)) * (t > 3.3) * (t < 4.4)
         n_in = ss(0.0, 0.5, t)                                           # chapter 0's last pose at t=0
-        pz = {"head_turn": _keys(t, [(0.0, -7.4), (0.3, -7.4), (0.7, -25), (1.1, 10), (1.5, 26), (3.0, 30), (4.0, 20), (4.8, 8)]) + 3 * _n(t, 0.9, 1) * n_in,
+        pz = {"head_turn": _keys(t, [(0.0, -7.4), (0.2, -7.4), (0.55, 24), (0.95, 2), (1.2, 10), (1.5, 26), (3.0, 30), (4.0, 20), (4.8, 8)]) + 3 * _n(t, 0.9, 1) * n_in,
               "head_nod": -22 * up + 10 * okay + 6 * think + 2 * _n(t, 1.1, 2) * n_in,
               "head_tilt": 6 * _n(t, 0.8, 3) * n_in + 10 * think,
               "chest_twist": _keys(t, [(0.3, 0), (0.75, 8), (1.2, -6), (1.6, 0)]),
@@ -940,8 +950,10 @@ def noob(E, t, NF):
         bounce = math.exp(-((t - (mid + 0.75)) / 0.1) ** 2)
         no = ss(L0 + 0.3, L0 + 0.45, t) * (1 - ss(L0 + 0.95, L0 + 1.1, t))
         back = ss(L1 + 0.1, b("turbo") - 0.05, t)
-        yaw = lerp(yaw_st, yaw_hit, back)
-        pz = {"head_turn": 14 * no * math.sin((t - L0 - 0.3) * 2 * math.pi * 2.4) + 4 * _n(t, 1.3, 10) - 18 * point * 0.4,
+        d_back = _wrap(yaw_hit - yaw_st)
+        yaw = yaw_st + d_back * 0.2 * back                     # the shoulders start round; the head leads, his face
+        pz = {"head_turn": 14 * no * math.sin((t - L0 - 0.3) * 2 * math.pi * 2.4) + 4 * _n(t, 1.3, 10) - 18 * point * 0.4
+                           + max(-35.0, min(35.0, d_back * 0.3)) * back,    # still to us: the rest of the turn is over the cut
               "head_nod": -7 * point - 4 * thumb + 4 * bounce + 6 * back * math.sin((t - L1) * 9),
               "head_tilt": 8 * point + 12 * back * math.sin((t - L1) * 7),
               "chest_twist": 18 * point, "chest_lean": -8 * (thumb + point) - 3 * bounce,
@@ -1034,7 +1046,8 @@ def noob(E, t, NF):
     wt = b("wait_timber")
     look_up = ss(wt, wt + 0.35, t) * (1 - ss(wt + 1.25, wt + 1.5, t))
     peek = ss(wt + 1.3, wt + 1.75, t) * (1 - ss(b("noob_float", 1) + 0.2, b("noob_float", 1) + 0.6, t))
-    to_steve = ss(b("steve_normal") - 0.5, b("steve_normal") - 0.15, t) * (1 - ss(b("steve_normal", 1) + 0.6, b("steve_normal", 1) + 1.0, t))
+    to_steve = ss(b("steve_normal") - 0.1, b("steve_normal") + 0.5, t) * (1 - ss(b("steve_normal", 1) + 0.6, b("steve_normal", 1) + 1.0, t))
+    to_steve_b = ss(b("steve_normal") + 0.05, b("steve_normal") + 0.65, t) * (1 - ss(b("steve_normal", 1) + 0.6, b("steve_normal", 1) + 1.0, t))
     g0 = b("gravity")
     shadow = ss(g0 + 0.1, g0 + 0.6, t)
     pre = ss(g0 - 0.9, g0 - 0.2, t)                                     # during 6B: turned 3/4 for shot 7
@@ -1047,7 +1060,7 @@ def noob(E, t, NF):
           "head_tilt": 22 * peek + 5 * _n(t, 0.6, 16),
           "head_turn": 0.7 * rel_s * to_steve - 10 * (1 - pre) * (1 - to_steve) - 6 * peek
                        + max(-18.0, min(18.0, 0.5 * rel_s)) * pre * (1 - to_steve) * (1 - up_r) + 14 * up_r + 6 * _n(t, 0.5, 17),
-          "chest_twist": 0.25 * rel_s * to_steve,
+          "chest_twist": 0.25 * rel_s * to_steve_b,
           "chest_lean": 24 * peek - 4 * look_up - 6 * lift + 1.5 * math.sin(t * 2.1),
           "hips_drop": 0.1 * peek,
           "leg_sl": {"fwd": 20 * peek}, "leg_sr": {"fwd": -16 * peek},
@@ -1114,10 +1127,11 @@ def steve(E, t, SF):
         # nod on each phrase, the pickaxe lifted a little off his shoulder on "tool"
         L0, L1 = b("steve_tool"), b("steve_tool", 1)
         tool = math.exp(-((t - (L1 - 0.4)) / 0.16) ** 2)
-        pz.update({"chest_side": 4.0 * ss(11.0, 11.4, t), "hips_drop": 0.0,
-                   "head_tilt": 9 * ss(L0 - 0.35, L0 - 0.05, t) + 3 * _n(t, 0.5, 23),
+        k_st = ss(STEVE_STOP_T - 0.05, STEVE_STOP_T + 0.5, t)        # out of the walk's last pose, no pop
+        pz.update({"head_turn": 3 * _n(t, 0.6, 22) * k_st, "chest_side": 4.0 * ss(11.0, 11.4, t), "hips_drop": 0.0,
+                   "head_tilt": 9 * ss(L0 - 0.35, L0 - 0.05, t) + 3 * lerp(_n(t, 0.5, 21), _n(t, 0.5, 23), k_st),
                    "head_nod": 4 * math.exp(-((t - (L0 + 0.35)) / 0.12) ** 2) + 5 * math.exp(-((t - (L1 - 0.45)) / 0.12) ** 2),
-                   "arm_sl": {"fwd": 5, "out": 30, "elbow": 80}})
+                   "arm_sl": {"fwd": lerp(6, 5, k_st), "out": lerp(9, 30, k_st), "elbow": lerp(22, 80, k_st)}})
         pick = _arm(SHOULDER, {"fwd": 40, "out": 30, "elbow": 112}, tool)
         face = dict(SF["smug"])
         face["bL_raise"] = 0.25 + 0.15 * tool
@@ -1212,7 +1226,7 @@ def bits(E, t):
         if hold:
             dt = b("final_hit") - c["t0"]
         if c["steve"] and dt > 0.32:
-            p0, v, dt = c["tgt"], c["v2"], dt - 0.32
+            p0, v, dt = c["tgt"], (c["v2"] if t < b("uppercut") else c["v2_5c"]), dt - 0.32
         else:
             p0, v = c["p0"], c["v"]
         p = _ballistic(p0, v, dt)
@@ -1264,7 +1278,8 @@ def bits(E, t):
     # the leaf: shaken on the punch, lets go (the rustle), floats down lazily (0.5 s, swaying), lands on his head
     # tilted toward the camera; shaken off as he shakes his fist
     op = b("one_punch")
-    t_go, t_on, t_off = op + 0.3, op + 0.8, op + 1.15
+    t_go, t_in, t_on, t_off = op + 0.12, op + 0.3, op + 0.82, op + 1.15     # 2B's frame top is ~0.6 m over his
+    # head: the leaf drops out of the canopy unseen, then drifts in at the top and down onto him (0.5 s, swinging)
     if not (op + 0.02 <= t < b("steve_arrives") + 0.3):
         E.leaf.location = (0, 0, -300)
     else:
@@ -1279,10 +1294,18 @@ def bits(E, t):
             p = start + Vector((0.03 * math.sin(t * 40), 0.02 * math.cos(t * 37), 0))
             E.leaf.rotation_quaternion = Euler((0.25 * math.sin(t * 31), 0.2, 0.4)).to_quaternion()
         elif t < t_on:
-            u = ss(t_go, t_on, t)
-            w = 1 - u
-            p = start.lerp(top, u) + Vector((0.18 * math.sin((t - t_go) * 9), 0.1 * math.cos((t - t_go) * 7), 0)) * w
-            E.leaf.rotation_quaternion = rest_q.slerp(Euler((0.6 * math.sin(t * 8), 0.5 * math.cos(t * 6), t * 2)).to_quaternion(), w)
+            sd = Vector((-dc.y, dc.x, 0.0))                                # across the frame
+            entry = top + Vector((0.0, 0.0, 0.42)) + sd * 0.6        # in at the frame's top corner
+            if t < t_in:                                                   # out of the canopy, above the frame
+                u = (t - t_go) / (t_in - t_go)
+                p = start.lerp(entry, u * u * (3 - 2 * u))
+                w = 1.0
+            else:                                                          # the lazy fall: a swing each way
+                u = (t - t_in) / (t_on - t_in)
+                w = 1 - u
+                zf = 1 - (1 - u) ** 1.4                                    # it slows as it settles
+                p = top + Vector((0.0, 0.0, 0.42 * (1 - zf))) + sd * (0.6 * (1 - zf) + 0.16 * math.sin(2 * math.pi * 1.1 * u) * w)
+            E.leaf.rotation_quaternion = rest_q.slerp(Euler((0.7 * math.sin(t * 11), 0.5 * math.cos(t * 8), 0.3 * t)).to_quaternion(), w)
         elif t < t_off:
             p = top
             E.leaf.rotation_quaternion = rest_q
@@ -1393,7 +1416,7 @@ def _cam(E, t, shot, t0, t1):
         # from chapter 0's last frame, a 28 -> 35 mm arc round to his front-right as he steps up to the oak:
         # him left of centre, the trunk right, Steve far off coming across the meadow
         ep0 = at(0.9, -2.6, 1.2)
-        k = ss(0.25, 2.4, t)
+        k = sss(0.3, 2.5, t)
         end = at(0.25, -4.75, 1.2) + Vector((0.08, 0.3, 0.0)) * ss(2.4, 5.0, t)
         a0 = math.atan2(ep0.y - E.talk.y, ep0.x - E.talk.x)
         a1 = math.atan2(end.y - E.talk.y, end.x - E.talk.x)
@@ -1401,7 +1424,12 @@ def _cam(E, t, shot, t0, t1):
         a = lerp(a0, a1, k)
         loc = Vector((E.talk.x + r * math.cos(a), E.talk.y + r * math.sin(a), lerp(ep0.z, end.z, k)))
         frame = Vector((-0.1, 5.2, E.ground(0.25, -4.75) + 2.4))        # puts him right of centre, Steve left
-        look = (hn + Vector((0, 0, -0.2))).lerp(frame, k)
+        # the view turns by its direction on a gentle ease (a moving look-at point swung it fast at the start)
+        kd = sss(0.35, 2.6, t)
+        d0 = (HEAD0 + Vector((0, 0, E.ground(HEAD0.x, HEAD0.y) - 0.2)) - loc).normalized()   # chapter 0's last view
+        d1 = (frame - loc).normalized()
+        p0 = HEAD0 + Vector((0, 0, E.ground(HEAD0.x, HEAD0.y) - 0.2))
+        look = loc + d0.slerp(d1, kd) * lerp((p0 - loc).length, (frame - loc).length, kd)   # exactly the old ends
         E.focus = hn
         return loc, look, lerp(28, 35, k), lerp(3.5, 4.0, k), lerp(0.12, 0.05, k), lerp(1.6, 1.3, k)
     if shot == "s2a":
