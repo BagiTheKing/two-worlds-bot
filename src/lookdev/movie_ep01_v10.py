@@ -496,9 +496,9 @@ def _shaft_mat():
         return n_.outputs[0]
     along = op("POWER", op("SUBTRACT", 1.0, sep.outputs[1]), 1.8)
     across = op("POWER", op("SUBTRACT", 1.0, op("ABSOLUTE", op("SUBTRACT", op("MULTIPLY", sep.outputs[0], 2.0), 1.0), 0.0)), 2.0)
-    fac = op("MULTIPLY", op("MULTIPLY", along, across), 0.22)
+    fac = op("MULTIPLY", op("MULTIPLY", along, across), 0.16)
     em = nt.nodes.new("ShaderNodeEmission")
-    em.inputs["Color"].default_value = (1.0, 0.42, 0.95, 1)
+    em.inputs["Color"].default_value = (1.0, 0.22, 0.9, 1)
     em.inputs["Strength"].default_value = 2.5
     tr = nt.nodes.new("ShaderNodeBsdfTransparent")
     mx = nt.nodes.new("ShaderNodeMixShader")
@@ -686,12 +686,12 @@ def _rift(E):
     # light shafts spilling down out of the tear toward the meadow (crossed glowing planes, fading out)
     sh_m = _shaft_mat()
     E.shafts = []
-    for k in range(5):
-        a = 2 * math.pi * (k + rng.uniform(-0.2, 0.2)) / 5
-        bx, by = 0.45 * rx * math.cos(a), 0.45 * ry * math.sin(a)
-        L = rng.uniform(22.0, 30.0)
-        w0, w1 = rng.uniform(0.8, 1.4), rng.uniform(2.4, 3.6)
-        tip = Vector((bx * 1.5 + rng.uniform(-2, 2), by * 1.5 + rng.uniform(-2, 2), L))
+    for k in range(9):
+        a = 2 * math.pi * (k + rng.uniform(-0.3, 0.3)) / 9
+        bx, by = 0.5 * rx * math.cos(a), 0.5 * ry * math.sin(a)
+        L = rng.uniform(24.0, 34.0)
+        w0, w1 = rng.uniform(0.25, 0.5), rng.uniform(0.9, 1.6)
+        tip = Vector((bx * 1.25 + rng.uniform(-1, 1), by * 1.25 + rng.uniform(-1, 1), L))
         verts, faces, uvs = [], [], []
         for q, ax in enumerate((Vector((1, 0, 0)), Vector((0, 1, 0)))):
             o = len(verts)
@@ -1075,7 +1075,7 @@ def noob(E, t, NF):
             face = dict(NF["happy"])
             face.update({"both_bm": 0.45, "m_arch": -0.65, "m_o": 0.35 * pump})
         yaw = lerp(yaw_hit, 25.0, ss(land - 0.1, land + 0.45, t))                # the pump: turned to us
-        yaw = lerp(yaw, _yawto(E.land, E.tree_foot) - 18, ss(land + 0.95, b("wait_timber") + 0.1, t))
+        yaw = lerp(yaw, _yawto(E.land, E.tree_foot) - 50, ss(land + 0.95, b("wait_timber") + 0.1, t))
         M.set_noob(E, p, yaw, pz, face, t)
         E.noob_pos = p
         return
@@ -1092,12 +1092,12 @@ def noob(E, t, NF):
     lift = ss(g0 + 1.8, g0 + 3.2, t)
     yaw_r = _yawto(E.land, E.rift_at)
     up_r = ss(g0 + 3.0, g0 + 4.5, t)
-    yaw = lerp(lerp(yaw_f - 18, yaw_f - 28, peek), yaw_r - 25, shadow)
+    yaw = lerp(lerp(yaw_f - 50, yaw_f - 60, peek), yaw_r - 25, shadow)      # 3/4 to 6A's camera
     yaw = lerp(yaw, yaw_r - 55, up_r)
     rel_s = _wrap(yaw_s - yaw)
     pz = {"head_nod": -24 * look_up + 12 * peek - 18 * shadow * (1 - lift) - 26 * lift - 8 * up_r + 3 * _n(t, 0.7, 15),
           "head_tilt": 22 * peek + 5 * _n(t, 0.6, 16),
-          "head_turn": 0.7 * rel_s * to_steve + 12 * (1 - shadow) * (1 - to_steve) + 10 * peek + 14 * up_r + 6 * _n(t, 0.5, 17),
+          "head_turn": 0.7 * rel_s * to_steve - 10 * (1 - shadow) * (1 - to_steve) - 6 * peek + 14 * up_r + 6 * _n(t, 0.5, 17),
           "chest_twist": 0.25 * rel_s * to_steve,
           "chest_lean": 24 * peek - 4 * look_up - 6 * lift + 1.5 * math.sin(t * 2.1),
           "hips_drop": 0.1 * peek,
@@ -1518,11 +1518,11 @@ def _cam(E, t, shot, t0, t1):
         return loc, look, 26, 4.5, 0.06, 1.8
     if shot == "s6a":
         # front three-quarter, 35 mm: his face at the left, the floating trunk (its gap) at the right
-        loc = E.land + ydir(75) * 3.2                     # low, in front of him: his face up; Steve clear
-        loc.z = E.ground(loc.x, loc.y) + 0.5
-        look = E.land.lerp(tf, 0.5) + Vector((0, 0, 1.15))
+        loc = E.land + ydir(-15) * 3.6                    # low, south of him: him left, the trunk and its gap
+        loc.z = E.ground(loc.x, loc.y) + 0.5              # right; Steve just out of frame, left
+        look = (E.land + Vector((0, 0, 1.85))).lerp(tf + Vector((0, 0, 1.6)), 0.5) + Vector((0, 0, 0.1))
         E.focus = hn
-        return loc, look, 30, 4.5, 0.04, 1.5
+        return loc, look, 38, 4.5, 0.04, 1.5
     if shot == "s6b":
         # Steve close, 55 mm: the shrug, the blink, "That's normal."
         d = ydir(_yawto(E.stop, E.land) - 22)
