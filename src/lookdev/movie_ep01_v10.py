@@ -946,29 +946,34 @@ def noob(E, t, NF):
         hip = ss(L0 - 0.1, L0 + 0.2, t) * (1 - ss(L1 + 0.05, L1 + 0.3, t))
         thumb = ss(L0 + 0.05, L0 + 0.3, t) * (1 - ss(mid - 0.1, mid + 0.15, t))
         tap = thumb * max(0.0, math.sin((t - L0 - 0.3) * 2 * math.pi * 2.0))
-        point = ss(mid + 0.05, mid + 0.3, t) * (1 - ss(L1 + 0.05, L1 + 0.3, t))
+        point = ss(mid + 0.05, mid + 0.3, t) * (1 - ss(L1 + 0.05, L1 + 0.42, t))
         bounce = math.exp(-((t - (mid + 0.75)) / 0.1) ** 2)
         no = ss(L0 + 0.3, L0 + 0.45, t) * (1 - ss(L0 + 0.95, L0 + 1.1, t))
         back = ss(L1 + 0.1, b("turbo") - 0.05, t)
-        d_back = _wrap(yaw_hit - yaw_st)
-        yaw = yaw_st + d_back * 0.2 * back                     # the shoulders start round; the head leads, his face
-        pz = {"head_turn": 14 * no * math.sin((t - L0 - 0.3) * 2 * math.pi * 2.4) + 4 * _n(t, 1.3, 10) - 18 * point * 0.4
-                           + max(-35.0, min(35.0, d_back * 0.3)) * back,    # still to us: the rest of the turn is over the cut
-              "head_nod": -7 * point - 4 * thumb + 4 * bounce + 6 * back * math.sin((t - L1) * 9),
-              "head_tilt": 8 * point + 12 * back * math.sin((t - L1) * 7),
+        # still three-quarters to Steve (from this side a turn to the trunk swings his face through the lens):
+        # the fists come up, a nod, "game on"; he turns to the trunk over the cut to 5A
+        yaw = yaw_st
+        game = math.exp(-((t - (L1 + 0.35)) / 0.12) ** 2)
+        pz = {"head_turn": 14 * no * math.sin((t - L0 - 0.3) * 2 * math.pi * 2.4) + 4 * _n(t, 1.3, 10) - 18 * point * 0.4,
+              "head_nod": -7 * point - 4 * thumb + 4 * bounce + 8 * game,
+              "head_tilt": 8 * point + 5 * back,
               "chest_twist": 18 * point, "chest_lean": -8 * (thumb + point) - 3 * bounce,
               "arm_sr": {"out": lerp(12, 28, hip), "fwd": lerp(14, -14, hip), "twist": 30 * hip},
               "arm_sl": {"fwd": 14 + 24 * thumb + 7 * tap - 25 * point, "out": 10 - 80 * thumb + 92 * point,
                          "twist": -25 * thumb}}                       # the thumb: down and across, on his shirt
-        if back > 0:
-            sh = math.sin((t - L1) * 38)
-            pz["arm_sl"] = {"fwd": 14 + 18 * back + 10 * sh * back, "out": 14}
-            pz["arm_sr"] = {"fwd": 14 + 18 * back - 10 * sh * back, "out": 14}
+        if back > 0:                                            # the fists come up, ready (eased out of the point)
+            kb = ss(L1 + 0.08, L1 + 0.45, t)
+            sh = math.sin((t - L1) * 30) * kb
+            for side, sg in (("arm_sl", 1), ("arm_sr", -1)):
+                a0 = pz[side]
+                pz[side] = {"fwd": lerp(a0.get("fwd", 0), 64 + 4 * sg * sh, kb), "out": lerp(a0.get("out", 0), 12, kb),
+                            "twist": lerp(a0.get("twist", 0), 0, kb)}
+            pz["chest_lean"] = pz["chest_lean"] + 6 * kb
         face = dict(NF["happy"])
         face.update({"both_bm": 0.3 + 0.25 * point, "m_arch": -0.5 - 0.1 * point, "eL_to": -0.3 * thumb, "eR_to": -0.3 * thumb})
-        if back > 0.3:
-            face = dict(NF["shout"])
-            face.update({"m_o": 0.2, "both_ti": -0.5})
+        if back > 0.3:                                          # game on: a determined grin, not the flat mouth
+            face = dict(NF["happy"])
+            face.update({"both_bm": 0.45, "m_arch": -0.6, "m_o": 0.15})
         face["both_open"] = _blink(t, b("noob_turns") + 0.12)
         M.set_noob(E, E.hit + Vector((0, 0, 0.06 * bounce)), yaw, pz, face, t)
         E.noob_pos = E.hit
@@ -1128,11 +1133,14 @@ def steve(E, t, SF):
         L0, L1 = b("steve_tool"), b("steve_tool", 1)
         tool = math.exp(-((t - (L1 - 0.4)) / 0.16) ** 2)
         k_st = ss(STEVE_STOP_T - 0.05, STEVE_STOP_T + 0.5, t)        # out of the walk's last pose, no pop
-        pz.update({"head_turn": 3 * _n(t, 0.6, 22) * k_st, "chest_side": 4.0 * ss(11.0, 11.4, t), "hips_drop": 0.0,
+        pz.update({"head_turn": 3 * _n(t, 0.6, 22) * k_st, "chest_side": 4.0 * ss(11.0, 11.4, t),
+                   "hips_drop": 0.09 * (1 - k_st), "chest_twist": 6.0 * k_st,          # the walk ran on idle's
+                   "foot_sl": {"y": -0.05 * k_st, "z": 0.0}, "foot_sr": {"y": 0.07 * k_st, "z": 0.0},
                    "head_tilt": 9 * ss(L0 - 0.35, L0 - 0.05, t) + 3 * lerp(_n(t, 0.5, 21), _n(t, 0.5, 23), k_st),
                    "head_nod": 4 * math.exp(-((t - (L0 + 0.35)) / 0.12) ** 2) + 5 * math.exp(-((t - (L1 - 0.45)) / 0.12) ** 2),
                    "arm_sl": {"fwd": lerp(6, 5, k_st), "out": lerp(9, 30, k_st), "elbow": lerp(22, 80, k_st)}})
         pick = _arm(SHOULDER, {"fwd": 40, "out": 30, "elbow": 112}, tool)
+        pick["fwd"] = lerp(25.0, pick["fwd"], k_st)                   # the walk's last arm swing
         face = dict(SF["smug"])
         face["bL_raise"] = 0.25 + 0.15 * tool
         face["both_open"] = _blink(t, L0 - 0.2) * _blink(t, L1 + 0.5)
