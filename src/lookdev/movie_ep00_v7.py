@@ -538,8 +538,25 @@ def cast(E, t, tw, shot):
         V.noob_hang(E, t)
     else:
         (_fall6 if shot == "plunge" else fall)(E, t, "N")
+    if os.environ.get("CLEAR_DEBUG") and b("s6_grab") - 0.25 <= t <= b("s6_grab") + 0.3:
+        _probe_hand(E, t)
     pickaxe(E, t)
     btools(E, t)
+
+
+def _probe_hand(E, t):
+    """Debug: Steve's free hand ("sl") against each of the Noob's arms (segment pivot -> visible end), in metres."""
+    bpy.context.view_layer.update()
+    h = P6._steve_hand(E.S, "sl")
+    out = []
+    for side in ("sr", "sl"):
+        a = E.N.arms[side].matrix_world.to_translation()
+        e = _noob_arm_end(E.N, side)
+        ab = e - a
+        u = max(0.0, min(1.0, (h - a).dot(ab) / max(1e-9, ab.dot(ab))))
+        q = a + ab * u
+        out.append(f"{side}: d {(h - q).length:.3f} at {u:.2f} of the arm, h-q {tuple(round(c, 3) for c in (h - q))}")
+    print(f"HAND t={t:.3f} " + " | ".join(out), flush=True)
 
 
 V.cast = cast
