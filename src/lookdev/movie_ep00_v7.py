@@ -937,6 +937,14 @@ def steve_hang(E, t):
             jolt = lerp(j5, jolt, ss(0.5, 0.75, s))
         p["chest_lean"] = -3 - 6 * jolt
         p["arm_sl"]["fwd"] = 3 + 4 * jolt
+        if live and s < 0.75:
+            # r5 review: the catches give: each catching arm closes bent and straightens under the weight (the
+            # hand stays where it holds; the body decelerates over ~0.2 s, not in a frame): his on the plank at the
+            # grab, his other round the Noob's wrist at the catch, 0.12 s later
+            fade = 1 - ss(0.5, 0.75, s)
+            p["arm_sr"]["elbow"] = p["arm_sr"].get("elbow", 0.0) + 50 * math.exp(-s / 0.06) * fade
+            sn = s - 0.12
+            p["arm_sl"]["elbow"] = p["arm_sl"].get("elbow", 0.0) + 46 * (math.exp(-sn / 0.06) if sn > 0 else 1.0) * fade
         # v8 r3: his legs hang and sway slowly (r2's 1.1 Hz kick with a hard corner, solved through the knee each
         # frame, flicked the legs' shape from frame to frame)
         sc1 = math.sin(t * 2 * math.pi * 0.35)
@@ -970,8 +978,6 @@ def steve_hang(E, t):
             face = dict(SF["scared"])
             face.update({"m_o": 0.3})
         M.set_steve(E, grip + Vector((0, 0, -2.0)), YAW_HANG, p, face, t, grip=grip, grip_sides=("sr",))
-        if live and s < 0.75:                                # v8 r5: the arm takes his weight: a 5 cm give, back
-            E.S.holder.location.z -= 0.05 * _bump(s, 0.08) * (1 - ss(0.5, 0.75, s))
         bpy.context.view_layer.update()
         sw = V.noob_swing(t) * 0.18
         V._rot_about(E.S.holder, grip, "X", sw)
@@ -1026,9 +1032,6 @@ def noob_hang(E, t):
         p["leg_sl"]["fwd"] += 22 * e_ * math.sin(2 * math.pi * 1.6 * sc)
         p["leg_sr"]["fwd"] -= 18 * e_ * math.sin(2 * math.pi * 1.6 * sc + 0.5)
     _hang_on_wrist(E, t, p, face, V.noob_swing(t) * 0.8)
-    if live:                                                 # ... and Steve's fist gives under his weight
-        E.N.root.location.z -= 0.06 * _bump(sc, 0.08) * (1 - ss(0.5, 0.75, sc))
-        bpy.context.view_layer.update()
 
 
 def _bump(s, tau):
