@@ -473,42 +473,6 @@ def _static_mat(E, name, strength, depth_from_v=True):
     return m
 
 
-def _shaft_mat():
-    """A light shaft: faint magenta glow, brightest at the tear (uv v 0) and down its middle (uv u 0.5)."""
-    m = bpy.data.materials.new("rift_shaft")
-    m.use_nodes = True
-    nt = m.node_tree
-    for n_ in list(nt.nodes):
-        nt.nodes.remove(n_)
-    out = nt.nodes.new("ShaderNodeOutputMaterial")
-    uv = nt.nodes.new("ShaderNodeUVMap")
-    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
-    nt.links.new(uv.outputs[0], sep.inputs[0])
-
-    def op(o, a, c):
-        n_ = nt.nodes.new("ShaderNodeMath")
-        n_.operation = o
-        for i, x in enumerate((a, c)):
-            if isinstance(x, (int, float)):
-                n_.inputs[i].default_value = x
-            else:
-                nt.links.new(x, n_.inputs[i])
-        return n_.outputs[0]
-    along = op("POWER", op("SUBTRACT", 1.0, sep.outputs[1]), 1.8)
-    across = op("POWER", op("SUBTRACT", 1.0, op("ABSOLUTE", op("SUBTRACT", op("MULTIPLY", sep.outputs[0], 2.0), 1.0), 0.0)), 2.0)
-    fac = op("MULTIPLY", op("MULTIPLY", along, across), 0.16)
-    em = nt.nodes.new("ShaderNodeEmission")
-    em.inputs["Color"].default_value = (1.0, 0.22, 0.9, 1)
-    em.inputs["Strength"].default_value = 2.5
-    tr = nt.nodes.new("ShaderNodeBsdfTransparent")
-    mx = nt.nodes.new("ShaderNodeMixShader")
-    nt.links.new(fac, mx.inputs["Fac"])
-    nt.links.new(tr.outputs[0], mx.inputs[1])
-    nt.links.new(em.outputs[0], mx.inputs[2])
-    nt.links.new(mx.outputs[0], out.inputs["Surface"])
-    return m
-
-
 def _eye_mat():
     """The eye, drawn on a sphere in its own coordinates (+z looks out): a pale sclera, a glowing magenta
     iris with streaks, a black vertical slit pupil (its width a value set per frame)."""
@@ -683,25 +647,6 @@ def _rift(E):
         ob.location = (x, y, dz)
         ob.rotation_euler = (rng.uniform(-0.5, 0.5) + (math.pi if k % 2 else 0.0), rng.uniform(-0.4, 0.4), rng.uniform(-0.6, 0.6))
         E.obby.append((ob, rng.randrange(1000)))
-    # light shafts spilling down out of the tear toward the meadow (crossed glowing planes, fading out)
-    sh_m = _shaft_mat()
-    E.shafts = []
-    for k in range(9):
-        a = 2 * math.pi * (k + rng.uniform(-0.3, 0.3)) / 9
-        bx, by = 0.5 * rx * math.cos(a), 0.5 * ry * math.sin(a)
-        L = rng.uniform(24.0, 34.0)
-        w0, w1 = rng.uniform(0.25, 0.5), rng.uniform(0.9, 1.6)
-        tip = Vector((bx * 1.25 + rng.uniform(-1, 1), by * 1.25 + rng.uniform(-1, 1), L))
-        verts, faces, uvs = [], [], []
-        for q, ax in enumerate((Vector((1, 0, 0)), Vector((0, 1, 0)))):
-            o = len(verts)
-            base = Vector((bx, by, -0.3))
-            verts += [tuple(base - ax * w0), tuple(base + ax * w0), tuple(tip + ax * w1), tuple(tip - ax * w1)]
-            uvs += [(0, 0), (1, 0), (1, 1), (0, 1)]
-            faces.append((o, o + 1, o + 2, o + 3))
-        ob = _mesh(f"rift_shaft_{k}", verts, faces, uvs, sh_m)
-        ob.parent = root
-        E.shafts.append(ob)
     # the eye, in the tunnel's throat, closed until it opens
     em, slit = _eye_mat()
     E.eye_slit = slit
@@ -742,7 +687,7 @@ def _rift(E):
         lid.parent = eye
         lid.rotation_mode = "XYZ"
         E.lids.append((lid, up))
-    for ob in [rim, cr, tun, cap, eye] + [o for o, _ in E.obby] + [l_ for l_, _ in E.lids] + E.shafts:
+    for ob in [rim, cr, tun, cap, eye] + [o for o, _ in E.obby] + [l_ for l_, _ in E.lids]:
         ob.visible_shadow = False
     root.scale = (1e-3, 1e-3, 1e-3)
 
@@ -1563,19 +1508,43 @@ def _cam(E, t, shot, t0, t1):
 
 # ------------------------------------------------------------------ the finish: the tear's glow
 def finish(E):
+    """After the render: the tear's magenta bloom, and its light shafts - rays of its glow streaming out
+    from the core across the sky (a radial blur of the bright magenta, as film god-rays are made)."""
     def f(path, mist_path):
         M.finish_forest(path, mist_path)
         if E.frame_t < b("rift"):
             return
+        import numpy as np
         from PIL import Image, ImageChops, ImageFilter
         im = Image.open(path).convert("RGB")
         r, g, b_ = im.split()
         hot = ImageChops.subtract(ImageChops.add(r, b_, scale=2.0), g)        # magenta-ish and bright
         hot = hot.point(lambda v: max(0, v - 120) * 2)
         glow = Image.merge("RGB", (hot, hot.point(lambda v: int(v * 0.2)), hot.point(lambda v: int(v * 0.9))))
-        w = im.width
+        w, h = im.size
         glow = glow.filter(ImageFilter.GaussianBlur(w / 90)).point(lambda v: int(v * 0.55))
         im = ImageChops.add(im, glow)
+        k_open = ss(b("rift") + 0.4, b("rift") + 1.8, E.frame_t)
+        a = np.asarray(im, np.float32)
+        rr, gg, bb = a[..., 0], a[..., 1], a[..., 2]
+        rim = np.clip(((rr + bb) / 2 - gg - 70) * 2.5, 0, 255) * (rr > 170)     # the saturated rim only
+        if k_open > 0 and (rim > 40).sum() > 50:
+            ys, xs = np.nonzero(rim > 40)
+            cx, cy = xs.mean(), ys.mean()
+            src = Image.fromarray(rim.astype(np.uint8)).filter(ImageFilter.GaussianBlur(w / 300))
+            n, step, dec = 20, 0.06, 0.9
+            acc = np.zeros((h, w), np.float32)
+            for k in range(1, n + 1):
+                sc_ = 1.0 + step * k                                       # outward from the core
+                t_ = src.transform((w, h), Image.AFFINE, (1 / sc_, 0, cx - cx / sc_, 0, 1 / sc_, cy - cy / sc_),
+                                   resample=Image.BILINEAR)
+                acc += np.asarray(t_, np.float32) * (dec ** k)
+            acc *= 0.7 * k_open / (sum(dec ** k for k in range(1, n + 1)) / 4)
+            a = a.copy()
+            a[..., 0] += acc
+            a[..., 1] += acc * 0.3
+            a[..., 2] += acc * 0.92
+            im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
         im.save(path)
     return f
 
