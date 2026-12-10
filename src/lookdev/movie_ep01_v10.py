@@ -1408,7 +1408,8 @@ def _cam(E, t, shot, t0, t1):
         # the hero: low, 50 mm, pushing in; three-quarters on him (he plays to Steve, not to us), the oak behind
         d = ydir(0.0)                                   # from the south: Steve on the hill at the left
         u = ss(t0, t1, t)
-        loc = E.talk + d * lerp(3.6, 3.0, u) + Vector((0, 0, 0.6))
+        back = ss(b("wind_up") - 0.1, b("wind_up") + 0.25, t)              # eases back for the wind-up: his head in
+        loc = E.talk + d * (lerp(3.6, 3.0, u) + 0.9 * back) + Vector((0, 0, 0.6 + 0.15 * back))
         look = E.talk + Vector((-0.3, 0, 1.3))
         if t > b("wind_up"):
             look = look.lerp(E.hit + Vector((0, 0, 1.45)), ss(b("wind_up"), b("one_punch"), t))
