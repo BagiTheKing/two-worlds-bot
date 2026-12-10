@@ -308,13 +308,15 @@ def _branches(E):
     bark = bpy.data.materials.new("branch_bark")
     bark.use_nodes = True
     bb = bark.node_tree.nodes["Principled BSDF"]
-    bb.inputs["Base Color"].default_value = (0.05, 0.03, 0.03, 1)
-    bb.inputs["Roughness"].default_value = 0.9
+    bb.inputs["Base Color"].default_value = (0.006, 0.004, 0.004, 1)
+    bb.inputs["Roughness"].default_value = 1.0
+    bb.inputs["Specular IOR Level"].default_value = 0.0
     bl = bpy.data.materials.new("branch_blossom")
     bl.use_nodes = True
     bb = bl.node_tree.nodes["Principled BSDF"]
-    bb.inputs["Base Color"].default_value = (0.5, 0.16, 0.26, 1)
-    bb.inputs["Roughness"].default_value = 0.8
+    bb.inputs["Base Color"].default_value = (0.05, 0.01, 0.025, 1)          # blossoms against the light: dark plum
+    bb.inputs["Roughness"].default_value = 1.0
+    bb.inputs["Specular IOR Level"].default_value = 0.0
     loc, tgt = _cam8a(E)
     f = (tgt + Vector((0, 0, -7.0)) - loc).normalized()
     r = f.cross(Vector((0, 0, 1))).normalized()
@@ -357,9 +359,9 @@ def _leaf(E):
     m = bpy.data.materials.new("leaf_m")
     m.use_nodes = True
     lb = m.node_tree.nodes["Principled BSDF"]
-    lb.inputs["Base Color"].default_value = (0.42, 0.85, 0.08, 1)
+    lb.inputs["Base Color"].default_value = (0.55, 0.9, 0.1, 1)
     lb.inputs["Roughness"].default_value = 0.55
-    lb.inputs["Emission Color"].default_value = (0.42, 0.85, 0.08, 1)
+    lb.inputs["Emission Color"].default_value = (0.55, 0.9, 0.1, 1)
     lb.inputs["Emission Strength"].default_value = 0.6
     ob.data.materials.append(m)
     ob.location = (0, 0, -300)
@@ -872,7 +874,7 @@ def noob(E, t, NF):
         p = E.talk.lerp(E.hit, lunge)
         p.z = E.ground(p.x, p.y)
         face = dict(NF["happy"])
-        face.update({"both_bm": 0.35 + 0.15 * watch, "m_arch": -0.5 - 0.1 * watch,
+        face.update({"both_bm": 0.35 + 0.15 * watch, "m_arch": -0.6 - 0.1 * watch, "m_o": 0.0,
                      "eL_to": -0.4 * watch - 0.1 * puff, "eL_tm": -0.4 * watch, "m_tilt": 0.12 * watch})
         if cock > 0:
             face = dict(NF["shout"])
@@ -944,7 +946,8 @@ def noob(E, t, NF):
               "head_tilt": 8 * point + 12 * back * math.sin((t - L1) * 7),
               "chest_twist": 18 * point, "chest_lean": -8 * (thumb + point) - 3 * bounce,
               "arm_sr": {"out": lerp(12, 28, hip), "fwd": lerp(14, -14, hip), "twist": 30 * hip},
-              "arm_sl": {"fwd": 14 + 62 * thumb + 6 * tap - 25 * point, "out": 10 - 52 * thumb + 92 * point}}
+              "arm_sl": {"fwd": 14 + 24 * thumb + 7 * tap - 25 * point, "out": 10 - 80 * thumb + 92 * point,
+                         "twist": -25 * thumb}}                       # the thumb: down and across, on his shirt
         if back > 0:
             sh = math.sin((t - L1) * 38)
             pz["arm_sl"] = {"fwd": 14 + 18 * back + 10 * sh * back, "out": 14}
@@ -1034,21 +1037,22 @@ def noob(E, t, NF):
     to_steve = ss(b("steve_normal") - 0.5, b("steve_normal") - 0.15, t) * (1 - ss(b("steve_normal", 1) + 0.6, b("steve_normal", 1) + 1.0, t))
     g0 = b("gravity")
     shadow = ss(g0 + 0.1, g0 + 0.6, t)
+    pre = ss(g0 - 0.9, g0 - 0.2, t)                                     # during 6B: turned 3/4 for shot 7
     lift = ss(g0 + 1.8, g0 + 3.2, t)
     yaw_r = _yawto(E.land, E.rift_at)
     up_r = ss(g0 + 3.0, g0 + 4.5, t)
-    yaw = lerp(lerp(yaw_f - 50, yaw_f - 60, peek), yaw_r - 25, shadow)      # 3/4 to 6A's camera
-    yaw = lerp(yaw, yaw_r - 55, up_r)
+    yaw = lerp(lerp(yaw_f - 50, yaw_f - 60, peek), yaw_r - 38, pre)         # 3/4 to 6A's camera, then shot 7's
     rel_s = _wrap(yaw_s - yaw)
     pz = {"head_nod": -24 * look_up + 12 * peek - 18 * shadow * (1 - lift) - 26 * lift - 8 * up_r + 3 * _n(t, 0.7, 15),
           "head_tilt": 22 * peek + 5 * _n(t, 0.6, 16),
-          "head_turn": 0.7 * rel_s * to_steve - 10 * (1 - shadow) * (1 - to_steve) - 6 * peek + 14 * up_r + 6 * _n(t, 0.5, 17),
+          "head_turn": 0.7 * rel_s * to_steve - 10 * (1 - pre) * (1 - to_steve) - 6 * peek
+                       + max(-18.0, min(18.0, 0.5 * rel_s)) * pre * (1 - to_steve) * (1 - up_r) + 14 * up_r + 6 * _n(t, 0.5, 17),
           "chest_twist": 0.25 * rel_s * to_steve,
           "chest_lean": 24 * peek - 4 * look_up - 6 * lift + 1.5 * math.sin(t * 2.1),
           "hips_drop": 0.1 * peek,
           "leg_sl": {"fwd": 20 * peek}, "leg_sr": {"fwd": -16 * peek},
-          "arm_sl": {"fwd": 8 + 22 * peek + 10 * shadow + 46 * lift, "out": 8 - 4 * shadow - 22 * lift, "twist": 15 * lift},
-          "arm_sr": {"fwd": 6 + 18 * peek + 3 * shadow + 4 * math.sin(t * 1.7) * shadow, "out": 5 + 2 * shadow},
+          "arm_sl": {"fwd": 8 + 22 * peek + 6 * pre + 46 * lift, "out": 8 - 8 * pre - 22 * lift, "twist": 15 * lift},
+          "arm_sr": {"fwd": 6 + 18 * peek + 3 * pre + 4 * math.sin(t * 1.7) * shadow, "out": 5 - 4 * pre},
           "chest_side": 3 * shadow}
     face = dict(NF["neutral"])
     face.update({"both_py": 0.35 * look_up})
@@ -1270,7 +1274,7 @@ def bits(E, t):
         dc = flat(cam - head).normalized()
         top = head + Vector((0.0, 0.0, 0.27)) + dc * 0.2                      # on the front of his crown
         rest_q = (Vector((0, 0, 1)).lerp(dc, 0.85)).to_track_quat("Z", "Y")  # tilted to the camera: it reads
-        start = Vector((E.hit.x + 0.3, E.hit.y + 0.05, E.hit.z + 2.95))
+        start = Vector((E.hit.x + 0.3, E.hit.y + 0.05, E.hit.z + 2.8))
         if t < t_go:
             p = start + Vector((0.03 * math.sin(t * 40), 0.02 * math.cos(t * 37), 0))
             E.leaf.rotation_quaternion = Euler((0.25 * math.sin(t * 31), 0.2, 0.4)).to_quaternion()
@@ -1308,7 +1312,8 @@ def drift(E, t):
         u = t - bl["t0"]
         d = (E.rift_at - bl["p0"]).normalized()
         shud = Vector((0.03 * math.sin(t * 57 + bl["acc"]), 0.03 * math.cos(t * 49), 0)) * (u < 0.25)
-        ob.location = bl["p0"] + d * 0.5 * bl["acc"] * u * u + Vector((0, 0, 1.2 * u)) + shud
+        p = bl["p0"] + d * 0.5 * bl["acc"] * u * u + Vector((0, 0, 1.2 * u)) + shud
+        ob.location = p if (p - E.rift_at).length > 14.0 else Vector((0, 0, -300))     # gone into the tear
         ob.rotation_euler = tuple(bl["w"] * u)
 
 
@@ -1406,7 +1411,7 @@ def _cam(E, t, shot, t0, t1):
         loc = E.talk + d * lerp(3.6, 3.0, u) + Vector((0, 0, 0.6))
         look = E.talk + Vector((-0.3, 0, 1.3))
         if t > b("wind_up"):
-            look = look.lerp(E.hit + Vector((0, 0, 1.1)), ss(b("wind_up"), b("one_punch"), t))
+            look = look.lerp(E.hit + Vector((0, 0, 1.45)), ss(b("wind_up"), b("one_punch"), t))
         E.focus = hn
         return loc, look, 50, 3.2, 0.05, 1.5
     if shot == "s2b":
@@ -1491,7 +1496,7 @@ def _cam(E, t, shot, t0, t1):
         loc, _ = _cam8a(E)
         look = E.rift_at + Vector((0, 0, -9.0 + 4.0 * ss(t0, t1, t)))
         E.focus = E.rift_at
-        return loc, look, 22, 8.0, 0.05 + 0.25 * math.exp(-((t - b("rift") - 0.2) / 0.2) ** 2), 1.0
+        return loc, look, 22, 1.4, 0.05 + 0.25 * math.exp(-((t - b("rift") - 0.2) / 0.2) ** 2), 1.0
     if shot == "s8b":
         # 50 mm, from where they stand, a slow push in on the core; the eye opens; the last 1.5 s held
         # (a dolly, not a zoom: the camera travels toward the core so the rim, the tunnel and the eye part)
