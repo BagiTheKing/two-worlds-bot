@@ -24,7 +24,7 @@ import sys
 
 import bpy
 import bmesh
-from mathutils import Quaternion, Vector
+from mathutils import Euler, Quaternion, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -45,6 +45,7 @@ STEVE_PATH = [M.STEVE_FAR, V.STEVE_AT, V.STEVE2]   # chapter 0 leaves Steve far 
 STEVE_GO, STEVE_STOP_T = 0.9, 11.0            # he sets off; he stops (his last step is the sound's 10.86)
 RIM = (1.0, 0.027, 0.913)                     # #FF2EF5 (linear)
 HIT_STOP = 2.0 / FPS                          # the uppercut's hit-stop: 2 frames, then the burst
+FIST_UP = 70.0                                # the uppercut's arm at the contact: the fist on the bottom log's bark
 
 
 # ------------------------------------------------------------------ times from the sound
@@ -147,9 +148,10 @@ def build(tl, tex_dir, assets, res, samples):
     E.log_mat = E.log0.data.materials[0] if E.log0.data.materials else None
     _chips(E)
     _chunks(E)
-    _drift(E, assets)
     _leaf(E)
     _rift(E)
+    _drift(E, assets)
+    _branches(E)
     _lights(E)
     from props import sprite_item, hold
     pk = sprite_item("iron_pickaxe", os.path.join(assets, "mcprep", "resourcepacks", "mcprep_default", "assets",
@@ -187,22 +189,29 @@ def _chips(E):
     off his shoulder. They land and lie in the grass until the gravity slips (shot 7) and lifts them."""
     rng = random.Random(41)
     E.chips = []
+    light = bpy.data.materials.new("chip_wood")              # fresh wood under the bark: lighter than his skin
+    light.use_nodes = True
+    lb = light.node_tree.nodes["Principled BSDF"]
+    lb.inputs["Base Color"].default_value = (0.78, 0.58, 0.32, 1)
+    lb.inputs["Roughness"].default_value = 0.8
     contact = E.tree_foot + Vector((-0.5, -0.15, 0.75))
     hs = hits()
     steve_k = {hs.index(h) for h in hs if h >= b("turbo") + 2.15}
     steve_k = sorted(steve_k)[::3][:3]
     for k, h in enumerate(hs):
         for j in range(1 if k % 2 else 2):
-            ob = _cube(f"chip_{k}_{j}", rng.uniform(0.05, 0.09), E.log_mat)
             at_steve = (j == 0 and k in steve_k)
+            ob = _cube(f"chip_{k}_{j}", rng.uniform(0.11, 0.13) if at_steve else rng.uniform(0.06, 0.1),
+                       light if (at_steve or j == 1) else E.log_mat)
             p0 = contact + Vector((0, rng.uniform(-0.15, 0.15), rng.uniform(-0.15, 0.1)))
             c = {"ob": ob, "t0": h + 0.02, "p0": p0, "steve": at_steve, "s": ob.scale.x,
                  "w": Vector((rng.uniform(-14, 14), rng.uniform(-14, 14), rng.uniform(-14, 14))),
                  "rise": (rng.uniform(0.0, 1.6), rng.uniform(0.35, 0.8), rng.uniform(0, 6.3))}
             if at_steve:                      # at Steve's free (right) shoulder, 0.32 s away; it bounces off
                 sp, _ = steve_at(E, c["t0"])
-                yaw = _yawto(sp, E.hit)
-                tgt = sp + Vector((0, 0, 1.5)) - ydir(yaw + 90) * 0.28
+                yaw = _yawto(sp, E.tree_foot) + 8                  # as he stands in the turbo (steve())
+                # the top-front of the shoulder, just outside it (its top is 1.465 m up, 0.4 m out)
+                tgt = sp + Vector((0, 0, 1.465 + 0.07)) - ydir(yaw + 90) * 0.42 + ydir(yaw) * 0.12
                 T = 0.32
                 c["v"] = (tgt - p0 - Vector((0, 0, -0.5 * 9.81 * T * T))) / T
                 c["t_hit"], c["tgt"] = c["t0"] + T, tgt
@@ -260,24 +269,83 @@ def _drift(E, assets):
         E.petals.append({"ob": ob, "p0": p, "rise": (rng.uniform(0.0, 1.8), rng.uniform(0.3, 0.75), rng.uniform(0, 6.3)),
                          "rot0": (rng.uniform(-0.3, 0.3), rng.uniform(-0.3, 0.3), rng.uniform(0, 6.3))})
         ob.location = (0, 0, -300)
-    # grass blocks far off, torn up toward the tear in 8A
-    T = E.W.textures if hasattr(E.W, "textures") else None
+    # grass blocks torn up toward the tear: out across the meadow below it, so 8A (looking up from the grass)
+    # sees them rise into frame and 8B sees them go in
     gm = None
     try:
         from world import material
-        if T is not None and "grass_block_top" in T:
-            gm = bpy.data.materials.get("p_grass_block_top") or material("p_grass_block_top", T["grass_block_top"])
-    except Exception:
-        gm = None
+        T = getattr(E, "textures", None)
+        if T is None:
+            from world import bake_textures
+            T = E.textures = bake_textures(assets)
+        gm = material("torn_grass", T["grass_side"])
+    except Exception as ex:                                      # noqa: BLE001
+        print("torn grass: plain colour", ex)
     E.blocks = []
-    for k in range(7):
-        ob = _cube(f"torn_block_{k}", rng.uniform(0.6, 1.0), gm, color=None if gm else (0.32, 0.55, 0.2))
-        a = math.radians(rng.uniform(-150, -40))
-        r = rng.uniform(12, 26)
-        p = Vector((math.cos(a) * r, math.sin(a) * r, 0))
+    c8 = _cam8a(E)[0]
+    fwd = flat(E.rift_at - c8).normalized()
+    side = Vector((-fwd.y, fwd.x, 0))
+    for k in range(9):
+        ob = _cube(f"torn_block_{k}", 1.0, gm, color=None if gm else (0.32, 0.55, 0.2))
+        r = rng.uniform(9, 22)
+        p = c8 + fwd * r + side * rng.uniform(-0.45, 0.45) * r
         p.z = E.ground(p.x, p.y) + 0.5
-        E.blocks.append({"ob": ob, "p0": p, "t0": b("rift") + 0.4 + rng.uniform(0, 2.5), "acc": rng.uniform(2.0, 4.0),
-                         "w": Vector((rng.uniform(-2, 2), rng.uniform(-2, 2), rng.uniform(-2, 2)))})
+        E.blocks.append({"ob": ob, "p0": p, "t0": b("rift") + 0.3 + 0.22 * k + rng.uniform(0, 0.15),
+                         "acc": rng.uniform(2.2, 3.6),
+                         "w": Vector((rng.uniform(-1.5, 1.5), rng.uniform(-1.5, 1.5), rng.uniform(-1.5, 1.5)))})
+
+
+def _cam8a(E):
+    """8A's camera: low in the meadow looking up at the tear (also where the branches are hung)."""
+    loc = Vector((-1.2, -4.6, E.ground(-1.2, -4.6) + 0.45))
+    return loc, E.tree_foot + V.CRACK
+
+
+def _branches(E):
+    """8A: dark cherry branches over the camera, at the top corners of the frame, clear of the tear; blossom
+    clusters at their tips. Seen against the sky they are silhouettes. Only 8A sees them."""
+    rng = random.Random(23)
+    bark = bpy.data.materials.new("branch_bark")
+    bark.use_nodes = True
+    bb = bark.node_tree.nodes["Principled BSDF"]
+    bb.inputs["Base Color"].default_value = (0.05, 0.03, 0.03, 1)
+    bb.inputs["Roughness"].default_value = 0.9
+    bl = bpy.data.materials.new("branch_blossom")
+    bl.use_nodes = True
+    bb = bl.node_tree.nodes["Principled BSDF"]
+    bb.inputs["Base Color"].default_value = (0.5, 0.16, 0.26, 1)
+    bb.inputs["Roughness"].default_value = 0.8
+    loc, tgt = _cam8a(E)
+    f = (tgt + Vector((0, 0, -7.0)) - loc).normalized()
+    r = f.cross(Vector((0, 0, 1))).normalized()
+    u = r.cross(f).normalized()
+    tx, ty = 18.0 / 22.0, 10.125 / 22.0
+
+    def at(sx, sy, d):
+        return loc + f * d + r * (sx * d * tx) + u * (sy * d * ty)
+    E.branches = []
+    for (a, c_, d) in (((-1.25, 1.15), (-0.5, 0.62), 2.6), ((1.3, 1.2), (0.62, 0.7), 3.0), ((-1.3, 0.2), (-0.78, 0.5), 3.4)):
+        pts = [at(lerp(a[0], c_[0], k / 5) + rng.uniform(-0.04, 0.04), lerp(a[1], c_[1], k / 5) + rng.uniform(-0.05, 0.05), d)
+               for k in range(6)]
+        for k in range(5):
+            p0, p1 = pts[k], pts[k + 1]
+            ob = _cube(f"branch_{len(E.branches)}", 1.0, bark)
+            v = p1 - p0
+            ob.scale = (0.07 * (1 - 0.12 * k), 0.07 * (1 - 0.12 * k), v.length * 1.08)
+            ob.rotation_mode = "QUATERNION"
+            ob.rotation_quaternion = v.to_track_quat("Z", "Y")
+            ob.location = (p0 + p1) / 2
+            E.branches.append(ob)
+            if k >= 2:
+                for _ in range(2):
+                    q = p1 + Vector((rng.uniform(-0.2, 0.2), rng.uniform(-0.2, 0.2), rng.uniform(-0.15, 0.15)))
+                    cl = _cube(f"blossom_{len(E.branches)}", rng.uniform(0.16, 0.3), bl)
+                    cl.location = q
+                    cl.rotation_euler = (rng.uniform(0, 1), rng.uniform(0, 1), rng.uniform(0, 1))
+                    E.branches.append(cl)
+    for ob in E.branches:
+        ob.visible_shadow = False
+        ob.hide_render = True
 
 
 def _leaf(E):
@@ -285,12 +353,14 @@ def _leaf(E):
     bpy.ops.mesh.primitive_plane_add(size=1)
     ob = bpy.context.active_object
     ob.name = "the_leaf"
-    ob.scale = (0.24, 0.16, 1)
+    ob.scale = (0.34, 0.23, 1)
     m = bpy.data.materials.new("leaf_m")
     m.use_nodes = True
     lb = m.node_tree.nodes["Principled BSDF"]
-    lb.inputs["Base Color"].default_value = (0.16, 0.42, 0.04, 1)
+    lb.inputs["Base Color"].default_value = (0.3, 0.72, 0.07, 1)
     lb.inputs["Roughness"].default_value = 0.55
+    lb.inputs["Emission Color"].default_value = (0.3, 0.72, 0.07, 1)
+    lb.inputs["Emission Strength"].default_value = 0.35
     ob.data.materials.append(m)
     ob.location = (0, 0, -300)
     E.leaf = ob
@@ -328,7 +398,7 @@ def _emit_mat(name, color, strength, alpha_from_v=False, hot=None):
         cr = nt.nodes.new("ShaderNodeMath")
         cr.operation = "POWER"
         nt.links.new(sep.outputs[1], cr.inputs[0])
-        cr.inputs[1].default_value = 0.35
+        cr.inputs[1].default_value = 0.12                       # the hot core: only a thin line at the inner edge
         nt.links.new(cr.outputs[0], mix.inputs["Factor"])
         mix.inputs["A"].default_value = (*hot, 1)
         mix.inputs["B"].default_value = (*color, 1)
@@ -342,9 +412,9 @@ def _emit_mat(name, color, strength, alpha_from_v=False, hot=None):
     return m
 
 
-def _static_mat(E, name, strength):
-    """The missing-texture checker seen through static: magenta and black squares under moving noise,
-    brighter deeper in (uv v: 0 at the rim, 1 at the back)."""
+def _static_mat(E, name, strength, depth_from_v=True):
+    """The tear's cavity: dark violet walls (#0A0314) with the missing-texture checker flickering through
+    static faintly on them (about 35%), only deep in (uv v: 0 at the rim, 1 at the back)."""
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     nt = m.node_tree
@@ -379,15 +449,63 @@ def _static_mat(E, name, strength):
     nt.links.new(ramp.outputs["Result"], mul.inputs["B"])
     sep = nt.nodes.new("ShaderNodeSeparateXYZ")
     nt.links.new(tc.outputs["UV"], sep.inputs[0])
-    st = nt.nodes.new("ShaderNodeMath")
-    st.operation = "MULTIPLY_ADD"
-    nt.links.new(sep.outputs[1], st.inputs[0])
-    st.inputs[1].default_value = strength
-    st.inputs[2].default_value = 0.05
+    st = nt.nodes.new("ShaderNodeMath")                  # 0.35 x strength x depth^2: nothing at the rim
+    st.operation = "MULTIPLY"
+    if depth_from_v:
+        sq = nt.nodes.new("ShaderNodeMath")
+        sq.operation = "POWER"
+        nt.links.new(sep.outputs[1], sq.inputs[0])
+        sq.inputs[1].default_value = 2.0
+        nt.links.new(sq.outputs[0], st.inputs[0])
+    else:
+        st.inputs[0].default_value = 1.0
+    st.inputs[1].default_value = 0.35 * strength
     em = nt.nodes.new("ShaderNodeEmission")
     nt.links.new(mul.outputs["Result"], em.inputs["Color"])
     nt.links.new(st.outputs[0], em.inputs["Strength"])
-    nt.links.new(em.outputs[0], out.inputs["Surface"])
+    wall = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    wall.inputs["Base Color"].default_value = (0.003, 0.001, 0.007, 1)
+    wall.inputs["Roughness"].default_value = 0.9
+    add = nt.nodes.new("ShaderNodeAddShader")
+    nt.links.new(wall.outputs[0], add.inputs[0])
+    nt.links.new(em.outputs[0], add.inputs[1])
+    nt.links.new(add.outputs[0], out.inputs["Surface"])
+    return m
+
+
+def _shaft_mat():
+    """A light shaft: faint magenta glow, brightest at the tear (uv v 0) and down its middle (uv u 0.5)."""
+    m = bpy.data.materials.new("rift_shaft")
+    m.use_nodes = True
+    nt = m.node_tree
+    for n_ in list(nt.nodes):
+        nt.nodes.remove(n_)
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    uv = nt.nodes.new("ShaderNodeUVMap")
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(uv.outputs[0], sep.inputs[0])
+
+    def op(o, a, c):
+        n_ = nt.nodes.new("ShaderNodeMath")
+        n_.operation = o
+        for i, x in enumerate((a, c)):
+            if isinstance(x, (int, float)):
+                n_.inputs[i].default_value = x
+            else:
+                nt.links.new(x, n_.inputs[i])
+        return n_.outputs[0]
+    along = op("POWER", op("SUBTRACT", 1.0, sep.outputs[1]), 1.8)
+    across = op("POWER", op("SUBTRACT", 1.0, op("ABSOLUTE", op("SUBTRACT", op("MULTIPLY", sep.outputs[0], 2.0), 1.0), 0.0)), 2.0)
+    fac = op("MULTIPLY", op("MULTIPLY", along, across), 0.22)
+    em = nt.nodes.new("ShaderNodeEmission")
+    em.inputs["Color"].default_value = (1.0, 0.42, 0.95, 1)
+    em.inputs["Strength"].default_value = 2.5
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+    mx = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(fac, mx.inputs["Fac"])
+    nt.links.new(tr.outputs[0], mx.inputs[1])
+    nt.links.new(em.outputs[0], mx.inputs[2])
+    nt.links.new(mx.outputs[0], out.inputs["Surface"])
     return m
 
 
@@ -508,7 +626,7 @@ def _rift(E):
     for i in range(N):
         a0, a1 = 2 * i, 2 * ((i + 1) % N)
         rim_f.append((a0, a1, a1 + 1, a0 + 1))
-    rim_m = _emit_mat("rift_rim", RIM, 26.0, alpha_from_v=True, hot=(1.0, 0.82, 1.0))
+    rim_m = _emit_mat("rift_rim", RIM, 6.0, alpha_from_v=True, hot=(1.0, 0.62, 1.0))
     rim = _mesh("rift_rim", rim_v, rim_f, rim_uv, rim_m)
     rim.parent = root
     # cracks running out across the sky from the rim
@@ -528,7 +646,7 @@ def _rift(E):
         cv += [tuple(base - side * w), tuple(base + side * w), tuple(kink + side * w * 0.4), tuple(kink - side * w * 0.4), tuple(tip)]
         cuv += [(0, 0), (1, 0), (1, 0.55), (0, 0.55), (0.5, 1.0)]
         cf += [(o, o + 1, o + 2, o + 3), (o + 3, o + 2, o + 4)]
-    cr = _mesh("rift_cracks", cv, cf, cuv, _emit_mat("rift_crack", RIM, 14.0, alpha_from_v=True, hot=(1.0, 0.85, 1.0)))
+    cr = _mesh("rift_cracks", cv, cf, cuv, _emit_mat("rift_crack", RIM, 4.0, alpha_from_v=True, hot=(1.0, 0.7, 1.0)))
     cr.parent = root
     # the tunnel: rings going back and narrowing; the back cap
     rings = [(1.0, 0.0), (0.84, -4.0), (0.63, -10.0), (0.45, -18.0), (0.32, -27.0)]
@@ -541,33 +659,49 @@ def _rift(E):
         for i in range(N):
             a0, a1 = k * N + i, k * N + (i + 1) % N
             tf.append((a0, a1, a1 + N, a0 + N))
-    tun = _mesh("rift_tunnel", tv, tf, tuv, _static_mat(E, "rift_walls", 0.9))
+    tun = _mesh("rift_tunnel", tv, tf, tuv, _static_mat(E, "rift_walls", 2.4))
     tun.parent = root
     s, d = rings[-1]
     cap_v = [(x * s, y * s, d - 0.7) for x, y in outline] + [(0, 0, d - 1.2)]
     cap_f = [(i, (i + 1) % N, N) for i in range(N)]
     cap_uv = [(0.5 + 0.5 * x / rx, 0.5 + 0.5 * y / rx) for x, y in outline] + [(0.5, 0.5)]
-    cap = _mesh("rift_back", cap_v, cap_f, cap_uv, _static_mat(E, "rift_back_m", 1.6))
+    cap = _mesh("rift_back", cap_v, cap_f, cap_uv, _static_mat(E, "rift_back_m", 2.4, depth_from_v=False))
     cap.parent = root
-    # obby platforms, deep in, in silhouette (they flicker)
-    blk = bpy.data.materials.new("obby_black")
-    blk.use_nodes = True
-    bsd = blk.node_tree.nodes["Principled BSDF"]
-    bsd.inputs["Base Color"].default_value = (0.0, 0.0, 0.0, 1)
-    bsd.inputs["Roughness"].default_value = 1.0
+    # obby platforms deep in: small, tilted, upside down, glowing softly in Roblox colours (they flicker)
     E.obby = []
-    for k in range(11):
-        dz = rng.uniform(-24.0, -9.0)
+    cols = [(1.0, 0.12, 0.08), (0.1, 0.4, 1.0), (0.15, 0.95, 0.2), (1.0, 0.8, 0.08), (0.1, 0.4, 1.0), (1.0, 0.12, 0.08)]
+    spots = [(-0.55, 0.32), (0.5, -0.36), (-0.3, -0.42), (0.62, 0.28), (0.05, 0.46), (-0.66, -0.1)]
+    for k in range(6):
+        dz = (-13.0, -16.0, -19.0, -21.0, -23.0, -15.0)[k]
         sc_ = lerp(0.84, 0.34, (-dz - 4) / 23)
-        x = rng.uniform(-0.6, 0.6) * rx * sc_
-        y = rng.uniform(-0.45, 0.45) * ry * sc_
-        ob = _cube(f"obby_{k}", 1.0, blk)
+        x = spots[k][0] * rx * sc_
+        y = spots[k][1] * ry * sc_ * 1.6
+        ob = _cube(f"obby_{k}", 1.0, color=cols[k], emit=1.6)
         kind = k % 3
-        ob.scale = ((2.6, 0.35, 2.0), (0.5, 2.8, 0.5), (1.4, 0.3, 1.4))[kind]
+        ob.scale = ((1.6, 0.25, 1.2), (0.35, 1.6, 0.35), (1.0, 0.22, 1.0))[kind]
         ob.parent = root
         ob.location = (x, y, dz)
-        ob.rotation_euler = (0, 0, rng.uniform(-0.3, 0.3))
+        ob.rotation_euler = (rng.uniform(-0.5, 0.5) + (math.pi if k % 2 else 0.0), rng.uniform(-0.4, 0.4), rng.uniform(-0.6, 0.6))
         E.obby.append((ob, rng.randrange(1000)))
+    # light shafts spilling down out of the tear toward the meadow (crossed glowing planes, fading out)
+    sh_m = _shaft_mat()
+    E.shafts = []
+    for k in range(5):
+        a = 2 * math.pi * (k + rng.uniform(-0.2, 0.2)) / 5
+        bx, by = 0.45 * rx * math.cos(a), 0.45 * ry * math.sin(a)
+        L = rng.uniform(22.0, 30.0)
+        w0, w1 = rng.uniform(0.8, 1.4), rng.uniform(2.4, 3.6)
+        tip = Vector((bx * 1.5 + rng.uniform(-2, 2), by * 1.5 + rng.uniform(-2, 2), L))
+        verts, faces, uvs = [], [], []
+        for q, ax in enumerate((Vector((1, 0, 0)), Vector((0, 1, 0)))):
+            o = len(verts)
+            base = Vector((bx, by, -0.3))
+            verts += [tuple(base - ax * w0), tuple(base + ax * w0), tuple(tip + ax * w1), tuple(tip - ax * w1)]
+            uvs += [(0, 0), (1, 0), (1, 1), (0, 1)]
+            faces.append((o, o + 1, o + 2, o + 3))
+        ob = _mesh(f"rift_shaft_{k}", verts, faces, uvs, sh_m)
+        ob.parent = root
+        E.shafts.append(ob)
     # the eye, in the tunnel's throat, closed until it opens
     em, slit = _eye_mat()
     E.eye_slit = slit
@@ -608,7 +742,7 @@ def _rift(E):
         lid.parent = eye
         lid.rotation_mode = "XYZ"
         E.lids.append((lid, up))
-    for ob in [rim, cr, tun, cap, eye] + [o for o, _ in E.obby] + [l_ for l_, _ in E.lids]:
+    for ob in [rim, cr, tun, cap, eye] + [o for o, _ in E.obby] + [l_ for l_, _ in E.lids] + E.shafts:
         ob.visible_shadow = False
     root.scale = (1e-3, 1e-3, 1e-3)
 
@@ -643,6 +777,8 @@ def apply(E, t):
     bits(E, t)
     drift(E, t)
     rift(E, t)
+    for ob in getattr(E, "branches", []):
+        ob.hide_render = name != "s8a"
     camera(E, t, name, t0, t1)
 
 
@@ -729,7 +865,7 @@ def noob(E, t, NF):
         p = E.noob0.lerp(E.talk, s_)
         p.z = E.ground(p.x, p.y)
         walk_yaw = _yawto(E.noob0, E.talk)
-        yaw = _keys(t, [(0.25, 0.0), (0.75, walk_yaw - 25), (1.3, yaw_tree - 38)])
+        yaw = _keys(t, [(0.25, 0.0), (0.75, walk_yaw - 62), (1.3, yaw_tree - 75)])     # 3/4 to us, head turned to the trunk
         amp = ss(0.28, 0.42, t) * (1 - ss(1.02, 1.25, t))
         ph = math.pi / 2 + math.pi * (t - 0.55) / 0.43                  # his feet land on the sound's steps
         wonder = ss(0.2, 0.9, t) * (1 - ss(1.4, 1.8, t))
@@ -738,7 +874,7 @@ def noob(E, t, NF):
         think = ss(2.95, 3.25, t) * (1 - ss(4.55, 4.85, t))
         tap = think * max(0.0, math.sin((t - 3.3) * 2 * math.pi * 2.2)) * (t > 3.3) * (t < 4.4)
         n_in = ss(0.0, 0.5, t)                                           # chapter 0's last pose at t=0
-        pz = {"head_turn": _keys(t, [(0.0, -7.4), (0.3, -7.4), (0.7, 28), (1.1, -18), (1.5, 26), (3.0, 30), (4.0, 20), (4.8, 8)]) + 3 * _n(t, 0.9, 1) * n_in,
+        pz = {"head_turn": _keys(t, [(0.0, -7.4), (0.3, -7.4), (0.7, -25), (1.1, 10), (1.5, 26), (3.0, 30), (4.0, 20), (4.8, 8)]) + 3 * _n(t, 0.9, 1) * n_in,
               "head_nod": -22 * up + 10 * okay + 6 * think + 2 * _n(t, 1.1, 2) * n_in,
               "head_tilt": 6 * _n(t, 0.8, 3) * n_in + 10 * think,
               "chest_twist": _keys(t, [(0.3, 0), (0.75, 8), (1.2, -6), (1.6, 0)]),
@@ -764,7 +900,9 @@ def noob(E, t, NF):
         turn = ss(0.0, 0.35, u)
         cock = ss(b("wind_up") + 0.0, b("wind_up") + 0.18, t)
         lunge = ss(b("one_punch") - 0.33, b("one_punch") - 0.02, t)
-        body_yaw = lerp(yaw_tree, yaw_st + 22, turn)
+        to_tree = ss(b("noob_tree_b") + 1.35, b("wind_up") + 0.05, t)          # "...this." - round to the trunk
+        body_yaw = lerp(yaw_tree - 75, -40.0, turn)                            # 3/4 to us, facing left (Steve's way)
+        body_yaw = lerp(body_yaw, yaw_hit - 10, to_tree)
         body_yaw = lerp(body_yaw, yaw_hit + 20, cock)
         body_yaw = lerp(body_yaw, yaw_hit, lunge)
         knuck = ss(0.05, 0.15, u) * (1 - ss(0.38, 0.55, u))
@@ -773,15 +911,15 @@ def noob(E, t, NF):
         one = ss(b("noob_tree_b") + 0.05, b("noob_tree_b") + 0.25, t) * (1 - ss(b("noob_tree_b") + 0.75, b("noob_tree_b") + 0.95, t))
         watch = ss(b("noob_tree_b") + 1.0, b("noob_tree_b") + 1.2, t) * (1 - cock)
         haymaker = lunge
-        pz = {"head_turn": -16 * turn * (1 - cock) - 12 * watch + 4 * _n(t, 1.3, 4) - 15 * cock * (1 - lunge),
+        pz = {"head_turn": -14 * turn * (1 - to_tree) - 8 * watch + 4 * _n(t, 1.3, 4) - 15 * cock * (1 - lunge),
               "head_nod": -6 * puff - 5 * watch + 4 * crack + 4 * haymaker,
               "head_tilt": 7 * watch + 3 * _n(t, 0.9, 5),
               "chest_twist": 6 * turn * (1 - cock) + 38 * cock * (1 - lunge) - 14 * haymaker,
               "chest_lean": -9 * puff - 4 * watch + 8 * haymaker,
               "arm_sl": {"fwd": 12 + 58 * knuck + 70 * one * (1 - knuck) * (1 - cock) - 52 * cock * (1 - lunge) + 54 * haymaker,
                          "out": 10 - 38 * knuck + 6 * one + 28 * cock * (1 - lunge) - 14 * haymaker},
-              "arm_sr": {"fwd": 12 + 58 * knuck + 4 * crack * 10 - 30 * watch + 20 * cock,
-                         "out": 10 - 38 * knuck + 62 * watch * (1 - cock), "twist": 40 * watch * (1 - cock)}}
+              "arm_sr": {"fwd": 12 + 58 * knuck + 4 * crack * 10 + 28 * watch * (1 - cock) + 20 * cock,
+                         "out": 10 - 38 * knuck + 40 * watch * (1 - cock), "twist": 40 * watch * (1 - cock)}}
         if lunge > 0:
             ph = math.pi * lunge
             pz["leg_sl"] = {"fwd": 34 * math.sin(ph)}
@@ -811,7 +949,7 @@ def noob(E, t, NF):
               "arm_sr": {"fwd": 18 + 30 * shake, "out": 10 - 12 * shake},
               "chest_twist": -12 * still + 14 * hurt, "chest_lean": 8 * still - 4 * hurt,
               "head_nod": 4 * still - 12 * ss(0.05, 0.3, u) * still + 6 * hurt,
-              "head_turn": 18 * hurt + 3 * _n(t, 2.0, 6),
+              "head_turn": -8 * hurt + 3 * _n(t, 2.0, 6),
               "head_tilt": -10 * hurt * math.sin(u * 9)}
         face = dict(NF["happy"]) if u < 0.82 else dict(NF["teary"])
         if u < 0.82:
@@ -819,7 +957,7 @@ def noob(E, t, NF):
         else:
             face.update({"both_to": 0.45, "both_tm": 0.4, "m_vee": 0.4, "m_o": 0.3})
         face["both_open"] = _blink(t, b("one_punch") + 0.36, 0.05)
-        M.set_noob(E, E.hit + Vector((0, 0, 0.1 * hop)), yaw_hit - 35 * hurt, pz, face, t)
+        M.set_noob(E, E.hit + Vector((0, 0, 0.1 * hop)), yaw_hit - 62 * hurt, pz, face, t)       # the wince turned to us
         E.noob_pos = E.hit
         return
     yaw_st = _yawto(E.hit, E.stop)
@@ -833,7 +971,7 @@ def noob(E, t, NF):
         pz = {"head_turn": 30 * tw * (1 - sq) + 4 * _n(t, 0.8, 7), "chest_twist": 12 * tw * (1 - sq),
               "head_tilt": 6 * _n(t, 0.6, 8) + 8 * ss(12.0, 12.4, t) * (1 - sq),
               "head_nod": 3 * _n(t, 0.7, 9),
-              "arm_sl": {"fwd": 18 + 6 * math.sin(t * 3), "out": 8}, "arm_sr": {"fwd": 14, "out": 10},
+              "arm_sl": {"fwd": 6 + 4 * math.sin(t * 3), "out": 5}, "arm_sr": {"fwd": -2, "out": 5},
               "leg_sl": {"fwd": 18 * step}, "chest_lean": 2 * math.sin(t * 2)}
         face = dict(NF["neutral"])
         face.update({"eL_to": -0.25, "eR_to": -0.25, "m_tilt": 0.1})
@@ -907,7 +1045,7 @@ def noob(E, t, NF):
         # the uppercut: down into a crouch, the fist low and back; the swing (the whoosh) up into the log;
         # the hit-stop holds it; the burst; his hop back off it; he lands clean; a fist pump
         tf = b("final_hit")
-        crouch = ss(b("uppercut") + 0.05, b("uppercut") + 0.6, t) * (1 - ss(tf - 0.4, tf - 0.05, t))
+        crouch = ss(b("uppercut") + 0.05, b("uppercut") + 0.6, t) * (1 - ss(tf + 0.01, tf + 0.3, t))
         swing = ss(tf - 0.38, tf, t)
         after = ss(tf, tf + 0.25, t)
         land = tf + 0.55
@@ -916,15 +1054,16 @@ def noob(E, t, NF):
         squash = math.exp(-((t - land - 0.04) / 0.06) ** 2)
         pump = ss(land + 0.15, land + 0.3, t) * (1 - ss(land + 0.95, land + 1.15, t))
         pumps = max(0.0, math.sin((t - land - 0.25) * 2 * math.pi * 2.4)) * pump
-        p = E.hit.lerp(E.land, ss(tf + 0.05, land, t))
-        p.z = E.ground(p.x, p.y) + 0.42 * jump
-        pz = {"hips_drop": 0.16 * crouch + 0.08 * squash,
+        step = ss(b("uppercut") + 0.3, tf - 0.1, t)                            # a step in, under the log
+        p = (E.hit + Vector((0.08 * step, 0.0, 0.0))).lerp(E.land, ss(tf + 0.05, land, t))
+        p.z = E.ground(p.x, p.y) + 0.3 * jump
+        pz = {"hips_drop": 0.36 * crouch + 0.08 * squash,
               "leg_sl": {"fwd": 34 * crouch + 12 * air}, "leg_sr": {"fwd": -30 * crouch - 8 * air},
-              "chest_lean": 22 * crouch - 10 * swing * (1 - after) - 6 * after + 8 * squash,
-              "chest_twist": 26 * crouch * (1 - swing) - 10 * swing,
-              "arm_sl": {"fwd": _keys(t, [(b("uppercut") + 0.05, 30), (b("uppercut") + 0.6, -45), (tf - 0.38, -45), (tf, 50),
+              "chest_lean": 22 * crouch - 14 * swing * (1 - after) - 6 * after + 8 * squash,
+              "chest_twist": 26 * crouch * (1 - swing) + 12 * swing * (1 - after) - 6 * after,
+              "arm_sl": {"fwd": _keys(t, [(b("uppercut") + 0.05, 30), (b("uppercut") + 0.6, -45), (tf - 0.38, -45), (tf, FIST_UP),
                                           (tf + 0.25, 150), (land - 0.05, 40), (land + 0.3, 14)]),
-                         "out": 6 + 10 * crouch},
+                         "out": 6 + 10 * crouch - 34 * swing * (1 - after)},
               "arm_sr": {"fwd": 20 + 10 * crouch - 10 * air + 145 * pump + 16 * pumps, "out": 18 + 30 * air - 20 * pump},
               "head_nod": 10 * crouch - 18 * after * (1 - pump) - 10 * pump, "head_tilt": 5 * _n(t, 1.4, 14),
               "head_turn": -10 * pump}
@@ -933,7 +1072,8 @@ def noob(E, t, NF):
         if t >= land:
             face = dict(NF["happy"])
             face.update({"both_bm": 0.45, "m_arch": -0.65, "m_o": 0.35 * pump})
-        yaw = lerp(yaw_hit, yaw_hit + 25, ss(land, land + 0.6, t))
+        yaw = lerp(yaw_hit, 25.0, ss(land - 0.1, land + 0.45, t))                # the pump: turned to us
+        yaw = lerp(yaw, _yawto(E.land, E.tree_foot) - 18, ss(land + 0.95, b("wait_timber") + 0.1, t))
         M.set_noob(E, p, yaw, pz, face, t)
         E.noob_pos = p
         return
@@ -951,17 +1091,18 @@ def noob(E, t, NF):
     yaw_r = _yawto(E.land, E.rift_at)
     up_r = ss(g0 + 3.0, g0 + 4.5, t)
     yaw = lerp(lerp(yaw_f - 18, yaw_f - 28, peek), yaw_r - 25, shadow)
-    yaw = lerp(yaw, yaw_r - 10, up_r)
+    yaw = lerp(yaw, yaw_r - 55, up_r)
     rel_s = _wrap(yaw_s - yaw)
     pz = {"head_nod": -24 * look_up + 12 * peek - 18 * shadow * (1 - lift) - 26 * lift - 8 * up_r + 3 * _n(t, 0.7, 15),
           "head_tilt": 22 * peek + 5 * _n(t, 0.6, 16),
-          "head_turn": 0.7 * rel_s * to_steve + 12 * (1 - shadow) * (1 - to_steve) + 10 * peek + 6 * _n(t, 0.5, 17),
+          "head_turn": 0.7 * rel_s * to_steve + 12 * (1 - shadow) * (1 - to_steve) + 10 * peek + 14 * up_r + 6 * _n(t, 0.5, 17),
           "chest_twist": 0.25 * rel_s * to_steve,
           "chest_lean": 24 * peek - 4 * look_up - 6 * lift + 1.5 * math.sin(t * 2.1),
           "hips_drop": 0.1 * peek,
           "leg_sl": {"fwd": 20 * peek}, "leg_sr": {"fwd": -16 * peek},
-          "arm_sl": {"fwd": 8 + 22 * peek + 12 * shadow, "out": 10 + 14 * lift},
-          "arm_sr": {"fwd": 8 + 22 * peek + 12 * shadow, "out": 10 + 14 * lift}}
+          "arm_sl": {"fwd": 8 + 22 * peek + 10 * shadow + 46 * lift, "out": 8 - 4 * shadow - 22 * lift, "twist": 15 * lift},
+          "arm_sr": {"fwd": 6 + 18 * peek + 3 * shadow + 4 * math.sin(t * 1.7) * shadow, "out": 5 + 2 * shadow},
+          "chest_side": 3 * shadow}
     face = dict(NF["neutral"])
     face.update({"both_py": 0.35 * look_up})
     if peek > 0.3:
@@ -1062,7 +1203,7 @@ def steve(E, t, SF):
         hard = ss(g0 + 0.3, g0 + 0.9, t)
         up_r = ss(g0 + 3.0, g0 + 4.6, t)
         yaw_r = _yawto(sp, E.rift_at)
-        yaw = lerp(lerp(yaw_t, yaw_n, to_n), yaw_r + 20, 0.5 * hard + 0.5 * up_r)
+        yaw = lerp(lerp(yaw_t, yaw_n, to_n), yaw_r + 40, 0.5 * hard + 0.5 * up_r)
         float_up = ss(b("wait_timber") + 0.3, b("wait_timber") + 0.8, t) * (1 - to_n)
         pz.update({"chest_lean": -9 * jerk + 1.5 * breath, "head_nod": -6 * jerk - 22 * float_up * (1 - hard) - 14 * hard - 22 * up_r,
                    "arm_sl": {"fwd": 8 + 14 * jerk + 6 * shrug, "out": 12 + 18 * shrug, "elbow": 22 + 24 * jerk + 30 * shrug},
@@ -1169,25 +1310,36 @@ def bits(E, t):
         bob = 0.07 * math.sin(2 * math.pi * 0.5 * (t - tb)) * ss(0.5, 0.8, dt)
         E.drop.location = (base.x, base.y, z0 + 0.4 + pop + bob)
         E.drop.rotation_euler = (0, 0, 1.6 * (t - tb))
-    # the leaf: off the crown on the punch, onto his head, shaken off as he shakes his fist
-    t_on, t_off = b("one_punch") + 0.35, b("one_punch") + 1.15
-    if not (b("one_punch") + 0.02 <= t < b("steve_arrives") + 0.3):
+    # the leaf: shaken on the punch, lets go (the rustle), floats down lazily (0.5 s, swaying), lands on his head
+    # tilted toward the camera; shaken off as he shakes his fist
+    op = b("one_punch")
+    t_go, t_on, t_off = op + 0.3, op + 0.8, op + 1.15
+    if not (op + 0.02 <= t < b("steve_arrives") + 0.3):
         E.leaf.location = (0, 0, -300)
     else:
-        top = M.P6._head(E.N.face) + Vector((0.0, 0.0, 0.3))
-        start = Vector((E.hit.x + 0.25, E.hit.y + 0.1, E.hit.z + 3.0))
-        if t < t_on:
-            u = ss(b("one_punch") + 0.02, t_on, t)
-            p = start.lerp(top, u) + Vector((0.12 * math.sin(t * 13), 0.08 * math.cos(t * 11), 0)) * (1 - u)
-            E.leaf.rotation_euler = (0.5 * math.sin(t * 9), 0.4 * math.cos(t * 7), t * 3)
+        E.leaf.rotation_mode = "QUATERNION"
+        head = M.P6._head(E.N.face)
+        cam = Vector((1.55, -2.45, E.ground(1.55, -2.45) + 1.5))         # 2B's camera
+        dc = flat(cam - head).normalized()
+        top = head + Vector((0.0, 0.0, 0.32)) + dc * 0.1
+        rest_q = (Vector((0, 0, 1)).lerp(dc, 0.55)).to_track_quat("Z", "Y")
+        start = Vector((E.hit.x + 0.3, E.hit.y + 0.05, E.hit.z + 2.95))
+        if t < t_go:
+            p = start + Vector((0.03 * math.sin(t * 40), 0.02 * math.cos(t * 37), 0))
+            E.leaf.rotation_quaternion = Euler((0.25 * math.sin(t * 31), 0.2, 0.4)).to_quaternion()
+        elif t < t_on:
+            u = ss(t_go, t_on, t)
+            w = 1 - u
+            p = start.lerp(top, u) + Vector((0.18 * math.sin((t - t_go) * 9), 0.1 * math.cos((t - t_go) * 7), 0)) * w
+            E.leaf.rotation_quaternion = rest_q.slerp(Euler((0.6 * math.sin(t * 8), 0.5 * math.cos(t * 6), t * 2)).to_quaternion(), w)
         elif t < t_off:
             p = top
-            E.leaf.rotation_euler = (0.15, -0.1, 0.8)
+            E.leaf.rotation_quaternion = rest_q
         else:
             u = t - t_off
             p = top + Vector((0.3 * u, -0.2 * u, -0.5 * 9.81 * 0.25 * u * u))
             p.z = max(p.z, E.ground(p.x, p.y) + 0.02)
-            E.leaf.rotation_euler = (0.4 * math.sin(t * 8), 0.3, 0.8 + u * 4)
+            E.leaf.rotation_quaternion = rest_q @ Euler((0.4 * math.sin(t * 8), 0.3, u * 4)).to_quaternion()
         E.leaf.location = p
 
 
@@ -1204,11 +1356,12 @@ def drift(E, t):
     for bl in E.blocks:
         ob = bl["ob"]
         if t < bl["t0"]:
-            ob.location = (0, 0, -300) if t < b("rift") else bl["p0"]
+            ob.location = (0, 0, -300) if t < b("gravity") else bl["p0"]
             continue
         u = t - bl["t0"]
         d = (E.rift_at - bl["p0"]).normalized()
-        ob.location = bl["p0"] + d * 0.5 * bl["acc"] * u * u + Vector((0, 0, 0.6 * u))
+        shud = Vector((0.03 * math.sin(t * 57 + bl["acc"]), 0.03 * math.cos(t * 49), 0)) * (u < 0.25)
+        ob.location = bl["p0"] + d * 0.5 * bl["acc"] * u * u + Vector((0, 0, 1.2 * u)) + shud
         ob.rotation_euler = tuple(bl["w"] * u)
 
 
@@ -1289,24 +1442,22 @@ def _cam(E, t, shot, t0, t1):
         # him left of centre, the trunk right, Steve far off coming across the meadow
         ep0 = at(0.9, -2.6, 1.2)
         k = ss(0.25, 2.4, t)
-        end = at(3.6, -4.0, 1.2) + Vector((-0.2, 0.3, 0.0)) * ss(2.4, 5.0, t)
+        end = at(0.25, -4.75, 1.2) + Vector((0.08, 0.3, 0.0)) * ss(2.4, 5.0, t)
         a0 = math.atan2(ep0.y - E.talk.y, ep0.x - E.talk.x)
         a1 = math.atan2(end.y - E.talk.y, end.x - E.talk.x)
         r = lerp((flat(ep0) - flat(E.talk)).length, (flat(end) - flat(E.talk)).length, k)
         a = lerp(a0, a1, k)
         loc = Vector((E.talk.x + r * math.cos(a), E.talk.y + r * math.sin(a), lerp(ep0.z, end.z, k)))
-        frame = E.talk.lerp(tf, 0.42) + Vector((0, 0, 1.3))
+        frame = Vector((-0.1, 5.2, E.ground(0.25, -4.75) + 2.4))        # puts him right of centre, Steve left
         look = (hn + Vector((0, 0, -0.2))).lerp(frame, k)
         E.focus = hn
         return loc, look, lerp(28, 35, k), lerp(3.5, 4.0, k), lerp(0.12, 0.05, k), lerp(1.6, 1.3, k)
     if shot == "s2a":
         # the hero: low, 50 mm, pushing in; three-quarters on him (he plays to Steve, not to us), the oak behind
-        sp, _ = steve_at(E, b("spot_steve") + 1.0)
-        yst = _yawto(E.talk, sp)
-        d = ydir(yst + 72)
+        d = ydir(0.0)                                   # from the south: Steve on the hill at the left
         u = ss(t0, t1, t)
         loc = E.talk + d * lerp(3.6, 3.0, u) + Vector((0, 0, 0.6))
-        look = E.talk + Vector((0, 0, 1.3))
+        look = E.talk + Vector((-0.3, 0, 1.3))
         if t > b("wind_up"):
             look = look.lerp(E.hit + Vector((0, 0, 1.1)), ss(b("wind_up"), b("one_punch"), t))
         E.focus = hn
@@ -1314,12 +1465,12 @@ def _cam(E, t, shot, t0, t1):
     if shot == "s2b":
         # the whip-pan with the fist into the bark (24 mm), from his front-right; it stops dead on the hit
         c = E.hit.lerp(tf, 0.45) + Vector((0, 0, 1.15))
-        loc = at(1.55, -2.45, 1.2)
+        loc = at(1.55, -2.45, 1.5)
         w = 1.0 - ss(t0, b("one_punch"), t)
         look = c + Vector((-1.4 * w * w, -0.4 * w * w, 0.2 * w))
         sh = 0.05 + 0.5 * math.exp(-((t - b("one_punch") - 0.02) / 0.05) ** 2)
         E.focus = hn
-        return loc, look, 24, 4.0, sh, 1.4
+        return loc, look, 24, 4.0, sh, 1.9
     if shot == "s3":
         # over the Noob's shoulder (just its edge, soft): Steve walking in, stopping, deadpan
         d = flat(E.stop - E.hit).normalized()
@@ -1342,10 +1493,10 @@ def _cam(E, t, shot, t0, t1):
     if shot == "s5a":
         # low on the trunk, his front-right: the hooks landing, the cracks spreading, his face at the left
         u = ss(t0, t1, t)
-        loc = at(1.95, -3.4, 1.8) + Vector((0.0, 0.3, -0.05)) * u
+        loc = at(1.95, -3.4, 1.35) + Vector((0.0, 0.3, -0.05)) * u
         look = E.hit.lerp(tf, 0.6) + Vector((0, 0, 1.15))
         E.focus = tf + Vector((-0.5, -0.3, 0.8))
-        return loc, look, 45, 4.0, 0.1 + 0.12 * (1 - ss(t0, t0 + 0.3, t)), 1.4
+        return loc, look, 45, 4.0, 0.1 + 0.12 * (1 - ss(t0, t0 + 0.3, t)), 1.8
     if shot == "s5b":
         # Steve, 50 mm: unimpressed; the chips come in from the right and bounce off his shoulder
         d = ydir(_yawto(E.stop, E.hit) - 18)
@@ -1356,16 +1507,20 @@ def _cam(E, t, shot, t0, t1):
     if shot == "s5c":
         # 28 mm, low, a fast push-in: the uppercut, the burst, the landing, the tree hanging there
         u = ss(t0, b("final_hit"), t)
-        loc = at(1.85, -3.6, 0.9).lerp(at(1.8, -2.7, 1.7), u * u)
-        look = E.hit.lerp(tf, 0.45) + Vector((0, 0, 1.15 + 0.45 * ss(b("final_hit") - 0.1, t_burst() + 0.3, t)))
-        E.focus = E.hit + Vector((0, 0, 1.0))
-        return loc, look, 26, 4.5, 0.06, 1.4
+        v = ss(t_burst() + 0.05, b("final_hit") + 0.75, t)
+        loc = at(1.95, -3.9, 0.6).lerp(at(1.75, -2.85, 0.75), u * u)
+        loc = loc.lerp(at(0.3, -3.4, 0.9), v)
+        look = E.hit.lerp(tf, 0.45) + Vector((0, 0, 0.95 + 0.5 * ss(b("final_hit") - 0.1, t_burst() + 0.3, t)))
+        look = look.lerp(E.land.lerp(tf, 0.4) + Vector((0, 0, 1.5)), v)
+        E.focus = (E.hit + Vector((0, 0, 1.0))).lerp(E.land + Vector((0, 0, 1.6)), v)
+        return loc, look, 26, 4.5, 0.06, 1.8
     if shot == "s6a":
         # front three-quarter, 35 mm: his face at the left, the floating trunk (its gap) at the right
-        loc = at(3.85, -2.9, 0.95)
-        look = E.land.lerp(tf, 0.55) + Vector((0, 0, 1.15))
+        loc = E.land + ydir(75) * 3.2                     # low, in front of him: his face up; Steve clear
+        loc.z = E.ground(loc.x, loc.y) + 0.5
+        look = E.land.lerp(tf, 0.5) + Vector((0, 0, 1.15))
         E.focus = hn
-        return loc, look, 35, 4.5, 0.04, 1.5
+        return loc, look, 30, 4.5, 0.04, 1.5
     if shot == "s6b":
         # Steve close, 55 mm: the shrug, the blink, "That's normal."
         d = ydir(_yawto(E.stop, E.land) - 22)
@@ -1386,15 +1541,21 @@ def _cam(E, t, shot, t0, t1):
         return loc, look, 45, 5.6, 0.04, 1.3
     if shot == "s8a":
         # 22 mm, low in the meadow, up at the sky: the tear opens high in the clouds
-        loc = at(-1.2, -4.6, 0.45)
-        look = E.rift_at + Vector((0, 0, -9.0 + 4.0 * ss(t0, t0 + 2.0, t)))
-        return loc, look, 22, 64.0, 0.05 + 0.25 * math.exp(-((t - b("rift") - 0.2) / 0.2) ** 2), 1.0
+        loc, _ = _cam8a(E)
+        look = E.rift_at + Vector((0, 0, -9.0 + 4.0 * ss(t0, t1, t)))
+        E.focus = E.rift_at
+        return loc, look, 22, 8.0, 0.05 + 0.25 * math.exp(-((t - b("rift") - 0.2) / 0.2) ** 2), 1.0
     if shot == "s8b":
         # 50 mm, from where they stand, a slow push in on the core; the eye opens; the last 1.5 s held
+        # (a dolly, not a zoom: the camera travels toward the core so the rim, the tunnel and the eye part)
         mid = 0.5 * (E.land + E.stop) + Vector((-1.0, -0.5, 1.7))      # beside them, clear of the leaves
         u = ss(t0, b("eye", 1) - 1.5, t)
-        look = E.rift_at + (E.eye3d.matrix_world.translation - E.rift_at) * u
-        return mid, look, lerp(50, 72, u), 64.0, 0.03 * (1 - u) + 0.015, 1.0
+        core = E.eye3d.matrix_world.translation
+        d = (core - mid).normalized()
+        sd = d.cross(Vector((0, 0, 1))).normalized()
+        loc = mid + d * 13.0 * u + sd * 1.8 * u
+        look = E.rift_at + (core - E.rift_at) * u
+        return loc, look, lerp(50, 56, u), 64.0, 0.03 * (1 - u) + 0.015, 1.0
     return Vector((0, -8, 3)), Vector((0, 0, 1)), 30, 64.0, 0.0, 1.0
 
 
