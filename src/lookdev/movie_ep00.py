@@ -760,6 +760,8 @@ def set_noob(E, loc, yaw, pose_d, face, t, grip=None, grip_sides=("sl", "sr"), N
     from faceplate import set_face, MOUTH_DEFAULTS, NOOB_EYES, NOOB_EYE_DEFAULTS, NOOB_MOUTH
     from ep09_new import talk
     N = N or E.N
+    smile = face.get("keep_smile")                    # a happy line: the mouth keeps smiling while it talks
+    face = {k: v for k, v in face.items() if k != "keep_smile"}
     pz = dict(pose_d)
     pz["root_yaw"] = yaw
     pose_noob(N, pz)
@@ -776,6 +778,9 @@ def set_noob(E, loc, yaw, pose_d, face, t, grip=None, grip_sides=("sl", "sr"), N
     fn.update(NOOB_MOUTH)
     fn.update(_face(NOOB_EYES, NOOB_EYE_DEFAULTS, face))
     talk(fn, E.mouth.get("noob", {}).get(int(round(t * FPS))))
+    if smile:
+        fn["m_arch"] = min(fn.get("m_arch", 0.0), -0.5)
+        fn["m_vee"] = min(fn.get("m_vee", 0.0), 0.12)
     set_face(N.face, fn)
 
 

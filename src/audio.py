@@ -1264,6 +1264,137 @@ def sfx_wingbeat(dur=2.0, rate=1.1):
     return norm(out, 0.9)
 
 
+# ---- noise-only foley for the movie (the creator, 2026-12-10: no tone, no sawtooth, no cartoon sounds)
+def _nb(n, lo, hi):
+    return band(rng.standard_normal(n), lo, hi)
+
+
+def _env_ar(n, a, r):
+    x = np.arange(n) / SR
+    return np.minimum(1, x / max(a, 1e-4)) * np.exp(-np.maximum(0, x - a) / max(r, 1e-4))
+
+
+def n_step(heavy=False):
+    """A foot on grass and earth: a soft low scuff and blades; heavy adds a deep earth thud (all noise)."""
+    n = int(0.3 * SR)
+    out = 0.8 * _nb(n, 120, 900) * _env_ar(n, 0.006, 0.05) + 0.25 * _nb(n, 1200, 3500) * _env_ar(n, 0.004, 0.02)
+    if heavy:
+        out += 1.3 * _nb(n, 35, 140) * _env_ar(n, 0.01, 0.09)
+    return norm(out, 0.6 if heavy else 0.4)
+
+
+def n_groan(dur=1.3, pitch=1.0):
+    """A zombie groan: breath through a throat - noise shaped by two vowel bands, a slow swell and a rough flutter."""
+    n = int(dur * SR)
+    x = np.arange(n) / SR
+    k = pitch
+    v = 0.9 * _nb(n, 180 * k, 520 * k) + 0.45 * _nb(n, 650 * k, 1000 * k) + 0.1 * _nb(n, 1800, 2800)
+    flutter = 0.65 + 0.35 * np.abs(np.sin(2 * np.pi * (13 + 4 * np.sin(2 * np.pi * 0.7 * x)) * x))
+    shape = np.minimum(1, x / 0.25) * np.sin(np.pi * np.minimum(x / dur, 1)) ** 0.8
+    low = 0.6 * _nb(n, 40, 160)
+    return norm((v * flutter + low * flutter) * shape, 0.7)
+
+
+def n_snarl(dur=0.6):
+    """A lunge: a sharp ragged exhale-growl (noise)."""
+    n = int(dur * SR)
+    x = np.arange(n) / SR
+    v = 0.8 * _nb(n, 300, 1400) + 0.5 * _nb(n, 1500, 4000)
+    flutter = 0.6 + 0.4 * np.abs(np.sin(2 * np.pi * 22 * x))
+    return norm(v * flutter * _env_ar(n, 0.04, dur * 0.35), 0.75)
+
+
+def n_roar(dur=1.6):
+    """The dragon's roar: a huge breath through a huge throat - deep rumble, a sweeping vowel, a rough flutter."""
+    n = int(dur * SR)
+    x = np.arange(n) / SR
+    out = np.zeros(n)
+    blk = int(0.05 * SR)
+    for i in range(0, n, blk):                       # the vowel opens and closes (formant sweep), in blocks
+        u = i / n
+        c = 350 + 500 * np.sin(np.pi * u)
+        m = min(blk, n - i)
+        out[i:i + m] += _nb(m + 2048, c * 0.6, c * 1.6)[1024:1024 + m]
+    out = norm(out) + 0.9 * norm(_nb(n, 30, 140)) + 0.35 * norm(_nb(n, 1800, 5000))
+    flutter = 0.55 + 0.45 * np.abs(np.sin(2 * np.pi * (19 + 6 * np.sin(2 * np.pi * 0.5 * x)) * x))
+    shape = np.minimum(1, x / 0.12) * np.sin(np.pi * np.minimum(x / dur, 1)) ** 0.5
+    return norm(out * flutter * shape, 0.95)
+
+
+def n_whoosh(dur=0.7, lo=200, hi=2500):
+    n = int(dur * SR)
+    x = np.arange(n) / SR
+    return norm(_nb(n, lo, hi) * np.sin(np.pi * x / dur) ** 2, 0.6)
+
+
+def n_thud(depth=1.0):
+    n = int(0.5 * SR)
+    return norm(_nb(n, 30, 180 * depth) * _env_ar(n, 0.004, 0.12) + 0.3 * _nb(n, 300, 1200) * _env_ar(n, 0.002, 0.03), 0.8)
+
+
+def n_shatter():
+    """Stone and the button breaking: a hard crack, a spray of chips, pieces pattering on stone (noise only)."""
+    out = np.zeros(int(1.4 * SR))
+    place(out, n_thud(1.2), 0.0, 1.0)
+    n = int(0.06 * SR)
+    place(out, _nb(n, 1200, 9000) * _env_ar(n, 0.0005, 0.02), 0.0, 1.0)
+    for i in range(26):
+        n = int(rng.uniform(0.01, 0.03) * SR)
+        place(out, _nb(n, rng.uniform(1500, 3500), 9500) * _env_ar(n, 0.0005, 0.006),
+              0.02 + rng.exponential(0.15), rng.uniform(0.1, 0.45))
+    return norm(out, 0.95)
+
+
+def n_poof():
+    """The Noob breaking into pieces: a soft burst of air and a muffled clatter of light parts (no pops)."""
+    out = np.zeros(int(0.9 * SR))
+    n = int(0.5 * SR)
+    place(out, _nb(n, 200, 2500) * _env_ar(n, 0.01, 0.12), 0.0, 1.0)
+    for i in range(6):
+        place(out, n_thud(2.5), 0.15 + 0.08 * i + 0.03 * rng.random(), 0.25)
+    return norm(out, 0.8)
+
+
+def n_swell(dur=1.0):
+    """The portal opening or breathing: a deep rush of air rising and falling (noise)."""
+    n = int(dur * SR)
+    x = np.arange(n) / SR
+    return norm((_nb(n, 40, 300) + 0.4 * _nb(n, 400, 1800)) * np.sin(np.pi * x / dur) ** 1.5, 0.7)
+
+
+def n_drag(dur=1.0):
+    """Bodies dragged over grass: a rough scraping rush."""
+    n = int(dur * SR)
+    x = np.arange(n) / SR
+    rough = 0.6 + 0.4 * np.abs(np.sin(2 * np.pi * 9 * x))
+    return norm(_nb(n, 250, 3000) * rough * np.sin(np.pi * x / dur) ** 0.7, 0.6)
+
+
+def n_bell():
+    """The achievement toast: one soft, short bell (the only tone, quiet)."""
+    x = t(1.2)
+    tone = sum(a * np.sin(2 * np.pi * f * x) for f, a in ((1318.5, 1.0), (2637, 0.3), (3955, 0.12)))
+    return norm(tone * np.exp(-x / 0.35) * np.minimum(1, x / 0.004), 0.4)
+
+
+def n_ambience(length):
+    """The sunlit forest: a gentle breeze in the leaves (slowly breathing noise) and a few distant birds."""
+    n = int(length * SR)
+    x = np.arange(n) / SR
+    wind = norm(_nb(n, 90, 900)) * (0.65 + 0.35 * np.sin(2 * np.pi * 0.07 * x + 1.0))
+    leaves = norm(_nb(n, 1500, 6000)) * (0.4 + 0.3 * np.sin(2 * np.pi * 0.11 * x)) * 0.25
+    out = wind + leaves
+    at = 1.3
+    while at < length - 1:
+        xx = t(0.08)
+        f0 = rng.uniform(2800, 4200)
+        chirp = np.sin(2 * np.pi * (f0 * xx + 6000 * xx ** 2)) * np.sin(np.pi * xx / 0.08) ** 2
+        place(out, band(chirp, 2000, 8000), at, 0.08)
+        place(out, band(chirp, 2000, 8000), at + 0.12, 0.05)
+        at += rng.uniform(2.5, 5.0)
+    return out
+
+
 def sfx_burst():
     """The Noob breaking apart: a pop, a plastic clatter."""
     out = np.zeros(int(0.9 * SR))
@@ -1487,6 +1618,11 @@ SFX = {"step": lambda e: sfx_step(), "run": lambda e: sfx_run(e.get("dur", 2.0),
        "clip": lambda e: _clip_file(e["path"]), "quack": lambda e: sfx_quack(e.get("n", 2)),
        "servo": lambda e: sfx_servo(e.get("dur", 0.5), e.get("pitch", 1.0)), "clunk": lambda e: sfx_clunk(e.get("pitch", 1.0)),
        "hiss": lambda e: sfx_hiss(e.get("dur", 0.4)),
+       "n_step": lambda e: n_step(e.get("heavy", False)), "n_groan": lambda e: n_groan(e.get("dur", 1.3), e.get("pitch", 1.0)),
+       "n_snarl": lambda e: n_snarl(e.get("dur", 0.6)), "n_roar": lambda e: n_roar(e.get("dur", 1.6)),
+       "n_whoosh": lambda e: n_whoosh(e.get("dur", 0.7), e.get("lo", 200), e.get("hi", 2500)),
+       "n_thud": lambda e: n_thud(e.get("depth", 1.0)), "n_shatter": lambda e: n_shatter(), "n_poof": lambda e: n_poof(),
+       "n_swell": lambda e: n_swell(e.get("dur", 1.0)), "n_drag": lambda e: n_drag(e.get("dur", 1.0)), "n_bell": lambda e: n_bell(),
        "growl": lambda e: sfx_growl(e.get("dur", 1.2), e.get("pitch", 1.0)),
        "snarl": lambda e: sfx_snarl(e.get("dur", 0.7)), "slowmo": lambda e: sfx_slowmo(e.get("dur", 1.6)),
        "gstep": lambda e: sfx_grass_step(e.get("heavy", False)),
@@ -1975,6 +2111,10 @@ def build(episode_path, out_dir, keep=None):
         if m.get("smooth"):                     # no square-wave buzz in the tension
             kw["smooth"] = True
         x = music.render(m["cue"], m1 - m0, seed=m.get("seed", k), **kw)
+        if m.get("fade_in"):                    # comes in slowly (the cinema mix: 1 s between moods)
+            n = min(len(x), int(m["fade_in"] * SR))
+            x = x.copy()
+            x[:n] *= np.linspace(0, 1, n) ** 2
         if m.get("fade_out"):                   # dies away by its own end (no hard stop), whatever tail the cue has
             end = min(len(x), int((m1 - m0) * SR))
             n = min(end, int(m["fade_out"] * SR))
@@ -1992,6 +2132,34 @@ def build(episode_path, out_dir, keep=None):
                     g[a_:b_] = 1 + (sw["gain"] - 1) * (r if up else 1 - r)
             x = x * g
         place(score, x, m0, m.get("gain", 0.2))
+    if ep.get("cinema"):
+        # the creator's cinema rules (2026-12-10): dialogue peaks at about -11 dB with a short outdoor reflection,
+        # a continuous forest bed at -32 dB, the score flat at -21 dB (its own 1 s fades), effects below the voices;
+        # nothing ducks under the words
+        def db(x):
+            return 10 ** (x / 20)
+        pk = np.percentile(np.abs(voice[np.abs(voice) > 1e-4]), 99.95) if np.any(np.abs(voice) > 1e-4) else 1.0
+        voice = voice / pk * db(-11)
+        n_ = int(0.3 * SR)
+        ir = rng.standard_normal(n_) * np.exp(-np.arange(n_) / (0.06 * SR))
+        ir[:int(0.012 * SR)] = 0.0
+        air = np.convolve(band(voice, 250, 3000), ir)[:len(voice)]
+        air = air / (np.max(np.abs(air)) or 1) * np.max(np.abs(voice)) * 0.06
+        amb = n_ambience(len(mix) / SR + 0.1)[:len(mix)]
+        amb = amb / (np.sqrt(np.mean(amb ** 2)) or 1) * db(-32)
+        act = np.abs(score) > 1e-5
+        sc_rms = np.sqrt(np.mean(score[act] ** 2)) if np.any(act) else 1.0
+        score = score / (sc_rms or 1) * db(-21)
+        fx_pk = np.max(np.abs(mix)) or 1.0
+        mix = mix / fx_pk * db(-9)
+        out = voice + air + amb + mix + score
+        lim = np.max(np.abs(out))
+        if lim > db(-1):
+            out = np.tanh(out / db(-1) * 0.9) / np.tanh(0.9) * db(-1)
+        sf.write(os.path.join(out_dir, "audio.wav"), np.stack([out, out], 1).astype(np.float32), SR)
+        if os.getenv("VOICE_STEM"):
+            sf.write(os.path.join(out_dir, "voice.wav"), voice.astype(np.float32), SR)
+        return _write_timeline(ep, beats, length, impacts, fx_times, lines, out_dir)
     if ep.get("voice_air"):
         n_ = int(0.35 * SR)
         ir = rng.standard_normal(n_) * np.exp(-np.arange(n_) / (0.07 * SR))
@@ -2013,6 +2181,10 @@ def build(episode_path, out_dir, keep=None):
     if os.getenv("VOICE_STEM"):                    # the voices alone, for checking dubs
         sf.write(os.path.join(out_dir, "voice.wav"), voice.astype(np.float32), SR)
 
+    return _write_timeline(ep, beats, length, impacts, fx_times, lines, out_dir)
+
+
+def _write_timeline(ep, beats, length, impacts, fx_times, lines, out_dir):
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from kit.timeref import resolve_overlays
     overlays = resolve_overlays(ep.get("overlays", []), beats, length)
@@ -2020,6 +2192,8 @@ def build(episode_path, out_dir, keep=None):
                 "beats": {k: [round(a, 3), round(b, 3)] for k, (a, b) in beats.items()},
                 "impacts": [round(h, 3) for h in impacts], "fx_times": fx_times,
                 "lines": lines, "cast": ep["cast"], "overlays": overlays}
+    if ep.get("movie_clean"):
+        timeline["clean"] = True
     with open(os.path.join(out_dir, "timeline.json"), "w") as f:
         json.dump(timeline, f, indent=1)
     return timeline

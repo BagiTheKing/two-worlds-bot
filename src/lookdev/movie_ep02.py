@@ -53,18 +53,18 @@ WAVED_CAM = Vector((0.0, -2.2, 0.0))       # "It waved back": close on him, the 
 NOOB_WATCH = Vector((1.9, -0.6, 0.0))
 BUILD_CAM = Vector((-0.6, -5.0, 0.0))      # the build's camera (the frame, Steve at its end, the button, the Noob)      # where the Noob watches the building from     # the Noob in front of the dark portal, at its right
 ZOMBIES = [  # (out of the portal at x, where it goes after stepping out, where the chaos takes it)
-    (-4.4, Vector((-4.7, 0.9, 0)), Vector((-4.2, -0.8, 0))),     # the first: the hand through the swirl
+    (-4.4, Vector((-4.8, 0.6, 0)), Vector((-4.7, -0.5, 0))),     # the first: the hand through the swirl
     (-3.0, Vector((-3.0, 1.7, 0)), Vector((-3.4, -3.4, 0))),     # the eager one: locks on Steve, lunges
-    (-2.2, Vector((-2.0, -0.4, 0)), Vector((-4.0, -2.6, 0))),
-    (-4.1, Vector((-4.4, 2.0, 0)), None),                        # pulled through on the button's flashes
-    (-2.7, Vector((-2.6, 2.3, 0)), None),                        # ... the last one: it clings to the frame
+    (-2.2, Vector((-2.0, -0.4, 0)), Vector((-5.0, -2.4, 0))),
+    (-4.1, Vector((-5.2, 2.2, 0)), None),                        # pulled through on the button's flashes
+    (-2.7, Vector((-2.3, 2.6, 0)), None),                        # ... the last one: it clings to the frame
 ]
 ZH = 2.35                                  # tall (the creator: "tall, hunched, ragged skin, glowing red eyes")
 STEVE_BACKED = Vector((0.45, 2.2, 0.0))   # where Steve backs off to from the lunge
 NOOB_NEAR = Vector((-0.27, -0.64, 0.0))    # beside Steve as they face the dragon (north-east of him), not in his line    # the Noob comes over to Steve after the suck
-DRAGON_SCALE = 0.95
-STEVE_D = Vector((0.6, -3.2, 0.0))          # they back away from the dragon: real distance from the portal for the run
-NOOB_D = Vector((1.45, -2.05, 0.0))
+DRAGON_SCALE = 1.6                          # the creator: massive (wings folded near the oak and into the portal)
+STEVE_D = Vector((2.45, -6.2, 0.0))         # they back well away from the dragon: real running space to the portal
+NOOB_D = Vector((3.3, -5.0, 0.0))
 
 
 def b(name, i=0):
@@ -356,6 +356,16 @@ def _pad(E, assets):
     beam.data.materials.append(bm_)
     beam.visible_shadow = False
     beam.location = (0, 0, -300)
+    lw = bnt.nodes.new("ShaderNodeLayerWeight")
+    lw.inputs["Blend"].default_value = 0.35
+    mul = bnt.nodes.new("ShaderNodeMath")
+    mul.operation = "MULTIPLY"
+    val = bnt.nodes.new("ShaderNodeValue")
+    bnt.links.new(lw.outputs["Facing"], mul.inputs[0])
+    bnt.links.new(val.outputs[0], mul.inputs[1])
+    bnt.links.new(mul.outputs[0], bmx.inputs[0])
+    be.inputs["Color"].default_value = (0.75, 0.97, 1.0, 1)
+    E.beam_val = val
     E.beam, E.beam_mix, E.beam_em = beam, bmx, be
 
 
@@ -375,9 +385,25 @@ def _junk(E, assets):
             land += Vector((0.0, -1.3, 0))
         E.cubes.append({"ob": ob, "s": s, "t0": launch[k], "land": land, "spin": Vector((rnd.uniform(-7, 7), rnd.uniform(-7, 7), rnd.uniform(-4, 4))),
                         "sx": rnd.uniform(-1.6, 1.6), "sz": rnd.uniform(2.0, 5.5), "T": rnd.uniform(0.7, 1.0)})
-    # the cube that hits the Noob
-    hit = _cube(E, "junk_hit", 0.42, pink)
-    _uv_full(hit)
+    # what hits the Noob: a Roblox brick from his world (studded, red plastic)
+    rb = bpy.data.materials.new("roblox_brick")
+    rb.use_nodes = True
+    rbs = rb.node_tree.nodes["Principled BSDF"]
+    rbs.inputs["Base Color"].default_value = (0.62, 0.04, 0.03, 1)
+    rbs.inputs["Roughness"].default_value = 0.45
+    if "Specular IOR Level" in rbs.inputs:
+        rbs.inputs["Specular IOR Level"].default_value = 0.35
+    hit = _cube(E, "junk_hit", (0.5, 0.5, 0.3), rb)
+    bv = hit.modifiers.new("bevel", "BEVEL")
+    bv.width = 0.02
+    bv.segments = 2
+    for i_, (sx_, sy_) in enumerate(((-0.12, -0.12), (0.12, -0.12), (-0.12, 0.12), (0.12, 0.12))):
+        bpy.ops.mesh.primitive_cylinder_add(radius=0.075, depth=0.07, vertices=20)
+        st_ = bpy.context.active_object
+        st_.name = f"junk_hit_stud_{i_}"
+        st_.data.materials.append(rb)
+        st_.parent = hit
+        st_.location = (sx_, sy_, 0.18)
     E.hit_cube = hit
     # the barrier pole: red and white bands
     bpy.ops.mesh.primitive_cube_add(size=1)
@@ -461,18 +487,33 @@ def _finish_materials(E):
             bs = m.node_tree.nodes.get("Principled BSDF")
             if bs is None:
                 continue
-            bs.inputs["Roughness"].default_value = max(0.6, bs.inputs["Roughness"].default_value)
+            nt_ = m.node_tree
+            for ln in list(nt_.links):                 # the pixel finish's per-cell roughness/bump: off (no square shine)
+                if ln.to_node == bs and ln.to_socket.name in ("Roughness", "Normal", "Coat Weight", "Specular IOR Level"):
+                    nt_.links.remove(ln)
+            bs.inputs["Roughness"].default_value = 0.62
             if "Coat Weight" in bs.inputs:
                 bs.inputs["Coat Weight"].default_value = 0.0
             if "Specular IOR Level" in bs.inputs:
-                bs.inputs["Specular IOR Level"].default_value = 0.28
+                bs.inputs["Specular IOR Level"].default_value = 0.25
+    for ob in E.N.root.children_recursive:
+        if ob.type == "MESH" and "head" in ob.data.name.lower():
+            ss_ = ob.modifiers.new("subsurf", "SUBSURF")
+            ss_.levels = ss_.render_levels = 2
+            wn = ob.modifiers.new("wnormal", "WEIGHTED_NORMAL")
+            wn.keep_sharp = True
+    for mod_ in [E.button.modifiers.new("bevel", "BEVEL")]:
+        mod_.width = 0.025
+        mod_.segments = 3
     dm = bpy.data.materials.get("dragon_skin")
     if dm:
         for nd in dm.node_tree.nodes:
             if nd.type == "MIX" and nd.blend_type == "SCREEN":
-                nd.inputs[0].default_value = 0.05            # its own dark charcoal scales
+                nd.inputs[0].default_value = 0.025           # its own dark charcoal scales, high contrast
         bs = dm.node_tree.nodes["Principled BSDF"]
-        bs.inputs["Roughness"].default_value = 0.55
+        bs.inputs["Roughness"].default_value = 0.5
+        if "Specular IOR Level" in bs.inputs:
+            bs.inputs["Specular IOR Level"].default_value = 0.7   # the scales catch the sun (not clay)
 
 
 def _ripple(E):
@@ -487,18 +528,35 @@ def _ripple(E):
         nt.nodes.remove(n_)
     em = nt.nodes.new("ShaderNodeEmission")
     em.inputs["Color"].default_value = (0.85, 0.45, 1.0, 1)
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+    mx = nt.nodes.new("ShaderNodeMixShader")
     out = nt.nodes.new("ShaderNodeOutputMaterial")
-    nt.links.new(em.outputs[0], out.inputs["Surface"])
+    nt.links.new(tr.outputs[0], mx.inputs[1])
+    nt.links.new(em.outputs[0], mx.inputs[2])
+    nt.links.new(mx.outputs[0], out.inputs["Surface"])
+    m.blend_method = "BLEND" if hasattr(m, "blend_method") else None
     ob.data.materials.append(m)
     ob.visible_shadow = False
     ob.location = (0, 0, -300)
-    E.ripple, E.ripple_em = ob, em
+    E.ripple, E.ripple_em, E.ripple_mix = ob, em, mx
 
 
 def _dragon(E, assets):
-    from dragon import build_dragon
+    from dragon import build_dragon, mc
     E.D = build_dragon(E.sc, assets, scale=DRAGON_SCALE)
     E.D.root.location = (0, 0, -400)
+    bpy.ops.mesh.primitive_cube_add(size=1)
+    mo = bpy.context.active_object
+    mo.name = "dragon_mouth_inside"
+    mm = bpy.data.materials.new("dragon_mouth")
+    mm.use_nodes = True
+    mb = mm.node_tree.nodes["Principled BSDF"]
+    mb.inputs["Base Color"].default_value = (0.12, 0.01, 0.02, 1)
+    mb.inputs["Roughness"].default_value = 0.6
+    mo.data.materials.append(mm)
+    mo.parent = E.D.head
+    mo.location = mc((0, 4.0, -15))
+    mo.scale = (10 / 16, 13 / 16, 2.2 / 16)
 
 
 def _burst(E):
@@ -545,12 +603,12 @@ SHOTS = [("eye", "eye"), ("lookup", "look_up"), ("rule", "steve_rule"), ("build"
          ("cause", "notice"),                      # the button flashes, the portal pulses, one more stumbles out
          ("realize", ("notice", 1.0)),             # Steve's face, lit red by the next flash: he gets it
          ("planb", ("notice", 1.9)), ("dash", "dash"),
-         ("windup", "windup"), ("swing", "swing"), ("shatter", ("smash", -0.08)),
+         ("windup", "windup"), ("swing", "swing"), ("shatter", ("smash", 0.1)),
          ("suck", "suck"), ("cling", ("suck", 1.8)), ("quiet", "quiet"), ("never", "steve_never"),
          ("shadow", "sky_roar"), ("dive", "dive"), ("catch", "catch"), ("circle", "circle"),
          ("whoa", "noob_dragon"), ("toss", ("noob_dragon", 2.45)), ("dragons_too", ("noob_dragon", 3.0)),
          ("yes", "steve_yes"), ("roar", "dragon_turn"), ("go", "steve_go"), ("run", "run"), ("jump", "jump"),
-         ("dive_after", "dive_after"), ("swirl", ("dive_after", 0.8))]
+         ("swirl", ("dive_after", -0.15))]
 
 
 def shot_bounds():
@@ -647,8 +705,8 @@ def light(E, t):
         E.crack.rotation_quaternion = to_cam.to_track_quat("Z", "Y") @ Quaternion((0, 0, 1), math.radians(-14))
         u = ss(snap - 0.05, snap + 0.12, t)
         fade = 1 - ss(snap + 0.15, snap + 0.9, t)
-        E.crack.scale = (52.0 * (1 - 0.35 * u) * max(0.02, fade ** 0.3), 52.0 * 640 / 2048 * max(0.015, 1 - u), 1)
-        E.crack.data.materials[0] = E.crack_mats["eye" if t < snap else "crack"]
+        k_ = max(0.02, (1 - 0.9 * u) * fade ** 0.5)               # it collapses to a point (no line)
+        E.crack.scale = (52.0 * k_, 52.0 * 640 / 2048 * k_, 1)
     E1.eye_look(E, t + 3.2, (not E.crack.hide_render) and t < snap, 0.0)
 
 
@@ -675,7 +733,10 @@ def portal(E, t):
     vis = on <= t
     P.membrane.hide_render = not vis
     pulses = _pulse(t, [x + 0.1 for x in button_flashes()], 0.14)
-    flash = math.exp(-((t - on - 0.08) / 0.12) ** 2) + 0.8 * math.exp(-((t - b("suck") - 0.05) / 0.15) ** 2) \
+    r0 = b("dive_after") + 0.1
+    end_flash = 1.0 if r0 <= t < r0 + 0.25 else 0.0                    # 6 frames, violet-white
+    E.portal_flash_em.inputs["Color"].default_value = (0.86, 0.72, 1.0, 1) if end_flash else (1, 0.96, 1, 1)
+    flash = end_flash + math.exp(-((t - on - 0.08) / 0.12) ** 2) + 0.8 * math.exp(-((t - b("suck") - 0.05) / 0.15) ** 2) \
         + 0.0
     E.portal_flash.hide_render = flash < 0.02
     E.portal_flash_em.inputs["Strength"].default_value = 14.0 * min(1.0, flash)
@@ -752,12 +813,12 @@ def pad(E, t):
         E.spark.rotation_euler = (u * 9, u * 6, 0)
     else:
         E.spark.location = (0, 0, -300)
-    bk = ss(a - 0.02, a + 0.05, t) * (1 - ss(a + 0.15, a + 0.6, t))
+    bk = ss(a - 0.02, a + 0.05, t) * (1 - ss(a + 0.15, a + 0.48, t))      # fades out over 8 frames
     if bk > 0.01:
         E.beam.location = E.pad_at + Vector((0, 0, 1.6))
         E.beam.scale = (0.3 + 0.2 * ss(a, a + 0.3, t), 0.3 + 0.2 * ss(a, a + 0.3, t), 2.2)
-        E.beam_mix.inputs[0].default_value = 0.12 * bk          # a soft glow, not a solid white cylinder
-        E.beam_em.inputs["Strength"].default_value = 3.0
+        E.beam_val.outputs[0].default_value = 0.9 * bk          # additive, edge-lit, no solid cylinder
+        E.beam_em.inputs["Strength"].default_value = 4.0
     else:
         E.beam.location = (0, 0, -300)
     if t < a:
@@ -775,7 +836,7 @@ def pad(E, t):
 
 def ripple(E, t):
     """The ring spreading where the dragon's snout goes into the swirl."""
-    r0 = b("dive_after") + 0.85
+    r0 = b("dive_after") + 0.1
     if r0 <= t:
         u_ = min(1.0, (t - r0) / 0.6)
         hd = dragon_head(E) if E.D.root.location.z > -100 else gp(E, PORTAL) + Vector((0, 0, 4))
@@ -783,6 +844,7 @@ def ripple(E, t):
         E.ripple.rotation_euler = (math.radians(90), 0, 0)
         E.ripple.scale = (0.4 + 2.4 * u_,) * 3
         E.ripple_em.inputs["Strength"].default_value = 18.0 * (1 - u_) ** 1.5
+        E.ripple_mix.inputs["Fac"].default_value = (1 - u_) ** 0.7   # fades to clear, never to a black ring
     else:
         E.ripple.location = (0, 0, -300)
 
@@ -907,7 +969,7 @@ def _personas():
             Persona(5.9, speed=1.0, limp=0.2, tilt=6, reach=90, droop=0.4)]
 
 
-STRIDE = 1.7 * ZH / 2.0                     # one cycle covers what the legs reach (feet planted, no sliding)
+STRIDE = 1.65                               # one walk cycle covers what the legs reach (feet planted, no sliding)
 HUNCH = 16                                   # the movie's zombies stoop: hunched, heads thrust forward
 
 
@@ -1049,7 +1111,7 @@ def _suck_state(E, st, p_stop, t, sk):
 
 def cling_grip(E):
     """Where the last zombie's hands hold: the front edge of the frame's bottom row, right of the middle."""
-    g = gp(E, Vector((-2.6, PORTAL.y - 0.5, 0)))
+    g = gp(E, Vector((-3.6, PORTAL.y - 0.5, 0)))
     return g + Vector((0, -0.02, 1.0))
 
 
@@ -1207,35 +1269,35 @@ def _dragon_keys():
     to them (hovering), and the dive after them into the portal."""
     T = b
     return [
-        (T("sky_roar") - 0.6, Vector((20, -22, 10))),
-        (T("sky_roar") + 0.55, Vector((-0.4, -1.2, 9.0))),      # right over them: its shadow crosses them
-        (T("sky_roar") + 1.6, Vector((-22, 12, 30))),
-        (T("dive"), Vector((-20, 24, 40))),
-        (T("dive") + 0.7, Vector((-11, 12, 22))),
-        (T("dive") + 1.35, Vector((-4.4, -2.4, 7.5))),
-        (T("catch"), Vector((-2.6, -1.4, 5.0))),
-        (T("catch") + 0.1, Vector((-2.6, 0.5, 4.3))),         # the clamp: straight in, its neck reaching down to the frame
-        (T("catch") + 0.65, Vector((-2.6, 0.4, 4.5))),        # held: it worries it on the frame
-        (T("catch") + 1.0, Vector((-2.6, -0.6, 5.8))),        # the yank: torn off the frame
-        (T("catch") + 1.4, Vector((-3.1, -1.1, 10.5))),       # straight up in front of the portal, clear of its top
-        (T("catch", 1), Vector((-8.5, 3.5, 16.0))),
-        (T("circle") + 0.9, Vector((-12, 3, 17))),
-        (T("circle") + 1.8, Vector((-13, -10, 16))),
-        (T("noob_dragon"), Vector((4, -17, 15))),
-        (T("noob_dragon") + 1.6, Vector((3, -19, 14))),
-        (T("noob_dragon") + 2.6, Vector((10, -15, 13))),       # the toss
-        (T("noob_dragon") + 4.0, Vector((14, -8, 12))),
-        (T("steve_yes"), Vector((12, -3.5, 11))),
-        (T("steve_yes", 1), Vector((9.5, -6.5, 8.5))),
-        (T("dragon_turn") + 0.3, Vector((8.5, -8.0, 7.2))),    # hovering, turned to them, the roar
-        (T("steve_go") + 0.6, Vector((8.4, -8.2, 7.6))),
-        (T("run"), Vector((7.0, -7.4, 8.8))),
-        (T("run") + 0.8, Vector((2.0, -6.0, 8.5))),
-        (T("jump") + 0.2, Vector((-1.2, -4.2, 7.5))),
-        (T("dive_after"), Vector((-2.9, -2.4, 5.6))),
-        (T("dive_after") + 0.8, Vector((-3.5, 0.4, 5.2))),
-        (T("dive_after", 1), Vector((-3.8, 1.9, 5.0))),
-        (T("dive_after", 1) + 1.0, Vector((-3.8, 4.5, 4.8))),
+        (T("sky_roar") - 0.6, Vector((20, -22, 13.2))),
+        (T("sky_roar") + 0.55, Vector((-0.4, -1.2, 12.2))),      # right over them: its shadow crosses them
+        (T("sky_roar") + 1.6, Vector((-22, 12, 33.2))),
+        (T("dive"), Vector((-20, 24, 43.2))),
+        (T("dive") + 0.7, Vector((-11, 12, 25.2))),
+        (T("dive") + 1.35, Vector((-4.4, -2.4, 10.7))),
+        (T("catch"), Vector((-4.6, -4.6, 8.4))),
+        (T("catch") + 0.1, Vector((-4.4, -1.6, 7.2))),        # the clamp: its long neck reaching down to the frame
+        (T("catch") + 0.65, Vector((-4.4, -1.8, 7.5))),       # held: it worries it on the frame
+        (T("catch") + 1.0, Vector((-3.8, -6.2, 10.4))),        # the yank: torn off the frame
+        (T("catch") + 1.4, Vector((-3.8, -7.0, 15.0))),       # up and away in front of the portal
+        (T("catch", 1), Vector((-8.5, 3.5, 19.2))),
+        (T("circle") + 0.9, Vector((-12, 3, 20.2))),
+        (T("circle") + 1.8, Vector((-13, -10, 19.2))),
+        (T("noob_dragon"), Vector((4, -17, 18.2))),
+        (T("noob_dragon") + 1.6, Vector((3, -19, 17.2))),
+        (T("noob_dragon") + 2.6, Vector((10, -15, 16.2))),       # the toss
+        (T("noob_dragon") + 4.0, Vector((14, -8, 15.2))),
+        (T("steve_yes"), Vector((12, -3.5, 14.2))),
+        (T("steve_yes", 1), Vector((9.5, -6.5, 11.7))),
+        (T("dragon_turn") + 0.3, Vector((8.5, -8.0, 10.4))),    # hovering, turned to them, the roar
+        (T("steve_go") + 0.6, Vector((8.4, -8.2, 10.8))),
+        (T("run"), Vector((7.0, -7.4, 12.0))),
+        (T("run") + 0.8, Vector((2.0, -6.0, 11.7))),
+        (T("jump") + 0.45, Vector((-2.8, -6.4, 9.0))),
+        (T("dive_after"), Vector((-3.8, -3.4, 6.2))),
+        (T("dive_after") + 0.8, Vector((-3.8, -1.2, 4.7))),
+        (T("dive_after", 1), Vector((-3.8, 1.2, 4.1))),
+        (T("dive_after", 1) + 1.0, Vector((-3.8, 4.5, 4.0))),
     ]
 
 
@@ -1321,7 +1383,7 @@ def dragon(E, t):
     yaw = yaw + _wrap(_yaw(Vector((to.x, to.y, 0))) - yaw) * face_them
     E._dyaw = yaw
     yaw_rate = _wrap(_yaw(Vector(((_dragon_pos(E, t + 0.1) - p).x, (_dragon_pos(E, t + 0.1) - p).y, 0))) - _yaw(hv)) / 0.1 if hv.length > 0.5 else 0.0
-    pitch = _clamp(math.degrees(math.atan2(-v.z, max(0.5, hv.length))), -38, 38) * (1 - face_them)
+    pitch = _clamp(math.degrees(math.atan2(-v.z, max(0.5, hv.length))), -38, 38 - 26 * ss(b("dive_after"), b("dive_after") + 0.4, t)) * (1 - face_them)
     bank = _clamp(-yaw_rate * 0.25, -40, 40) * (1 - face_them)
     # the snatch: it comes straight in heading north and holds that heading (no flip), level, wings shallow
     face_n = ss(b("catch") - 0.7, b("catch") - 0.4, t) * (1 - ss(b("catch") + 1.2, b("catch") + 1.6, t))
@@ -1352,22 +1414,34 @@ def dragon(E, t):
     snatch = ss(b("catch") - 0.4, b("catch") + 0.02, t) * (1 - ss(b("catch") + 0.7, b("catch") + 1.0, t))
     neck_pitch = 65 * snatch + _clamp(el - pitch, -30, 40) * watch * 0.6 - 10 * ss(b("dragon_turn") + 0.05, b("dragon_turn") + 0.3, t) * (1 - ss(b("dragon_turn", 1), b("dragon_turn", 1) + 0.3, t))
     head_pitch = 30 * snatch + _clamp(el - pitch, -30, 40) * watch * 0.4
-    legs = 1.0 - 0.6 * face_them
+    legs = 1.0 - 0.25 * face_them + 0.45 * ss(b("run"), b("run") + 0.6, t) + 0.3 * snatch   # tucked tight (clear of the ground)
     heave = pose_dragon(D, t, flap=flap, amp=(1.0 + 0.3 * face_them) * (1 - 0.7 * snatch), glide=glide, neck_pitch=neck_pitch, neck_yaw=neck_yaw,
                         head_pitch=head_pitch, head_yaw=head_yaw, jaw=min(1.0, jaw), legs=legs, turn=yaw_rate)
     fold = max(0.95 * ss(b("catch") - 0.4, b("catch"), t) * (1 - ss(b("catch") + 1.35, b("catch") + 1.75, t)),
-               ss(b("jump") - 0.2, b("dive_after") + 0.4, t))
+               ss(b("run"), b("run") + 0.5, t))
     if fold > 0:
         for side, sx in (("l", 1), ("r", -1)):
             D.wing[side].rotation_euler.z += math.radians(-sx * 70 * fold)
             D.tip[side].rotation_euler.z += math.radians(-sx * 75 * fold)
+    plunge = ss(b("dive_after") - 0.3, b("dive_after") + 0.2, t)
+    yank = ss(b("catch") + 0.6, b("catch") + 0.8, t) * (1 - ss(b("catch") + 1.5, b("catch") + 1.8, t))
+    for i_, sg in enumerate(D.neck):
+        e_ = sg.rotation_euler
+        if snatch < 0.05:
+            sg.rotation_euler = (e_.x * 0.75, e_.y, e_.z * 0.6)
+        if max(plunge, yank) > 0:                    # straight through the opening / straight up off the frame
+            e_ = sg.rotation_euler
+            sg.rotation_euler = (e_.x, e_.y, e_.z * (1 - max(plunge, yank)))
+    if max(plunge, yank) > 0:
+        e_ = D.head.rotation_euler
+        D.head.rotation_euler = (e_.x, e_.y, e_.z * (1 - max(plunge, yank)))
     D.root.location = p + Vector((0, 0, heave))
     D.root.rotation_euler = (math.radians(pitch), math.radians(bank), math.radians(yaw))
     # the snatch: its jaws are where the clinging one is (the body follows the head in), whatever the flight path
     w = ss(b("catch") - 0.3, b("catch") + 0.08, t) * (1 - ss(b("catch") + 0.6, b("catch") + 0.85, t))
     if w > 0:
         bpy.context.view_layer.update()
-        want = cling_grip(E) + Vector((0, -0.35, 0.55))
+        want = cling_grip(E) + Vector((0, -0.6, 1.2))
         tip = D.head.matrix_world @ Vector((0, -1.25, -0.1))
         D.root.location = D.root.location + (want - tip) * w
     bpy.context.view_layer.update()                  # everyone who looks at it, or hangs from its jaws, sees it as it is now
@@ -1546,7 +1620,7 @@ def steve(E, t):
         dpt = gp(E, PORTAL) - p
         yaw = lerp(math.degrees(math.atan2(dpt.x, -dpt.y)), yn, ss(b("steve_dont") - 0.05, b("steve_dont") + 0.2, t))
         k = ss(b("steve_dont") - 0.02, b("steve_dont") + 0.18, t)
-        pz["arm_sl"] = {"fwd": 85 * k, "out": 10, "elbow": 10}
+        pz["arm_sl"] = {"fwd": 75 * k, "out": 18, "elbow": 28}
         pz["chest_lean"] = 8 * k
         face = dict(SF["scared"])
         if t >= b("press"):
@@ -1567,7 +1641,7 @@ def steve(E, t):
         watch = (z1["p"] if (z1 and t >= b("pour_out") + 0.9) else (z0["p"] if z0 else gp(E, PORTAL))) + Vector((0, 0, 1.8))
         y_watch = _yaw(watch - p)
         lunge_t = b("lunge") + 1.0
-        rec = ss(lunge_t - 0.25, lunge_t + 0.05, t)                   # the recoil: arms up, leaning away
+        rec = ss(lunge_t - 0.25, lunge_t + 0.05, t) * (1 - 0.7 * ss(lunge_t + 0.5, lunge_t + 1.2, t))   # the recoil, then guard
         backing = ss(b("lunge") + 0.8, b("lunge") + 1.3, t) * (1 - ss(b("lunge") + 1.4, b("lunge") + 1.6, t)) \
             + ss(b("lunge") + 1.6, b("lunge") + 1.7, t) * (1 - ss(b("steve_back", 1) - 0.2, b("steve_back", 1), t))
         yaw = y_watch
@@ -1575,7 +1649,7 @@ def steve(E, t):
         pz["head_nod"] = _nod_to(p, watch) * 0.5
         creep = ss(b("pour_hand"), b("pour_out"), t)
         pz["arm_sl"] = {"fwd": 30 + 50 * rec, "out": 25 + 15 * rec, "elbow": 40 + 40 * rec}
-        pz["arm_sr"] = {"fwd": 30 + 35 * rec, "out": 25 + 10 * rec, "elbow": 40 + 30 * rec}
+        pz["arm_sr"] = {"fwd": 18 + 8 * rec, "out": 32 + 12 * rec, "elbow": 25}      # the pickaxe held low, out to his side
         pz["chest_lean"] = -6 - 3 * creep - 14 * rec * (1 - 0.5 * ss(lunge_t + 0.8, lunge_t + 1.6, t))
         pz["chest_twist"] = -10 * rec
         if backing > 0.05:
@@ -1633,19 +1707,23 @@ def steve(E, t):
             ph = _walk(pz, t, b("dash"), 2.6, 0.45, 0.3)
             pz["chest_lean"] = 14
             pz["arm_sl"] = {"fwd": -40 * math.sin(ph), "out": 10, "elbow": 60}
-            pz["arm_sr"] = {"fwd": 85, "out": 18, "elbow": 10}
+            pz["arm_sr"] = {"fwd": 45, "out": 16, "elbow": 70}
         else:
-            up = ss(b("windup") - 0.05, b("windup", 1) - 0.05, t)
-            coil = ss(b("swing"), H - 0.15, t)                   # slow motion: coiling further back, the tension
-            down = ss(H - 0.125, H, t)                           # the snap: three frames
-            rec = ss(H + 0.09, H + 0.5, t)                       # after the hit-stop
-            pz["arm_sr"] = {"fwd": lerp(lerp(85, 190, up) + 14 * coil, 72, down) + 10 * rec, "out": 8,
-                            "elbow": lerp(lerp(0, 30, up), 0, down)}
-            pz["arm_sl"] = {"fwd": lerp(20, 45, down), "out": 15, "elbow": 40}
-            pz["chest_lean"] = lerp(lerp(-4, -16, up) - 4 * coil, 22, down) - 8 * rec
-            pz["chest_twist"] = lerp(-22 * up - 6 * coil, 8, down) * (1 - rec)
-            pz["head_nod"] = 12 * down * (1 - rec)
-            pz["foot_sl"] = {"y": -0.18 * up * (1 - down), "z": 0.12 * up * (1 - down)}
+            # the wind-up, in one continuous slow-motion movement: up in front, then back over his shoulder, the
+            # torso twisting away, the front foot lifting (full coil 5 frames before the strike); the strike in 3 frames;
+            # the hit-stop (apply) holds 2 frames on contact; then he recovers
+            up = ss(b("windup") - 0.05, b("windup", 1), t)
+            coil = ss(b("swing"), H - 0.21, t)
+            down = ss(H - 0.125, H, t)
+            rec = ss(H + 0.09, H + 0.6, t)
+            arm = lerp(45, 150, up) + 52 * coil
+            pz["arm_sr"] = {"fwd": lerp(arm, 70, down) + 30 * rec, "out": 8 + 6 * coil,
+                            "elbow": lerp(lerp(70, 35, up) + 15 * coil, 0, down) + 30 * rec}
+            pz["arm_sl"] = {"fwd": lerp(25 + 20 * coil, 50, down), "out": 15, "elbow": 40}
+            pz["chest_lean"] = lerp(lerp(-2, -10, up) - 8 * coil, 24, down) - 12 * rec
+            pz["chest_twist"] = lerp(-10 * up - 22 * coil, 10, down) * (1 - rec)
+            pz["head_nod"] = lerp(-6 * coil, 14, down) * (1 - rec)
+            pz["foot_sl"] = {"y": -0.2 * coil * (1 - down), "z": 0.16 * coil * (1 - down)}
         face = dict(SF["flat"])
         face.update({"bb_tilt": 0.6, "bb_raise": -0.18, "both_to": -0.1, "both_tm": -0.1, "m_arch": 0.15})
     elif t < b("sky_roar"):
@@ -1658,7 +1736,7 @@ def steve(E, t):
         yaw = lerp(90.0, yp + 25, ss(b("suck") + 0.1, b("suck") + 0.8, t))
         yaw = lerp(yaw, 10.0, ss(b("quiet") + 0.2, b("quiet") + 1.0, t))
         breath = math.sin(max(0.0, t - b("quiet")) * 2 * math.pi / 2.2)
-        pz["chest_lean"] = 6 + 3 * breath
+        pz["chest_lean"] = 2.5 + 2 * breath
         pz["arm_sr"] = {"fwd": 8, "out": 10, "elbow": 10}
         pz["arm_sl"] = {"fwd": 5, "out": 8, "elbow": 10}
         pz["head_nod"] = 8 * ss(b("quiet"), b("quiet") + 0.8, t)
@@ -1704,16 +1782,20 @@ def steve(E, t):
             # three-quarter to us (away from the portal, toward the Noob), his left arm flung back at the portal
             k = ss(b("steve_go") - 0.1, b("steve_go") + 0.3, t)
             n_ = Vector(E.N.root.location) + Vector((0, 0, 1.3))
-            away = p - gp(E, PORTAL)
-            y_go = _yaw(Vector((away.x, away.y, 0))) + 0.35 * _wrap(_yaw(n_ - p) - _yaw(Vector((away.x, away.y, 0))))
-            yaw = yaw + _wrap(y_go - yaw) * ss(b("steve_go") - 0.05, b("steve_go") + 0.4, t)
-            pz["head_turn"] = lerp(pz["head_turn"], _head_to(yaw, p, n_, 30), k)
+            # he turns his torso to the portal and points straight at it; his head back to the Noob as he shouts
+            prt = gp(E, PORTAL) + Vector((0, 0, 3.0))
+            y_p = _yaw(Vector(((prt - p).x, (prt - p).y, 0)))
+            yaw = yaw + _wrap(y_p - yaw) * ss(b("steve_go") - 0.1, b("steve_go") + 0.35, t)
+            pz["head_turn"] = lerp(pz["head_turn"], _head_to(yaw, p, n_, 40), 0.35 * k * (1 - ss(b("steve_go") + 0.9, b("steve_go") + 1.3, t)))
             pz["head_nod"] = lerp(pz["head_nod"], 2.0, k)
             pz["head_tilt"] = 0.0
-            pz["arm_sl"] = {"fwd": -40 * k, "out": 78 * k, "elbow": 5}
+            pz["arm_sr"] = {"fwd": 86 * k, "out": 6, "elbow": 6}          # the pickaxe hand, on the camera's side
+            pz["arm_sl"] = {"fwd": 8, "out": 6, "elbow": 14}
+            pz["chest_twist"] = 12 * k
             face = dict(SF["scared"])
             face.update({"bb_tilt": 0.45, "bb_raise": -0.05, "m_o": 0.3})
-        pz["arm_sr"] = {"fwd": 6, "out": 5, "elbow": 10}
+        else:
+            pz["arm_sr"] = {"fwd": 6, "out": 5, "elbow": 10}
     else:
         p, yaw, hidden, rt = _run_jump(E, t, "steve", pz)
         if hidden:
@@ -1841,10 +1923,10 @@ def noob(E, t):
         d = gp(E, PORTAL) - p
         yaw = lerp(-15.0, _yaw(d), ss(b("noob_fine", 1), b("noob_fine", 1) + 0.6, t))
         k = ss(b("noob_fine"), b("noob_fine") + 0.3, t) * (1 - ss(b("noob_fine", 1) + 0.2, b("noob_fine", 1) + 0.7, t))
-        pz = {"arm_sl": {"out": 12 + 148 * k, "fwd": 14}, "arm_sr": {"out": 20 + 140 * k, "fwd": -4}, "chest_lean": -5 * k,
+        pz = {"arm_sl": {"out": 12 + 15 * k, "fwd": 14 + 140 * k}, "arm_sr": {"out": 16 + 15 * k, "fwd": -4 + 145 * k}, "chest_lean": -5 * k,
               "chest_side": 4, "head_turn": 18 * math.sin((dt - 0.3) * 14) * ss(0.3, 0.4, dt) * (1 - ss(0.7, 1.1, dt))}
         face = dict(NF["happy"])
-        face.update({"both_ps": 1.1})
+        face.update({"both_ps": 1.1, "keep_smile": True, "both_h": 1.85})
         if t >= b("noob_fine", 1) + 0.5:
             cy = _yaw(Vector((1.6, -8.6, 0)) - p)
             yaw = lerp(yaw, yaw + _wrap(cy - yaw) * 0.5, ss(b("noob_fine", 1), b("noob_fine", 1) + 0.6, t))
@@ -1859,8 +1941,9 @@ def noob(E, t):
             duck = ss(b("suck") + 0.1, b("suck") + 0.5, t) * (1 - ss(b("suck", 1) - 0.4, b("suck", 1) + 0.3, t))
             pull = ss(b("suck"), b("suck") + 0.2, t) * (1 - duck)
             sway = math.sin(t * 1.7)
-            pz = {"arm_sl": {"out": 12 + 4 * sway + 110 * cheer + 40 * pull * math.sin(t * 13), "fwd": 14 + 150 * duck},
-                  "arm_sr": {"out": 20 - 4 * sway + 105 * cheer - 20 * flinch + 40 * pull * math.sin(t * 11 + 1), "fwd": -4 + 40 * flinch + 150 * duck},
+            cheer2 = max(0.0, math.sin((t - b("chaos")) * 2.6 - 0.9)) * ss(b("chaos"), b("chaos") + 0.3, t) * (1 - ss(b("notice"), b("notice") + 0.3, t))
+            pz = {"arm_sl": {"out": 12 + 4 * sway + 18 * cheer + 40 * pull * math.sin(t * 13), "fwd": 14 + 140 * cheer + 150 * duck},
+                  "arm_sr": {"out": 16 - 4 * sway + 10 * cheer2 + 40 * pull * math.sin(t * 11 + 1), "fwd": -4 + 120 * cheer2 + 40 * flinch + 150 * duck},
                   "chest_side": 3 * sway,
                   "chest_lean": -6 * cheer + 10 * flinch + 25 * duck - 10 * pull, "head_turn": hd * (1 - duck),
                   "head_nod": 20 * duck}
@@ -1909,10 +1992,10 @@ def noob(E, t):
         face = dict(NF["confused"]) if t < b("dive") + 0.4 else dict(NF["awe"])
         if b("catch") + 0.3 <= t < b("dragon_turn"):
             face = dict(NF["happy"])
-            face.update({"both_h": 1.9, "m_o": 0.4})
+            face.update({"both_h": 1.95, "keep_smile": True})
         point = ss(b("noob_dragon") + 0.3, b("noob_dragon") + 0.6, t) * (1 - ss(b("noob_dragon") + 2.8, b("noob_dragon") + 3.2, t))
         if point > 0:
-            pz["arm_sr"] = {"out": 20 + 60 * point, "fwd": 10 + 120 * point}
+            pz["arm_sr"] = {"out": 12, "fwd": 10 + 125 * point}
             pz["chest_lean"] = -5 * point
             pz["root_pitch"] = 0
         hop = math.exp(-((t - (b("noob_dragon") + 0.6)) / 0.1) ** 2)
@@ -1929,8 +2012,8 @@ def noob(E, t):
         if t >= b("dragon_turn"):
             face = dict(NF["scared"])
             pz["chest_lean"] = 12 * ss(b("dragon_turn") + 0.05, b("dragon_turn") + 0.25, t)
-            pz["arm_sl"] = {"out": 20, "fwd": 70}
-            pz["arm_sr"] = {"out": 20, "fwd": 70}
+            pz["arm_sl"] = {"out": 14, "fwd": 55}
+            pz["arm_sr"] = {"out": 16, "fwd": 18}
         if t >= b("steve_go") + 0.3:
             k = ss(b("steve_go") + 0.3, b("steve_go") + 0.7, t)
             pz["head_turn"] = lerp(pz["head_turn"], _head_to(yaw, p, st_, 70), k)
@@ -2195,8 +2278,8 @@ def _cam(E, t, shot, t0, t1):
         side = Vector((d.y, -d.x, 0))
         if side.y > 0:
             side = -side
-        loc = mid + side * 4.6 + Vector((0, 0, 1.0)) - d * 0.25 * u
-        return loc, mid + Vector((0, 0, 1.3)), 22, 64.0, None, 0.1 + 0.5 * math.exp(-((t - b("lunge") - 1.1) / 0.1) ** 2)
+        loc = mid + side * 6.8 + Vector((0, 0, 1.7)) - d * 0.25 * u
+        return loc, mid + Vector((0, 0, 1.2)), 26, 64.0, None, 0.1 + 0.5 * math.exp(-((t - b("lunge") - 1.1) / 0.1) ** 2)
     if shot == "fear":
         # over the zombie's shoulder: Steve's face, terrified, backing off; its arms reaching into the frame
         # anchored where it landed (not on its moving head: the camera never passes through it)
@@ -2263,9 +2346,10 @@ def _cam(E, t, shot, t0, t1):
         return loc, _g(E, 0.15, -0.55, 1.75), 24, 64.0, None, 0.06
     if shot == "swing":
         # slow motion, low by the button: the pickaxe coming down at us, his face behind it, set
-        loc = top + Vector((0.55, -1.25, 0.05))
+        # the front-yard side, wide enough for the whole swing: the wind-up over his shoulder, the strike on the button
+        loc = top + Vector((1.1, -2.9, 0.25))
         hs = M.P6._head(E.S.face, E.S.holder)
-        return loc, top.lerp(hs, 0.55), 26, 4.0, (top - loc).length + 0.3, 0.03
+        return loc, top.lerp(hs, 0.45) + Vector((0, 0, 0.2)), 24, 64.0, None, 0.03 + 0.9 * math.exp(-((t - smash_at() - 0.04) / 0.1) ** 2)
     if shot == "shatter":
         # the button, close: the hit, the shards, the portal behind turning inside out
         loc = top + Vector((0.45, -1.15, 0.22))
@@ -2357,16 +2441,16 @@ def _cam(E, t, shot, t0, t1):
         loc = dh + d * 6.5 + Vector((0, 0, -0.8))
         return loc, dh + Vector((0, 0, -0.6)), 30, 64.0, None, 0.12 + 0.5 * ss(b("dragon_turn") + 0.1, b("dragon_turn") + 0.3, t) * (1 - ss(b("dragon_turn", 1) - 0.2, b("dragon_turn", 1), t))
     if shot == "go":
-        # Steve three-quarter to us, his arm flung back at the portal; its glow behind his hand; the Noob at the edge
-        hs = M.P6._head(E.S.face, E.S.holder)
-        s0 = gp(E, STEVE_D)
-        away = Vector(((s0 - gp(E, PORTAL)).x, (s0 - gp(E, PORTAL)).y, 0)).normalized()
-        sd = Vector((-away.y, away.x, 0))
-        if sd.dot(gp(E, NOOB_D) - s0) < 0:
+        # side on, from the open side (away from the Noob): Steve's pickaxe arm points straight at the portal
+        s0 = Vector(E.S.holder.location)
+        s0.z = E.ground(s0.x, s0.y)
+        to_p = gp(E, PORTAL) - s0
+        to_p = Vector((to_p.x, to_p.y, 0)).normalized()
+        sd = Vector((-to_p.y, to_p.x, 0))
+        if sd.dot(Vector(E.N.root.location) - s0) > 0:
             sd = -sd
-        h0 = s0 + Vector((0, 0, hs.z - s0.z))
-        loc = h0 + away * 2.4 + sd * 0.9 + Vector((0, 0, -0.1))
-        return loc, hs + Vector((0, 0, -0.15)) - away * 0.6, 30, 3.5, (hs - loc).length, 0.08
+        loc = s0 + sd * 5.6 + to_p * 1.0 + Vector((0, 0, 1.5))
+        return loc, s0 + to_p * 2.4 + Vector((0, 0, 1.8)), 17, 64.0, None, 0.08
     if shot == "run":
         # side on: they sprint across to the portal (screen left, where he pointed), the dragon coming behind them
         s_ = Vector(E.S.holder.location)
@@ -2391,9 +2475,14 @@ def _cam(E, t, shot, t0, t1):
         return loc, dp if dp.z > -100 else _g(E, 0, -2, 4), 18, 64.0, None, 0.12 + 0.3 * u
     if shot == "swirl":
         # close on the swirl: its snout plunges in; the flash
-        c = gp(E, PORTAL) + Vector((0, 0, 4.2))
-        loc = c + Vector((3.2, -3.4, -0.6))
-        return loc, c + Vector((-0.2, 0, -0.1)), 30, 64.0, None, 0.15 + 0.4 * u
+        # same side as the jump shot (clear of the oak), closer and tighter
+        _, tk1, _ = run_path(E, "steve")
+        _, tk2, _ = run_path(E, "noob")
+        tk = (tk1 + tk2) / 2
+        away = Vector(((tk - gp(E, PORTAL)).x, (tk - gp(E, PORTAL)).y, 0)).normalized()
+        sd = Vector((-away.y, away.x, 0))
+        loc = tk + away * 4.2 + sd * 1.6 + Vector((0, 0, 1.4))
+        return loc, gp(E, PORTAL) + Vector((0, 0, 2.6)), 20, 64.0, None, 0.15 + 0.4 * u
     return Vector((0, -8, 3)), Vector((0, 0, 1)), 30, 64.0, None, 0.0
 
 

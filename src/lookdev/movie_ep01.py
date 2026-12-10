@@ -243,54 +243,7 @@ def _crack(E):
     eye.save(path)
     paths["eye"] = path
     E.crack_mats = {}
-    paths["pupil"] = ppath
-    paths["eyewhite"] = epath
-    for k, pth in paths.items():
-        m = bpy.data.materials.new(f"crack_{k}")
-        m.use_nodes = True
-        nt = m.node_tree
-        for n_ in list(nt.nodes):
-            nt.nodes.remove(n_)
-        out = nt.nodes.new("ShaderNodeOutputMaterial")
-        t = nt.nodes.new("ShaderNodeTexImage")
-        t.image = bpy.data.images.load(pth)
-        t.interpolation = "Closest"
-        em = nt.nodes.new("ShaderNodeEmission")
-        em.inputs["Strength"].default_value = 2.2
-        tr = nt.nodes.new("ShaderNodeBsdfTransparent")
-        mx = nt.nodes.new("ShaderNodeMixShader")
-        nt.links.new(t.outputs["Color"], em.inputs["Color"])
-        nt.links.new(t.outputs["Alpha"], mx.inputs["Fac"])
-        nt.links.new(tr.outputs[0], mx.inputs[1])
-        nt.links.new(em.outputs[0], mx.inputs[2])
-        nt.links.new(mx.outputs[0], out.inputs["Surface"])
-        E.crack_mats[k] = m
-    bpy.ops.mesh.primitive_plane_add(size=1)
-    ob = bpy.context.active_object
-    ob.name = "sky_crack"
-    ob.data.materials.append(E.crack_mats["crack"])
-    ob.visible_shadow = False
-    ob.visible_diffuse = False
-    ob.visible_glossy = False
-    E.crack = ob
-    bpy.ops.mesh.primitive_plane_add(size=1)
-    ey = bpy.context.active_object
-    ey.name = "sky_eye"
-    ey.data.materials.append(E.crack_mats["eyewhite"])
-    ey.parent = ob
-    ey.scale = (420 / W_, 240 / H_, 1)
-    ey.location = (0, 0, 0.002)
-    bpy.ops.mesh.primitive_plane_add(size=1)
-    pu = bpy.context.active_object
-    pu.name = "sky_pupil"
-    pu.data.materials.append(E.crack_mats["pupil"])
-    pu.parent = ey
-    pu.scale = (192 / 420, 192 / 240, 1)
-    pu.location = (0, 0, 0.002)
-    for o_ in (ey, pu):
-        for a_ in ("visible_shadow", "visible_diffuse", "visible_glossy"):
-            setattr(o_, a_, False)
-    E.eye, E.pupil = ey, pu
+    _rift3d(E, poly, W_, H_, paths["crack"])
     E.eye_room = (210 - 96) / 420                 # how far the pupil can travel inside the white (eye units)
     E.crack_at = E.tree_foot + CRACK
     lt = bpy.data.objects.new("crack_light", bpy.data.lights.new("crack_light", "SUN"))
@@ -299,6 +252,154 @@ def _crack(E):
     lt.data.energy = 0.0
     lt.rotation_euler = (-CRACK).to_track_quat("-Z", "Y").to_euler()
     E.crack_light = lt
+
+
+RIFT_DEPTH = 9.0
+
+
+def _em_mat(name, rgb, strength):
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    for n_ in list(nt.nodes):
+        nt.nodes.remove(n_)
+    em = nt.nodes.new("ShaderNodeEmission")
+    em.inputs["Color"].default_value = (*rgb, 1)
+    em.inputs["Strength"].default_value = strength
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    nt.links.new(em.outputs[0], out.inputs["Surface"])
+    return m
+
+
+def _rift3d(E, poly, W_, H_, tex_path):
+    """The tear as a real hole in the sky (2026-12-10: not a sticker): its outline is a glowing magenta rim; behind
+    it the walls run back into the dark, brightest at the rim; at the bottom of it the missing-texture checker.
+    The eye is a 3D eyeball inside; dark voxel debris drifts in toward the tear."""
+    import bmesh
+    pts = [Vector((x / W_ - 0.5, 0.5 - y / H_, 0.0)) for x, y in poly]
+    c = sum(pts, Vector()) / len(pts)
+    bm = bmesh.new()
+    front = [bm.verts.new(p) for p in pts]
+    back = [bm.verts.new(c + (p - c) * 0.82 + Vector((0, 0, -RIFT_DEPTH))) for p in pts]
+    n = len(pts)
+    for i in range(n):
+        j = (i + 1) % n
+        f = bm.faces.new((front[i], front[j], back[j], back[i]))
+        f.material_index = 0
+    cap = bm.faces.new(back[::-1])
+    cap.material_index = 1
+    # the rim: a thin ribbon just outside the outline
+    outer = [bm.verts.new(c + (p - c) * 1.035 + Vector((0, 0, 0.02))) for p in pts]
+    for i in range(n):
+        j = (i + 1) % n
+        f = bm.faces.new((outer[i], outer[j], front[j], front[i]))
+        f.material_index = 2
+    me = bpy.data.meshes.new("sky_crack")
+    bm.to_mesh(me)
+    bm.free()
+    # walls: magenta at the rim, dark deep in
+    wall = bpy.data.materials.new("rift_wall")
+    wall.use_nodes = True
+    nt = wall.node_tree
+    for n_ in list(nt.nodes):
+        nt.nodes.remove(n_)
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    sp = nt.nodes.new("ShaderNodeSeparateXYZ")
+    mr = nt.nodes.new("ShaderNodeMapRange")
+    mr.inputs["From Min"].default_value = 0.0
+    mr.inputs["From Max"].default_value = -RIFT_DEPTH
+    cr = nt.nodes.new("ShaderNodeValToRGB")
+    cr.color_ramp.elements[0].color = (0.75, 0.16, 0.7, 1)
+    cr.color_ramp.elements[1].color = (0.02, 0.0, 0.04, 1)
+    cr.color_ramp.elements[1].position = 0.45
+    em = nt.nodes.new("ShaderNodeEmission")
+    em.inputs["Strength"].default_value = 1.4
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    nt.links.new(tc.outputs["Object"], sp.inputs[0])
+    nt.links.new(sp.outputs["Z"], mr.inputs["Value"])
+    nt.links.new(mr.outputs["Result"], cr.inputs["Fac"])
+    nt.links.new(cr.outputs["Color"], em.inputs["Color"])
+    nt.links.new(em.outputs[0], out.inputs["Surface"])
+    # the checker at the bottom, dim
+    bottom = bpy.data.materials.new("rift_bottom")
+    bottom.use_nodes = True
+    nt = bottom.node_tree
+    for n_ in list(nt.nodes):
+        nt.nodes.remove(n_)
+    ck = nt.nodes.new("ShaderNodeTexChecker")
+    ck.inputs["Scale"].default_value = 18.0
+    ck.inputs["Color1"].default_value = (1.0, 0.08, 0.86, 1)
+    ck.inputs["Color2"].default_value = (0.03, 0.0, 0.05, 1)
+    tc2 = nt.nodes.new("ShaderNodeTexCoord")
+    em2 = nt.nodes.new("ShaderNodeEmission")
+    em2.inputs["Strength"].default_value = 0.9
+    out2 = nt.nodes.new("ShaderNodeOutputMaterial")
+    nt.links.new(tc2.outputs["Object"], ck.inputs["Vector"])
+    nt.links.new(ck.outputs["Color"], em2.inputs["Color"])
+    nt.links.new(em2.outputs[0], out2.inputs["Surface"])
+    rim = _em_mat("rift_rim", (1.0, 0.35, 0.95), 9.0)
+    me.materials.append(wall)
+    me.materials.append(bottom)
+    me.materials.append(rim)
+    ob = bpy.data.objects.new("sky_crack", me)
+    E.sc.collection.objects.link(ob)
+    for a_ in ("visible_shadow", "visible_diffuse", "visible_glossy"):
+        setattr(ob, a_, False)
+    E.crack = ob
+    E.crack_mats = {"crack": wall, "eye": wall}
+    # the eye: a white ball, a glowing magenta iris, a dark slit
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=1.0, segments=32, ring_count=16)
+    ey = bpy.context.active_object
+    ey.name = "sky_eye"
+    bpy.ops.object.shade_smooth()
+    ey.data.materials.append(_em_mat("eye_white", (0.86, 0.84, 0.9), 1.6))
+    bpy.ops.mesh.primitive_cylinder_add(radius=0.5, depth=0.08, vertices=32)
+    ir = bpy.context.active_object
+    ir.name = "sky_iris"
+    ir.data.materials.append(_em_mat("eye_iris", (1.0, 0.12, 0.85), 4.0))
+    ir.parent = ey
+    ir.location = (0, 0, 0.9)
+    bpy.ops.mesh.primitive_cube_add(size=1)
+    pu = bpy.context.active_object
+    pu.name = "sky_pupil"
+    pu.data.materials.append(_em_mat("eye_pupil", (0.02, 0.0, 0.03), 0.2))
+    pu.parent = ey
+    pu.scale = (0.16, 0.62, 0.1)
+    pu.location = (0, 0, 0.95)
+    for o_ in (ey, ir, pu):
+        for a_ in ("visible_shadow", "visible_diffuse", "visible_glossy"):
+            setattr(o_, a_, False)
+    E.eye, E.pupil, E.iris = ey, pu, ir
+    # debris
+    rnd = random.Random(31)
+    dm = bpy.data.materials.new("rift_debris")
+    dm.use_nodes = True
+    bs = dm.node_tree.nodes["Principled BSDF"]
+    bs.inputs["Base Color"].default_value = (0.03, 0.02, 0.05, 1)
+    bs.inputs["Emission Color"].default_value = (0.8, 0.2, 0.8, 1)
+    bs.inputs["Emission Strength"].default_value = 0.25
+    E.rift_debris = []
+    for k in range(14):
+        bpy.ops.mesh.primitive_cube_add(size=rnd.uniform(0.5, 1.3))
+        cb = bpy.context.active_object
+        cb.name = f"rift_debris_{k}"
+        cb.data.materials.append(dm)
+        cb.visible_shadow = False
+        cb.location = (0, 0, -300)
+        E.rift_debris.append((cb, rnd.uniform(0, 6.28), rnd.uniform(0.55, 0.95), rnd.uniform(-0.6, 0.6), rnd.uniform(0.15, 0.4)))
+
+
+def rift_debris(E, t):
+    show = not E.crack.hide_render
+    m = E.crack.matrix_world
+    for cb, a0, r, zz, w in E.rift_debris:
+        if not show:
+            cb.location = (0, 0, -300)
+            continue
+        a = a0 + w * t
+        rr = r * (1 - 0.15 * ((t * 0.07 + a0) % 1.0))
+        cb.location = m @ Vector((0.55 * rr * math.cos(a), 1.6 * rr * math.sin(a), 2.0 + 3 * zz))
+        cb.rotation_euler = (t * 0.7 + a0, t * 0.5, a0)
 
 
 def _keys(u, ks):
@@ -333,19 +434,30 @@ EYE_Y = [(0.0, 0.0), (1.7, -0.6)]
 
 
 def eye_look(E, t, show, t0=0.0):
-    E.eye.hide_render = E.pupil.hide_render = not show
+    """The 3D eye inside the tear: it opens, darts, blinks, fixes on them and narrows (the same life as before)."""
+    rift_debris(E, t)
+    for o_ in (E.eye, E.pupil, E.iris):
+        o_.hide_render = not show
     if not show:
         return
     u = t - t0
     opn = ss(0.0, 0.22, u)
     blink = math.exp(-((u - 1.42) / 0.05) ** 2) + math.exp(-((u - 4.0) / 0.05) ** 2)
     narrow = 0.32 * ss(1.75, 2.1, u)
-    E.eye.scale = (420 / 2048, 240 / 640 * max(0.03, opn * (1 - narrow) * (1 - 0.95 * blink)), 1)
     x = _snap(u, EYE_X) + 0.04 * math.sin(u * 7.3)
     y = _snap(u, EYE_Y, 0.1)
-    E.pupil.location = (E.eye_room * max(-1.0, min(1.0, x)), 0.1 * y, 0.002)
-    dil = 1.0 - 0.18 * ss(1.75, 2.0, u)                      # the slit narrows as it fixes on them
-    E.pupil.scale = (192 / 420 * dil, 192 / 240, 1)
+    m = E.crack.matrix_world
+    centre = m @ Vector((0, 0, -RIFT_DEPTH * 0.35))
+    to_cam = (E.cam.location - centre).normalized()
+    q = to_cam.to_track_quat("Z", "Y") @ Quaternion((0, 1, 0), math.radians(32 * max(-1.0, min(1.0, x)))) \
+        @ Quaternion((1, 0, 0), math.radians(-18 * y))
+    E.eye.location = centre
+    E.eye.rotation_mode = "QUATERNION"
+    E.eye.rotation_quaternion = q
+    r = 6.2 * min(1.0, 0.25 + E.crack.scale[1] / (52.0 * 640 / 2048) * 0.75)
+    lid = max(0.04, opn * (1 - narrow) * (1 - 0.95 * blink))
+    E.eye.scale = (r, r * lid, r)
+    E.pupil.scale = (0.16 * (1.0 - 0.18 * ss(1.75, 2.0, u)), 0.62, 0.1)
 
 
 # ------------------------------------------------------------------ the shots
@@ -457,7 +569,6 @@ def apply(E, t):
         E.crack.rotation_mode = "QUATERNION"
         E.crack.rotation_quaternion = to_cam.to_track_quat("Z", "Y") @ Quaternion((0, 0, 1), math.radians(-14))
         E.crack.scale = (52.0 * max(u, 0.02), 52.0 * 640 / 2048 * (0.25 + 0.75 * u), 1)
-        E.crack.data.materials[0] = E.crack_mats["eye" if t >= b("steve_not") else "crack"]
     eye_look(E, t, (not E.crack.hide_render) and t >= b("steve_not"), b("steve_not"))
     cast(E, t, name, NF, SF)
     camera(E, t, name, t0, t1)

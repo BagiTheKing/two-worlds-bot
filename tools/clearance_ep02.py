@@ -10,7 +10,7 @@ import bpy
 from mathutils import Vector
 import os
 S = os.environ.get("SCRATCH", "build")      # holds b/tl_v6.json, b/tex and assets (the MCprep link)
-tl = json.load(open(S + "/b/tl_v6.json"))
+tl = json.load(open(S + "/b/tl_v7.json"))
 R.B.update({k: tuple(v) for k, v in tl["beats"].items()})
 E = R.build(tl, S + "/b/tex", S + "/assets", 360, 8)
 E.mouth = {}; E.force = True
@@ -46,6 +46,7 @@ while t < R.b("dive_after", 1):
                 if hit: break
             if hit: bad.append((round(t, 2), "dragon-oak", hit))
         probes = {"portal": [Vector(bl.matrix_world.translation) + Vector((dx, 0, dz)) for bl in blocks for dx in (-0.4, 0.4) for dz in (-0.4, 0.4)]}
+        probes["camera"] = [Vector(E.cam.location) + Vector((dx, dy, dz)) for dx in (-0.3, 0.3) for dy in (-0.3, 0.3) for dz in (-0.3, 0.3)]
         for who, root in (("steve", E.S.holder), ("noob", E.N.root)):
             c = Vector(root.location)
             probes[who] = [c + Vector((dx, dy, dz)) for dx in (-0.3, 0.3) for dy in (-0.3, 0.3) for dz in (0.2, 1.0, 1.8)]
@@ -56,7 +57,8 @@ while t < R.b("dive_after", 1):
                 lo_ = Vector((min(c.x for c in bb), min(c.y for c in bb), min(c.z for c in bb)))
                 hi_ = Vector((max(c.x for c in bb), max(c.y for c in bb), max(c.z for c in bb)))
                 if any(lo_.x < q.x < hi_.x and lo_.y < q.y < hi_.y and lo_.z < q.z < hi_.z for q in (inv @ p for p in pts)):
-                    bad.append((round(t, 2), "dragon-" + k_, part.name)); break
+                    hitp = [p for p in pts if (lambda q: lo_.x < q.x < hi_.x and lo_.y < q.y < hi_.y and lo_.z < q.z < hi_.z)(inv @ p)]
+                    bad.append((round(t, 2), "dragon-" + k_, part.name, tuple(round(v, 1) for v in hitp[0]))); break
         lo = min((part.matrix_world @ Vector(c)).z for part in DPARTS for c in part.bound_box)
         if lo < -0.05: bad.append((round(t, 2), "dragon-ground", round(lo, 2)))
     sd = (Vector(E.S.holder.location) - Vector(E.N.root.location)); sd.z = 0

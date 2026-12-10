@@ -325,7 +325,73 @@ def drone(sec, seed=0):
     return reverb(out, 2.6, 0.35, seed)[:int(sec * SR)]
 
 
-CUES = {"drone": drone, "memory": memory, "theme_soft": theme_soft, "chase": chase, "null": null_theme, "theme_full": theme_full,
+def _soft_pad(chord, sec, seed=0):
+    """A string-like pad: each note a few slightly detuned sines with a slow vibrato and a soft attack."""
+    t = _t(sec)
+    out = np.zeros(len(t))
+    for m in chord:
+        f = hz(m)
+        for d in (-0.15, 0.0, 0.13):
+            f2 = f * (2 ** (d / 12))
+            out += np.sin(2 * np.pi * f2 * t + 0.004 * f2 / 4.8 * np.sin(2 * np.pi * 4.8 * t + seed)) / 3
+    return out * np.minimum(1, t / 1.2) * np.minimum(1, (sec - t) / 1.0 + 1e-3).clip(0, 1)
+
+
+def _taiko(r, big=1.0):
+    n = int(0.9 * SR)
+    x = np.arange(n) / SR
+    f = 46 + 40 * np.exp(-x * 18)
+    body = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-x * 4.5)
+    slap = r.standard_normal(n) * np.exp(-x * 60) * 0.35
+    return (body + lowpass(slap, 1800)) * big
+
+
+def score(sec, seed=0, mode="calm"):
+    """The movie's score (synthesised, cohesive): one dark chord world in D minor.
+    calm: a low string-like bed; tension: the bed darker with a slow low pulse; action: driving drums
+    (taiko-like) with low brass stabs (braams) over the bed."""
+    r = np.random.default_rng(seed)
+    out = np.zeros(int((sec + 3) * SR))
+    chords = [[D - 24, D - 17, D - 12, D - 9], [D - 26, D - 19, D - 14, D - 10], [D - 29, D - 17, D - 12, D - 8],
+              [D - 27, D - 20, D - 15, D - 12]]
+    bar = 4.0 if mode == "calm" else 3.0
+    k = 0
+    while k * bar < sec + 1:
+        place(out, _soft_pad(chords[k % 4], bar + 1.2, seed + k), k * bar, 0.35 if mode != "action" else 0.25)
+        k += 1
+    if mode == "tension":
+        at = 0.6
+        while at < sec:
+            place(out, _taiko(r, 0.6), at, 0.5)
+            at += 1.2
+    if mode == "action":
+        beat = 60 / 150
+        i = 0
+        while i * beat < sec:
+            pat = i % 8
+            if pat in (0, 3, 4, 6):
+                place(out, _taiko(r, 1.0 if pat in (0, 4) else 0.6), i * beat, 0.8)
+            if pat in (2, 7):
+                place(out, lowpass(r.standard_normal(int(0.12 * SR)) * np.exp(-np.arange(int(0.12 * SR)) / SR * 40), 3000), i * beat, 0.25)
+            if pat == 0 and (i // 8) % 2 == 0:
+                place(out, braam(1.6, D - 24 + [0, -2][(i // 16) % 2]), i * beat, 0.55)
+            i += 1
+    return reverb(out, 2.4, 0.28, seed)[:int(sec * SR)]
+
+
+def score_calm(sec, seed=0):
+    return score(sec, seed, "calm")
+
+
+def score_tension(sec, seed=0):
+    return score(sec, seed, "tension")
+
+
+def score_action(sec, seed=0):
+    return score(sec, seed, "action")
+
+
+CUES = {"score_calm": score_calm, "score_tension": score_tension, "score_action": score_action, "drone": drone, "memory": memory, "theme_soft": theme_soft, "chase": chase, "null": null_theme, "theme_full": theme_full,
         "dread": dread}
 
 

@@ -155,7 +155,10 @@ def main():
     end = a.end if a.end is not None else tl["length"]
     f0, f1 = int(round(a.start * fps)) + 1, int(round(end * fps))
     overlays = [o for o in tl.get("overlays", []) if o["type"] not in DROP and o["type"] != "clip"]
-    if not any(o["type"] == "watermark" for o in overlays):
+    clean = bool(tl.get("clean"))                 # the movie, cinema finish: no watermark, no captions, no vignette
+    if clean:
+        overlays = [o for o in overlays if o["type"] != "watermark"]
+    elif not any(o["type"] == "watermark" for o in overlays):
         overlays.append({"type": "watermark", "text": WATERMARK, "start": 0.0, "end": 1e9})
     for o in overlays:
         if o["type"] == "watermark":
@@ -163,7 +166,7 @@ def main():
         if o["type"] == "timer":
             o["y"] = 104                 # the PLAN stopwatch at the top centre in landscape, clear of the action
     meter = meter_for(tl)
-    caps = captions(tl)
+    caps = [] if clean else captions(tl)
     fonts = {"mono": ImageFont.truetype(A.MONO, 54), "mono_small": ImageFont.truetype(A.MONO, 40),
              "big": ImageFont.truetype(A.FONT, 80), "mid": ImageFont.truetype(A.FONT, 50),
              "small": ImageFont.truetype(A.FONT, 38), "title": ImageFont.truetype(A.FONT, 130)}
@@ -189,7 +192,8 @@ def main():
             img, missing = black.copy(), missing + 1
         if img.size != (W, H):
             img = img.resize((W, H), Image.LANCZOS)
-        img = Image.composite(black, img, vig)
+        if not clean:
+            img = Image.composite(black, img, vig)
         for o in overlays:                                   # full-frame ones first
             if o["type"] in A.FULL and o["start"] <= t < o["end"]:
                 A.DRAW[o["type"]](img, o, t, f, fonts)
