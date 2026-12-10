@@ -357,10 +357,10 @@ def _leaf(E):
     m = bpy.data.materials.new("leaf_m")
     m.use_nodes = True
     lb = m.node_tree.nodes["Principled BSDF"]
-    lb.inputs["Base Color"].default_value = (0.3, 0.72, 0.07, 1)
+    lb.inputs["Base Color"].default_value = (0.42, 0.85, 0.08, 1)
     lb.inputs["Roughness"].default_value = 0.55
-    lb.inputs["Emission Color"].default_value = (0.3, 0.72, 0.07, 1)
-    lb.inputs["Emission Strength"].default_value = 0.35
+    lb.inputs["Emission Color"].default_value = (0.42, 0.85, 0.08, 1)
+    lb.inputs["Emission Strength"].default_value = 0.6
     ob.data.materials.append(m)
     ob.location = (0, 0, -300)
     E.leaf = ob
@@ -951,12 +951,14 @@ def noob(E, t, NF):
               "head_nod": 4 * still - 12 * ss(0.05, 0.3, u) * still + 6 * hurt,
               "head_turn": -8 * hurt + 3 * _n(t, 2.0, 6),
               "head_tilt": -10 * hurt * math.sin(u * 9)}
-        face = dict(NF["happy"]) if u < 0.82 else dict(NF["teary"])
+        face = dict(NF["happy"]) if u < 0.82 else dict(NF["worried"])
+        squeeze = 1.0
         if u < 0.82:
             face.update({"both_py": 0.35 * ss(0.05, 0.3, u), "m_arch": -0.2})
-        else:
-            face.update({"both_to": 0.45, "both_tm": 0.4, "m_vee": 0.4, "m_o": 0.3})
-        face["both_open"] = _blink(t, b("one_punch") + 0.36, 0.05)
+        else:                                                     # the wince: eyes squeezed, mouth pulled
+            face.update({"both_to": 0.45, "both_tm": 0.4, "m_vee": 0.5, "m_o": 0.35, "m_arch": 0.5})
+            squeeze = 0.35 + 0.3 * ss(1.4, 1.7, u)
+        face["both_open"] = squeeze * _blink(t, b("one_punch") + 0.36, 0.05)
         M.set_noob(E, E.hit + Vector((0, 0, 0.1 * hop)), yaw_hit - 62 * hurt, pz, face, t)       # the wince turned to us
         E.noob_pos = E.hit
         return
@@ -1321,8 +1323,8 @@ def bits(E, t):
         head = M.P6._head(E.N.face)
         cam = Vector((1.55, -2.45, E.ground(1.55, -2.45) + 1.5))         # 2B's camera
         dc = flat(cam - head).normalized()
-        top = head + Vector((0.0, 0.0, 0.32)) + dc * 0.1
-        rest_q = (Vector((0, 0, 1)).lerp(dc, 0.55)).to_track_quat("Z", "Y")
+        top = head + Vector((0.0, 0.0, 0.27)) + dc * 0.2                      # on the front of his crown
+        rest_q = (Vector((0, 0, 1)).lerp(dc, 0.85)).to_track_quat("Z", "Y")  # tilted to the camera: it reads
         start = Vector((E.hit.x + 0.3, E.hit.y + 0.05, E.hit.z + 2.95))
         if t < t_go:
             p = start + Vector((0.03 * math.sin(t * 40), 0.02 * math.cos(t * 37), 0))
@@ -1475,7 +1477,7 @@ def _cam(E, t, shot, t0, t1):
         # over the Noob's shoulder (just its edge, soft): Steve walking in, stopping, deadpan
         d = flat(E.stop - E.hit).normalized()
         side = Vector((d.y, -d.x, 0))
-        loc = E.hit - d * 1.6 - side * 1.15 + Vector((0, 0, 1.85))
+        loc = E.hit - d * 1.4 - side * 1.9 + Vector((0, 0, 1.75))         # his shoulder a strip at the right, clear of Steve
         look = E.stop + Vector((0, 0, 1.2))
         if t < STEVE_STOP_T:
             sp, _ = steve_at(E, t)
