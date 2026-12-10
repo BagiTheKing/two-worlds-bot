@@ -210,3 +210,20 @@ Fixed during review:
 For the creator to judge: no Noob brows (eyelids carry the looks), the wince face, the shot 7 light drop, Steve's worried face, the 3D eye.
 For the 720p preview: 37.0 (shot 7's end), the leaf's fall in motion, the 7.71 edge, 19.46.
 Next: the 720p CI preview (prep_dir movie/ep01_v10, new_look movie_ep01_v10.py) once the creator OKs the stills.
+
+## The render: passed review (3 rounds), 2026-12-10
+
+- CI run 48583888037 rendered all 48 s (720p, 20 samples), published to
+  `preview-movie_ep01-v10`. Review round 1 found 7 must-fix items. They were
+  fixed by re-rendering only the frames each fix needed: run 48608557775
+  (`preview-movie_ep01-v10b`), then run 48622371400 (`preview-movie_ep01-v10c`,
+  **the version sent to the creator**; its `frames-all` artifact holds the
+  whole frame set to reuse).
+- The sound: the assembly adds a plain +0.3 dB with no limiter (the timeline's
+  `gain_db`); the -15 LUFS step was squashing every line. Integrated level:
+  -20.5 LUFS; the lines sit about 1.5-2.5 dB under chapter 0's. Match the
+  dialogue levels when the chapters are joined, without a word-by-word limiter.
+- Left as they are (worth a look): the thin floating gap in 6A, partly under
+  the caption; the chin tap; the Steve sliver in 5A; the near-still last
+  1.75 s; mono sound (chapter 0 is stereo). The join into chapter 2 waits on
+  re-rendering chapter 2's first ~2 s on the 3D eye.
