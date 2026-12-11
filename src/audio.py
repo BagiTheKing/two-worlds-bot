@@ -2022,6 +2022,20 @@ SFX.update({"dragon_shudder": lambda e: sfx_dragon_shudder(e.get("dur", 0.45)), 
             "pixel_warp": lambda e: sfx_pixel_warp(e.get("dur", 0.8))})
 
 
+
+def sfx_rubber_pop():
+    """A giant rubber toy landing (the duck): a squeezed rubbery "bwomp" (a low-mid tone bending down, soft attack,
+    a hollow body) and a light plastic tap. No squeak, no whistle."""
+    x = t(0.42)
+    f = 210 * np.exp(-x * 4.0) + 95
+    body = np.sin(2 * np.pi * np.cumsum(f) / SR) * env(len(x), 0.008, 0.16)
+    hollow = band(rng.standard_normal(len(x)), 180, 900) * env(len(x), 0.002, 0.05)
+    tap = band(rng.standard_normal(len(x)), 1500, 5000) * env(len(x), 0.0003, 0.006)
+    return norm(body + 0.35 * norm(hollow) + 0.15 * norm(tap), 0.85)
+
+
+SFX.update({"rubber_pop": lambda e: sfx_rubber_pop()})
+
 def _clip_file(path):
     """A ready-made sound from the repo (mono, at SR), placed like any effect."""
     x, r = sf.read(path)
@@ -2668,6 +2682,9 @@ def build(episode_path, out_dir, keep=None):
         if "vignette" in asm:
             asm["vignette"] = [[round(resolve(beats, a_, length), 3), round(resolve(beats, b_, length), 3), *k_]
                                for a_, b_, *k_ in asm["vignette"]]
+        if "cool" in asm:                          # a grade by time: desaturated and cooled (the world emptying)
+            asm["cool"] = [[round(resolve(beats, a_, length), 3), round(resolve(beats, b_, length), 3), *k_]
+                           for a_, b_, *k_ in asm["cool"]]
         timeline["assemble"] = asm
     with open(os.path.join(out_dir, "timeline.json"), "w") as f:
         json.dump(timeline, f, indent=1)
