@@ -175,7 +175,7 @@ def braam(sec, root=D - 24, smooth=False):
 
 # ------------------------------------------------------------------- cues
 
-def theme_soft(sec, seed=0):
+def theme_soft(sec, seed=0, smooth=False):
     out = np.zeros(int((sec + 2) * SR))
     chords = [[D - 12, D - 5, D + 3], [D - 14, D - 7, D + 0], [D - 9, D - 2, D + 5], [D - 7, D + 0, D + 4]]
     bar = BEAT * 4
@@ -187,7 +187,7 @@ def theme_soft(sec, seed=0):
     for i, n in enumerate(notes * 4):
         at = BEAT * 0.5 + i * BEAT * (1 if i % 8 < 6 else 1.5)
         if at < sec - 0.3:
-            place(out, pluck(D + 12 + n, 0.5), at, 0.35)
+            place(out, (soft_pluck if smooth else pluck)(D + 12 + n, 0.5), at, 0.35)
     return reverb(out, 2.2, 0.35, seed)[:int(sec * SR)]
 
 
@@ -231,7 +231,7 @@ def null_theme(sec, seed=0):
     return reverb(out, 3.0, 0.4, seed)[:int(sec * SR)]
 
 
-def theme_full(sec, seed=0):
+def theme_full(sec, seed=0, smooth=False, sting=True):
     r = np.random.default_rng(seed)
     out = np.zeros(int((sec + 2) * SR))
     chords = [[D - 12, D - 5, D + 3], [D - 14, D - 7, D + 0], [D - 9, D - 2, D + 5], [D - 7, D + 0, D + 4]]
@@ -247,9 +247,10 @@ def theme_full(sec, seed=0):
                 place(out, snare(r), at, 0.6)
             place(out, hat(r), at, 0.5)
     for j, n in enumerate(MOTIF + [0]):
-        place(out, lead(D + 12 + n, BEAT * (0.95 if j < 6 else 2.5)), j * BEAT, 0.4)
-    sting_at = max(0.0, sec - 1.2)
-    place(out, braam(1.6, D - 24), sting_at, 0.6)
+        place(out, (soft_lead if smooth else lead)(D + 12 + n, BEAT * (0.95 if j < 6 else 2.5)), j * BEAT, 0.4)
+    if sting:
+        sting_at = max(0.0, sec - 1.2)
+        place(out, braam(1.6, D - 24, smooth), sting_at, 0.6)
     return reverb(out, 1.8, 0.25, seed)[:int(sec * SR)]
 
 

@@ -30,7 +30,7 @@
   {
    "cue": "dread",
    "from": 0,
-   "to": "hide+1.0",
+   "to": "burst+0.4",
    "gain": 0.24,
    "seed": 7,
    "offset": 6.46,
@@ -38,44 +38,102 @@
    "smooth": true,
    "sustain": true,
    "rise_over": 6.46,
-   "fade_out": 1.0,
+   "fade_out": 0.5,
    "note": "Ep2 v7's last cue carried on (same seed, level and rise, 6.46 s in at the cut): the racing heartbeat through the arrival, gone as they hide"
   },
   {
-   "cue": "drone",
-   "from": "hide+0.4",
-   "to": "panel",
-   "gain": 0.16,
-   "fade_out": 0.5,
-   "note": "the frozen players: a serious low bed"
-  },
-  {
-   "cue": "dread",
-   "from": "wheel",
-   "to": "crash+0.4",
-   "gain": 0.2,
-   "seed": 3,
-   "hit_at": "crash+0.1",
+   "cue": "theme_full",
+   "from": "burst",
+   "to": "hide+0.6",
+   "gain": 0.36,
    "smooth": true,
-   "fade_out": 0.3,
-   "note": "the dragon comes for Steve: tension, the hit on the wall"
-  },
-  {
-   "cue": "chase",
-   "from": "leap+0.6",
-   "to": "thanks.end",
-   "gain": 0.17,
-   "smooth": true,
+   "no_sting": true,
    "fade_out": 0.6,
    "swell": [
     {
-     "from": "ride",
-     "to": "free.end",
-     "gain": 1.4,
+     "from": "burst",
+     "to": "noob_boss",
+     "gain": 1.7,
+     "ramp": 0.2
+    }
+   ],
+   "note": "the boss blasts in: the series' main theme, full (the creator, 2026-12-11: the chapters' own music in the right places)"
+  },
+  {
+   "cue": "memory",
+   "from": "hide+0.4",
+   "to": "panel",
+   "gain": 0.396,
+   "fade_out": 0.5,
+   "note": "the frozen players: the series motif on a music box, far away (mystery)"
+  },
+  {
+   "cue": "theme_soft",
+   "from": "panel",
+   "to": "kill",
+   "gain": 0.288,
+   "smooth": true,
+   "hard_end": true,
+   "swell": [
+    {
+     "from": "panel",
+     "to": "noob_tut",
+     "gain": 2.6,
      "ramp": 0.3
     }
    ],
-   "note": "the ride and the rescue: driving, no buzz; out for the comic beat (That was my plan)"
+   "note": "the tutorial gag, playful; cut dead on the kill (the comic beat)"
+  },
+  {
+   "cue": "theme_soft",
+   "from": "respawn",
+   "to": "wheel+0.3",
+   "gain": 0.288,
+   "smooth": true,
+   "seed": 2,
+   "fade_out": 0.4,
+   "note": "Checkpoint! (the gag goes on)"
+  },
+  {
+   "cue": "chase",
+   "from": "wheel",
+   "to": "crash+0.12",
+   "gain": 0.306,
+   "smooth": true,
+   "hard_end": true,
+   "swell": [
+    {
+     "from": "build",
+     "to": "crash",
+     "gain": 1.6,
+     "ramp": 0.3
+    }
+   ],
+   "note": "the dragon comes for Steve: the chase builds under the wall, cut on the impact"
+  },
+  {
+   "cue": "theme_full",
+   "from": "noob_again",
+   "to": "thanks.end",
+   "gain": 0.36,
+   "smooth": true,
+   "fade_out": 0.8,
+   "seed": 5,
+   "swell": [
+    {
+     "from": "leap",
+     "to": "noob_done",
+     "gain": 1.6,
+     "ramp": 0.2
+    },
+    {
+     "from": "ride",
+     "to": "free.end",
+     "gain": 1.8,
+     "ramp": 0.3
+    }
+   ],
+   "note": "the accidental hero: the main theme on the blind jump, swelling through the ride and the rescue"
   },
   {
    "cue": "dread",
@@ -206,7 +264,7 @@
    "at": "burst+0.4",
    "dur": 1.5,
    "rate": 1.2,
-   "gain": 0.7
+   "gain": 0.525
   },
   {
    "kind": "whoosh",
@@ -226,7 +284,7 @@
    "at": "hide+0.3",
    "dur": 1.6,
    "rate": 1.1,
-   "gain": 0.45
+   "gain": 0.338
   },
   {
    "kind": "whoosh",
@@ -283,7 +341,7 @@
    "at": "jump+0.3",
    "dur": 1.0,
    "rate": 1.4,
-   "gain": 0.6
+   "gain": 0.45
   },
   {
    "kind": "droar",
@@ -319,7 +377,7 @@
    "at": "wheel",
    "dur": 1.6,
    "rate": 1.3,
-   "gain": 0.6
+   "gain": 0.45
   },
   {
    "kind": "place",
@@ -333,7 +391,7 @@
    "at": "build",
    "dur": 1.6,
    "rate": 1.4,
-   "gain": 0.4
+   "gain": 0.3
   },
   {
    "kind": "droar",
@@ -404,7 +462,7 @@
    "at": "ride",
    "dur": 2.4,
    "rate": 1.5,
-   "gain": 0.65
+   "gain": 0.488
   },
   {
    "kind": "whoosh",
@@ -462,7 +520,7 @@
    "at": "bank",
    "dur": 2.4,
    "rate": 1.3,
-   "gain": 0.65,
+   "gain": 0.488,
    "cut": "freeze"
   },
   {
@@ -520,7 +578,7 @@
    "at": "free-0.3",
    "dur": 1.2,
    "rate": 1.6,
-   "gain": 0.6,
+   "gain": 0.45,
    "note": "its pass along the cages (east to west, fast)"
   }
  ],

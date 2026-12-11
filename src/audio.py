@@ -2186,6 +2186,8 @@ def build(episode_path, out_dir, keep=None):
             kw["open_tail"] = True
         if m.get("smooth"):                     # no square-wave buzz in the tension
             kw["smooth"] = True
+        if m.get("no_sting"):                   # theme_full without its closing hit
+            kw["sting"] = False
         if m.get("sustain"):                    # the tension goes on after its hit (to the cut)
             kw["sustain"] = True
         if m.get("rise_over"):                  # the rise's length fixed (carrying a cue on across a cut)

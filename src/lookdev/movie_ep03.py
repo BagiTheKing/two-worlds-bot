@@ -89,7 +89,7 @@ HIDE_S = Vector((-5.0, 1.55, 0))
 HIDE_N = Vector((-7.95, 1.55, 0))
 EDGE_N = Vector((-6.8, -2.25, 0))                         # the terrace's front edge: the Noob's jump
 STEVE_WALL = Vector((-0.45, -0.3, 0))
-STEVE_FLAT = Vector((0.25, -2.65, 0))           # south-west of the wall: clear of the debris (it flies east)
+STEVE_FLAT = Vector((0.25, -2.05, 0))            # on the pad (its south edge is y -2.5)           # south-west of the wall: clear of the debris (it flies east)
 STEVE_PLAN = Vector((0.8, -2.4, 0))
 CP_SPOT = Vector((7.6, -1.0, 0.5))
 CP_EDGE = Vector((6.75, -0.9, 0.5))
@@ -686,8 +686,7 @@ def _matte_noob(E):
 SHOTS = [("tunnel", "tumble"), ("arrive", "tear"), ("burst", "burst"), ("boss", "noob_boss"), ("hide_line", "steve_hide"),
          ("hide", "hide"), ("hi", "noob_hi"), ("tap", "tap"), ("frozen", "noob_frozen"), ("here", "steve_here"),
          ("panel", "panel"), ("tut", "noob_tut"), ("dont", "steve_dont"), ("jump", "jump"), ("respawn", "respawn"),
-         ("wheel", "wheel"), ("wall_line", "steve_wall"), ("build", "build"), ("crash", "crash"), ("again", "noob_again"),
-         ("done", "noob_done"), ("ride", "ride"), ("free", "free"), ("thanks", "thanks"), ("myplan", "steve_myplan"),
+         ("wheel", "wheel"), ("done", "noob_done"), ("ride", "ride"), ("free", "free"), ("thanks", "thanks"), ("myplan", "steve_myplan"),
          ("planwall", "noob_planwall"), ("bank", "bank"), ("freeze", "freeze"), ("wave", "wave"), ("lag", "noob_lag"),
          ("look", "look"), ("lagline", "steve_lag"), ("glitch", "glitch")]
 
@@ -1911,6 +1910,38 @@ def camera(E, t, shot, t0, t1):
     E.key.data.energy = 0.0 if shot == "tunnel" else 260.0
 
 
+def _take(E, t):
+    """One continuous take (the creator, 2026-12-11: no glued cuts, cinema like Episode 1), from Steve's run back to
+    the pad to the Noob landing on the dragon's back: it follows Steve in, pushes in for "Plan: wall.", pulls back and
+    rises as the wall goes up so the dragon can be seen coming, rides the impact low, then pans with the dragon east to
+    the Noob's blind jump and his landing. (time, camera, aim, lens): aims are functions, so it keeps following them."""
+    S_ = lambda: Vector(E.S.holder.location) + Vector((0, 0, 1.3))
+    N_ = lambda: Vector(E.N.root.location) + Vector((0, 0, 1.3))
+    W_ = Vector((WALL_X, -0.3, 1.4))
+    keys = [
+        (b("wheel"), _c(-4.2, -12.0, 2.9), lambda: S_().lerp(dragon_head(E), 0.35), 22),
+        (b("wheel", 1) - 0.1, _c(-2.2, -5.0, 1.8), S_, 27),
+        (b("steve_wall") + 0.35, _c(-1.6, -3.1, 1.55), lambda: S_() + _c(0, 0, 0.3), 32),
+        (b("build") + 0.5, _c(-0.4, -5.0, 1.8), lambda: S_().lerp(W_, 0.5), 26),
+        (b("build", 1) - 0.25, _c(0.8, -7.4, 1.85), lambda: W_.lerp(dragon_head(E), 0.45), 20),
+        (b("crash") + 0.35, _c(1.3, -7.6, 1.55), lambda: W_ + _c(0.6, 0, 0.3), 20),
+        (b("crash") + 0.9, _c(2.4, -8.0, 1.5), lambda: dragon_head(E).lerp(S_(), 0.3), 20),
+        (b("noob_again"), _c(4.0, -9.0, 1.8), lambda: dragon_head(E).lerp(N_(), 0.6), 22),
+        (b("leap") + 0.75, _c(5.4, -10.4, 2.6), lambda: dragon_seat(E) + _c(0, 0, 0.6), 24),
+        (b("noob_done"), _c(6.6, -11.6, 3.6), lambda: dragon_seat(E) + _c(0, 0, 0.6), 26),
+    ]
+    ts = [k[0] for k in keys]
+    i = max(0, min(len(keys) - 2, max(j for j in range(len(ts)) if ts[j] <= t) if t >= ts[0] else 0))
+    u = _clamp((t - ts[i]) / max(1e-3, ts[i + 1] - ts[i]), 0.0, 1.0)
+    p0 = keys[max(0, i - 1)][1]
+    p3 = keys[min(len(keys) - 1, i + 2)][1]
+    loc = _cr(p0, keys[i][1], keys[i + 1][1], p3, u)
+    w = u * u * (3 - 2 * u)
+    look = keys[i][2]().lerp(keys[i + 1][2](), w)
+    lens = lerp(keys[i][3], keys[i + 1][3], w)
+    return loc, look, lens, 30, None, 0.3
+
+
 def _neck_side(E, lens, toward_noob=False, dist=4.6):
     """From the dragon's side (the side toward the cameras' south): its head and the Noob on its neck together."""
     D = E.D
@@ -1984,9 +2015,8 @@ def _cam(E, t, shot, t0, t1):
     if shot == "respawn":                                    # the checkpoint: the pop, "Checkpoint!!"
         loc = gp(E, CP_SPOT) + _c(-1.2, -3.6, 1.1)
         return loc, gp(E, CP_SPOT) + _c(0.1, 0, 1.3), 30, 3.2, None, 0.25
-    if shot == "wheel":                                      # wide from the south: Steve running east, the dragon coming round behind
-        loc = _c(-2.5, -15.0, 3.0)
-        return loc, _c(-6.0, -0.5, 3.0).lerp(_c(-3.0, -0.5, 2.5), u), 20, 30, None, 0.35
+    if shot == "wheel":                                      # the continuous take: the run, the wall, the crash, the blind jump
+        return _take(E, t)
     if shot == "wall_line":                                  # Steve: "Plan: wall."
         loc = gp(E, STEVE_WALL) + _c(-1.15, -2.6, 1.45)
         return loc, gp(E, STEVE_WALL) + _c(-0.4, 0, 1.45), 36, 2.8, None, 0.3
