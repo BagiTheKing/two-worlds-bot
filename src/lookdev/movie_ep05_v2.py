@@ -59,7 +59,7 @@ N_DOOR = Vector((-4.35, -1.65, 0.0))     # the Noob behind the door's free edge 
 STEVE_D = Vector((-2.35, -1.2, 0.0))     # Steve's half step back from the duck
 N_WORRY = Vector((-4.8, -1.35, 0.0))     # v2: "Where's my duck?": a step from the door toward the ring (out of the scan's cone)
 N_LUNGE = Vector((-5.45, -1.2, 0.0))     # v2: "NO!": the lunge toward the statue (west)
-N_BACK = Vector((-4.95, -1.45, 0.0))     # v2: backing away from the erased course
+N_BACK = Vector((-6.3, -0.5, 0.0))      # v2: backing away from the erased edge (clear of the door in the wides)
 P_UP = Vector((-6.7, -2.9, 2.9))         # v2: Patch rises up and back off the Noob before it moves anywhere
 P_WATCH = Vector((-3.7, 1.0, 2.9))       # v2: watching the builds from over the gap, north (behind the action, above heads)
 P_PLATE = Vector((-6.2, -0.9, 2.6))      # Patch over the empty ring's south-east, scanning down at it (the Noob is east, out of the cone)
@@ -467,7 +467,7 @@ def prepare(E):
     E.n_end_yaw = math.degrees(E.N.root.rotation_euler[2])
     E.s_end_loc = Vector(E.S.holder.location)
     E.s_end_loc.z = 0.0
-    E.d_lift = Vector((0, 0, 0))
+    E.d_lift = Vector((0, 0, 2.8))   # v2: its right wingtip hung 2.56 m through the grey pad (measured): lifted clear
     _use(E, 5)
     ep4_world(E, 0.0)
     # the statue's box, posed, on the checkpoint
@@ -841,7 +841,7 @@ def dragon(E, t):
     """v2: as Episode 4 v3 left it: its own solid dark scales, frozen where it hangs (no crystal, no flash: Episode 6
     opens with its erasure)."""
     D = E.D
-    D.root.location = E.d_root + E.d_lift
+    D.root.location = E.d_root + (E.d_lift if t >= b("still") + 0.55 else Vector((0, 0, 0)))   # at the first cut
     D.root.rotation_euler = E.d_rot
     for ob in D.meshes:
         ob.material_slots[0].material = D.mat
@@ -1035,7 +1035,7 @@ def noob(E, t):
     if t < b("reach"):                                            # a blink; his eyes slide to the cube
         face = dict(stunned)
         k = ss(g0, b("reach"), t)
-        look_at = P_.lerp(CUBE_C, k)
+        look_at = P_.lerp(CUBE_C, 0.35 * k)                       # his eyes slide; the head only follows a little
     elif t < b("poke3") + 0.1:                                    # zero impulse control: to the cube, a finger out
         u = ss(b("reach"), b("poke3") - 0.05, t)
         p = n0.lerp(N_POKE, u)
@@ -1102,7 +1102,7 @@ def noob(E, t):
             look_at = stat_c
             if t >= b("noob_statue") - 0.25:                      # presenting it over his shoulder, thrilled
                 k = ss(b("noob_statue") - 0.25, b("noob_statue") + 0.15, t)
-                yaw = E4._turn_to(_face_to(p, CP_TOP), _face_to(p, cam), 0.55 * k)
+                yaw = E4._turn_to(_face_to(p, CP_TOP), _face_to(p, cam), 0.9 * k)
                 pz["arm_sl"] = {"fwd": 70 * k, "out": 10 + 45 * k, "elbow": 20}
                 pz["arm_sr"] = {"fwd": 25 + 75 * k, "out": 15 + 25 * k, "elbow": 15 + 45 * k}
                 pz["chest_lean"] = -8 * k
@@ -1499,7 +1499,7 @@ def _cam(E, t, shot, t0, t1):
         f = N_POKE + d.normalized() * 0.75 + Vector((0, 0, 1.25))
         return f + _c(1.0, -2.5, 0.35), f + _c(-0.2, 0.2, 0.05), 40, 3.2, None, 0.25
     if shot == "hammer":                                          # the Noob and his new hammer
-        return N_BUILD + _c(-2.2, -1.6, 1.5), N_BUILD + _c(0, 0, 1.45), 34, 2.8, None, 0.2
+        return _c(-7.3, 0.4, 1.5), N_BUILD + _c(0, 0, 1.45), 32, 2.8, None, 0.2
     if shot == "duck":                                            # wide: the box round the ring, the duck; the Noob clear of it
         return _c(-4.6, -7.8, 1.7), _c(-6.2, -0.2, 1.0), 26, 30, None, 0.2
     if shot == "build":                                           # "I can BUILD stuff!"
@@ -1523,23 +1523,23 @@ def _cam(E, t, shot, t0, t1):
     if shot == "door":                                            # the salute, the swing, the door at the front-right edge
         return _c(-8.6, -6.4, 1.5), _c(-5.0, -1.7, 1.1), 28, 30, None, 0.2
     if shot == "open_door":                                       # he goes to it and opens it with his free hand
-        return _c(-6.6, -5.4, 1.5), _c(-4.7, -1.9, 1.05), 30, 30, None, 0.15
+        return _c(-8.2, -1.6, 1.5), _c(-4.6, -1.9, 1.0), 28, 30, None, 0.15
     if shot == "close":                                           # front three-quarter: his grin, the doorway onto clouds
-        return _c(-3.3, -0.3, 1.45), _c(-4.65, -2.35, 1.0), 26, 30, None, 0.12
+        return _c(-3.4, 1.2, 1.6), _c(-4.7, -2.1, 1.0), 28, 30, None, 0.12
     if shot == "stare":                                           # Steve's deadpan: the blink, the shoulders
         a, look = STEVE_D + _c(-1.6, -1.6, 1.5), STEVE_D + _c(0, 0, 1.55)
         return a.lerp(look, 0.06 * u), look, 46, 2.6, None, 0.1
     if shot == "chime":                                           # the duck on the ring, the Noob clear by the door
         return _c(-6.4, -7.8, 1.6), _c(-6.0, -0.3, 1.1), 26, 30, None, 0.12
     if shot == "where":                                           # "Hey! Where's my duck?" (a clean background)
-        return _c(-7.0, -3.0, 1.5), N_ + _c(0, 0, 1.5), 34, 2.8, None, 0.15
+        return _c(-5.8, 1.9, 2.2), N_ + _c(0, 0, 1.4), 40, 2.8, None, 0.15
     if shot == "scan":                                            # Patch over the empty ring, the beam down on it
         return _c(-9.4, -6.0, 2.2), _c(-6.4, -0.4, 1.4), 26, 30, None, 0.12
     if shot == "patch":                                           # Patch, from in front of his screen
         p = Vector(E.PA.root.location)
         return p + _c(-1.5, 1.9, -0.2), p + _c(0, 0, 0), 38, 3.0, None, 0.12
     if shot == "castle_gone":                                     # the castle erased, the Noob turning to it
-        return _c(-5.5, -5.5, 1.6), _c(-8.3, 2.5, 1.4), 28, 30, None, 0.15
+        return _c(-7.6, -5.2, 1.7), _c(-8.4, 2.5, 1.4), 28, 30, None, 0.15
     if shot == "statue_gone":                                     # wide: the whole statue erased, top to bottom
         return _c(-7.5, -7.0, 2.4), _c(-14.5, 3.4, 3.6), 26, 30, None, 0.2
     if shot == "no":                                              # "NO!" the lunge toward it
@@ -1547,7 +1547,7 @@ def _cam(E, t, shot, t0, t1):
     if shot == "west":                                            # locked on the course west: the stones go one by one
         return _c(-6.0, 1.3, 2.4), _c(-15.5, 0.0, 0.6), 26, 30, None, 0.0
     if shot == "east":                                            # east: the stepping stone, the checkpoint; Steve
-        return _c(-4.0, -6.8, 1.6), _c(6.0, -1.0, 0.6), 24, 30, None, 0.05
+        return _c(-2.0, -9.5, 1.2), _c(6.5, -1.0, 0.4), 26, 30, None, 0.05
     if shot == "void":                                            # the lonely wide: two pads in the sky, drifting back
         return _c(-4.0, -12.6, 4.0).lerp(_c(-4.0, -13.6, 4.3), u), _c(-4.2, 0.0, 1.6), 22, 30, None, 0.05
     if shot == "us":                                              # Steve, close: the stare at the void, the turn, the line
