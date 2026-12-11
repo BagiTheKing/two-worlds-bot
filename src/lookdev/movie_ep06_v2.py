@@ -1958,7 +1958,9 @@ def _cam(E, t, shot, t0, t1):
     if shot == "s6":                                              # wide: Patch whips in, Steve backs off the pad, the wall right
         return _c(-5.6, -13.0, 3.0).lerp(_c(-5.4, -12.4, 2.9), u), _c(-0.9, -2.4, 2.1), 24, 30, None, 0.1
     if shot == "s6b":                                             # 35 mm on Patch 3/4: the scan cone to the crackling edge
-        return _c(-5.3, -7.7, 2.5).lerp(_c(-5.0, -7.3, 2.55), u), _c(-0.8, -3.8, 2.4), 35, 30, None, 0.06
+        pc = P_SCAN                                               # from in front-right: its eye and face to us, the
+        return pc + _c(2.4, -2.9, -0.15) + _c(0.15, 0.25, 0.0) * u, pc + _c(1.4, 0.2, -0.25), 32, 30, None, 0.06   # cone
+                                                                  # running off past it into the void, right of frame
     if shot == "s7a":                                             # 65 mm tight on the Noob (alone in frame), the black ahead
         return N_EDGE + _c(2.1, -3.0, 1.55), N_EDGE + _c(0.15, 0, 1.55), 65, 2.4, None, 0.04
     if shot == "s7b":                                             # dead centre into the black: a slow push-in
