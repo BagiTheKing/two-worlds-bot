@@ -51,7 +51,8 @@ def _ease_out(u):
 
 
 class Meter:
-    def __init__(self, steps, start, end, count_from=100, count_to=3, fade=0.25):
+    def __init__(self, steps, start, end, count_from=100, count_to=3, fade=0.25, crisp=False):
+        self.crisp = crisp            # Ep4 v3 (the creator): a clean white bar stepping down, no tear, split or debris
         self.steps = sorted(steps)
         self.start, self.end = start, end
         self.a, self.b = count_from, count_to
@@ -139,11 +140,15 @@ class Meter:
             vis *= 0.45                                  # a few blinks, then it holds (the faces keep the attention)
         # the entrance: a pop that overshoots and settles; the exit: it shrinks a little as it tears away
         pop = math.sin(math.pi * min(1.0, (1 - enter) / 0.6)) * GROW * (1 if enter > 0 else 0)          # the entrance pops to 1.3x too
+        if self.crisp:                                   # a clean fade in and out, a small settle on each step
+            vis *= min(1.0, (1 - enter) / 0.6) * (1 - leave)
+            enter, leave, pop, swell = 0.0, 0.0, 0.0, swell * 0.25
+            col = (245, 245, 245)
         scale = 1.0 + GROW * swell + pop - 0.15 * leave
         vis *= min(1.0, (1 - enter) / 0.12) * (1 - leave)
-        col = self.colour(pct)
+        col = (245, 245, 245) if self.crisp else self.colour(pct)
         # the edge glow on big drops, and a red pulse every drop
-        if since < 0.6 or enter > 0:
+        if (since < 0.6 or enter > 0) and not self.crisp:
             k = max((1 - since / 0.6) ** 2 if since < 0.6 else 0.0, enter)
             strong = drop >= 10 and self._strong_ok(t - since)
             strength = (0.5 if strong else 0.2) * k            # strong only on the heaviest bursts, once a second at most
@@ -158,7 +163,7 @@ class Meter:
         num = f"{pct}%"
         nx, ny = int(4 * u), int(38 * u)
         # the colour split grows with the swell, and is hard as it arrives or leaves
-        split = int((3 + 9 * swell + 26 * enter + 18 * leave) * u)
+        split = 0 if self.crisp else int((3 + 9 * swell + 26 * enter + 18 * leave) * u)
         for dx, c in ((-split, (255, 0, 200)), (split, (0, 230, 255))):
             d.text((nx + dx, ny), num, font=big, fill=(*c, int(a * (0.55 + 0.4 * swell))))
         d.text((nx, ny), num, font=big, fill=(*col, a), stroke_width=int(4 * u), stroke_fill=(0, 0, 0, int(a * 0.85)))
@@ -185,14 +190,15 @@ class Meter:
         # grow out of the corner, shaking while it's swollen
         if abs(scale - 1.0) > 0.001:
             layer = layer.resize((int(pw * scale), int(ph * scale)), Image.LANCZOS)
-        jx = int(rnd.uniform(-1, 1) * 9 * u * max(swell, enter))
-        jy = int(rnd.uniform(-1, 1) * 6 * u * max(swell, enter))
+        jx = 0 if self.crisp else int(rnd.uniform(-1, 1) * 9 * u * max(swell, enter))
+        jy = 0 if self.crisp else int(rnd.uniform(-1, 1) * 6 * u * max(swell, enter))
         ox, oy = int(56 * u) + jx, int(40 * u) + jy
         shadow = layer.split()[3].filter(ImageFilter.GaussianBlur(6 * u * scale))
         img.paste((0, 0, 0), (ox + int(3 * u), oy + int(3 * u)), shadow.point(lambda v: int(v * 0.5)))
         img.paste(layer, (ox, oy), layer)
         # the lost cells break off: pixels fly out of the bar and fall down the frame, fading
-        self._debris(img, t, bx, by, cw, chh, gap, u, vis)
+        if not self.crisp:
+            self._debris(img, t, bx, by, cw, chh, gap, u, vis)
 
     def _debris(self, img, t, bx, by, cw, chh, gap, u, vis):
         """Each drop's pixels leave the bar where it was at that drop (its own swell), then fly on their
