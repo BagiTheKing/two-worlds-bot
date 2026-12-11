@@ -172,11 +172,12 @@
   {
    "beat": "suck",
    "dur": 3.2,
-   "note": "the zombies are dragged back into the portal; the last one clings to the frame, half pulled in"
+   "note": "everything is dragged back into the portal; the last zombie is flung up the frame and catches the top edge with both hands, hanging on the front of the portal, body pulled toward the swirl"
   },
   {
    "beat": "quiet",
-   "dur": 1.2
+   "dur": 1.2,
+   "note": "the pull stops; the zombie still dangles from the top of the portal"
   },
   {
    "line": "steve",
@@ -190,22 +191,22 @@
   {
    "beat": "sky_roar",
    "dur": 1.6,
-   "note": "a roar from the sky; a shadow sweeps over the meadow; they look up"
+   "note": "a roar far off in the sky; they and the dangling zombie look up"
   },
   {
    "beat": "dive",
    "dur": 1.6,
-   "note": "the dragon dives out of the clouds (the Minecraft sky)"
+   "note": "the dragon glides down out of the sky, heavy, slow wingbeats, straight at the portal"
   },
   {
    "beat": "catch",
    "dur": 1.8,
-   "note": "it snatches the clinging zombie off the frame in its jaws (longer: the creator, 2026-11-25: the grab must register)"
+   "note": "it snatches the dangling zombie off the portal in its jaws and lands on top of the frame, gripping it"
   },
   {
    "beat": "circle",
    "dur": 2.2,
-   "note": "it swings round over the portal, its eyes on them"
+   "note": "on its perch it shakes the zombie and bites down: the zombie poofs; it folds its wings and looks down at them"
   },
   {
    "line": "noob",
@@ -229,7 +230,7 @@
   {
    "beat": "dragon_turn",
    "dur": 1.0,
-   "note": "the dragon turns toward them and roars"
+   "note": "it rears up on the portal, wings spread, and roars at them"
   },
   {
    "line": "steve",
@@ -245,7 +246,7 @@
   {
    "beat": "run",
    "dur": 2.2,
-   "note": "they sprint to the portal (real distance now)"
+   "note": "it launches off the portal into the sky to come round at them; they sprint for the portal"
   },
   {
    "beat": "jump",
@@ -255,7 +256,7 @@
   {
    "beat": "dive_after",
    "dur": 1.3,
-   "note": "the dragon dives after them; cut on the swirl (chapter 3 opens on the tumble)"
+   "note": "the dragon dives into the portal after them; cut on the swirl"
   },
   {
    "line": "noob",
@@ -284,504 +285,415 @@
  ],
  "music": [
   {
-   "cue": "score_calm",
+   "cue": "dread",
    "from": 0,
-   "to": "pour_hand+0.5",
-   "gain": 1.0,
-   "fade_in": 0.3,
-   "fade_out": 1.0,
-   "seed": 1
-  },
-  {
-   "cue": "score_tension",
-   "from": "pour_hand-0.5",
-   "to": "steve_never-0.05",
-   "gain": 1.0,
-   "fade_in": 1.0,
-   "fade_out": 1.0,
-   "seed": 2
-  },
-  {
-   "cue": "score_tension",
-   "from": "sky_roar",
-   "to": "steve_yes-0.05",
-   "gain": 1.0,
-   "fade_in": 1.0,
+   "to": "look_up+0.4",
+   "gain": 0.15,
+   "seed": 2,
+   "minimal": true,
+   "offset": 3.23,
+   "hit_at_raw": 1.43,
    "fade_out": 0.6,
-   "seed": 3
+   "note": "Episode 1's last cue carried straight on (same cue, seed, level and hit): no new start at the cut"
   },
   {
-   "cue": "score_action",
-   "from": "dragon_turn",
+   "cue": "theme_soft",
+   "from": "look_up",
+   "to": "noob_this",
+   "gain": 0.085,
+   "hard_end": true,
+   "seed": 1,
+   "swell": [
+    {
+     "from": "build",
+     "to": "build.end",
+     "gain": 2.2,
+     "ramp": 0.4
+    }
+   ],
+   "note": "Steve's plan; it stops dead on 'This one?' (the comic pause)"
+  },
+  {
+   "cue": "chase",
+   "from": "portal_open+0.6",
+   "to": "hit+0.05",
+   "gain": 0.104,
+   "hard_end": true,
+   "seed": 3,
+   "note": "the zombies come out; cut dead on the hit: silence for the respawn and 'I'm fine! New record!'"
+  },
+  {
+   "cue": "chase",
+   "from": "chaos",
+   "to": "suck+2.6",
+   "gain": 0.111,
+   "seed": 4,
+   "fade_out": 1.2
+  },
+  {
+   "cue": "dread",
+   "from": "sky_roar",
    "to": "end",
-   "gain": 1.0,
-   "fade_in": 0.25,
-   "open_tail": true,
+   "gain": 0.143,
    "seed": 5,
-   "note": "chapter 3 carries this on (score_action, seed 5)"
+   "hit_at": "dragon_turn+0.05",
+   "open_tail": true,
+   "note": "the dragon: a heartbeat speeding up, the tension rising, one hit on its roar; carries on into chapter 3",
+   "swell": [
+    {
+     "from": "noob_dragon",
+     "to": "steve_yes.end",
+     "gain": 0.45,
+     "ramp": 0.4
+    }
+   ]
   }
  ],
- "ambience": [],
+ "ambience": [
+  {
+   "kind": "meadow",
+   "from": "eye+2.2",
+   "to": "suck+1.0",
+   "gain": 0.08,
+   "fade_in": 0.6
+  },
+  {
+   "kind": "meadow",
+   "from": "quiet",
+   "to": "end",
+   "gain": 0.07,
+   "fade_in": 0.8
+  }
+ ],
  "sfx": [
   {
-   "kind": "n_whoosh",
-   "at": "eye+2.0",
-   "dur": 0.6,
-   "lo": 80,
-   "hi": 900,
-   "gain": 0.5
-  },
-  {
-   "kind": "n_thud",
+   "kind": "snap",
    "at": "eye+2.1",
-   "depth": 0.7,
-   "gain": 0.6
-  },
-  {
-   "kind": "n_thud",
-   "from": "steve_plan",
-   "to": "build+2.3",
-   "count": 26,
-   "depth": 2.0,
-   "gain": 0.35
-  },
-  {
-   "kind": "n_step",
-   "from": "steve_plan",
-   "to": "build+2.3",
-   "count": 10,
-   "gain": 0.4
-  },
-  {
-   "kind": "n_step",
-   "at": "build+2.45",
-   "gain": 0.45
-  },
-  {
-   "kind": "n_step",
-   "at": "build+2.75",
-   "gain": 0.4
-  },
-  {
-   "kind": "n_thud",
-   "at": "press",
-   "depth": 3.0,
-   "gain": 0.55
-  },
-  {
-   "kind": "n_swell",
-   "at": "portal_open",
-   "dur": 1.4,
-   "gain": 0.7
-  },
-  {
-   "kind": "n_whoosh",
-   "at": "portal_open+0.05",
-   "dur": 0.6,
-   "lo": 150,
-   "hi": 2000,
-   "gain": 0.5
-  },
-  {
-   "kind": "n_whoosh",
-   "at": "portal_open+0.55",
-   "dur": 0.35,
-   "lo": 800,
-   "hi": 5000,
    "gain": 0.25
   },
   {
-   "kind": "n_bell",
-   "at": "portal_open+1.3",
-   "gain": 0.22
+   "kind": "sub_drop",
+   "at": "eye+2.1",
+   "dur": 1.0,
+   "gain": 0.15
   },
   {
-   "kind": "n_swell",
-   "at": "pour_hand+0.1",
-   "dur": 1.2,
-   "gain": 0.35
-  },
-  {
-   "kind": "n_groan",
-   "at": "pour_hand+0.7",
-   "dur": 1.5,
-   "pitch": 0.8,
-   "gain": 0.6
-  },
-  {
-   "kind": "n_swell",
-   "at": "pour_out+0.1",
-   "dur": 0.9,
-   "gain": 0.3
-  },
-  {
-   "kind": "n_swell",
-   "at": "pour_out+0.95",
-   "dur": 0.9,
-   "gain": 0.3
-  },
-  {
-   "kind": "n_groan",
-   "at": "pour_out+0.2",
-   "dur": 1.3,
-   "gain": 0.5
-  },
-  {
-   "kind": "n_groan",
-   "at": "pour_out+1.2",
-   "dur": 1.2,
-   "pitch": 1.15,
-   "gain": 0.45
-  },
-  {
-   "kind": "n_step",
-   "from": "pour_out+0.1",
-   "to": "pour_out.end-0.1",
-   "count": 7,
-   "heavy": true,
-   "gain": 0.5
-  },
-  {
-   "kind": "n_groan",
-   "at": "lunge+0.1",
-   "dur": 0.7,
-   "pitch": 1.05,
-   "gain": 0.45
-  },
-  {
-   "kind": "n_step",
-   "at": "lunge+0.7",
-   "heavy": true,
-   "gain": 0.55
-  },
-  {
-   "kind": "n_step",
-   "at": "lunge+0.9",
-   "heavy": true,
-   "gain": 0.55
-  },
-  {
-   "kind": "n_snarl",
-   "at": "lunge+1.0",
-   "dur": 0.6,
-   "gain": 0.6
-  },
-  {
-   "kind": "n_whoosh",
-   "at": "lunge+1.05",
-   "dur": 0.45,
-   "gain": 0.45
-  },
-  {
-   "kind": "n_thud",
-   "at": "lunge+1.45",
-   "depth": 0.8,
-   "gain": 0.6
-  },
-  {
-   "kind": "n_step",
-   "from": "lunge+0.7",
-   "to": "lunge+1.4",
+   "kind": "step",
+   "from": "steve_plan+0.2",
+   "to": "steve_plan+1.6",
    "count": 4,
-   "gain": 0.45
+   "gain": 0.385
+  },
+  {
+   "kind": "place",
+   "from": "build+0.15",
+   "to": "build+2.2",
+   "count": 6,
+   "gain": 0.269
+  },
+  {
+   "kind": "step",
+   "at": "build+2.45",
+   "gain": 0.385
+  },
+  {
+   "kind": "step",
+   "at": "build+2.8",
+   "gain": 0.385
+  },
+  {
+   "kind": "click",
+   "at": "press",
+   "gain": 0.385
+  },
+  {
+   "kind": "portal",
+   "at": "portal_open",
+   "dur": 1.2,
+   "gain": 0.308
+  },
+  {
+   "kind": "jingle",
+   "at": "portal_open+1.3",
+   "gain": 0.174
+  },
+  {
+   "kind": "clip",
+   "path": "assets/sfx/ep02/zombie_groan_a.wav",
+   "at": "pour_hand+0.5",
+   "gain": 0.174
+  },
+  {
+   "kind": "gstep",
+   "heavy": true,
+   "from": "pour_out+0.2",
+   "to": "pour_out.end-0.1",
+   "count": 6,
+   "gain": 0.231
+  },
+  {
+   "kind": "clip",
+   "path": "assets/sfx/ep02/zombie_groan_b.wav",
+   "at": "pour_out+0.3",
+   "gain": 0.154
+  },
+  {
+   "kind": "clip",
+   "path": "assets/sfx/ep02/zombie_groan_c.wav",
+   "at": "pour_out+1.6",
+   "gain": 0.146
+  },
+  {
+   "kind": "clip",
+   "path": "assets/sfx/ep02/zombie_groan_a.wav",
+   "at": "lunge+0.2",
+   "gain": 0.162
+  },
+  {
+   "kind": "whoosh",
+   "at": "lunge+1.0",
+   "dur": 0.4,
+   "gain": 0.174
+  },
+  {
+   "kind": "step",
+   "from": "lunge+0.9",
+   "to": "steve_back+0.6",
+   "count": 3,
+   "gain": 0.385
   },
   {
    "kind": "heart",
    "at": "steve_back+0.15",
-   "gain": 0.5
+   "gain": 0.193
   },
   {
    "kind": "heart",
    "at": "steve_back+0.31",
    "dub": true,
-   "gain": 0.4
+   "gain": 0.154
   },
   {
-   "kind": "n_swell",
-   "at": "hit_see",
-   "dur": 0.6,
-   "gain": 0.3
-  },
-  {
-   "kind": "n_whoosh",
-   "at": "hit_see+0.2",
-   "dur": 0.6,
-   "lo": 300,
-   "hi": 3000,
-   "gain": 0.45
-  },
-  {
-   "kind": "n_whoosh",
+   "kind": "whoosh",
    "at": "hit_slow",
-   "dur": 1.6,
-   "lo": 60,
-   "hi": 500,
-   "gain": 0.55
+   "dur": 1.4,
+   "gain": 0.135
   },
   {
-   "kind": "n_thud",
+   "kind": "burst",
    "at": "hit+0.04",
-   "depth": 1.2,
-   "gain": 0.8
+   "gain": 0.385
   },
   {
-   "kind": "n_poof",
-   "at": "hit+0.05",
-   "gain": 0.6
-  },
-  {
-   "kind": "n_whoosh",
+   "kind": "respawn",
    "at": "respawn",
-   "dur": 0.5,
-   "lo": 500,
-   "hi": 4000,
-   "gain": 0.3
+   "gain": 0.308
   },
   {
-   "kind": "n_groan",
-   "at": "chaos+0.15",
-   "dur": 1.1,
-   "gain": 0.45
-  },
-  {
-   "kind": "n_groan",
-   "at": "chaos+1.5",
-   "dur": 1.0,
-   "pitch": 1.1,
-   "gain": 0.42
-  },
-  {
-   "kind": "n_step",
-   "from": "chaos+0.1",
-   "to": "chaos.end-0.1",
-   "count": 9,
+   "kind": "gstep",
    "heavy": true,
-   "gain": 0.4
+   "from": "chaos+0.1",
+   "to": "notice.end",
+   "count": 10,
+   "gain": 0.193
   },
   {
-   "kind": "n_step",
+   "kind": "step",
    "from": "chaos",
-   "to": "chaos+1.8",
-   "count": 7,
-   "gain": 0.4
+   "to": "chaos+2.0",
+   "count": 6,
+   "gain": 0.346
   },
   {
-   "kind": "n_thud",
-   "at": "notice+0.2",
-   "depth": 3.0,
-   "gain": 0.4
+   "kind": "clip",
+   "path": "assets/sfx/ep02/zombie_groan_c.wav",
+   "at": "chaos+0.3",
+   "gain": 0.135
   },
   {
-   "kind": "n_swell",
-   "at": "notice+0.25",
-   "dur": 0.8,
-   "gain": 0.4
+   "kind": "clip",
+   "path": "assets/sfx/ep02/zombie_groan_b.wav",
+   "at": "notice+0.6",
+   "gain": 0.123
   },
   {
-   "kind": "n_groan",
-   "at": "notice+0.5",
-   "dur": 0.8,
-   "gain": 0.38
-  },
-  {
-   "kind": "n_thud",
-   "at": "notice+1.3",
-   "depth": 3.0,
-   "gain": 0.4
-  },
-  {
-   "kind": "n_swell",
-   "at": "notice+1.35",
-   "dur": 0.8,
-   "gain": 0.4
-  },
-  {
-   "kind": "n_groan",
-   "at": "notice+1.6",
-   "dur": 0.8,
-   "pitch": 1.1,
-   "gain": 0.38
-  },
-  {
-   "kind": "n_step",
+   "kind": "step",
    "from": "dash+0.05",
    "to": "dash.end-0.1",
-   "count": 6,
-   "gain": 0.55
+   "count": 5,
+   "gain": 0.423
   },
   {
-   "kind": "n_whoosh",
-   "at": "windup",
-   "dur": 0.4,
-   "lo": 300,
-   "hi": 2500,
-   "gain": 0.3
+   "kind": "whoosh",
+   "at": "smash-0.12",
+   "dur": 0.3,
+   "gain": 0.193
   },
   {
-   "kind": "n_whoosh",
-   "at": "smash-0.05",
-   "dur": 0.25,
-   "lo": 400,
-   "hi": 5000,
-   "gain": 0.5
-  },
-  {
-   "kind": "n_shatter",
+   "kind": "crunch",
    "at": "smash+0.1",
-   "gain": 1.0
+   "gain": 0.462
   },
   {
-   "kind": "n_thud",
-   "at": "smash+0.1",
-   "depth": 0.9,
-   "gain": 0.8
-  },
-  {
-   "kind": "n_swell",
+   "kind": "suck",
    "at": "suck",
-   "dur": 2.8,
-   "gain": 0.9
+   "dur": 3.0,
+   "gain": 0.328
   },
   {
-   "kind": "n_drag",
-   "at": "suck+0.3",
-   "dur": 1.6,
-   "gain": 0.5
+   "kind": "clip",
+   "path": "assets/sfx/ep02/zombie_groan_a.wav",
+   "at": "suck+0.5",
+   "gain": 0.135
   },
   {
-   "kind": "n_groan",
-   "at": "suck+0.3",
-   "dur": 1.0,
-   "pitch": 1.15,
-   "gain": 0.45
+   "kind": "thump",
+   "at": "suck+1.55",
+   "freq": 60,
+   "gain": 0.193
   },
   {
-   "kind": "n_groan",
-   "at": "suck+1.7",
-   "dur": 1.5,
-   "gain": 0.5
-  },
-  {
-   "kind": "n_roar",
+   "kind": "clip",
+   "path": "assets/sfx/ep02/dragon_roar_far.wav",
    "at": "sky_roar+0.1",
-   "dur": 1.6,
-   "gain": 0.35
+   "gain": 0.193
   },
   {
-   "kind": "n_swell",
-   "at": "sky_roar+0.3",
-   "dur": 1.0,
-   "gain": 0.35
+   "kind": "clip",
+   "path": "assets/sfx/ep02/wing_whump.wav",
+   "at": "catch-0.45",
+   "gain": 0.212
   },
   {
-   "kind": "n_whoosh",
-   "at": "dive",
-   "dur": 1.4,
-   "lo": 60,
-   "hi": 1500,
-   "gain": 0.7
+   "kind": "clip",
+   "path": "assets/sfx/ep02/wing_whump.wav",
+   "at": "catch+0.75",
+   "gain": 0.231
   },
   {
-   "kind": "wingbeat",
+   "kind": "whoosh",
    "at": "dive+0.9",
-   "dur": 0.8,
-   "gain": 0.55
-  },
-  {
-   "kind": "n_roar",
-   "at": "dive+0.6",
-   "dur": 1.2,
-   "gain": 0.6
-  },
-  {
-   "kind": "wingbeat",
-   "at": "catch",
-   "dur": 1.8,
-   "rate": 1.4,
-   "gain": 0.6
-  },
-  {
-   "kind": "n_thud",
-   "at": "catch+0.1",
-   "depth": 0.8,
-   "gain": 0.8
-  },
-  {
-   "kind": "n_snarl",
-   "at": "catch+0.12",
-   "dur": 0.4,
-   "gain": 0.5
-  },
-  {
-   "kind": "n_drag",
-   "at": "catch+0.7",
-   "dur": 0.4,
-   "gain": 0.4
-  },
-  {
-   "kind": "wingbeat",
-   "at": "circle",
-   "dur": 2.2,
-   "gain": 0.5
-  },
-  {
-   "kind": "wingbeat",
-   "at": "noob_dragon",
-   "to": "dragon_turn",
-   "rate": 1.1,
-   "gain": 0.25
-  },
-  {
-   "kind": "n_roar",
-   "at": "dragon_turn+0.05",
-   "dur": 1.4,
-   "gain": 0.85
-  },
-  {
-   "kind": "wingbeat",
-   "at": "dragon_turn",
    "dur": 1.0,
-   "rate": 1.5,
-   "gain": 0.55
+   "gain": 0.174
   },
   {
-   "kind": "n_step",
+   "kind": "clip",
+   "path": "assets/sfx/ep02/dragon_snarl.wav",
+   "at": "catch+0.05",
+   "gain": 0.251
+  },
+  {
+   "kind": "thump",
+   "at": "catch+0.2",
+   "freq": 42,
+   "gain": 0.346
+  },
+  {
+   "kind": "clip",
+   "path": "assets/sfx/ep02/wing_whump.wav",
+   "at": "catch+0.3",
+   "gain": 0.193
+  },
+  {
+   "kind": "clip",
+   "path": "assets/sfx/ep02/zombie_groan_b.wav",
+   "at": "catch+0.25",
+   "gain": 0.115
+  },
+  {
+   "kind": "crunch",
+   "at": "circle+0.8",
+   "gain": 0.269
+  },
+  {
+   "kind": "pop",
+   "at": "circle+0.85",
+   "gain": 0.193
+  },
+  {
+   "kind": "clip",
+   "path": "assets/sfx/ep02/wing_whump.wav",
+   "at": "circle+1.4",
+   "gain": 0.135
+  },
+  {
+   "kind": "clip",
+   "path": "assets/sfx/ep02/dragon_roar.wav",
+   "at": "dragon_turn+0.05",
+   "gain": 0.346
+  },
+  {
+   "kind": "thump",
+   "at": "steve_go+0.4",
+   "freq": 45,
+   "gain": 0.231
+  },
+  {
+   "kind": "clip",
+   "path": "assets/sfx/ep02/wing_whump.wav",
+   "at": "steve_go+0.45",
+   "gain": 0.289
+  },
+  {
+   "kind": "clip",
+   "path": "assets/sfx/ep02/wing_whump.wav",
+   "at": "steve_go+1.25",
+   "gain": 0.269
+  },
+  {
+   "kind": "step",
    "from": "run",
    "to": "jump",
-   "count": 14,
-   "gain": 0.5
+   "count": 12,
+   "gain": 0.423
   },
   {
-   "kind": "n_whoosh",
-   "at": "jump+0.3",
+   "kind": "clip",
+   "path": "assets/sfx/ep02/wing_whump.wav",
+   "at": "run+1.0",
+   "gain": 0.154
+  },
+  {
+   "kind": "whoosh",
+   "at": "jump+0.25",
    "dur": 0.6,
-   "lo": 200,
-   "hi": 2500,
-   "gain": 0.5
+   "gain": 0.193
   },
   {
-   "kind": "n_swell",
-   "at": "jump+0.4",
+   "kind": "portal",
+   "at": "jump+0.45",
    "dur": 0.8,
-   "gain": 0.5
+   "gain": 0.212
   },
   {
-   "kind": "n_roar",
+   "kind": "clip",
+   "path": "assets/sfx/ep02/dragon_snarl.wav",
    "at": "dive_after",
-   "dur": 1.0,
-   "gain": 0.8
+   "gain": 0.289
   },
   {
-   "kind": "wingbeat",
-   "at": "dive_after",
-   "dur": 1.3,
-   "gain": 0.55
+   "kind": "whoosh",
+   "at": "dive_after+0.2",
+   "dur": 0.9,
+   "gain": 0.212
   },
   {
-   "kind": "n_swell",
-   "at": "dive_after+0.8",
+   "kind": "portal",
+   "at": "dive_after+0.85",
    "dur": 0.6,
-   "gain": 0.8
+   "gain": 0.308
+  },
+  {
+   "kind": "sub_drop",
+   "at": "dive_after+0.85",
+   "dur": 0.8,
+   "gain": 0.174
+  },
+  {
+   "kind": "thump",
+   "at": "catch+1.5",
+   "freq": 38,
+   "gain": 0.33
   }
  ],
  "overlays": [
@@ -812,6 +724,12 @@
    "from": "smash+0.1",
    "to": "smash+0.25",
    "strength": 0.8
+  },
+  {
+   "type": "watermark",
+   "text": "@GLITCHBOUND2469",
+   "from": 0,
+   "to": "end"
   }
  ],
  "sets": [
@@ -2085,6 +2003,5 @@
  "declick": 0.004,
  "declick_blank": 0.0025,
  "own_takes": 3,
- "cinema": true,
- "movie_clean": true
+ "voice_air": 0.08
 }

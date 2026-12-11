@@ -2100,6 +2100,8 @@ def build(episode_path, out_dir, keep=None):
     for k, m in enumerate(ep.get("music", [])):
         m0, m1 = R(m["from"]), R(m["to"])
         kw = {"hit_at": R(m["hit_at"]) - m0} if m.get("hit_at") else {}
+        if "hit_at_raw" in m:                   # a hit time in the cue's own clock (one carried on from the last chapter)
+            kw["hit_at"] = float(m["hit_at_raw"])
         if m.get("minimal"):
             kw["minimal"] = True
         if m.get("hard_end"):
