@@ -1380,8 +1380,8 @@ def noob(E, t):
                 d = ss(b("noob_doyou") - 0.2, b("noob_doyou") + 0.3, t)
                 p = p + Vector((P_.x - p.x, P_.y - p.y, 0)).normalized() * 0.12 * d
                 op = d * (1 - 0.6 * ss(b("noob_doyou", 1), b("patch_deleted"), t))
-                pz["arm_sl"] = _blend(pz["arm_sl"], {"fwd": 35, "out": 14, "twist": 25}, op)
-                pz["arm_sr"] = _blend(pz["arm_sr"], {"fwd": 35, "out": 14, "twist": 25}, op)
+                pz["arm_sl"] = _blend(pz["arm_sl"], {"fwd": 28, "out": 8, "twist": 20}, op)
+                pz["arm_sr"] = _blend(pz["arm_sr"], {"fwd": 28, "out": 8, "twist": 20}, op)
                 pz["chest_lean"] = 4 * d
                 pz["head_tilt"] = 6 * d
             if t >= b("patch_deleted"):                           # the words land: the arms fall, the head drops a touch
@@ -1708,37 +1708,35 @@ def _cam(E, t, shot, t0, t1):
         c = cube_centre(E, t) or CUBE                             # beside it on the left
         return a, P_SCAN.lerp(c, 0.4) + _c(0, 0, 0.3), 30, 3.2, (P_SCAN - a).length, 0.3
     if shot == "helping":                                         # the Noob, proud
-        return REACT_N + _c(0.8, -3.2, 1.5), REACT_N + _c(0, 0, 1.45), 34, 2.8, None, 0.2
+        return REACT_N + _c(1.6, -2.5, 1.45), REACT_N + _c(0, 0, 1.4), 34, 2.8, None, 0.2   # three-quarter front
     if shot == "no":                                              # Steve: the pause, then "No."
         return _c(-4.0, -0.45, 1.5), STEVE_BACK + _c(0, 0, 1.45), 34, 2.8, None, 0.15
     if shot == "turn":                                            # back and to the left of the Noob: his head soft in the
-        n = REACT_N + _c(0, 0, 1.55)                              # lower right, Patch sharp as it glides in and stops
-        d = P_TURN - n
+        n = REACT_N + _c(0, 0, 1.5)                               # lower right, Patch sharp as it glides in over the top
+        d = P_TURN - n                                            # and stops (a steady frame: it comes to its mark)
         d.z = 0
         d.normalize()
         left = Vector((-d.y, d.x, 0))
-        loc = n - d * 1.15 + left * 0.42 + _c(0, 0, 0.42)
+        loc = n - d * 2.3 + left * 0.9 + _c(0, 0, 0.4)
         P_ = Vector(E.PA.root.location) if E.PA.root.location.z > -100 else P_TURN
-        look = P_TURN.lerp(P_, 0.35) + _c(0, 0, 0.12)
-        return loc + d * 0.08 * u, look, 50, 2.0, (P_ - loc).length, 0.12
+        return loc + d * 0.12 * u, P_TURN + _c(0, 0, 0.05), 50, 2.0, (P_ - loc).length, 0.12
     if shot == "doyou":                                           # beside Patch (out of frame): the Noob's face owns it
         n = REACT_N + _c(0, 0, 1.45)
         d = n - P_TURN
         d.z = 0
         d.normalize()
         r = Vector((-d.y, d.x, 0))
-        loc = P_TURN - r * 0.9 - d * 0.35 + _c(0, 0, -0.2)
+        loc = P_TURN - r * 0.9 - d * 0.35 + _c(0, 0, -0.3)
         return loc + d * 0.1 * u, n + _c(0, 0, 0.05), 45, 2.6, None, 0.12
     if shot == "two":                                             # tight two-shot, side on: the Noob left third, Patch
         n = REACT_N + _c(0, 0, 1.5)                               # right third, turned to him
         a_ = P_TWIST - n
         a_.z = 0
         a_.normalize()
-        c_dir = Vector((-a_.y, a_.x, 0))                          # the side that puts Patch on the right
-        if c_dir.dot(Vector((a_.y, -a_.x, 0))) > 0:
-            c_dir = -c_dir
+        c_dir = Vector((-a_.y, a_.x, 0))                          # the side that puts Patch on the right, swung 40 degrees
+        c_dir = Matrix.Rotation(math.radians(40), 3, "Z") @ c_dir # to the Noob's front (and the cube out of frame right)
         m = (n + P_TWIST) / 2
-        loc = m - c_dir * lerp(3.1, 2.85, u) + _c(0, 0, 0.05)
+        loc = m - c_dir * lerp(2.9, 2.65, u) + _c(0, 0, 0.0)
         return loc, m + _c(0, 0, -0.05), 35, 2.8, None, 0.12
     if shot == "stunned":                                         # the Noob's stunned face: a slow push in, drifting
         a, look = REACT_N + _c(-0.5, -3.1, 1.55), REACT_N + _c(0, 0, 1.6)   # (from the west: Patch out of shot)
