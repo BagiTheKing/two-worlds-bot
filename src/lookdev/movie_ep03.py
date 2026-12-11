@@ -34,6 +34,8 @@ B = M.B
 _yaw, _wrap, _clamp, _cr = E2._yaw, E2._wrap, E2._clamp, E2._cr
 def life(E, who, pz, face, t, seed):
     pz = E2.life(E, who, pz, face, t, seed)
+    if hasattr(E, "B3"):                                   # Episode 4 posing Ep3's last instant: v3's pose exactly
+        return pz
     br = 2 * math.pi * t / 3.4 + seed
     pz["chest_lean"] = pz.get("chest_lean", 0) + 1.8 * math.sin(br)            # breathing
     pz["head_nod"] = pz.get("head_nod", 0) + 1.0 * math.sin(br + 0.6)
@@ -79,7 +81,7 @@ PORTAL = Vector((0.0, 4.6, 1.0))                          # the portal's foot (6
 PW, PH = 6, 8
 WALL_X = -1.6                                             # Steve's wall (3 wide along y, 2 high)
 WALL_Y = (-1.3, -0.3, 0.7)
-FREEZE_AT = Vector((-7.0, -1.5, 7.7))
+FREEZE_AT = Vector((-1.0, 0.8, 5.2))             # v3's: Episode 4 opens on this tableau (and Ep5 builds on Ep4)
 KICK_TO = [Vector((2.2, -2.1, -3.9)), Vector((3.6, -1.5, -3.7)), Vector((0.4, -3.0, -3.6)), Vector((2.6, -3.4, -2.6))]   # round it at the lock            # where it locks: west of the portal, clear of it, high over Steve's left
 STEVE_LAND = Vector((-0.9, -0.5, 0))
 NOOB_LAND = Vector((1.1, -1.0, 0))
@@ -129,7 +131,6 @@ def build(tl, tex_dir, assets, res, samples):
     _course(E)
     _far_world(E)
     _clouds(E)
-    _clear_sky(E, Vector((-4.6, -8.2, 1.2)), Vector((0.6, -3.0, 6.4)), 22.0, 30.0)
     E.S = build_steve(sc)
     E.N = build_noob_char(sc)
     E.lib = json.load(open(os.path.join(HERE, "poses_lib.json")))
@@ -351,11 +352,11 @@ def _clouds(E):
     col = bpy.data.collections.new("clouds")
     E.sc.collection.children.link(col)
 
-    groups = []
+    E.cloud_groups = []
 
     def puff(c, r, n, flat=0.55):
-        g = []
-        groups.append((c, g))
+        grp = (c, [])
+        E.cloud_groups.append(grp)
         for _ in range(n):
             bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=1.0)
             ob = bpy.context.active_object
@@ -366,8 +367,8 @@ def _clouds(E):
             ob.scale = (rr, rr, rr * flat)
             ob.location = c + Vector((rnd.uniform(-1.6, 1.6) * r, rnd.uniform(-0.8, 0.8) * r, rnd.uniform(-0.2, 0.3) * r))
             ob.data.materials.append(m)
-            g.append(ob)
             ob.visible_shadow = False
+            grp[1].append((ob, Vector(ob.location)))
             for p in ob.data.polygons:
                 p.use_smooth = True
     for i in range(26):
@@ -377,24 +378,10 @@ def _clouds(E):
         if c.y < -20 and d < 110:
             continue
         puff(c, rnd.uniform(6, 16), rnd.randint(4, 7))
-    E.cloud_groups = groups
     for i in range(40):                                   # the sea below
         a = rnd.uniform(0, 2 * math.pi)
         d = rnd.uniform(40, 420)
         puff(Vector((math.sin(a) * d, math.cos(a) * d, -70 + rnd.uniform(-8, 4))), rnd.uniform(18, 40), 3, flat=0.35)
-
-
-def _clear_sky(E, cam, tgt, cone, turn):
-    """Clouds inside a cone of a camera's view (behind a silhouette that must read) are turned out of it, to the
-    camera's left, round the camera."""
-    d = (tgt - cam).normalized()
-    for c, g in E.cloud_groups:
-        v = c - cam
-        if v.length < 1 or math.degrees(d.angle(v.normalized())) > cone:
-            continue
-        rot = Matrix.Rotation(math.radians(turn), 4, "Z")
-        for ob in g:
-            ob.location = cam + rot @ (Vector(ob.location) - cam)
 
 
 def _players(E):
@@ -787,9 +774,8 @@ def _dragon_keys():
         (T("noob_planwall"), Vector((8.6, -9.3, 5.7))),    # hovering, turned to Steve
         (T("noob_planwall", 1), Vector((8.3, -9.0, 5.7))),
         (T("bank"), Vector((7.8, -8.6, 5.6))),
-        (T("bank") + 0.8, Vector((2.6, -3.2, 5.6))),       # the bank: low over the pad, its wings kick up the cobblestones
-        (T("bank") + 1.3, Vector((-1.6, -2.8, 6.3))),
-        (T("freeze"), FREEZE_AT.copy()),                   # locked: high, west of the portal, Steve clear below on the right
+        (T("bank") + 0.8, Vector((3.0, -3.0, 4.3))),       # the bank: low over the pad, its wings kick up the cobblestones
+        (T("freeze"), FREEZE_AT.copy()),                   # locked (v3's keys exactly: Episode 4's first frame)
     ]
 
 
@@ -864,8 +850,8 @@ def dragon(E, t):
     yaw = yaw + _wrap(_yaw(Vector((-1, 0, 0))) - yaw) * plough
     pn = _dragon_pos(E, te + 0.1)
     yaw_rate = _wrap(_yaw(Vector(((pn - p).x, (pn - p).y, 0))) - _yaw(hv)) / 0.1 if hv.length > 0.5 else 0.0
-    if frozen:
-        yaw_rate = E._dragon_last_rate if hasattr(E, "_dragon_last_rate") else yaw_rate
+    # (frozen: the turn rate from the path at the lock, the same in every shard and in Episode 4's first frame; v3 took
+    # it from whatever frame a shard had rendered before)
     pitch = _clamp(math.degrees(math.atan2(-v.z, max(0.5, hv.length))), -35, 35) * (1 - face)
     if b("burst") <= te < b("burst", 1) + 0.5:
         pitch = max(pitch, -12.0)                        # climbing out over them: nose up only a little (its tail stays high)
@@ -897,7 +883,7 @@ def dragon(E, t):
         el = math.degrees(math.atan2(-to.z, max(1.0, Vector((to.x, to.y, 0)).length)))
         neck_pitch += _clamp(el, -10, 40) * 0.6 * face
     heave = pose_dragon(D, te, flap=flap, amp=amp, glide=glide, neck_pitch=neck_pitch, neck_yaw=neck_yaw,
-                        head_pitch=head_pitch, head_yaw=head_yaw, jaw=min(1.0, jaw), legs=1.7, turn=_clamp(yaw_rate, -120, 120),
+                        head_pitch=head_pitch, head_yaw=head_yaw, jaw=min(1.0, jaw), legs=1.7 - 0.7 * ss(b("bank") + 0.95, b("freeze") - 0.05, te), turn=_clamp(yaw_rate, -120, 120),
                         frozen=None)
     if fold > 0:
         for side, sx in (("l", 1), ("r", -1)):
@@ -989,7 +975,7 @@ def wall(E, t):
     four of them kicked up by its wings in the bank, hanging in the air when it freezes."""
     pts = spread(b("build"), b("build", 1) - 0.1, 6)
     hit = b("crash") + 0.1
-    kick = b("bank") + 1.1
+    kick = b("bank") + 0.8
     te = freeze_time(t)
     for i, (ob, home) in enumerate(E.wall):
         if t < pts[i] - 0.05:
@@ -1011,12 +997,9 @@ def wall(E, t):
             p.z = 0.5
             r = w * land_t
             r = Vector((round(r.x / (math.pi / 2)) * math.pi / 2, round(r.y / (math.pi / 2)) * math.pi / 2, r.z))
-        if i < 4 and te >= kick:                         # flung up in its wake, toward where it is about to lock
+        if i < 4 and te >= kick:                         # kicked up by its wings (v3's: Episode 4 opens with them hanging)
             dk = te - kick
-            fly = b("freeze") - kick
-            want = FREEZE_AT + KICK_TO[i]
-            p0 = p.copy()
-            kv = Vector(((want.x - p0.x) / fly, (want.y - p0.y) / fly, (want.z - p0.z + 4.9 * fly * fly) / fly))
+            kv = E.kick_v[i]
             p = p + Vector((kv.x * dk, kv.y * dk, kv.z * dk - 4.9 * dk * dk))
             r = r + E.wall_spin[i] * dk * 0.6
             p.z = max(p.z, 0.5)
@@ -1359,7 +1342,7 @@ def steve(E, t):
         tl, nd = _look(yaw, p, tgt)
         pz["head_turn"], pz["head_nod"] = tl * u1, nd * u1
         face = dict(SF["flat"])
-        face.update({"both_to": -0.12, "bb_raise": 0.0, "bb_tilt": 0.25})
+        face.update({"both_to": -0.2, "bb_raise": 0.0, "bb_tilt": 0.25})
         bl = math.exp(-((t - (b("look") + 0.06)) / 0.035) ** 2)       # a blink before he turns (3 frames)
         for k_ in ("both_to", "both_tm", "both_ti"):
             face[k_] = lerp(face.get(k_, 0.0), -1.0, bl)
@@ -1651,6 +1634,46 @@ def _seat_at(E, t):
     return s
 
 
+def _crawl_v3(E, t):
+    """v3's pose on the neck (lying along it, his head turned down to Steve): Episode 4 starts its slide from it."""
+    from ep09_new import NF
+    N, D = E.N, E.D
+    u = ss(b("freeze") + 1.4, b("wave") + 0.1, t)
+    seat = E.D.root.matrix_world @ Vector((0, -0.25 * 16 * 0.0625, -0.18))
+    neck_top_ = D.neck[2].matrix_world @ Vector((0, 0, 0.36))
+    p = seat.lerp(neck_top_, u)
+    dyaw = math.degrees(D.root.rotation_euler.z)
+    lie = 70 * u
+    ph = (t - b("freeze")) * 5.0
+    pz = {"arm_sl": {"fwd": 150 + 25 * math.sin(ph) * (u < 1), "out": 15}, "arm_sr": {"fwd": 150 - 25 * math.sin(ph) * (u < 1), "out": 15},
+          "leg_sl": {"fwd": 20}, "leg_sr": {"fwd": 20}, "head_nod": -60 * u}
+    face = dict(NF["confused"])
+    if t >= b("wave"):
+        k = ss(b("wave"), b("wave") + 0.15, t)
+        pz["arm_sr"] = {"fwd": 120, "out": 50 + 25 * math.sin((t - b("wave")) * 16) * (t < b("noob_lag")), "twist": 20}
+        pz["head_nod"] = -60 + 20 * k
+        pz["head_turn"] = 30 * k
+    if t >= b("noob_lag"):
+        pz["head_turn"] = 55
+        pz["head_nod"] = -25
+        face = dict(NF["worried"])
+    s = N.root.scale.z
+    loc = p - Vector((0, 0, 0.35 * s))
+    rot = Euler((math.radians(lie) + D.root.rotation_euler.x, D.root.rotation_euler.y, math.radians(dyaw)), "XYZ")
+    return loc, rot, pz, face
+
+
+def _blend_pz(a, c, w):
+    out = {}
+    for k in set(a) | set(c):
+        x, y = a.get(k), c.get(k)
+        if isinstance(x, dict) or isinstance(y, dict):
+            out[k] = _blend_pz(x or {}, y or {}, w)
+        elif isinstance(x, (int, float)) or isinstance(y, (int, float)):
+            out[k] = lerp(float(x or 0.0), float(y or 0.0), w)
+    return out
+
+
 def _crawl(E, t, pz):
     """After the stillness he scoots up its neck, sits up by its head, leans over the frozen snout and waves twice in
     front of its eye; a beat; "...Is it lagging?" (turned down to Steve)."""
@@ -1679,7 +1702,27 @@ def _crawl(E, t, pz):
     pz["_face"] = face
     pz = life(E, "noob", pz, face, t, 1.9)
     pz["_face"] = face
+    w = ss(b("steve_lag") - 0.05, b("steve_lag") + 0.55, t)     # "Worlds don't lag.": he clings flat to its neck
+    if w <= 0:
+        _seat_noob(E, pz, t, seg=3.2 * u, lean=lean)
+        return
+    N = E.N
+    loc3, rot3, pz3, face3 = _crawl_v3(E, t)
+    if w >= 1:                                                    # v3's last pose exactly (a shiver that dies before the end)
+        shiver = 2.5 * (1 - ss(b("glitch", 1) - 0.7, b("glitch", 1) - 0.15, t)) * math.sin(t * 31.0)
+        pz3 = dict(pz3)
+        pz3["head_tilt"] = pz3.get("head_tilt", 0) + shiver
+        M.set_noob(E, loc3, math.degrees(rot3.z), pz3, face3, t)
+        N.root.rotation_euler = rot3
+        return
     _seat_noob(E, pz, t, seg=3.2 * u, lean=lean)
+    mA = N.root.matrix_world.copy()
+    locA, rotA, _ = mA.decompose()
+    pzb = _blend_pz({k: v for k, v in pz.items() if k != "_face"}, pz3, w)
+    M.set_noob(E, locA.lerp(loc3, w), 0.0, pzb, face3 if w > 0.5 else face, t)
+    q = rotA.slerp(rot3.to_quaternion(), w)
+    s_ = N.root.scale.z
+    N.root.matrix_world = Matrix.Translation(locA.lerp(loc3, w)) @ q.to_matrix().to_4x4() @ Matrix.Diagonal((s_, s_, s_, 1))
 
 
 def _burst_reset(E):
@@ -1794,6 +1837,23 @@ def players(E, t):
 
 
 # ------------------------------------------------------------------ one frame
+def _clear_head_sky(E, t, shot):
+    """The burst: the one big cloud that sat right behind the dragon's head is lifted out of the way (the creator,
+    2026-11-26: the dark head against blue sky), only in this shot."""
+    for c, obs in E.cloud_groups:
+        for ob, home in obs:
+            ob.location = home
+    if shot != "burst" or E.D.root.location.z < -100:
+        return
+    cam = _c(-4.6, -8.2, 1.2)
+    hd = (dragon_head(E) - cam).normalized()
+    for c, obs in E.cloud_groups:
+        d = c - cam
+        if d.length < 400 and d.normalized().dot(hd) > math.cos(math.radians(22)):
+            for ob, home in obs:
+                ob.location = home + Vector((0, 0, 0.32 * d.length))
+
+
 def apply(E, t):
     E._t_now = t
     name, t0, t1 = which(t)
@@ -1808,6 +1868,7 @@ def apply(E, t):
     ahead(E, t)
     hologram(E, t)
     dragon(E, t)
+    _clear_head_sky(E, t, name)
     wall(E, t)
     crystals(E, t)
     ledge(E, t)
@@ -1967,8 +2028,8 @@ def _cam(E, t, shot, t0, t1):
         loc = _c(-1.0, -13.0, 1.4)
         return loc, _c(-0.5, -3.0, 3.5), 20, 30, None, 0.4
     if shot in ("freeze", "wave"):                           # the same wide: it locks mid-flap, the cobblestones hanging
-        loc = _c(1.0, -18.5, 2.4)
-        look = _c(-3.0, -1.2, 5.6)
+        loc = _c(1.5, -18.5, 2.2)
+        look = _c(-1.2, 0.2, 4.4)
         if shot == "wave":
             return _neck_side(E, 32)
         return loc, look, 28, 30, None, 0.0
@@ -1976,8 +2037,8 @@ def _cam(E, t, shot, t0, t1):
         return _neck_side(E, 36, toward_noob=True)
     if shot in ("look", "lagline"):                          # Steve turns and looks up at it; it hangs over him
         p = gp(E, STEVE_PLAN)
-        c = p + _c(-1.6, -3.4, 0.8)                        # Steve on the right third, the frozen dragon high on the left
-        return c, p + _c(-1.6, 0.6, 3.4), 20, 5.6, (p + _c(0, 0, 1.6) - c).length, 0.0
+        c = p + _c(-0.8, -3.6, 0.7)                        # Steve on the right third, the frozen dragon up on the left
+        return c, p + _c(-1.7, 0.9, 3.0), 20, 5.6, (p + _c(0, 0, 1.6) - c).length, 0.0
     if shot == "glitch":                                     # the frozen dragon, flickering, the Noob on its neck
         loc, look, lens, f, fo, sh = _neck_side(E, 26, dist=8.5)
         return loc, look, lens, 30, None, 0.0
