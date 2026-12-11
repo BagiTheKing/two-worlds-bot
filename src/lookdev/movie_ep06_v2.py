@@ -1786,6 +1786,7 @@ def steve(E, t):
             look_at = N_ + Vector((0, 0, 0.3))
             yaw = lerp(_face_to(p, east), _face_to(p, N_), 0.55 * ss(b("steve_nowall") - 0.4, b("steve_nowall"), t))
             face = dict(SF["flat"])
+            face.update({"both_to": -0.18, "both_tm": -0.2, "both_ti": -0.15})   # deadpan, eyes still open to us
             fb = int(round((t - b("steve_nowall") + 0.08) * FPS))
             if 0 <= fb < 3:
                 for kk in ("both_to", "both_tm", "both_ti"):
@@ -1940,7 +1941,7 @@ def _cam(E, t, shot, t0, t1):
     if shot == "s1n":                                             # the Noob looking up: "The world is DELETING itself!"
         return N0 + _c(1.6, -2.6, 0.9), N0 + _c(0, 0, 1.8), 35, 2.8, None, 0.3
     if shot == "s2":                                              # 50 mm MCU Steve, the void's rim on his face
-        return SH + _c(2.3, -1.9, 1.2), SH + _c(0, 0, 1.18), 50, 2.6, None, 0.1
+        return SH + _c(2.3, -1.9, 1.5), SH + _c(0, 0, 1.55), 50, 2.6, None, 0.1
     if shot == "s3a":                                             # 35 mm three-quarter front: the wind-up
         return SH + _c(2.6, -2.9, 1.25), SH + _c(0.1, 0, 1.4), 35, 3.5, None, 0.15
     if shot == "s3b":                                             # side-angle wide: Steve's pad left, the boundary right,
@@ -1951,11 +1952,11 @@ def _cam(E, t, shot, t0, t1):
         ph = hit_point(E)
         return ph + _c(-1.9, -2.5, 0.15), ph + _c(-0.35, 0.0, -0.05), 40, 30, None, 0.05
     if shot == "s3c":                                             # Steve's stunned blink; "...My pickaxe."
-        return SH + _c(2.6, -2.1, 1.12), SH + _c(0, 0, 1.15), 40, 2.6, None, 0.08
+        return SH + _c(2.6, -2.1, 1.2), SH + _c(0, 0, 1.6), 40, 2.6, None, 0.08
     if shot == "s4":                                              # 32 mm wide two-shot: the terrace left, the void right
         return _c(-1.8, -11.0, 2.2).lerp(_c(-1.6, -10.2, 2.1), u), _c(-1.2, 0.0, 1.7), 32, 30, None, 0.12
     if shot == "s4s":                                             # Steve, deadpan
-        return SH + _c(-1.5, -2.8, 1.15), SH + _c(0, 0, 1.2), 38, 2.6, None, 0.06
+        return SH + _c(-1.5, -2.8, 1.72), SH + _c(0, 0, 1.72), 38, 2.6, None, 0.06
     if shot == "s5a":                                             # 35 mm medium on Steve: the TNT at his side, lit
         return SH + _c(2.9, -3.3, 1.3), SH + _c(0.3, 0, 1.15), 35, 3.5, None, 0.12
     if shot == "s5b":                                             # 35 mm wide: the Noob left third, the TNT right
