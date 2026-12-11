@@ -57,7 +57,7 @@ def meter_for(tl):
     if not steps:
         return None
     return Meter(steps, start=huds[0]["start"], end=huds[-1]["end"], count_from=vals[0], count_to=vals[-1],
-                 hold_end=bool(huds[-1].get("hold")))
+                 crisp=bool(huds[0].get("crisp")), hold_end=bool(huds[-1].get("hold")))
 
 
 def achievement(img, o, t, f, fonts, k=0.62, x0=48, y0=44):
@@ -169,10 +169,28 @@ def main():
              "big": ImageFont.truetype(A.FONT, 80), "mid": ImageFont.truetype(A.FONT, 50),
              "small": ImageFont.truetype(A.FONT, 38), "title": ImageFont.truetype(A.FONT, 130)}
     vig = A.vignette()
+    asm = tl.get("assemble", {})                  # opt-in, per chapter: the vignette's strength by time
+    vig_at = asm.get("vignette")                  # [[t0, t1, strength(, strength at t1)], ...], 1.0 = the usual;
+    vig_cache = {}                                # none outside them; with two strengths it fades from one to the other
+
+    def vignette_at(t):
+        if vig_at is None:
+            return vig
+        k = 0.0
+        for e_ in vig_at:
+            if e_[0] <= t < e_[1]:
+                k = e_[2] if len(e_) < 4 else e_[2] + (e_[3] - e_[2]) * (t - e_[0]) / (e_[1] - e_[0])
+                break
+        k = round(k * 40) / 40
+        if k not in vig_cache:
+            vig_cache[k] = vig.point(lambda v: int(round(v * k)))
+        return vig_cache[k]
     black = Image.new("RGB", (W, H), (0, 0, 0))
     dur = (f1 - f0 + 1) / fps
     af = f"afade=t=out:st={max(0.0, dur - a.fade):.3f}:d={a.fade:.3f}"
-    if a.lufs is not None:
+    if "gain_db" in asm:                          # a chapter mixed to the movie's dialogue level: a plain gain
+        af = f"volume={asm['gain_db']:.2f}dB," + af
+    elif a.lufs is not None:
         af = loudness(a.audio, a.start, dur, a.lufs) + "," + af
     ff = subprocess.Popen(
         ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
@@ -190,7 +208,9 @@ def main():
             img, missing = black.copy(), missing + 1
         if img.size != (W, H):
             img = img.resize((W, H), Image.LANCZOS)
-        img = Image.composite(black, img, vig)
+        v_ = vignette_at(t)
+        if vig_at is None or v_.getextrema()[1] > 0:
+            img = Image.composite(black, img, v_)
         for o in overlays:                                   # full-frame ones first
             if o["type"] in A.FULL and o["start"] <= t < o["end"]:
                 A.DRAW[o["type"]](img, o, t, f, fonts)
