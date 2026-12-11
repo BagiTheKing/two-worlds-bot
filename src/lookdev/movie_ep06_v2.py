@@ -924,7 +924,7 @@ def _warp6(E):
     finish."""
     objs = []
     for nm, colour, blend, strength in (("warp6_sphere", (0.35, 0.95, 1.0), 0.3, 6.0),
-                                        ("warp6_ring", (0.7, 1.0, 1.0), 0.45, 4.5)):
+                                        ("warp6_ring", (0.7, 1.0, 1.0), 0.25, 2.6)):
         bpy.ops.mesh.primitive_uv_sphere_add(radius=1.0, segments=64, ring_count=32)
         sp = bpy.context.active_object
         sp.name = nm
