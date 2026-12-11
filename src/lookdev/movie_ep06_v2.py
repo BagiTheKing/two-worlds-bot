@@ -1935,7 +1935,7 @@ def _cam(E, t, shot, t0, t1):
         q = E.cam_end5
         return q[0], q[1], q[2], 30, None, 0.05
     if shot == "s1":                                              # 28 mm, low, behind-beside them, up at the dragon: push-in
-        return _c(-4.4, -6.0, 1.25).lerp(_c(-4.1, -5.2, 1.35), u), _c(0.4, 0.8, 3.4).lerp(_c(0.7, 0.8, 3.6), u), 24, 30, None, 0.2
+        return _c(-6.6, -9.2, 1.5).lerp(_c(-6.2, -8.4, 1.6), u), _c(0.0, 0.5, 3.3).lerp(_c(0.3, 0.5, 3.5), u), 26, 30, None, 0.2
     if shot == "s1n":                                             # the Noob looking up: "The world is DELETING itself!"
         return N0 + _c(1.6, -2.6, 0.9), N0 + _c(0, 0, 1.8), 35, 2.8, None, 0.3
     if shot == "s2":                                              # 50 mm MCU Steve, the void's rim on his face
