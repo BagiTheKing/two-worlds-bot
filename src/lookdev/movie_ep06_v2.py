@@ -1968,7 +1968,7 @@ def _cam(E, t, shot, t0, t1):
         return pc + _c(2.4, -4.6, 0.15) + _c(0.2, 0.3, 0.0) * u, pc + _c(1.8, 0.0, -0.2), 28, 30, None, 0.06
     if shot == "s7a":                                             # 65 mm tight on the Noob (alone in frame), the black ahead
         # front-right, Steve well out of the frame to the left; the wave raised in front so it is seen
-        return N_EDGE + _c(2.3, -2.8, 1.5), N_EDGE + _c(0.15, 0.05, 1.45), 60, 2.4, None, 0.04
+        return N_EDGE + _c(2.3, -2.8, 1.5), N_EDGE + _c(0.1, 0.05, 1.3), 48, 2.8, None, 0.04
     if shot == "s7b":                                             # dead centre into the black: a slow push-in
         return _c(-3.7, -1.0, 1.9).lerp(_c(-2.6, -1.0, 1.95), u), _c(6.0, -1.0, 2.1), 24, 30, None, 0.03
     if shot == "s8":                                              # 28 mm wide pullback from the front: both side by side,
