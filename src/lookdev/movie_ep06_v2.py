@@ -469,8 +469,8 @@ def _void_mat():
     L(P, dv.inputs[0])
     L(ripc.outputs[0], dv.inputs[1])
     r_ = dv.outputs["Value"]
-    ring = math_("POWER", math_("MULTIPLY_ADD", math_("SINE", math_("SUBTRACT", math_("MULTIPLY", r_, 5.0), math_("MULTIPLY", T, 11.0))), 0.5, 0.5), 5.0)
-    env = math_("EXPONENT", math_("MULTIPLY", r_, -0.55))
+    ring = math_("POWER", math_("MULTIPLY_ADD", math_("SINE", math_("SUBTRACT", math_("MULTIPLY", r_, 6.5), math_("MULTIPLY", T, 11.0))), 0.5, 0.5), 11.0)
+    env = math_("EXPONENT", math_("MULTIPLY", r_, -0.8))
     snap = N("ShaderNodeVectorMath")
     snap.operation = "SNAP"
     snap.inputs[1].default_value = (0.06, 0.06, 0.06)
@@ -479,9 +479,9 @@ def _void_mat():
     wn2.noise_dimensions = "4D"
     L(snap.outputs[0], wn2.inputs["Vector"])
     L(math_("FLOOR", math_("MULTIPLY", T, 24.0)), wn2.inputs["W"])
-    stat = math_("MULTIPLY_ADD", wn2.outputs["Value"], 0.7, 0.3)
+    stat = math_("POWER", wn2.outputs["Value"], 2.0)            # sparse static, not a solid band
     rv = math_("MULTIPLY", math_("MULTIPLY", math_("MULTIPLY", ring, env), stat), rip.outputs[0])
-    colour = vadd(colour, col_mul((1.0, 0.55, 0.95), math_("MULTIPLY", rv, 2.2)))
+    colour = vadd(colour, col_mul((1.0, 0.55, 0.95), math_("MULTIPLY", rv, 1.5)))
     em = N("ShaderNodeEmission")
     L(colour, em.inputs["Color"])
     em.inputs["Strength"].default_value = 1.0
@@ -1962,7 +1962,8 @@ def _cam(E, t, shot, t0, t1):
         return pc + _c(2.4, -2.9, -0.15) + _c(0.15, 0.25, 0.0) * u, pc + _c(1.4, 0.2, -0.25), 32, 30, None, 0.06   # cone
                                                                   # running off past it into the void, right of frame
     if shot == "s7a":                                             # 65 mm tight on the Noob (alone in frame), the black ahead
-        return N_EDGE + _c(2.1, -3.0, 1.55), N_EDGE + _c(0.15, 0, 1.55), 65, 2.4, None, 0.04
+        # from his left (the waving hand's side, so the tiny wave is seen), Steve well out of the frame
+        return N_EDGE + _c(2.3, 2.7, 1.5), N_EDGE + _c(0.15, 0.1, 1.45), 70, 2.4, None, 0.04
     if shot == "s7b":                                             # dead centre into the black: a slow push-in
         return _c(-3.9, -1.0, 1.9).lerp(_c(-2.6, -1.0, 1.95), u), _c(6.0, -1.0, 2.1), 35, 30, None, 0.03
     if shot == "s8":                                              # 28 mm wide pullback from the front: both side by side,
