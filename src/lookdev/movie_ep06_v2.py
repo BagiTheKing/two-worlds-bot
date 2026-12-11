@@ -1972,7 +1972,8 @@ def _cam(E, t, shot, t0, t1):
         return _c(-3.9, -1.0, 1.9).lerp(_c(-2.6, -1.0, 1.95), u), _c(6.0, -1.0, 2.1), 35, 30, None, 0.03
     if shot == "s8":                                              # 28 mm wide pullback from the front: both side by side,
         k = ss(t0, b("flash"), t)                                 # Patch above them, the bite on the right
-        return _c(-6.0, -9.6, 2.4).lerp(_c(-6.2, -11.8, 3.0), k), _c(-5.3, -0.6, 1.8), 28, 30, None, 0.15
+        # kept west of the wall's curving south flank (face x = void_x - 0.02 y^2 - jag): never inside the black
+        return _c(-6.9, -9.6, 2.4).lerp(_c(-7.7, -11.3, 3.0), k), _c(-5.4, -0.6, 1.8), 28, 30, None, 0.15
     return _c(-5, -12, 3), _c(-5, 0, 2), 24, 30, None, 0.3
 
 
