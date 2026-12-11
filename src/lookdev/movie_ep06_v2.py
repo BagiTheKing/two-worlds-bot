@@ -923,7 +923,7 @@ def _warp6(E):
     smooth shaded, subdivided), a faster thin shockwave shell, a light; the bloom and the cyan-white flash in the
     finish."""
     objs = []
-    for nm, colour, blend, strength in (("warp6_sphere", (0.35, 0.95, 1.0), 0.3, 6.0),
+    for nm, colour, blend, strength in (("warp6_sphere", (0.35, 0.95, 1.0), 0.3, 3.2),
                                         ("warp6_ring", (0.7, 1.0, 1.0), 0.25, 2.6)):
         bpy.ops.mesh.primitive_uv_sphere_add(radius=1.0, segments=64, ring_count=32)
         sp = bpy.context.active_object
