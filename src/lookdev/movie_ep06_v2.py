@@ -253,7 +253,7 @@ def _hide_leftovers(E, t=0.0):
 
 def _scan_cone(E):
     """Patch's scan: a subtle translucent cyan cone with a fine wireframe (no opaque stripes)."""
-    bpy.ops.mesh.primitive_cone_add(vertices=24, radius1=1.0, radius2=0.02, depth=1.0)
+    bpy.ops.mesh.primitive_cone_add(vertices=24, radius1=1.0, radius2=0.02, depth=1.0, end_fill_type="NOTHING")
     ob = bpy.context.active_object
     ob.name = "scan_cone6"
     m = bpy.data.materials.new("scan_cone6")
@@ -270,15 +270,15 @@ def _scan_cone(E):
     fac = N("ShaderNodeMath")
     fac.operation = "MULTIPLY_ADD"                                 # a faint fill, brighter wire lines
     L(wf.outputs["Fac"], fac.inputs[0])
-    fac.inputs[1].default_value = 0.55
-    fac.inputs[2].default_value = 0.07
+    fac.inputs[1].default_value = 0.32
+    fac.inputs[2].default_value = 0.025
     fr = N("ShaderNodeMath")
     fr.operation = "ADD"
     L(fac.outputs[0], fr.inputs[0])
     fr2 = N("ShaderNodeMath")
     fr2.operation = "MULTIPLY"
     L(lw.outputs["Facing"], fr2.inputs[0])
-    fr2.inputs[1].default_value = 0.18
+    fr2.inputs[1].default_value = 0.06
     L(fr2.outputs[0], fr.inputs[1])
     op = N("ShaderNodeValue")
     op.outputs[0].default_value = 0.0
@@ -288,7 +288,7 @@ def _scan_cone(E):
     L(op.outputs[0], k.inputs[1])
     em = N("ShaderNodeEmission")
     em.inputs["Color"].default_value = (0.25, 0.95, 1.0, 1)
-    em.inputs["Strength"].default_value = 3.0
+    em.inputs["Strength"].default_value = 2.2
     tr = N("ShaderNodeBsdfTransparent")
     mx = N("ShaderNodeMixShader")
     L(k.outputs[0], mx.inputs[0])
@@ -1854,6 +1854,8 @@ def steve(E, t):
     pz["head_turn"], pz["head_nod"] = tl, nd + pz.get("head_nod", 0)
     pz = life(E, "steve", pz, face, t, 2.7)
     M.set_steve(E, p, yaw, pz, face, t)
+    if os.environ.get("EP6_DEBUG"):
+        print("DBG steve", round(t, 2), {k: v for k, v in pz.items() if k.startswith(("head", "chest"))}, tuple(round(c, 2) for c in look_at))
 
 
 # ------------------------------------------------------------------ one frame
