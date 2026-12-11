@@ -344,6 +344,23 @@
   }
  ],
  "assemble": {
-  "clean": true
+  "clean": true,
+  "meter_open_hold": 1.6,
+  "cool": [
+   [
+    0.0,
+    45.019,
+    1.0,
+    1.0
+   ],
+   [
+    45.019,
+    46.319,
+    1.0,
+    0.0
+   ]
+  ],
+  "note": "the creator (2026-12-11): no watermark, no captions, no vignette, the REALITY bar stepping cleanly 71-66-62-57-52; Ep5 v2's last grade (cool 1.0) and its meter carried over the cut; the warp's cyan light brings the colour back",
+  "gain_db": 1.2
  }
 }

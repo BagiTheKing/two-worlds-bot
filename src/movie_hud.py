@@ -273,17 +273,19 @@ class Meter:
 
 
 class CrispMeter:
-    """A plain REALITY readout (the creator, 2026-12-11, Ep6: "Step the crisp white segmented bar cleanly
-    (71% -> 66% -> 62% -> 57% -> 52%)"): no scramble, no colour split, no counting through the numbers, no red edge.
-    It fades in shortly before each drop, steps cleanly to the new value on the drop (the lost cells go dark), holds,
-    and fades out. White text and white cells on a soft dark plate, top left.
+    """A REALITY readout that steps cleanly (the creator, 2026-12-11, Ep6: "Step the crisp white segmented bar cleanly
+    (71% -> 66% -> 62% -> 57% -> 52%)"): the movie's crisp panel (as Meter(crisp=True): the mono label, the big
+    white number, the bar of 20 cells, the soft shadow) but it never counts through the numbers in between and never
+    smears: on each drop the number and the lost cells change on the frame. It fades in shortly before each drop,
+    holds, and fades out; `open_hold` keeps it up from the chapter's first frame (the last chapter ended with it up).
 
-        m = CrispMeter([(0.0, 71), (4.9, 66), (12.38, 62)])     # (second, value): the first is where it starts
+        m = CrispMeter([(0.0, 71), (4.9, 66), (12.38, 62)], open_hold=1.6)
         m.draw(img, t)
     """
-    def __init__(self, values, lead=0.6, hold=2.2, fade=0.25):
+    def __init__(self, values, lead=0.6, hold=2.2, fade=0.25, open_hold=0.0, hold_end=False):
         self.values = sorted(values)
         self.lead, self.hold, self.fade = lead, hold, fade
+        self.open_hold, self.hold_end = open_hold, hold_end
         self.fonts = {}
 
     def font(self, path, size):
@@ -301,41 +303,43 @@ class CrispMeter:
 
     def alpha(self, t):
         a = 0.0
+        if t < self.open_hold + self.fade:
+            a = 1.0 if t < self.open_hold else 1 - (t - self.open_hold) / self.fade
+        last = self.values[-1][0]
         for s, _ in self.values[1:]:
-            if s - self.lead - self.fade <= t <= s + self.hold + self.fade:
+            end = 1e9 if (self.hold_end and s == last) else s + self.hold
+            if s - self.lead - self.fade <= t <= end + self.fade:
                 if t < s - self.lead:
                     a = max(a, (t - (s - self.lead - self.fade)) / self.fade)
-                elif t > s + self.hold:
-                    a = max(a, 1 - (t - s - self.hold) / self.fade)
+                elif t > end:
+                    a = max(a, 1 - (t - end) / self.fade)
                 else:
                     a = 1.0
         return max(0.0, min(1.0, a))
 
     def draw(self, img, t):
-        a = self.alpha(t)
-        if a <= 0:
+        vis = self.alpha(t)
+        if vis <= 0:
             return
-        W, H = img.size
-        k = H / 1080
-        v = self.value(t)
-        lay = Image.new("RGBA", img.size, (0, 0, 0, 0))
-        d = ImageDraw.Draw(lay)
-        x0, y0 = int(56 * k), int(44 * k)
-        cw, ch, gap = int(15 * k), int(30 * k), int(5 * k)
-        bw = 20 * cw + 19 * gap
-        d.rounded_rectangle((x0 - int(18 * k), y0 - int(14 * k), x0 + bw + int(18 * k), y0 + int(128 * k)),
-                            radius=int(12 * k), fill=(0, 0, 0, int(110 * a)))
-        lab = self.font(FONT, int(26 * k))
-        num = self.font(FONT, int(54 * k))
-        white = (255, 255, 255, int(255 * a))
-        d.text((x0, y0), "REALITY", font=lab, fill=white)
-        d.text((x0 + bw, y0 - int(8 * k)), f"{v}%", font=num, fill=white, anchor="ra")
-        on = int(round(v / 5.0))
-        cy = y0 + int(80 * k)
-        for i in range(20):
-            cx = x0 + i * (cw + gap)
+        u = img.size[1] / 1080.0
+        pct = self.value(t)
+        col = (245, 245, 245)
+        pw, ph = int(600 * u), int(150 * u)
+        layer = Image.new("RGBA", (pw, ph), (0, 0, 0, 0))
+        d = ImageDraw.Draw(layer)
+        a = int(255 * vis)
+        d.text((int(4 * u), int(4 * u)), "REALITY", font=self.font(MONO, int(34 * u)), fill=(*col, int(a * 0.85)))
+        d.text((int(4 * u), int(38 * u)), f"{pct}%", font=self.font(FONT, int(76 * u)), fill=(*col, a),
+               stroke_width=int(4 * u), stroke_fill=(0, 0, 0, int(a * 0.85)))
+        bx, by, cw, chh, gap = int(250 * u), int(76 * u), int(13 * u), int(30 * u), int(3 * u)
+        on = int(round(pct / 100.0 * CELLS))
+        for i in range(CELLS):
+            x0 = bx + i * (cw + gap)
             if i < on:
-                d.rectangle((cx, cy, cx + cw, cy + ch), fill=white)
+                d.rectangle((x0, by, x0 + cw, by + chh), fill=(*col, a))
             else:
-                d.rectangle((cx, cy, cx + cw, cy + ch), outline=(255, 255, 255, int(90 * a)), width=max(1, int(2 * k)))
-        img.paste(lay, (0, 0), lay)
+                d.rectangle((x0, by, x0 + cw, by + chh), outline=(*col, int(a * 0.12)), width=max(1, int(u)))
+        ox, oy = int(56 * u), int(40 * u)
+        shadow = layer.split()[3].filter(ImageFilter.GaussianBlur(6 * u))
+        img.paste((0, 0, 0), (ox + int(3 * u), oy + int(3 * u)), shadow.point(lambda v: int(v * 0.5)))
+        img.paste(layer, (ox, oy), layer)

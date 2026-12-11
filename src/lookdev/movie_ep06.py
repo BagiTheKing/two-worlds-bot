@@ -43,14 +43,12 @@ FAR = (0, 0, -300)
 N0 = Vector((-5.4, -1.3, 0.0))           # the Noob at Ep5's end (on the terrace)
 S0 = Vector((-2.35, -1.2, 0.0))          # Steve at Ep5's end (the grey pad)
 P0 = Vector((-7.1, -1.7, 2.57))          # Patch at Ep5's end
-N_EDGE = Vector((-4.6, -0.6, 0.0))       # the Noob at the terrace's east edge, facing the void
-N_BACK = Vector((-5.7, -0.15, 0.0))      # where he stumbles back to at the surge (1.9 m from Steve)
-S_T = Vector((-7.4, -1.6, 0.0))          # Steve on the terrace, west of the Noob (side by side for the cameras, never
-S_WAY = Vector((-4.2, -2.15, 0.0))       # behind him): he backs off the pad round the Noob's front, well clear of him
-P_NEAR = Vector((-6.3, -2.35, 2.35))     # Patch hovering by the Noob (before Steve comes over)
-P_SCAN = Vector((-3.0, -3.4, 2.9))       # Patch over the gap, out in front, scanning the void's edge (3/4 to the camera)
-P_BACK = Vector((-5.0, -3.4, 2.95))      # after the scan: in front of them and above, clear of both
-P_WARP = Vector((-6.55, -0.85, 3.05))     # between them and above their heads for the warp (open air)
+N_EDGE = Vector((-4.6, -1.0, 0.0))       # the Noob at the terrace's east edge, facing the void
+N_BACK = Vector((-6.7, -0.7, 0.0))       # where he stumbles back to at the surge
+S_T = Vector((-5.2, 1.0, 0.0))         # Steve on the terrace, beside the Noob (he hops the gap before the "...Hi?")
+P_NEAR = Vector((-6.3, -2.35, 2.35))     # Patch hovering by them
+P_SCAN = Vector((-3.4, -2.3, 2.7))       # Patch banked forward, scanning the void's edge
+P_WARP = Vector((-5.6, -0.75, 1.95))     # Patch between them for the warp
 BARRIER_C = Vector((2.55, -0.1, 1.5))    # the Noob's stone wall: on the grey pad's east edge (the edge facing the void)
 BARRIER_S = (0.6, 4.6, 3.0)
 DRAGON_C = Vector((-1.0, 0.8, 5.17))     # the sealed dragon (over the grey pad)
@@ -115,7 +113,7 @@ def build(tl, tex_dir, assets, res, samples):
     _debris(E)
     _ripple(E)
     _void_light(E)
-    _barrier(E, assets)
+    _barrier(E)
     _tnt(E, assets)
     _sparks(E)
     _warp6(E)
@@ -125,206 +123,9 @@ def build(tl, tex_dir, assets, res, samples):
     E.sc.collection.objects.link(E.pick_light)
     E.pick_light.location = FAR
     _flash_colour(E)
-    _edge_voxels(E)
-    _clean_noob_head(E)
-    _hammer_v2(E)
-    _scan_cone(E)
-    _hide_ep5_leftovers(E)
     E.erasable = {}
     E.prepped6 = False
     return E
-
-
-# ------------------------------------------------------------------ v2 (the creator's notes, 2026-12-11)
-def _clean_noob_head(E):
-    """The Noob's head (and the face plate's skin) in a clean solid matte Roblox yellow: no pixel noise (the creator:
-    "Strip the pixelated light/dark yellow checkerboard noise off Noob's head ... Shade Smooth + Weighted Normal")."""
-    from noob import YELLOW, _lin
-    col = (*_lin(YELLOW), 1)
-    for ob in (E.N.head_mesh,):
-        for s in ob.material_slots:
-            m = s.material
-            if m is None:
-                continue
-            m = m.copy()
-            m.name = m.name + "_matte"
-            nt = m.node_tree
-            bs = next(n_ for n_ in nt.nodes if n_.type == "BSDF_PRINCIPLED")
-            for ln in list(bs.inputs["Base Color"].links):
-                nt.links.remove(ln)
-            bs.inputs["Base Color"].default_value = col
-            bs.inputs["Roughness"].default_value = 0.62
-            if "Coat Weight" in bs.inputs:
-                bs.inputs["Coat Weight"].default_value = 0.0
-            s.link = "OBJECT"
-            s.material = m
-        for p in ob.data.polygons:
-            p.use_smooth = True
-        if not any(md.type == "WEIGHTED_NORMAL" for md in ob.modifiers):
-            wn = ob.modifiers.new("weighted_normal", "WEIGHTED_NORMAL")
-            wn.keep_sharp = True
-    for m in bpy.data.materials:                                   # the face plate's 8x8 skin: one flat yellow
-        if m.name.startswith(E.N.face.name) or m in [s.material for s in E.N.face.material_slots]:
-            for n_ in (m.node_tree.nodes if m.node_tree else []):
-                if n_.type == "TEX_IMAGE" and n_.image and n_.image.name.endswith("_skin"):
-                    img = n_.image
-                    img.pixels = ([c / 255 for c in YELLOW] + [1.0]) * (img.size[0] * img.size[1])
-
-
-def _hammer_v2(E):
-    """The BTools hammer 30% smaller, its parts bevelled with a little detail (a grip wrap, a ridge on the head),
-    held in the fist through the whole chapter (it never drops: nothing left on the platform)."""
-    for ob in E.ham_parts:
-        for md in ob.modifiers:
-            if md.type == "BEVEL":
-                md.width, md.segments = 0.07, 3
-                md.limit_method = "ANGLE"
-    grip = next(o for o in E.ham_parts if o.name.startswith("hammer_grip"))
-    dark = grip.data.materials[0]
-    head = next(o for o in E.ham_parts if o.name.startswith("hammer_head"))
-    extra = []
-    for k in range(4):                                             # the grip wrap: four thin dark rings
-        bpy.ops.mesh.primitive_cube_add(size=1)
-        ob = bpy.context.active_object
-        ob.name = f"hammer_wrap_{k}"
-        ob.scale = (0.38, 0.07, 0.38)
-        bv = ob.modifiers.new("bevel", "BEVEL")
-        bv.width, bv.segments = 0.03, 2
-        ob.data.materials.append(dark)
-        ob.parent = E.ham
-        ob.location = (0, -0.25 - 0.22 * k, 0)
-        extra.append(ob)
-    for sx in (-1, 1):                                             # the head's face plates (a stepped ridge)
-        bpy.ops.mesh.primitive_cube_add(size=1)
-        ob = bpy.context.active_object
-        ob.name = f"hammer_face_{sx}"
-        ob.scale = (0.5, 0.6, 0.1)
-        bv = ob.modifiers.new("bevel", "BEVEL")
-        bv.width, bv.segments = 0.03, 2
-        ob.data.materials.append(head.data.materials[0])
-        ob.parent = E.ham
-        ob.location = (0, -2.15, sx * 0.71)
-        extra.append(ob)
-    E.ham_parts = list(E.ham_parts) + extra
-    E.ham_k = 0.7
-
-
-def _hide_ep5_leftovers(E):
-    """Ep5's freestanding door is not in this chapter (the creator, 2026-12-11: "Delete both stray Episode 5 props
-    completely"). Hidden from the first frame, every frame (Ep5's frame code re-places it)."""
-    E.ep5_hide = []
-    th = getattr(E, "things", {}).get("door")
-    if th is not None:
-        E.ep5_hide += [th.root] + list(th.meshes)
-    if hasattr(E, "door_hinge"):
-        E.ep5_hide.append(E.door_hinge)
-
-
-def _hide_leftovers(E):
-    for ob in E.ep5_hide:
-        if ob.type == "MESH":
-            ob.hide_render = True
-    th = getattr(E, "things", {}).get("door")
-    if th is not None:
-        th.root.location = FAR
-    for sh in getattr(E, "shells", []):                            # no crystal glass: the dragon in its dark scales
-        sh.hide_render = True
-    for nm in ("shell_far",):
-        ob = getattr(E, nm, None)
-        if ob is not None and hasattr(ob, "hide_render"):
-            ob.hide_render = True
-
-
-def _scan_cone(E):
-    """Patch's scan: a subtle translucent cyan cone with a fine wireframe (no opaque stripes)."""
-    bpy.ops.mesh.primitive_cone_add(vertices=24, radius1=1.0, radius2=0.02, depth=1.0)
-    ob = bpy.context.active_object
-    ob.name = "scan_cone6"
-    m = bpy.data.materials.new("scan_cone6")
-    m.use_nodes = True
-    nt = m.node_tree
-    for n_ in list(nt.nodes):
-        nt.nodes.remove(n_)
-    N, L = nt.nodes.new, nt.links.new
-    wf = N("ShaderNodeWireframe")
-    wf.use_pixel_size = True
-    wf.inputs["Size"].default_value = 1.2
-    lw = N("ShaderNodeLayerWeight")
-    lw.inputs["Blend"].default_value = 0.4
-    fac = N("ShaderNodeMath")
-    fac.operation = "MULTIPLY_ADD"                                 # a faint fill, brighter wire lines
-    L(wf.outputs["Fac"], fac.inputs[0])
-    fac.inputs[1].default_value = 0.55
-    fac.inputs[2].default_value = 0.07
-    fr = N("ShaderNodeMath")
-    fr.operation = "ADD"
-    L(fac.outputs[0], fr.inputs[0])
-    fr2 = N("ShaderNodeMath")
-    fr2.operation = "MULTIPLY"
-    L(lw.outputs["Facing"], fr2.inputs[0])
-    fr2.inputs[1].default_value = 0.18
-    L(fr2.outputs[0], fr.inputs[1])
-    op = N("ShaderNodeValue")
-    op.outputs[0].default_value = 0.0
-    k = N("ShaderNodeMath")
-    k.operation = "MULTIPLY"
-    L(fr.outputs[0], k.inputs[0])
-    L(op.outputs[0], k.inputs[1])
-    em = N("ShaderNodeEmission")
-    em.inputs["Color"].default_value = (0.25, 0.95, 1.0, 1)
-    em.inputs["Strength"].default_value = 3.0
-    tr = N("ShaderNodeBsdfTransparent")
-    mx = N("ShaderNodeMixShader")
-    L(k.outputs[0], mx.inputs[0])
-    L(tr.outputs[0], mx.inputs[1])
-    L(em.outputs[0], mx.inputs[2])
-    out = N("ShaderNodeOutputMaterial")
-    L(mx.outputs[0], out.inputs["Surface"])
-    ob.data.materials.append(m)
-    ob.visible_shadow = False
-    for k_ in ("visible_diffuse", "visible_glossy"):
-        setattr(ob, k_, False)
-    ob.location = FAR
-    E.cone6 = ob
-    E.cone6_op = op.outputs[0]
-
-
-def _edge_voxels(E):
-    """The Void Wall's leading edge: a crumbling skin of glowing magenta-and-black checker voxels clinging to its face
-    at the arena's height, flickering in and out (the boundary where the world is being turned into nothing)."""
-    m = bpy.data.materials.get("void_debris")
-    E.edge_vox = []
-    r = random.Random(23)
-    for k in range(260):
-        bpy.ops.mesh.primitive_cube_add(size=1)
-        ob = bpy.context.active_object
-        ob.name = f"void_edge_{k}"
-        ob.data.materials.append(m)
-        ob.visible_shadow = False
-        for k_ in ("visible_diffuse", "visible_glossy", "visible_transmission"):
-            setattr(ob, k_, False)
-        ob.location = FAR
-        E.edge_vox.append((ob, r.uniform(-14, 14), r.uniform(-3.5, 9.0), r.uniform(0.15, 0.6), r.random(), r.random()))
-
-
-def edge_voxels(E, t):
-    if t < b("void_in") + 0.3:
-        for ob, *_ in E.edge_vox:
-            ob.location = FAR
-        return
-    step = int(t * FPS) // 2
-    grow = ss(b("void_in") + 0.3, b("void_in", 1), t)
-    for k, (ob, y, z, s, ph, sd) in enumerate(E.edge_vox):
-        on = _hash(k, step // (2 + int(sd * 4))) > 0.32
-        if not on or _hash(k * 5, 3) > grow:
-            ob.location = FAR
-            continue
-        d = 0.15 + 0.6 * _hash(k * 13, step // 3)                 # standing proud of the face, ragged
-        p = face_edge(E, t, y, z) + Vector((-d, 0, 0))
-        sz = s * (0.6 + 0.6 * _hash(k * 7, step // 2))
-        ob.location = p
-        ob.scale = (sz, sz, sz)
-        ob.rotation_euler = (0, 0, 0) if sd < 0.7 else (t * 1.5 + k, t + k * 0.3, k)
 
 
 def _use(E, which):
@@ -339,152 +140,66 @@ WRAP = 0.02                               # the face curves round the arena at b
 
 
 def _void_mat():
-    """The Void Rift: a hole in reality, not a flat black card (the creator, 2026-12-11: "an actual 3D encroaching
-    Void Boundary with a jagged, crackling magenta-and-checkerboard leading edge"). Near-black violet depth with a
-    faint receding grid in it; magenta crackle veins that crawl and flicker in patches; a glowing checker rim wherever
-    its edge turns away from us (the silhouette: the jagged outline reads against the sky); the crest's torn tip; and
-    the static ripple of the void's "...Hi?" deep in the black (rings of static from one point, only on the word).
-    Returns (material, time socket, ripple amount socket, ripple centre socket)."""
+    """Pure black (a hole in reality: no light comes off it), and near the crest's tip a crackling rim: pink-and-black
+    checkerboard glowing (strength 3), torn with transparency."""
     m = bpy.data.materials.new("void_wall")
     m.use_nodes = True
     nt = m.node_tree
     for n_ in list(nt.nodes):
         nt.nodes.remove(n_)
     N, L = nt.nodes.new, nt.links.new
-
-    def math_(op, a, b_=None, c=None):
-        n_ = N("ShaderNodeMath")
-        n_.operation = op
-        for i, v in enumerate((a, b_, c)):
-            if v is None:
-                continue
-            if isinstance(v, (int, float)):
-                n_.inputs[i].default_value = v
-            else:
-                L(v, n_.inputs[i])
-        return n_.outputs[0]
-
-    def col_mul(colour, fac):                                  # an RGB colour times a scalar
-        n_ = N("ShaderNodeVectorMath")
-        n_.operation = "SCALE"
-        n_.inputs[0].default_value = colour
-        L(fac, n_.inputs["Scale"])
-        return n_.outputs[0]
-
-    def vadd(a, b_):
-        n_ = N("ShaderNodeVectorMath")
-        n_.operation = "ADD"
-        L(a, n_.inputs[0])
-        L(b_, n_.inputs[1])
-        return n_.outputs[0]
-
-    tval = N("ShaderNodeValue")
-    tval.outputs[0].default_value = 0.0
-    T = tval.outputs[0]
-    rip = N("ShaderNodeValue")
-    rip.outputs[0].default_value = 0.0
-    ripc = N("ShaderNodeCombineXYZ")
     uv = N("ShaderNodeUVMap")
     sep = N("ShaderNodeSeparateXYZ")
     L(uv.outputs["UV"], sep.inputs[0])
+    black = N("ShaderNodeBsdfPrincipled")
+    black.inputs["Base Color"].default_value = (0, 0, 0, 1)
+    black.inputs["Roughness"].default_value = 1.0
+    black.inputs["Specular IOR Level"].default_value = 0.0
     geo = N("ShaderNodeNewGeometry")
-    P = geo.outputs["Position"]
-    pz = N("ShaderNodeSeparateXYZ")
-    L(P, pz.inputs[0])
-    # 1. the depth: near black, violet; a faint grid of lines 1.5 m apart, fading in noisy patches
-    grid = []
-    for comp in ("Y", "Z"):
-        fr = math_("FRACT", math_("DIVIDE", pz.outputs[comp], 1.5))
-        ln_ = math_("LESS_THAN", math_("ABSOLUTE", math_("SUBTRACT", fr, 0.5)), 0.03)
-        grid.append(ln_)
-    gl = math_("MAXIMUM", grid[0], grid[1])
-    nz = N("ShaderNodeTexNoise")
-    nz.noise_dimensions = "4D"
-    nz.inputs["Scale"].default_value = 0.18
-    L(P, nz.inputs["Vector"])
-    L(math_("MULTIPLY", T, 0.15), nz.inputs["W"])
-    gfade = math_("MULTIPLY", gl, math_("MULTIPLY", math_("SUBTRACT", nz.outputs["Fac"], 0.35), 0.5))
-    colour = vadd(N("ShaderNodeCombineXYZ").outputs[0], col_mul((0.45, 0.12, 0.9), math_("MAXIMUM", gfade, 0.0)))
-    base = N("ShaderNodeCombineXYZ")
-    base.inputs[0].default_value, base.inputs[1].default_value, base.inputs[2].default_value = 0.004, 0.0, 0.010
-    colour = vadd(colour, base.outputs[0])
-    # 2. crackle: thin veins (Voronoi edges) crawling with time, only in flickering patches
-    vo = N("ShaderNodeTexVoronoi")
-    vo.voronoi_dimensions = "4D"
-    vo.feature = "DISTANCE_TO_EDGE"
-    vo.inputs["Scale"].default_value = 0.8
-    L(P, vo.inputs["Vector"])
-    L(math_("MULTIPLY", T, 0.8), vo.inputs["W"])
-    vein = math_("SUBTRACT", 1.0, math_("DIVIDE", math_("MINIMUM", vo.outputs["Distance"], 0.05), 0.05))
-    vein = math_("POWER", vein, 3.0)
-    nz2 = N("ShaderNodeTexNoise")
-    nz2.noise_dimensions = "4D"
-    nz2.inputs["Scale"].default_value = 0.35
-    L(P, nz2.inputs["Vector"])
-    L(math_("MULTIPLY", T, 1.7), nz2.inputs["W"])
-    patch_ = math_("MULTIPLY", math_("SUBTRACT", nz2.outputs["Fac"], 0.5), 6.0)
-    patch_ = math_("MINIMUM", math_("MAXIMUM", patch_, 0.0), 1.0)
-    colour = vadd(colour, col_mul((1.0, 0.08, 0.8), math_("MULTIPLY", math_("MULTIPLY", vein, patch_), 2.6)))
-    # 3. the rim: where the surface turns away (its outline), a glowing checker band, jagged by the geometry
-    lw = N("ShaderNodeLayerWeight")
-    lw.inputs["Blend"].default_value = 0.5
-    rimk = math_("MINIMUM", math_("MAXIMUM", math_("MULTIPLY", math_("SUBTRACT", lw.outputs["Facing"], 0.86), 9.0), 0.0), 1.0)
     ck = N("ShaderNodeTexChecker")
     ck.inputs["Color1"].default_value = (1.0, 0.0, 0.85, 1)
-    ck.inputs["Color2"].default_value = (0.05, 0.0, 0.06, 1)
+    ck.inputs["Color2"].default_value = (0.02, 0.0, 0.02, 1)
     ck.inputs["Scale"].default_value = 1.6
-    L(P, ck.inputs["Vector"])
-    rimc = N("ShaderNodeVectorMath")
-    rimc.operation = "SCALE"
-    L(ck.outputs["Color"], rimc.inputs[0])
-    L(math_("MULTIPLY", rimk, 3.0), rimc.inputs["Scale"])
-    colour = vadd(colour, rimc.outputs[0])
-    # 4. the crest's tip (the outermost rows of the profile)
-    tip = math_("GREATER_THAN", sep.outputs["X"], 0.965)
-    tipc = N("ShaderNodeVectorMath")
-    tipc.operation = "SCALE"
-    L(ck.outputs["Color"], tipc.inputs[0])
-    L(math_("MULTIPLY", tip, 3.0), tipc.inputs["Scale"])
-    colour = vadd(colour, tipc.outputs[0])
-    # 5. the ripple: rings of static spreading from one point deep in the black
-    dv = N("ShaderNodeVectorMath")
-    dv.operation = "DISTANCE"
-    L(P, dv.inputs[0])
-    L(ripc.outputs[0], dv.inputs[1])
-    r_ = dv.outputs["Value"]
-    ring = math_("POWER", math_("MULTIPLY_ADD", math_("SINE", math_("SUBTRACT", math_("MULTIPLY", r_, 5.0), math_("MULTIPLY", T, 11.0))), 0.5, 0.5), 5.0)
-    env = math_("EXPONENT", math_("MULTIPLY", r_, -0.55))
-    snap = N("ShaderNodeVectorMath")
-    snap.operation = "SNAP"
-    snap.inputs[1].default_value = (0.06, 0.06, 0.06)
-    L(P, snap.inputs[0])
-    wn2 = N("ShaderNodeTexWhiteNoise")
-    wn2.noise_dimensions = "4D"
-    L(snap.outputs[0], wn2.inputs["Vector"])
-    L(math_("FLOOR", math_("MULTIPLY", T, 24.0)), wn2.inputs["W"])
-    stat = math_("MULTIPLY_ADD", wn2.outputs["Value"], 0.7, 0.3)
-    rv = math_("MULTIPLY", math_("MULTIPLY", math_("MULTIPLY", ring, env), stat), rip.outputs[0])
-    colour = vadd(colour, col_mul((1.0, 0.55, 0.95), math_("MULTIPLY", rv, 2.2)))
+    L(geo.outputs["Position"], ck.inputs["Vector"])
     em = N("ShaderNodeEmission")
-    L(colour, em.inputs["Color"])
-    em.inputs["Strength"].default_value = 1.0
-    # torn: the crest's outermost band holed by blocky noise
+    L(ck.outputs["Color"], em.inputs["Color"])
+    em.inputs["Strength"].default_value = 3.0
+    rim = N("ShaderNodeMath")
+    rim.operation = "GREATER_THAN"
+    L(sep.outputs["X"], rim.inputs[0])
+    rim.inputs[1].default_value = 0.965
+    mix = N("ShaderNodeMixShader")
+    L(rim.outputs[0], mix.inputs[0])
+    L(black.outputs[0], mix.inputs[1])
+    L(em.outputs[0], mix.inputs[2])
+    # torn: the outermost band is holed by blocky noise
     vox = N("ShaderNodeVectorMath")
     vox.operation = "SNAP"
     vox.inputs[1].default_value = (0.5, 0.5, 0.5)
-    L(P, vox.inputs[0])
+    L(geo.outputs["Position"], vox.inputs[0])
     wn = N("ShaderNodeTexWhiteNoise")
     wn.noise_dimensions = "3D"
     L(vox.outputs[0], wn.inputs["Vector"])
-    both = math_("MULTIPLY", math_("GREATER_THAN", sep.outputs["X"], 0.985), math_("LESS_THAN", wn.outputs["Value"], 0.55))
+    outer = N("ShaderNodeMath")
+    outer.operation = "GREATER_THAN"
+    L(sep.outputs["X"], outer.inputs[0])
+    outer.inputs[1].default_value = 0.985
+    holes = N("ShaderNodeMath")
+    holes.operation = "LESS_THAN"
+    L(wn.outputs["Value"], holes.inputs[0])
+    holes.inputs[1].default_value = 0.55
+    both = N("ShaderNodeMath")
+    both.operation = "MULTIPLY"
+    L(outer.outputs[0], both.inputs[0])
+    L(holes.outputs[0], both.inputs[1])
     tr = N("ShaderNodeBsdfTransparent")
     mix2 = N("ShaderNodeMixShader")
-    L(both, mix2.inputs[0])
-    L(em.outputs[0], mix2.inputs[1])
+    L(both.outputs[0], mix2.inputs[0])
+    L(mix.outputs[0], mix2.inputs[1])
     L(tr.outputs[0], mix2.inputs[2])
     out = N("ShaderNodeOutputMaterial")
     L(mix2.outputs[0], out.inputs["Surface"])
-    return m, T, rip.outputs[0], ripc
+    return m
 
 
 def _void(E):
@@ -504,8 +219,7 @@ def _void(E):
             vi = me.loops[li].vertex_index
             i, j = divmod(vi, NV)
             uvl.data[li].uv = (j / (NV - 1), i / (NU - 1))
-    vm, E.void_t, E.void_rip, E.void_ripc = _void_mat()
-    me.materials.append(vm)
+    me.materials.append(_void_mat())
     ob = bpy.data.objects.new("void_wall", me)
     E.sc.collection.objects.link(ob)
     ob.visible_shadow = False                    # it is a hole, not a roof: the light is set by hand (void_light)
@@ -559,8 +273,6 @@ def void_shape(E, t):
             x, z = _profile(xf, zt - 6.0 * far_y, r, droop + 3 * far_y, s)
             if j == NV - 1:                                       # the tip: blocky, stepped in z too
                 z += 0.7 * (_hash(blk * 7, step) - 0.5)
-            elif z < zt - 0.5:                                    # the face: blocky, uneven (not a flat card)
-                x -= 0.45 * _hash(blk, math.floor((z + 100) / 1.1), step // 4)
             k = (i * NV + j) * 3
             co[k], co[k + 1], co[k + 2] = x, y, z
     E.void.data.vertices.foreach_set("co", co)
@@ -718,18 +430,19 @@ def _ripple(E):
 
 
 def ripple(E, t):
-    """The void's "...Hi?": rings of static spreading through the black from one point deep in it (in the wall's own
-    shader, no flat card): still until the word comes, a twitch, the rings at the word, gone as it fades."""
-    E.ripple.location = FAR
-    E.void_t.default_value = t
-    c = face_edge(E, t, -1.0, 2.1)
-    E.void_ripc.inputs[0].default_value, E.void_ripc.inputs[1].default_value, E.void_ripc.inputs[2].default_value = c
-    w0 = b("void_hi") + 1.15                                       # the word (after the pre-echo)
-    a = ss(w0 - 0.25, w0 + 0.1, t) * (1 - ss(w0 + 1.3, w0 + 2.0, t))
-    f = int(round(t * FPS))
-    flick = 0.55 + 0.45 * _hash(f, 77)
-    twitch = 0.9 * math.exp(-((t - (w0 - 0.35)) / 0.05) ** 2)      # one twitch just before the word
-    E.void_rip.default_value = 1.6 * (a * flick + twitch)
+    """Opacity 0 until the void's word; then 6-8 frames flickering unevenly between 0.2 and 0.7; back to 0."""
+    w0 = b("void_hi") + 1.25                                       # the word (after the pre-echo)
+    f = int(round((t - w0) * FPS))
+    seq = [0.2, 0.7, 0.35, 0.65, 0.0, 0.55, 0.25, 0.6]
+    if 0 <= f < len(seq):
+        y, z = -1.0, 2.1
+        E.ripple.location = face_edge(E, t, y, z) + Vector((-0.5, 0, 0))
+        E.ripple.rotation_euler = (math.radians(90), 0, math.radians(90))
+        E.ripple.scale = (9.0, 2.4, 1.0)
+        E.ripple_op.default_value = seq[f] * 2.6
+    else:
+        E.ripple.location = FAR
+        E.ripple_op.default_value = 0.0
 
 
 def _void_light(E):
@@ -737,7 +450,7 @@ def _void_light(E):
     L = bpy.data.lights.new("void_light", "AREA")
     L.shape = "RECTANGLE"
     L.size, L.size_y = 14.0, 10.0
-    L.color = (0.62, 0.3, 1.0)                                   # violet (no salmon wash on the skin)
+    L.color = (1.0, 0.25, 0.85)
     L.energy = 0.0
     ob = bpy.data.objects.new("void_light", L)
     E.sc.collection.objects.link(ob)
@@ -759,45 +472,12 @@ def light(E, t):
     E.vlight.location = (x - 1.0, -1.0, 4.5)
     E.vlight.rotation_euler = (0, math.radians(-90), 0)             # facing west, at the arena
     near = ss(12.0, 3.0, x - 3.0 + 12.0 * (1 - ss(b("void_in"), b("void_in", 1), t)))
-    E.vlight.data.energy = 900.0 * (0.25 + 0.75 * near) * ss(b("void_in"), b("void_in", 1), t)
+    E.vlight.data.energy = 2200.0 * (0.25 + 0.75 * near) * ss(b("void_in"), b("void_in", 1), t)
 
 
 # -------- the props
-def _barrier(E, assets):
-    """The Noob's wall: a thick wall of stone bricks (Minecraft's own texture, box-mapped in 0.75 m blocks, bevelled
-    edges), not a grey box."""
-    d = os.path.join(assets, "mcprep", "resourcepacks", "mcprep_default", "assets", "minecraft", "textures", "block")
-    m = bpy.data.materials.new("void_barrier_stone")
-    m.use_nodes = True
-    nt = m.node_tree
-    bs = nt.nodes["Principled BSDF"]
-    tc = nt.nodes.new("ShaderNodeTexCoord")
-    mp = nt.nodes.new("ShaderNodeMapping")
-    mp.inputs["Scale"].default_value = (1 / 0.75, 1 / 0.75, 1 / 0.75)
-    mp.inputs["Location"].default_value = (0.5, 0.5, 0.0)
-    nt.links.new(tc.outputs["Object"], mp.inputs["Vector"])
-    tx = nt.nodes.new("ShaderNodeTexImage")
-    path = os.path.join(d, "stone_bricks.png")
-    if os.path.exists(path):
-        tx.image = bpy.data.images.load(path)
-    tx.interpolation = "Closest"
-    tx.projection = "BOX"
-    tx.projection_blend = 0.0
-    nt.links.new(mp.outputs["Vector"], tx.inputs["Vector"])
-    nt.links.new(tx.outputs["Color"], bs.inputs["Base Color"])
-    bs.inputs["Roughness"].default_value = 0.85
-    me = bpy.data.meshes.new("void_barrier")
-    bm = bmesh.new()
-    bmesh.ops.create_cube(bm, size=1.0)
-    for v in bm.verts:
-        v.co = Vector((v.co.x * BARRIER_S[0], v.co.y * BARRIER_S[1], v.co.z * BARRIER_S[2]))
-    bm.to_mesh(me)
-    bm.free()
-    me.materials.append(m)
-    ob = bpy.data.objects.new("void_barrier", me)
-    E.sc.collection.objects.link(ob)
-    bv = ob.modifiers.new("bevel", "BEVEL")
-    bv.width, bv.segments = 0.04, 2
+def _barrier(E):
+    ob = E3.part(E, "void_barrier", BARRIER_C, BARRIER_S, "Dark stone grey", top=False)
     ob.location = FAR
     E.barrier = ob
 
@@ -868,63 +548,44 @@ def _sparks(E):
         E.sparks6.append(ob)
 
 
-def _warp_mat(name, colour, blend, strength):
-    """Additive: transparent plus a Fresnel emission (bright at the sphere's rim, clear through its middle)."""
-    m = bpy.data.materials.new(name)
+def _warp6(E):
+    """Patch's emergency warp: a cyan ring and a glowing sphere expanding from his chassis."""
+    m = bpy.data.materials.new("warp6")
     m.use_nodes = True
     nt = m.node_tree
     for n_ in list(nt.nodes):
         nt.nodes.remove(n_)
-    N, L = nt.nodes.new, nt.links.new
-    lw = N("ShaderNodeLayerWeight")
-    lw.inputs["Blend"].default_value = blend
-    st = N("ShaderNodeValue")
-    st.outputs[0].default_value = strength
-    mul = N("ShaderNodeMath")
-    mul.operation = "MULTIPLY"
-    L(lw.outputs["Fresnel"], mul.inputs[0])
-    L(st.outputs[0], mul.inputs[1])
-    em = N("ShaderNodeEmission")
-    em.inputs["Color"].default_value = (*colour, 1)
-    L(mul.outputs[0], em.inputs["Strength"])
-    tr = N("ShaderNodeBsdfTransparent")
-    add = N("ShaderNodeAddShader")
-    L(tr.outputs[0], add.inputs[0])
-    L(em.outputs[0], add.inputs[1])
-    out = N("ShaderNodeOutputMaterial")
-    L(add.outputs[0], out.inputs["Surface"])
-    return m, st.outputs[0]
-
-
-def _warp6(E):
-    """Patch's emergency warp (the creator, 2026-12-11: "Shade Smooth + Subdivide the warp sphere, drive it with an
-    additive Fresnel Emission + Fog Glow shockwave shader"): a smooth glowing sphere of cyan light (a fine UV sphere,
-    smooth shaded, subdivided), a faster thin shockwave shell, a light; the bloom and the cyan-white flash in the
-    finish."""
-    objs = []
-    for nm, colour, blend, strength in (("warp6_sphere", (0.35, 0.95, 1.0), 0.3, 6.0),
-                                        ("warp6_ring", (0.7, 1.0, 1.0), 0.12, 9.0)):
-        bpy.ops.mesh.primitive_uv_sphere_add(radius=1.0, segments=64, ring_count=32)
-        sp = bpy.context.active_object
-        sp.name = nm
-        bpy.ops.object.shade_smooth()
-        sd = sp.modifiers.new("subd", "SUBSURF")
-        sd.levels = sd.render_levels = 1
-        m, st = _warp_mat(nm, colour, blend, strength)
-        sp.data.materials.append(m)
-        sp.visible_shadow = False
-        for k_ in ("visible_diffuse", "visible_glossy"):
-            setattr(sp, k_, False)
-        sp.location = FAR
-        objs.append((sp, st))
+    lw = nt.nodes.new("ShaderNodeLayerWeight")
+    lw.inputs["Blend"].default_value = 0.35
+    em = nt.nodes.new("ShaderNodeEmission")
+    em.inputs["Color"].default_value = (0.35, 0.95, 1.0, 1)
+    em.inputs["Strength"].default_value = 6.0
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+    mx = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(lw.outputs["Fresnel"], mx.inputs[0])
+    nt.links.new(tr.outputs[0], mx.inputs[1])
+    nt.links.new(em.outputs[0], mx.inputs[2])
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    nt.links.new(mx.outputs[0], out.inputs["Surface"])
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=1.0, segments=32, ring_count=16)
+    sp = bpy.context.active_object
+    sp.name = "warp6_sphere"
+    sp.data.materials.append(m)
+    sp.visible_shadow = False
+    sp.location = FAR
+    bpy.ops.mesh.primitive_torus_add(major_radius=1.0, minor_radius=0.05, major_segments=64, minor_segments=8)
+    ring = bpy.context.active_object
+    ring.name = "warp6_ring"
+    rm, _, _ = E3._emit_mat("warp6_ring", (0.4, 1.0, 1.0), 14.0)
+    ring.data.materials.append(rm)
+    ring.visible_shadow = False
+    ring.location = FAR
     L = bpy.data.lights.new("warp6_light", "POINT")
     L.color = (0.35, 0.95, 1.0)
     L.energy = 0.0
-    L.shadow_soft_size = 0.6
     lo = bpy.data.objects.new("warp6_light", L)
     E.sc.collection.objects.link(lo)
-    E.warp6 = (objs[0][0], objs[1][0], lo)
-    E.warp6_st = (objs[0][1], objs[1][1])
+    E.warp6 = (sp, ring, lo)
 
 
 def _flash_colour(E):
@@ -1035,23 +696,20 @@ def _span(ob, axis):
     return min(ds), max(ds)
 
 
-def erase_set(obs, axis, t, t0, dur, lo=None, hi=None, stop=None, band=None):
-    """The erase rule over [t0, t0 + dur] along `axis` (from the high end to the low end): a narrow band of glowing
-    checkerboard sweeps across, and behind it the object is gone (never the whole thing turned into a magenta blob).
-    stop: the sweep halts there (a bite, not the whole thing): its edge stays crackling checker."""
+def erase_set(obs, axis, t, t0, dur, lo=None, hi=None, stop=None):
+    """The erase rule over [t0, t0 + dur] along `axis` (from the high end to the low end): the checker front first,
+    the cut trailing it. stop: the cut halts there (a bite, not the whole thing)."""
     for ob in obs:
         a, z = _span(ob, axis) if lo is None else (lo, hi)
         if stop is not None:
             a = stop
-        h = max(0.05, z - a)
-        bd = band if band is not None else min(0.7, 0.12 + 0.18 * h)
+        h = z - a
         u = (t - t0) / dur
         if u < 0:
             ob["e_hi"], ob["e_cut"] = 1e4, 1e4
             continue
-        f = lerp(z + bd + 0.2, a - (0.2 if stop is None else -0.05), ss(0.0, 1.0, u))
-        ob["e_cut"] = f
-        ob["e_hi"] = f - bd
+        ob["e_hi"] = z + 0.2 - (h + 0.35) * ss(0.0, 0.6, u)
+        ob["e_cut"] = z + 0.35 - (h + 0.5) * ss(0.25, 1.0, u)
 
 
 # ------------------------------------------------------------------ prepare (measured once, every shard)
@@ -1115,7 +773,7 @@ def _steve_hand(E, side="sr"):
 # ------------------------------------------------------------------ the shots
 SHOTS = [("s1", "open", 0), ("s1n", "noob_delete", -0.1), ("s2", "resolve", 0), ("s3a", "windup", 0),
          ("s3b", "throw", 0.05), ("s3c", "blink", 0), ("s4", "raise", 0), ("s4s", "steve_nowall", -0.2),
-         ("s5a", "tnt_pull", 0), ("s5b", "tnt_throw", 0.1), ("s6", "bank", 0), ("s6b", "patch_correct", 0), ("s7a", "hush", 0),
+         ("s5a", "tnt_pull", 0), ("s5b", "tnt_throw", 0.1), ("s6", "bank", 0), ("s7a", "hush", 0),
          ("s7b", "listen", 0), ("s8", "stare", 0.3)]
 
 
@@ -1136,7 +794,7 @@ def which(t):
 def dragon(E, t):
     """Sealed as Ep5 left it; the crest's edge touches its east end and it erases east to west (tail to head), dead
     pixels rising off it."""
-    t0, dur = b("dragon_gone") + 0.1, 1.05                       # done by 4.35 s: 0.55 s still before the Noob's line
+    t0, dur = b("dragon_gone") + 0.1, 1.35
     _reassert(E, E.d_meshes + E.shells, X_AXIS)
     lo = min(_span(ob, X_AXIS)[0] for ob in E.d_meshes + E.shells)
     hi = max(_span(ob, X_AXIS)[1] for ob in E.d_meshes + E.shells)
@@ -1146,8 +804,8 @@ def dragon(E, t):
     if vis:
         clo = min(_span(ob, X_AXIS)[0] for ob in vis)
         chi = max(_span(ob, X_AXIS)[1] for ob in vis)
-        erase_set(vis, X_AXIS, t, t0 + 0.3, 0.75, clo, chi)
-        if t >= t0 + 1.1:
+        erase_set(vis, X_AXIS, t, t0 + 0.45, 1.1, clo, chi)
+        if t >= t0 + 1.7:
             for ob in vis:
                 ob.location = FAR
     if t >= t0 + dur + 0.1:
@@ -1207,11 +865,11 @@ def pickaxe(E, t):
         rot = E.pick_rel.to_3x3() @ Matrix.Rotation(math.radians(spin), 3, "X")
     f.matrix_world = Matrix.Translation(p) @ rot.to_4x4() @ Matrix.Diagonal(E.pick_rel.to_scale()).to_4x4()
     if t >= th + fr:
-        erase_set([f], X_AXIS, t, th + fr, 0.4, band=0.25)
+        erase_set([f], X_AXIS, t, th + fr, 0.3)
     else:
         f["e_hi"], f["e_cut"] = 1e4, 1e4
-    E.pick_light.location = p if t < th + fr + 0.4 else FAR
-    if t >= th + fr + 0.45:
+    E.pick_light.location = p if t < th + fr + 0.3 else FAR
+    if t >= th + fr + 0.35:
         f.location = FAR
 
 
@@ -1254,18 +912,36 @@ def gizmo(E, t):
 
 
 def hammer(E, t):
-    """In his right fist the whole chapter (Ep5's, 30% smaller, bevelled): it never drops, so nothing is left lying
-    on the platform; the bite of the surge never reaches him."""
-    E.ham.parent = E.N.arms["sr"]
-    E.ham.matrix_parent_inverse = Matrix.Identity(4)
-    k = getattr(E, "ham_k", 1.0)
-    E.ham.location = (0, -0.05, -1.38)
-    E.ham.rotation_euler = (0, 0, 0)
-    E.ham.scale = (k, k, k)
-    for ob in E.ham_parts:
-        ob["e_hi"], ob["e_cut"] = 1e4, 1e4
-        ob.hide_render = False
-    E.ham_light.data.energy = 12.0
+    """In his right fist (Ep5's); slips from his hand in the disbelief after the wall goes, falls flat on the terrace
+    (nothing at his hip, nothing in the later shots); the surge's bite takes it."""
+    td = b("disbelief") + 0.05
+    if t < td:                                                    # in his fist (as Ep5 left it: shards start anywhere)
+        E.ham.parent = E.N.arms["sr"]
+        E.ham.matrix_parent_inverse = Matrix.Identity(4)
+        E.ham.location = (0, -0.05, -1.38)
+        E.ham.rotation_euler = (0, 0, 0)
+        E.ham.scale = (1, 1, 1)
+        for ob in E.ham_parts:
+            ob["e_hi"], ob["e_cut"] = 1e4, 1e4
+        return
+    if not hasattr(E, "ham_fly"):
+        E.ham_fly = bpy.data.objects.new("hammer_dropped", None)
+        E.sc.collection.objects.link(E.ham_fly)
+    E.ham.parent = None
+    u = min(1.0, (t - td) / 0.38)
+    m0 = E.ham_drop
+    p0 = m0.to_translation()
+    p1 = Vector((p0.x + 0.15, p0.y - 0.1, 0.06))
+    p = p0.lerp(p1, u * u)
+    q0 = m0.to_quaternion()
+    q1 = Quaternion((0, 0, 1), math.radians(40)) @ Quaternion((1, 0, 0), math.radians(90))
+    q = q0.slerp(q1, ss(0, 1, u))
+    if u >= 1:
+        p = p1 + Vector((0, 0, 0.05 * abs(math.sin(min(1.0, (t - td - 0.38) / 0.2) * math.pi)) * (t < td + 0.6)))
+    E.ham.matrix_world = Matrix.Translation(p) @ q.to_matrix().to_4x4() @ Matrix.Diagonal(E.ham_drop.to_scale()).to_4x4()
+    a, z = _span(E.terrace, DIAG)
+    erase_set(E.ham_parts, DIAG, t, b("surge") + 0.3, 0.5, a, z, stop=z - 1.3)
+    E.ham_light.data.energy = 25.0
 
 
 def tnt(E, t):
@@ -1275,31 +951,30 @@ def tnt(E, t):
     th = b("tnt_gone")
     tr = b("tnt_throw") + 0.18
     ob = E.tnt
-    if t < tp + 0.3 or t >= th + 0.6:
+    if t < tp + 0.3 or t >= th + 0.2:
         ob.location = FAR
         for e_ in E.tnt_glow:
             e_.default_value = 0.0
         return
     s = 0.55
     if t < tr:
-        p = _steve_hand(E) + Vector((0, -0.05, -0.05))
+        p = _steve_hand(E) + Vector((0, -0.05, 0.12))
         rot = Matrix.Rotation(math.radians(_face_to(S0, face_edge(E, t, -1, 2))), 4, "Z")
     else:
         p0 = E.tnt_rel
         p1 = face_edge(E, th, p0.y + 0.3, 2.6)
         u = min(1.0, (t - tr) / (th - tr))
         p = p0.lerp(p1, u) + Vector((0, 0, 3.2 * 4 * u * (1 - u)))
-        tt = min(t, th)                                           # snatched: it stops dead in the glitch field
-        rot = Matrix.Rotation(math.radians(200 * (tt - tr)), 4, "Y") @ Matrix.Rotation(math.radians(90 * (tt - tr)), 4, "Z")
+        rot = Matrix.Rotation(math.radians(200 * (t - tr)), 4, "Y") @ Matrix.Rotation(math.radians(90 * (t - tr)), 4, "Z")
         s = s * (1 + 0.35 * ss(th - 0.35, th, t))                 # swelling, about to go off
     lit = t >= tp + 0.5
     blink = 0.5 + 0.5 * math.sin((t - tp) * 2 * math.pi * (2.0 + 6.0 * ss(tr, th, t)))
-    white = (2.5 * blink if lit else 0.0) + 14.0 * ss(th - 0.2, th, t) * (1 - ss(th + 0.2, th + 0.5, t))
+    white = (2.5 * blink if lit else 0.0) + 14.0 * ss(th - 0.2, th, t) * (t < th + 0.05)
     for e_ in E.tnt_glow:
         e_.default_value = white
     ob.location = p
     ob.matrix_world = Matrix.Translation(p) @ rot @ Matrix.Diagonal((s, s, s, 1.0))
-    erase_set([ob], X_AXIS, t, th - 0.02, 0.5, band=0.22)        # the one erase rule, over 12 frames
+    erase_set([ob], X_AXIS, t, th + 0.03, 0.15)
     E.tnt_now = p
 
 
@@ -1328,7 +1003,7 @@ def pixels(E, t, d_span):
     used = 0
     rnd = random.Random(5)
     lo, hi = d_span
-    jobs = [(b("dragon_gone") + 0.1, 1.05, lambda u_, r_: Vector((lerp(hi, lo, u_) + r_.uniform(-0.5, 0.5), DRAGON_C.y + r_.uniform(-2.0, 2.0),
+    jobs = [(b("dragon_gone") + 0.1, 1.35, lambda u_, r_: Vector((lerp(hi, lo, u_) + r_.uniform(-0.5, 0.5), DRAGON_C.y + r_.uniform(-2.0, 2.0),
                                                                      DRAGON_C.z + r_.uniform(-1.2, 1.6))), 26, 0.12),
             (b("wall_gone"), 1.2, lambda u_, r_: Vector((BARRIER_C.x + r_.uniform(-0.3, 0.3), BARRIER_C.y + r_.uniform(-2.2, 2.2),
                                                        lerp(0.0, 3.0, u_))), 16, 0.09)]
@@ -1355,8 +1030,7 @@ def pixels(E, t, d_span):
 
 
 def warp(E, t):
-    """Patch charges: the sphere of cyan light swells from his chassis (its rim glowing), a thin shockwave races
-    ahead of it; the frame blooms to cyan-white over the last 6 frames (the finish)."""
+    """Patch charges: a cyan ring spreading from his chassis, a sphere of light expanding until it fills the frame."""
     sp, ring, lo = E.warp6
     t0, t1 = b("warp"), b("flash")
     if t < t0:
@@ -1366,15 +1040,13 @@ def warp(E, t):
         return
     c = Vector(E.PA.root.location)
     u = ss(t0, t1 + 0.1, t)
-    r = 0.35 + 9.0 * u ** 2.2
+    r = 0.3 + 9.0 * u ** 2.2
     sp.location = c
     sp.scale = (r, r, r)
-    E.warp6_st[0].default_value = 4.0 + 10.0 * u
-    w = ss(t0 + 0.35, t0 + 1.05, t)                               # the shockwave: out fast, fading as it goes
-    ring.location = c if 0 < w < 1 else FAR
-    rr = 0.5 + 12.0 * w
+    ring.location = c
+    rr = 0.4 + 14.0 * ss(t0 + 0.2, t1, t)
     ring.scale = (rr, rr, rr)
-    E.warp6_st[1].default_value = 9.0 * (1 - w)
+    ring.rotation_euler = (math.radians(90), 0, math.radians(20))
     lo.location = c
     lo.data.energy = 300.0 + 5000.0 * u ** 2
 
@@ -1389,9 +1061,9 @@ def _patch_keys():
         (T("bank"), P_NEAR),
         (T("bank") + 0.55, P_SCAN),                                # banks sharply forward at the edge
         (T("patch_correct") + 1.4, P_SCAN),
-        (T("patch_correct", 1) + 0.2, P_BACK),
-        (T("surge") + 0.5, P_BACK),
-        (T("noob_copy") + 0.6, P_WARP),                            # whips between them, above their heads
+        (T("patch_correct", 1) + 0.2, P_NEAR + Vector((0.6, 0.0, 0.1))),
+        (T("surge") + 0.5, P_NEAR + Vector((0.6, 0.0, 0.1))),
+        (T("noob_copy") + 0.6, P_WARP),                            # whips between them and the collapsing edge
     ]
 
 
@@ -1411,11 +1083,10 @@ def patch_pos(t):
 
 
 def scan_target(E, t):
-    """Patch_ScanTarget: a point sliding along the wall's crackling magenta edge, south of him (so he faces 3/4 to
-    the camera while he scans it)."""
+    """Patch_ScanTarget: a point sliding along the wall's jagged magenta edge (its face, at the arena's height)."""
     s0 = b("bank") + 0.5
-    y = -4.6 + 1.4 * math.sin((t - s0) * 0.9)
-    z = 2.0 + 1.0 * math.sin((t - s0) * 1.7)
+    y = -2.0 + 2.6 * math.sin((t - s0) * 0.9)
+    z = 1.6 + 1.2 * math.sin((t - s0) * 1.7)
     return face_edge(E, t, y, z)
 
 
@@ -1451,9 +1122,9 @@ def patch(E, t):
         tgt = p + v * 2
     to = tgt - p
     yaw = _yaw(Vector((to.x, to.y, 0)))
-    if v.length <= 0.8:                                            # 3/4 to the camera: his eye always reads
+    if not scanning and v.length <= 0.8:
         tc = cam - p
-        yaw = yaw + _wrap(_yaw(Vector((tc.x, tc.y, 0))) - yaw) * (0.45 if scanning else 0.3)
+        yaw = yaw + _wrap(_yaw(Vector((tc.x, tc.y, 0))) - yaw) * 0.3
     fw = Vector((math.sin(math.radians(yaw)), -math.cos(math.radians(yaw)), 0))
     side = Vector((-fw.y, fw.x, 0))
     pitch = _clamp(-a.dot(fw) * 0.9 - v.dot(fw) * 4.0, -20, 20)
@@ -1488,39 +1159,15 @@ def patch(E, t):
         vals["glitch"] = 0.5 if f % 2 else 0.2
     set_patch(P, vals)
     P.glow.data.energy = 12.0 + 60.0 * ss(b("warp"), b("flash"), t)
-    P.beam.location = FAR                                          # the old striped beam: never
-    P.beam.hide_render = True
-    if scanning:                                                   # a subtle translucent wireframe cone, eye to edge
+    if scanning:
         bpy.context.view_layer.update()
         o = P.root.matrix_world @ Vector((0, -0.55 * 0.42, 0.02 * 0.42))
-        tg = scan_target(E, t)
-        d = o - tg
-        q = d.to_track_quat("Z", "Y")
-        rad = 0.55
-        E.cone6.matrix_world = Matrix.Translation((o + tg) / 2) @ q.to_matrix().to_4x4() @ Matrix.Diagonal((rad, rad, d.length, 1.0))
-        s0 = b("bank") + 0.5
-        E.cone6_op.default_value = ss(s0, s0 + 0.25, t) * (1 - ss(b("patch_correct") + 1.35, b("patch_correct") + 1.6, t)) \
-            * (0.85 + 0.15 * math.sin(t * 31))
-    else:
-        E.cone6.location = FAR
-
-
-# ------------------------------------------------------------------ the bodies: no broken necks
-HEAD_LIM = 32.0                          # a head never turns further than this from the chest: the body turns
-
-
-def _settle(yaw, p, look_at, h, pz, lim=HEAD_LIM, up=26.0):
-    """The body takes what the neck can't: past `lim` the chest/feet turn toward the look, and a steep look up is
-    shared with the chest leaning back. Returns (yaw, head_turn, head_nod)."""
-    want = _face_to(p, look_at)
-    diff = _wrap(want - yaw)
-    if abs(diff) > lim:
-        yaw = yaw + diff - math.copysign(lim, diff)
-    tl, nd = _look(yaw, p, look_at, h=h, lim=lim)
-    if nd < -up:
-        pz["chest_lean"] = pz.get("chest_lean", 0) + 0.45 * (nd + up)
-        nd = -up
-    return yaw, tl, max(-up, min(30.0, nd))
+        d = scan_target(E, t) - o
+        q = d.to_track_quat("-Y", "Z")
+        L_ = 3.0 * 0.42 * 3
+        k = d.length / L_
+        P.beam.matrix_world = Matrix.Translation(o) @ q.to_matrix().to_4x4() @ Matrix.Rotation(math.radians(8), 4, "X") \
+            @ Matrix.Diagonal((1.0, k, k, 1.0))
 
 
 # ------------------------------------------------------------------ the Noob
@@ -1531,7 +1178,7 @@ def noob(E, t):
     pz = {"arm_sl": {"out": 25, "fwd": 25}, "arm_sr": {"out": 20, "fwd": 20}, "chest_lean": -6}
     S_ = Vector(E.S.holder.location) + Vector((0, 0, 1.4))
     look_at = void_look(t) if t >= b("void_in") else Vector((10.0, -1.0, 3.0))
-    WORRY = {"both_to": -0.4, "both_ti": 0.15, "both_h": 1.75, "both_bi": 0.45, "both_bm": 0.2, "m_arch": 0.22}
+    lim = 75
     if t < b("void_in") + 0.5:                                     # Ep5's last instant: scared, to Steve
         yaw = _face_to(N0, Vector(E5.STEVE_D))
         look_at = S_
@@ -1539,24 +1186,21 @@ def noob(E, t):
         yaw = lerp(yaw, _face_to(N0, Vector((4.0, -1.0, 0))), k)
     elif t < b("resolve"):                                         # up at the wall's crest and the dragon going
         look_at = void_look(t) if not (b("dragon_gone") <= t < b("noob_delete")) else DRAGON_C
-        pz["chest_lean"] = -10
-        pz["arm_sl"] = {"fwd": 35, "out": 30, "elbow": 25}
-        pz["arm_sr"] = {"fwd": 25, "out": 22, "elbow": 15}
+        pz["chest_lean"] = -12
+        pz["arm_sl"] = {"fwd": 40, "out": 35, "elbow": 20}
+        pz["arm_sr"] = {"fwd": 30, "out": 25, "elbow": 10}
         if b("noob_delete") - 0.1 <= t < b("noob_delete", 1) + 0.1:
             face = dict(NF["shout"])
-            look_at = void_look(t)
-            pz["arm_sl"] = {"fwd": 75, "out": 35, "elbow": 15}       # pointing at it
+            pz["arm_sl"] = {"fwd": 70, "out": 40, "elbow": 10}
     elif t < b("raise"):                                           # watching Steve: the throw
         look_at = S_ if t < b("throw") else getattr(E, "pick_fly", E.pick6).matrix_world.to_translation()
         yaw = _face_to(N0, Vector(E.S.holder.location)) * 0.5 + _face_to(N0, Vector((4.0, -1.0, 0))) * 0.5
-        face = dict(WORRY)
-        pz["arm_sl"] = {"fwd": 20, "out": 18, "elbow": 30}
-        pz["arm_sr"] = {"fwd": 15, "out": 15, "elbow": 15}
+        face = dict(NF["worried"])
         if t >= b("pick_gone"):
             face = dict(NF["shock"])
         if t >= b("steve_pick"):
             look_at = S_
-            face = dict(WORRY)
+            face = dict(NF["worried"])
     else:
         # to the terrace's east edge; the hammer up: "Wall!"
         k = ss(b("raise") - 0.35, b("raise") + 0.25, t)
@@ -1566,7 +1210,7 @@ def noob(E, t):
             _run(pz, t, b("raise") - 0.35, 2.0, k=0.35, steve=False)
         look_at = BARRIER_C + Vector((0, 0, 0.5))
         if t < b("wall_gone"):
-            face = dict(NF["happy"]) if b("noob_wall") - 0.1 <= t else dict(WORRY)
+            face = dict(NF["happy"]) if b("noob_wall") - 0.1 <= t else dict(NF["worried"])
             if t < b("build_wall"):                                # the hammer raised
                 r_ = ss(b("raise"), b("noob_wall"), t)
                 pz["arm_sr"] = {"fwd": 40 + 120 * r_, "out": 15, "elbow": 30 * r_}
@@ -1578,53 +1222,49 @@ def noob(E, t):
                 pz["chest_lean"] = pz.get("chest_lean", 0)
                 face = dict(NF["happy"])
                 if t >= b("glide"):                                 # the confident grin, then the void glides in
-                    face = dict(NF["happy"]) if t < b("glide") + 0.35 else dict(WORRY)
-        elif t < b("tnt_pull"):                                    # the grin drops to pure disbelief
+                    face = dict(NF["happy"]) if t < b("glide") + 0.35 else dict(NF["worried"])
+        elif t < b("tnt_pull"):                                    # the grin drops to pure disbelief; the hammer slips
             face = dict(NF["shock"])
-            dn = ss(b("disbelief"), b("disbelief") + 0.4, t)
-            pz["arm_sr"] = {"fwd": lerp(45, 12, dn), "out": 14, "elbow": lerp(25, 10, dn)}
-            pz["arm_sl"] = {"fwd": 15, "out": 15, "elbow": 15}
-            pz["chest_lean"] = -4 + 6 * dn
+            pz["arm_sr"] = {"fwd": 25 * (1 - ss(b("disbelief"), b("disbelief") + 0.3, t)) + 8, "out": 12, "elbow": 5}
+            pz["arm_sl"] = {"fwd": 15, "out": 15}
+            pz["chest_lean"] = -4
             if b("steve_nowall") <= t:
                 look_at = S_
+                face = dict(NF["shock"])
         elif t < b("bank"):                                        # the TNT: watching it fly; it is snatched; to Steve
-            face = dict(WORRY)
-            look_at = getattr(E, "tnt_now", S_) if b("tnt_throw") <= t < b("tnt_gone") + 0.6 else S_
-            pz["arm_sl"] = {"fwd": 25, "out": 20, "elbow": 35}
-            pz["arm_sr"] = {"fwd": 15, "out": 15, "elbow": 15}
+            face = dict(NF["worried"])
+            look_at = getattr(E, "tnt_now", S_) if b("tnt_throw") <= t < b("tnt_gone") + 0.3 else S_
             if b("tnt_gone") <= t:
                 face = dict(NF["shock"])
             if b("whip") <= t:                                     # whips his head to Steve (head, then shoulders)
                 look_at = S_
                 yaw = lerp(yaw, _face_to(p, Vector(E.S.holder.location)), ss(b("whip") + 0.1, b("whip") + 0.5, t) * 0.6)
                 face = dict(NF["shout"]) if b("noob_boom") <= t < b("noob_boom", 1) else dict(NF["shock"])
-                pz["arm_sl"] = {"fwd": 55, "out": 35, "elbow": 30}
-                pz["arm_sr"] = {"fwd": 40, "out": 30, "elbow": 25}
+                pz["arm_sl"] = {"fwd": 55, "out": 35, "elbow": 20}
+                pz["arm_sr"] = {"fwd": 45, "out": 30, "elbow": 20}
         elif t < b("hush"):                                        # Patch's scan; listening, scared
             look_at = Vector(E.PA.root.location)
-            yaw = _face_to(p, Vector((4.0, -1.5, 0)))
-            face = dict(WORRY)
-            pz["arm_sl"] = {"fwd": 22, "out": 14, "elbow": 35}
-            pz["arm_sr"] = {"fwd": 12, "out": 14, "elbow": 15}
-        elif t < b("surge"):                                       # hunched, leaning to the abyss; a tiny wave: "...Hi?"
+            yaw = _face_to(p, Vector((4.0, -0.5, 0)))
+            face = dict(NF["worried"])
+            pz["arm_sl"] = {"fwd": 15, "out": 15}
+            pz["arm_sr"] = {"fwd": 15, "out": 15}
+        elif t < b("surge"):                                       # leans to the abyss; a tiny wave: "...Hi?"
             ln = ss(b("hush") + 0.1, b("noob_hi"), t)
             yaw = _face_to(p, Vector((4.0, -1.0, 0)))
             look_at = face_edge(E, t, -1.0, 2.0)
-            face = dict(WORRY)
-            face.update({"both_bi": 0.6, "both_bm": 0.3, "m_arch": 0.25, "m_o": 0.0})
-            pz["chest_lean"] = 9 * ln
-            pz["head_nod"] = 3 * ln
-            # the left hand lifts, trembling, to chest height; two small hesitant waves on the word
-            lift = ss(b("hush") + 0.4, b("noob_hi") - 0.1, t) * (1 - ss(b("listen") + 0.5, b("listen") + 1.1, t))
-            wv = math.sin((t - b("noob_hi")) * 2 * math.pi * 2.2) * ss(b("noob_hi") - 0.05, b("noob_hi") + 0.15, t) \
-                * (1 - ss(b("noob_hi", 1) - 0.2, b("noob_hi", 1) + 0.2, t))
-            tremble = 1.6 * math.sin(t * 2 * math.pi * 9.0) + 0.8 * math.sin(t * 2 * math.pi * 13.0 + 1)
-            pz["arm_sl"] = {"fwd": 15 + 55 * lift, "out": 10 + 10 * lift + 7 * wv * lift, "elbow": 20 + 75 * lift + tremble * lift}
-            pz["arm_sr"] = {"fwd": 8, "out": 8, "elbow": 12}       # the hammer down at his side, out of the shot
-            if b("void_hi") + 1.15 <= t:                            # it answered: frozen, wide eyes
-                face = {"both_to": -0.45, "both_ti": 0.3, "both_h": 1.9, "both_w": 1.05, "both_ps": 0.7, "both_bi": 0.7,
-                        "m_arch": 0.2, "m_o": 0.12}
-                pz["chest_lean"] = 3
+            face = {"both_to": -0.45, "both_ti": 0.25, "both_h": 1.75, "both_ps": 0.8, "m_arch": 0.12, "m_o": 0.08}
+            if b("noob_hi") - 0.1 <= t < b("noob_hi", 1):
+                face["m_o"] = 0.22
+            pz["chest_lean"] = 12 * ln
+            pz["head_nod"] = -4 * ln
+            pz["shoulders"] = 0.6
+            wv = ss(b("hush") + 0.5, b("noob_hi") + 0.1, t) * (1 - ss(b("listen") + 0.6, b("listen") + 1.1, t))
+            pz["arm_sr"] = {"fwd": 30 + 55 * wv + 4 * math.sin((t - b("noob_hi")) * 14) * wv, "out": 10 + 12 * wv,
+                            "elbow": 95 * wv}
+            pz["arm_sl"] = {"fwd": 12, "out": 10, "elbow": 15}
+            if b("void_hi") + 1.2 <= t:                             # it answered: frozen, wide eyes
+                face = {"both_to": -0.45, "both_ti": 0.3, "both_h": 1.9, "both_w": 1.05, "both_ps": 0.7, "m_arch": 0.2, "m_o": 0.15}
+                pz["chest_lean"] = 6
         else:                                                      # the surge: he stumbles back; "It's copying me!"
             k = ss(b("surge") + 0.2, b("surge") + 0.9, t)
             p = N_EDGE.lerp(N_BACK, k)
@@ -1632,15 +1272,15 @@ def noob(E, t):
             look_at = face_edge(E, t, -2.0, 1.0)
             if 0.05 < k < 0.95:
                 _run(pz, t, b("surge") + 0.2, -1.6, k=0.45, steve=False)
-            pz["chest_lean"] = -10
-            pz["arm_sl"] = {"fwd": 60, "out": 35, "elbow": 40}      # arms up, guarding
-            pz["arm_sr"] = {"fwd": 45, "out": 30, "elbow": 30}
+            pz["chest_lean"] = -14
+            pz["arm_sl"] = {"fwd": 60, "out": 40, "elbow": 20}
+            pz["arm_sr"] = {"fwd": 50, "out": 35, "elbow": 20}
             face = dict(NF["scared"])
             if b("noob_copy") - 0.1 <= t < b("noob_copy", 1) + 0.1:
                 face = dict(NF["shout"])
             if b("patch_hold") <= t:
                 look_at = Vector(E.PA.root.location)
-    yaw, tl, nd = _settle(yaw, p, look_at, 1.4, pz)
+    tl, nd = _look(yaw, p, look_at, h=1.4, lim=lim)
     pz["head_turn"], pz["head_nod"] = tl, nd + pz.get("head_nod", 0)
     pz.pop("shoulders", None)
     pz = life(E, "noob", pz, face, t, 1.6)
@@ -1648,138 +1288,91 @@ def noob(E, t):
 
 
 # ------------------------------------------------------------------ Steve
-def steve_pos(t):
-    """Steve on the grey pad (a step back when the wall goes); after Patch's warning he backs off the pad, round
-    the Noob's front (well clear of him), to the terrace west of him."""
-    p = S0.copy()
-    p = p + Vector((-0.45, 0.1, 0)) * ss(b("wall_gone") + 0.05, b("wall_gone") + 0.45, t) \
-        * (1 - ss(b("tnt_pull") - 0.3, b("tnt_pull") + 0.1, t))
-    k = ss(b("patch_stop") + 0.35, b("patch_stop", 1) + 0.6, t)
-    if k > 0:
-        a_, c_ = S0, S_T
-        q = Vector(((1 - k) ** 2 * a_.x + 2 * (1 - k) * k * (2 * S_WAY.x - (a_.x + c_.x) / 2) + k * k * c_.x,
-                    (1 - k) ** 2 * a_.y + 2 * (1 - k) * k * (2 * S_WAY.y - (a_.y + c_.y) / 2) + k * k * c_.y, 0.0))
-        hop = max(0.0, min(1.0, (-2.9 - q.x) / 1.2))              # the gap between the pad and the terrace: a hop
-        q.z = 0.35 * math.sin(math.pi * hop)
-        p = q
-    return p, k
-
-
 def steve(E, t):
     from ep09_new import SF
-    p, walk = steve_pos(t)
+    p = S0.copy()
     east = Vector((6.0, -1.0, 0))
     yaw = _face_to(p, east)
     face = dict(SF["scared"])
     look_at = void_look(t) if t >= b("void_in") else Vector(E.N.root.location) + Vector((0, 0, 1.0))
-    pz = {"arm_sr": {"fwd": 18, "out": 22, "elbow": 20}, "arm_sl": {"fwd": 15, "out": 20, "elbow": 25}, "hips_drop": 0.02}
+    pz = {"arm_sr": {"fwd": 25, "out": 25, "elbow": 20}, "arm_sl": {"fwd": 15, "out": 25, "elbow": 25}}
+    lim = 80
     N_ = Vector(E.N.root.location) + Vector((0, 0, 1.0))
-    GRIM = {"both_to": -0.3, "both_tm": -0.35, "both_ti": -0.25, "bb_raise": -0.25, "bb_tilt": 0.35, "m_arch": 0.1}
-    breathe = 1.2 * math.sin(t * 2 * math.pi * 0.35)
     if t < b("void_in") + 0.6:                                     # Ep5's end: to the Noob, then the wall turns his head
         yaw = lerp(_face_to(p, N_), _face_to(p, east), ss(b("void_in") + 0.2, b("void_in") + 0.9, t))
         face = dict(SF["flat"]) if t < b("void_in") else dict(SF["stunned"])
     elif t < b("resolve"):
         look_at = void_look(t) if not (b("dragon_gone") <= t < b("noob_delete")) else DRAGON_C
         face = dict(SF["scared"])
-        pz["chest_lean"] = -4
-    elif t < b("windup"):                                         # the gaze lowers from the sky to the horizon; stance
-        dn = ss(b("resolve") - 0.1, b("resolve") + 0.7, t)
-        look_at = DRAGON_C.lerp(face_edge(E, t, -1.0, 1.9), dn)
+        pz["chest_lean"] = -6
+    elif t < b("windup"):                                         # eyes track the last pixels down, then harden: stance
+        dn = ss(b("resolve"), b("resolve") + 0.6, t)
+        look_at = DRAGON_C.lerp(Vector((1.0, -0.5, 1.5)), dn)
         st = ss(b("resolve") + 0.5, b("steve_stop"), t)
-        face = dict(SF["stunned"]) if t < b("resolve") + 0.5 else dict(GRIM)
-        # the pickaxe low at his right side, angled forward and out: never near his head
-        pz["arm_sr"] = {"fwd": 18 + 10 * st, "out": 22 + 10 * st, "elbow": 15 + 10 * st}
-        pz["arm_sl"] = {"fwd": 15 + 25 * st, "out": 20 - 8 * st, "elbow": 25 + 40 * st}
-        pz["hips_drop"] = 0.02 + 0.05 * st
-        pz["chest_lean"] = 4 * st + breathe
+        face = dict(SF["stunned"]) if t < b("resolve") + 0.5 else {"both_to": -0.3, "both_tm": -0.35, "both_ti": -0.25,
+                                                                     "bb_raise": -0.25, "bb_tilt": 0.35, "m_arch": 0.1}
+        pz["arm_sr"] = {"fwd": 25 + 25 * st, "out": 12, "elbow": 20 + 40 * st}
+        pz["arm_sl"] = {"fwd": 15 + 40 * st, "out": 25 - 22 * st, "elbow": 25 + 50 * st}
+        pz["hips_drop"] = 0.1 * st
+        pz["chest_lean"] = 6 * st
         if t >= b("steve_stop"):
-            look_at = face_edge(E, t, -1.0, 1.9)
-    elif t < b("blink"):                                          # the wind-up (arm out wide, behind), the throw
-        face = dict(GRIM)
+            look_at = face_edge(E, t, -1.0, 2.0)
+    elif t < b("blink"):                                          # the wind-up, the twist, the overhand throw
+        face = {"both_to": -0.3, "both_tm": -0.35, "both_ti": -0.25, "bb_raise": -0.25, "bb_tilt": 0.35, "m_arch": 0.1}
         look_at = face_edge(E, t, -1.0, 3.0)
         w = ss(b("windup"), b("windup") + 0.8, t)
         th = ss(b("throw") - 0.02, b("throw") + 0.2, t)
-        pz["arm_sr"] = {"fwd": lerp(lerp(28, 165, w), 70, th), "out": lerp(lerp(32, 48, w), 20, th),
-                        "elbow": lerp(lerp(25, 55, w), 5, th)}
-        pz["arm_sl"] = {"fwd": lerp(40 + 25 * w, 75, th), "out": lerp(12 + 10 * w, 25, th), "elbow": lerp(65 * (1 - w), 10, th)}
+        fwd = lerp(lerp(50, 205, w), 70, th)
+        pz["arm_sr"] = {"fwd": fwd, "out": 20, "elbow": lerp(lerp(60, 95, w), 5, th)}
+        pz["arm_sl"] = {"fwd": lerp(55 - 30 * w, 80, th), "out": lerp(5 + 20 * w, 25, th), "elbow": lerp(75 * (1 - w), 10, th)}
         pz["chest_twist"] = lerp(lerp(0, -30, w), 18, th)
-        pz["chest_lean"] = lerp(lerp(4, -8, w), 18, th)
-        pz["hips_drop"] = 0.07 + 0.06 * th
+        pz["chest_lean"] = lerp(lerp(6, -10, w), 18, th)
+        pz["hips_drop"] = 0.1 + 0.05 * th
         if t >= b("throw") + 0.6:                                  # the follow-through settles; he watches it
             k = ss(b("throw") + 0.6, b("pick_gone"), t)
             pz["chest_lean"] = lerp(18, 4, k)
             pz["chest_twist"] = lerp(18, 0, k)
-            pz["arm_sr"] = {"fwd": lerp(70, 25, k), "out": 18, "elbow": 15}
-            pz["hips_drop"] = lerp(0.13, 0.04, k)
+            pz["arm_sr"] = {"fwd": lerp(70, 30, k), "out": 18, "elbow": 15}
             look_at = getattr(E, "pick_fly", E.pick6).matrix_world.to_translation() if hasattr(E, "pick_fly") else look_at
         if t >= b("pick_gone") + 0.2:
             face = dict(SF["stunned"])
-    elif t < b("raise"):                                          # a stunned blink; he stares down at his empty hands
+    elif t < b("raise"):                                          # a stunned blink; down at his empty hands
         look_at = face_edge(E, t, -1.0, 3.0)
         face = dict(SF["stunned"])
-        hd = ss(b("blink") + 0.3, b("steve_pick") + 0.2, t)
-        fw = Vector((math.sin(math.radians(yaw)), -math.cos(math.radians(yaw)), 0))
+        hd = ss(b("blink") + 0.4, b("steve_pick"), t)
         if hd > 0:
-            look_at = look_at.lerp(p + fw * 0.55 + Vector((0, 0, 0.95)), hd)
-            pz["arm_sr"] = {"fwd": 18 + 30 * hd, "out": 22 - 10 * hd, "elbow": 20 + 45 * hd, "twist": 30 * hd}
-            pz["arm_sl"] = {"fwd": 15 + 30 * hd, "out": 20 - 8 * hd, "elbow": 25 + 40 * hd, "twist": 30 * hd}
-            face = {"both_to": -0.25, "both_ti": 0.1, "bb_raise": 0.15, "bb_tilt": -0.3, "m_arch": 0.15}
-            pz["chest_lean"] = 6 * hd + breathe
-    elif t < b("tnt_pull"):                                       # the Noob's wall: brace, then recoil; "...No wall."
+            look_at = look_at.lerp(p + Vector((0.6, -0.1, 0.9)), hd)
+            pz["arm_sr"] = {"fwd": 45 * hd + 20, "out": 15, "elbow": 70 * hd}
+            pz["arm_sl"] = {"fwd": 45 * hd + 15, "out": 15, "elbow": 70 * hd}
+            face = {"both_to": -0.2, "both_ti": 0.1, "bb_raise": 0.05, "m_arch": 0.15}
+        lim = 85
+    elif t < b("tnt_pull"):                                       # the Noob's wall; "...No wall."
         look_at = N_ if t < b("build_wall") else BARRIER_C + Vector((0, 0, 0.5))
         yaw = lerp(_face_to(p, N_), _face_to(p, east), ss(b("build_wall") - 0.2, b("build_wall") + 0.3, t))
         face = dict(SF["flat"])
-        pz["chest_lean"] = breathe
-        br = ss(b("build_wall") + 0.25, b("build_wall") + 0.45, t) * (1 - ss(b("build_wall") + 0.8, b("glide") + 0.3, t))
-        if br > 0:                                                # the wall drops in: he braces (guard up, knees in)
-            pz["arm_sr"] = {"fwd": 18 + 45 * br, "out": 22 + 8 * br, "elbow": 20 + 70 * br}
-            pz["arm_sl"] = {"fwd": 15 + 50 * br, "out": 20 + 8 * br, "elbow": 25 + 75 * br}
-            pz["hips_drop"] = 0.02 + 0.12 * br
-            pz["chest_lean"] = -8 * br + breathe
+        if b("wall_gone") <= t:
             face = dict(SF["stunned"])
-        if b("glide") <= t:
-            look_at = face_edge(E, t, -1.0, 2.2)
-        rc = ss(b("wall_gone") + 0.05, b("wall_gone") + 0.4, t) * (1 - ss(b("wall_gone") + 0.9, b("disbelief") + 0.3, t))
-        if rc > 0:                                                # it erases: he recoils, a step back, arms up
-            pz["arm_sr"] = {"fwd": 18 + 40 * rc, "out": 22 + 18 * rc, "elbow": 20 + 50 * rc}
-            pz["arm_sl"] = {"fwd": 15 + 45 * rc, "out": 20 + 18 * rc, "elbow": 25 + 55 * rc}
-            pz["chest_lean"] = -12 * rc + breathe
-            pz["hips_drop"] = 0.02 + 0.06 * rc
-            face = dict(SF["stunned"])
-            look_at = BARRIER_C + Vector((0, 0, 1.0 + 1.5 * rc))
-        if b("steve_nowall") - 0.25 <= t:                         # deadpan, to the Noob; a 3-frame blink, breathing
-            look_at = N_ + Vector((0, 0, 0.3))
-            yaw = lerp(_face_to(p, east), _face_to(p, N_), 0.55 * ss(b("steve_nowall") - 0.4, b("steve_nowall"), t))
+        if b("steve_nowall") - 0.2 <= t:                          # deadpan, to the Noob
+            look_at = N_
+            yaw = lerp(_face_to(p, east), _face_to(p, N_), 0.45)
             face = dict(SF["flat"])
-            fb = int(round((t - b("steve_nowall") + 0.08) * FPS))
-            if 0 <= fb < 3:
-                for kk in ("both_to", "both_tm", "both_ti"):
-                    face[kk] = -1.0
-            pz["arm_sr"] = {"fwd": 15, "out": 18, "elbow": 15}
-            pz["arm_sl"] = {"fwd": 12, "out": 18, "elbow": 20}
-            pz["head_tilt"] = 0.0
-    elif t < b("bank"):                                           # the TNT: from his side, lit, an athletic overhand
+    elif t < b("bank"):                                           # the TNT: from his side, lit, thrown overhand
         look_at = face_edge(E, t, -1.0, 2.5)
-        face = dict(GRIM)
+        face = {"both_to": -0.3, "both_tm": -0.35, "both_ti": -0.25, "bb_raise": -0.25, "bb_tilt": 0.35, "m_arch": 0.1}
         pull = ss(b("tnt_pull"), b("tnt_pull") + 0.3, t) * (1 - ss(b("tnt_pull") + 0.3, b("tnt_pull") + 0.6, t))
         hold_ = ss(b("tnt_pull") + 0.3, b("tnt_pull") + 0.6, t)
-        w = ss(b("tnt_throw") - 0.35, b("tnt_throw") + 0.05, t)
+        w = ss(b("tnt_throw") - 0.15, b("tnt_throw") + 0.05, t)
         th = ss(b("tnt_throw") + 0.05, b("tnt_throw") + 0.25, t)
-        # held out at waist height, forward and to the side (never at his face); then up and back, and over
-        pz["arm_sr"] = {"fwd": lerp(lerp(-20 * pull + 45 * hold_, 175, w), 65, th), "out": lerp(26 + 10 * pull + 6 * hold_, 40, w) if th == 0 else lerp(40, 18, th),
-                        "elbow": lerp(lerp(15 + 20 * hold_, 70, w), 5, th)}
-        pz["arm_sl"] = {"fwd": lerp(25 + 20 * hold_, 85, w) if th == 0 else lerp(85, 20, th), "out": 18, "elbow": lerp(30, 10, w)}
-        pz["chest_twist"] = lerp(lerp(-8 * pull, -32, w), 22, th)
-        pz["chest_lean"] = lerp(lerp(breathe, -10, w), 22, th)
-        pz["hips_drop"] = 0.03 + 0.06 * w + 0.06 * th
+        fwd = lerp(lerp(-30 * pull + 60 * hold_, 200, w), 75, th)
+        pz["arm_sr"] = {"fwd": fwd, "out": 22 + 10 * pull, "elbow": lerp(lerp(20 + 40 * hold_, 95, w), 5, th)}
+        pz["arm_sl"] = {"fwd": 30 + 30 * hold_ * (1 - w), "out": 15, "elbow": 40 * hold_ * (1 - w)}
+        pz["chest_twist"] = lerp(lerp(-10 * pull, -25, w), 15, th)
+        pz["chest_lean"] = lerp(-8 * w, 14, th)
         if b("tnt_throw") + 0.4 <= t:
             k = ss(b("tnt_throw") + 0.4, b("tnt_throw") + 1.0, t)
-            pz["arm_sr"] = {"fwd": lerp(65, 22, k), "out": 20, "elbow": 15}
-            pz["arm_sl"] = {"fwd": lerp(20, 15, k), "out": 18, "elbow": 20}
-            pz["chest_twist"] = lerp(22, 0, k)
-            pz["chest_lean"] = lerp(22, 3, k)
-            pz["hips_drop"] = lerp(0.15, 0.03, k)
+            pz["arm_sr"] = {"fwd": lerp(75, 30, k), "out": 20, "elbow": 15}
+            pz["chest_twist"] = lerp(15, 0, k)
+            pz["chest_lean"] = lerp(14, 2, k)
             look_at = getattr(E, "tnt_now", look_at)
         if b("tnt_gone") <= t:
             face = dict(SF["stunned"])
@@ -1787,40 +1380,30 @@ def steve(E, t):
         if b("whip") + 0.2 <= t:
             look_at = N_
             face = dict(SF["flat"])
-    else:                                                         # Patch: Steve steps back in alarm, then backs off
+    else:                                                         # backs off the grey pad, hops onto the terrace
+        hop = ss(b("bank") + 0.1, b("patch_stop") + 1.2, t)
+        p = S0.lerp(S_T, hop) + Vector((0, 0, 0.35 * math.sin(math.pi * ss(0.35, 0.65, hop))))
+        yaw = _face_to(p, east) if hop > 0.95 or hop < 0.05 else _face_to(S0, S_T)
+        if 0.05 < hop < 0.95:
+            _run(pz, t, b("bank") + 0.1, 1.9, k=0.5)
+            yaw = lerp(_face_to(S0, S_T), _face_to(p, east), ss(0.7, 0.95, hop))
         face = dict(SF["worried"])
         look_at = Vector(E.PA.root.location)
-        al = ss(b("patch_stop") - 0.05, b("patch_stop") + 0.25, t) * (1 - ss(b("patch_stop") + 0.6, b("patch_stop") + 1.2, t))
-        pz["chest_lean"] = -12 * al + breathe
-        pz["arm_sr"] = {"fwd": 18 + 40 * al, "out": 22 + 12 * al, "elbow": 20 + 55 * al}
-        pz["arm_sl"] = {"fwd": 15 + 45 * al, "out": 20 + 12 * al, "elbow": 25 + 60 * al}
-        if al > 0.3:
-            face = dict(SF["stunned"])
-        if 0.03 < walk < 0.97:                                    # walking back off the pad (his eyes on the edge)
-            _run(pz, t, b("patch_stop") + 0.35, 1.4, k=0.35)
-            nxt, _ = steve_pos(t + 0.05)
-            mv = nxt - p
-            if mv.length > 1e-4:
-                yaw = _face_to(p, p + mv)
-        elif walk >= 0.97:
-            yaw = _face_to(p, east)
         if b("patch_correct") <= t:
             look_at = Vector(E.PA.root.location) if t < b("patch_correct") + 1.6 else face_edge(E, t, -1.0, 2.0)
         if b("hush") <= t:                                         # the Noob leans to the abyss: a hand half out
             look_at = N_
             face = dict(SF["scared"])
             pz["arm_sl"] = {"fwd": 30, "out": 20, "elbow": 30}
-        if b("void_hi") + 1.15 <= t:
+        if b("void_hi") + 1.2 <= t:
             look_at = face_edge(E, t, -1.0, 2.0)
             face = dict(SF["scared"])
         if b("surge") <= t:                                        # braced, a hand out to the Noob
             look_at = N_ if t < b("patch_hold") else Vector(E.PA.root.location)
-            pz["arm_sl"] = {"fwd": 55, "out": 30, "elbow": 20}
-            pz["arm_sr"] = {"fwd": 30, "out": 25, "elbow": 40}
+            pz["arm_sl"] = {"fwd": 60, "out": 30, "elbow": 15}
             pz["chest_lean"] = -6
-            pz["hips_drop"] = 0.08
             face = dict(SF["scared"])
-    yaw, tl, nd = _settle(yaw, p, look_at, 1.6, pz)
+    tl, nd = _look(yaw, p, look_at, lim=lim)
     pz["head_turn"], pz["head_nod"] = tl, nd + pz.get("head_nod", 0)
     pz = life(E, "steve", pz, face, t, 2.7)
     M.set_steve(E, p, yaw, pz, face, t)
@@ -1832,7 +1415,6 @@ def apply(E, t):
     _use(E, 5)
     E5.apply(E, E.T5)                                             # Ep5's last instant: the world as it was left
     _use(E, 6)
-    _hide_leftovers(E)
     E._t_now = t
     name, t0, t1 = which(t)
     E.cam_loc_now = _cam(E, t, name, t0, t1)[0]
@@ -1850,14 +1432,13 @@ def apply(E, t):
     tnt(E, t)
     sparks(E, t)
     debris(E, t)
-    edge_voxels(E, t)
     ripple(E, t)
     warp(E, t)
     gizmo(E, t)
     E.scanp.location = FAR
     pixels(E, t, d_span)
     camera(E, t, name, t0, t1)
-    E2.set_wash(E, 0.0)                                           # the flash: a cyan-white bloom in the finish
+    E2.set_wash(E, 1.0 * ss(b("flash") - 0.12, b("flash") + 0.02, t))
 
 
 # ------------------------------------------------------------------ the camera
@@ -1903,31 +1484,27 @@ def _cam(E, t, shot, t0, t1):
         return S0 + _c(2.3, -1.9, 1.5), S0 + _c(0, 0, 1.55), 50, 2.6, None, 0.1
     if shot == "s3a":                                             # 35 mm three-quarter front: the wind-up
         return S0 + _c(2.6, -2.9, 1.25), S0 + _c(0.1, 0, 1.4), 35, 3.5, None, 0.15
-    if shot == "s3b":                                             # side-angle wide: Steve's pad left, the boundary right,
-        k = ss(b("throw"), b("pick_gone") + 0.3, t)               # the whole arc between; easing toward the hit
-        return _c(3.3, -9.8, 2.5).lerp(_c(4.4, -8.4, 2.8), k), _c(3.2, -0.8, 2.4).lerp(_c(6.2, -0.9, 2.9), k), \
-            lerp(24, 28, k), 30, None, 0.08
+    if shot == "s3b":                                             # 40 mm side tracking: the arc across to the wall
+        pk = pick_path(E, min(t, b("pick_gone")))
+        return pk + _c(-1.4, -4.6, -1.0), pk + _c(0.4, 0, 0.1), 32, 30, None, 0.12
     if shot == "s3c":                                             # Steve's stunned blink; "...My pickaxe."
         return S0 + _c(2.6, -2.1, 1.2), S0 + _c(0, 0, 1.6), 40, 2.6, None, 0.08
     if shot == "s4":                                              # 32 mm wide two-shot: the terrace left, the void right
         return _c(-1.8, -11.0, 2.2).lerp(_c(-1.6, -10.2, 2.1), u), _c(-1.2, 0.0, 1.7), 32, 30, None, 0.12
     if shot == "s4s":                                             # Steve, deadpan
         return S0 + _c(-1.5, -2.8, 1.45), S0 + _c(0, 0, 1.75), 38, 2.6, None, 0.06
-    if shot == "s5a":                                             # 35 mm medium on Steve: the TNT at his side, lit
-        return S0 + _c(2.9, -3.3, 1.3), S0 + _c(0.3, 0, 1.15), 35, 3.5, None, 0.12
+    if shot == "s5a":                                             # 45 mm medium on Steve: the TNT
+        return S0 + _c(2.4, -2.6, 1.35), S0 + _c(0.2, 0, 1.3), 45, 3.2, None, 0.12
     if shot == "s5b":                                             # 35 mm wide: the Noob left third, the TNT right
         return _c(-4.6, -10.4, 1.9), _c(-0.8, 0.0, 2.4), 32, 30, None, 0.12
-    if shot == "s6":                                              # wide: Patch whips in, Steve backs off the pad, the wall right
-        return _c(-5.6, -13.0, 3.0).lerp(_c(-5.4, -12.4, 2.9), u), _c(-0.9, -2.4, 2.1), 24, 30, None, 0.1
-    if shot == "s6b":                                             # 35 mm on Patch 3/4: the scan cone to the crackling edge
-        return _c(-5.3, -7.7, 2.5).lerp(_c(-5.0, -7.3, 2.55), u), _c(-0.8, -3.8, 2.4), 35, 30, None, 0.06
-    if shot == "s7a":                                             # 65 mm tight on the Noob (alone in frame), the black ahead
-        return N_EDGE + _c(2.1, -3.0, 1.55), N_EDGE + _c(0.15, 0, 1.55), 65, 2.4, None, 0.04
+    if shot == "s6":                                              # 40 mm: Patch front-left, them mid-left, the wall right
+        return _c(-6.6, -9.6, 2.4).lerp(_c(-6.3, -9.2, 2.4), u), _c(-1.6, 0.0, 2.0), 36, 30, None, 0.1
+    if shot == "s7a":                                             # 65 mm tight on the Noob leaning toward the black
+        return N_EDGE + _c(3.1, -1.3, 1.5), N_EDGE + _c(0.1, 0, 1.6), 65, 2.2, None, 0.04
     if shot == "s7b":                                             # dead centre into the black: a slow push-in
         return _c(-3.9, -1.0, 1.9).lerp(_c(-2.6, -1.0, 1.95), u), _c(6.0, -1.0, 2.1), 35, 30, None, 0.03
-    if shot == "s8":                                              # 28 mm wide pullback from the front: both side by side,
-        k = ss(t0, b("flash"), t)                                 # Patch above them, the bite on the right
-        return _c(-6.0, -9.6, 2.4).lerp(_c(-6.2, -11.8, 3.0), k), _c(-5.3, -0.6, 1.8), 28, 30, None, 0.15
+    if shot == "s8":                                              # 28 mm wide pullback: the surge, the warp
+        return _c(-8.0, -8.2, 2.3).lerp(_c(-9.2, -10.6, 2.9), ss(t0, b("flash"), t)), _c(-4.6, -0.6, 1.6), 28, 30, None, 0.15
     return _c(-5, -12, 3), _c(-5, 0, 2), 24, 30, None, 0.3
 
 
@@ -1971,10 +1548,9 @@ def main():
 
 def finish_void(path, mist_path):
     """The forest finish (the distance haze), except where the raw render is black: the void is a hole in reality,
-    no haze sits on it. On the warp: a cyan fog-glow bloom off everything bright, and over the last 6 frames the
-    frame blooms cleanly into bright cyan-white (Ep7 opens on that flash)."""
+    no haze sits on it."""
     import numpy as np
-    from PIL import Image, ImageFilter
+    from PIL import Image
     pre = np.asarray(Image.open(path).convert("RGB")).astype(np.float32)
     M.finish_forest(path, mist_path)
     im = Image.open(path)
@@ -1984,23 +1560,6 @@ def finish_void(path, mist_path):
     lum = pre.max(axis=2, keepdims=True)
     k = np.clip((10.0 - lum) / 6.0, 0.0, 1.0)                     # black (< 4/255) kept black, a soft edge to 10/255
     out = post * (1 - k) + pre * k
-    try:
-        f = int(os.path.splitext(os.path.basename(path))[0])
-        t = (f - 1) / FPS
-        tw, tf = b("warp"), b("flash")
-    except (ValueError, KeyError):
-        t, tw, tf = -1.0, 1e9, 1e9
-    if t >= tw:
-        g = ss(tw, tf, t)
-        hi = np.clip((out.max(axis=2, keepdims=True) - 150.0) / 105.0, 0, 1) * out
-        h_, w_ = out.shape[:2]
-        rad = max(4, int(w_ * (0.012 + 0.02 * g)))
-        glow = np.asarray(Image.fromarray(hi.clip(0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(rad))).astype(np.float32)
-        tint = np.array([0.55, 1.0, 1.05], np.float32)
-        out = out + glow * tint * (0.6 + 1.6 * g)
-        fl = ss(tf - 0.02, tf + 0.22, t) ** 0.8                    # the last 6 frames: to cyan-white
-        cw = np.array([200.0, 247.0, 255.0], np.float32)
-        out = out * (1 - fl) + cw * fl + (1 - fl) * fl * 60.0
     Image.fromarray(out.clip(0, 255).astype(np.uint8)).save(path)
 
 

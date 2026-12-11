@@ -63,7 +63,8 @@
       "seed": 4,
       "offset": 7.112,
       "fade_out": 1.6,
-      "note": "Ep5's faint void drone goes on (the same seed, level, offset = the seconds already heard), handing over to the industrial pulse"
+      "note": "Ep5's faint void drone goes on (the same seed, level, offset = the seconds already heard), handing over to the industrial pulse (v2: fades in: Ep5 v2 ends on the bare wind, no drone)",
+      "fade_in": 1.5
     },
     {
       "cue": "industrial",
@@ -97,6 +98,14 @@
       "to": "end",
       "gain": 0.05,
       "note": "Ep5's void wind goes on"
+    },
+    {
+      "kind": "void",
+      "from": 0,
+      "to": "void_in+2.0",
+      "gain": 0.05,
+      "fade_out": 1.6,
+      "note": "v2: Ep5 v2 ends on the bare wind at 0.1: it goes on at that level and eases to this chapter's 0.05"
     }
   ],
   "sfx": [
@@ -114,6 +123,14 @@
       "dur": 1.6,
       "gain": 0.25,
       "note": "the jagged edge crackling"
+    },
+    {
+      "kind": "erase",
+      "at": "void_in+1.1",
+      "dur": 0.8,
+      "size": 1.2,
+      "gain": 0.6,
+      "note": "v2: the void's edge erases Ep5's door first (the same rule), so it is gone for the rest of the chapter"
     },
     {
       "kind": "erase",
@@ -609,6 +626,7 @@
     }
   ],
   "sound_notes": [
-    "2026-12-11, the creator: removed the arcade blip on the wall (btool), the whoop on Patch's entrance (servo, ping), the warble under Patch's speech (scan tone, tremolo), and the rising whistle/siren on the warp (turbine, charge)."
+    "2026-12-11, the creator: removed the arcade blip on the wall (btool), the whoop on Patch's entrance (servo, ping), the warble under Patch's speech (scan tone, tremolo), and the rising whistle/siren on the warp (turbine, charge).",
+    "v2 (on Episode 5 v2): the door's erase added; the void wind starts at Ep5 v2's level; Ep5's drone fades in (Ep5 v2 has none at its end)."
   ]
 }

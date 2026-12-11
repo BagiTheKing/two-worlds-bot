@@ -66,7 +66,9 @@ def crisp_meter_for(tl):
                   key=lambda o: o["start"])
     if not huds:
         return None
-    return CrispMeter([(o["start"], int(re.search(r"(\d+)\s*%", o["text"]).group(1))) for o in huds])
+    asm = tl.get("assemble", {})
+    return CrispMeter([(o["start"], int(re.search(r"(\d+)\s*%", o["text"]).group(1))) for o in huds],
+                      open_hold=float(asm.get("meter_open_hold", 0.0)), hold_end=bool(huds[-1].get("hold")))
 
 
 def achievement(img, o, t, f, fonts, k=0.62, x0=48, y0=44):
