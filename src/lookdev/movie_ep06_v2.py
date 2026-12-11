@@ -473,8 +473,8 @@ def _void_mat():
     L(P, dv.inputs[0])
     L(ripc.outputs[0], dv.inputs[1])
     r_ = dv.outputs["Value"]
-    ring = math_("POWER", math_("MULTIPLY_ADD", math_("SINE", math_("SUBTRACT", math_("MULTIPLY", r_, 6.5), math_("MULTIPLY", T, 11.0))), 0.5, 0.5), 11.0)
-    env = math_("EXPONENT", math_("MULTIPLY", r_, -0.8))
+    ring = math_("POWER", math_("MULTIPLY_ADD", math_("SINE", math_("SUBTRACT", math_("MULTIPLY", r_, 9.0), math_("MULTIPLY", T, 13.0))), 0.5, 0.5), 11.0)
+    env = math_("EXPONENT", math_("MULTIPLY", r_, -1.5))
     snap = N("ShaderNodeVectorMath")
     snap.operation = "SNAP"
     snap.inputs[1].default_value = (0.06, 0.06, 0.06)
