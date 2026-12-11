@@ -1948,7 +1948,7 @@ def _cam(E, t, shot, t0, t1):
             24, 30, None, 0.08
     if shot == "s3h":                                             # the hit: side-on to the boundary's edge, the freeze
         ph = hit_point(E)
-        return ph + _c(-3.4, -4.4, 0.1), ph + _c(-0.9, 0.0, -0.1), 35, 30, None, 0.05
+        return ph + _c(-1.9, -2.5, 0.15), ph + _c(-0.35, 0.0, -0.05), 40, 30, None, 0.05
     if shot == "s3c":                                             # Steve's stunned blink; "...My pickaxe."
         return S0 + _c(2.6, -2.1, 1.2), S0 + _c(0, 0, 1.6), 40, 2.6, None, 0.08
     if shot == "s4":                                              # 32 mm wide two-shot: the terrace left, the void right
