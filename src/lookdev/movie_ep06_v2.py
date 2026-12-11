@@ -1950,8 +1950,9 @@ def _cam(E, t, shot, t0, t1):
     u = ss(t0, t1, t) if t1 < 1e8 else ss(t0, t0 + 3, t)
     SH = Vector((S0.x, S0.y, getattr(E, "steve_z", S0.z)))          # his pad's real height (Ep5 v2)
     if shot == "s0":                                              # Ep5 v2's last wide, held: the void rises east (right)
-        q = E.cam_end5
-        return q[0], q[1], q[2], 30, None, 0.05
+        q = E.cam_end5                                            # from Ep5 v2's exact last frame, a slow creep in
+        k = ss(t0, t0 + 3.5, t)                                   # (never a frozen picture)
+        return q[0] + (q[1] - q[0]).normalized() * 0.9 * k, q[1], q[2], 30, None, 0.05
     if shot == "s1":                                              # 28 mm, low, behind-beside them, up at the dragon: push-in
         return _c(-6.6, -9.2, 1.5).lerp(_c(-6.2, -8.4, 1.6), u), _c(0.0, 0.5, 3.3).lerp(_c(0.3, 0.5, 3.5), u), 26, 30, None, 0.2
     if shot == "s1n":                                             # the Noob looking up: "The world is DELETING itself!"
