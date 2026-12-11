@@ -56,7 +56,8 @@ def meter_for(tl):
         prev = v
     if not steps:
         return None
-    return Meter(steps, start=huds[0]["start"], end=huds[-1]["end"], count_from=vals[0], count_to=vals[-1])
+    return Meter(steps, start=huds[0]["start"], end=huds[-1]["end"], count_from=vals[0], count_to=vals[-1],
+                 hold_end=bool(huds[-1].get("hold")))
 
 
 def achievement(img, o, t, f, fonts, k=0.62, x0=48, y0=44):

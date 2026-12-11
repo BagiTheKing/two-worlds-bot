@@ -422,7 +422,8 @@
    "kind": "thump",
    "at": "free+0.05",
    "freq": 60,
-   "gain": 0.8
+   "gain": 0.8,
+   "note": "the wing into the first cage"
   },
   {
    "kind": "glass",
@@ -431,17 +432,17 @@
   },
   {
    "kind": "glass",
-   "at": "free+0.5",
+   "at": "free+0.21",
    "gain": 1.0
   },
   {
    "kind": "glass",
-   "at": "free+0.95",
+   "at": "free+0.37",
    "gain": 0.9
   },
   {
    "kind": "glass",
-   "at": "free+1.4",
+   "at": "free+0.53",
    "gain": 0.8
   },
   {
@@ -513,6 +514,14 @@
    "at": "glitch+2.2",
    "dur": 0.2,
    "gain": 0.4
+  },
+  {
+   "kind": "wingbeat",
+   "at": "free-0.3",
+   "dur": 1.2,
+   "rate": 1.6,
+   "gain": 0.6,
+   "note": "its pass along the cages (east to west, fast)"
   }
  ],
  "overlays": [
@@ -527,13 +536,8 @@
    "text": "REALITY: 92%",
    "alert": true,
    "from": "glitch",
-   "to": "end"
-  },
-  {
-   "type": "flash",
-   "from": "crash+0.1",
-   "to": "crash+0.2",
-   "strength": 0.6
+   "to": "end",
+   "hold": true
   },
   {
    "type": "achievement",
@@ -603,7 +607,7 @@
    "name": "noob_hi",
    "text": "Hi! ...Hello?",
    "direction_text": "Hi! ...Hello?",
-   "pad": 0.3,
+   "pad": 0.8,
    "note": "added line: the frozen players' setup (the creator's notes: they had none) (run 45628706087's acted takes read the direction aloud: recorded solo, no direction)",
    "solo_only": true,
    "solo_text": "Hi! ...Hello?",
@@ -750,11 +754,16 @@
    "note": "they wave at Steve and the Noob, and run off along the course to the next stage"
   },
   {
+   "beat": "dust",
+   "dur": 0.5,
+   "note": "Steve pushes himself up from the debris and dusts his shoulders (the creator's notes, 2026-12-11)"
+  },
+  {
    "line": "steve",
    "name": "steve_myplan",
    "text": "That was my plan.",
    "direction_text": "[unimpressed, quiet] ...That was my plan.",
-   "pad": 0.1,
+   "pad": 0.5,
    "tighten": 0.25,
    "solo_text": "That was my plan.",
    "solo_take": 1
@@ -773,13 +782,13 @@
   },
   {
    "beat": "freeze",
-   "dur": 2.0,
-   "note": "mid-flap it stutters (a twitch back, twice) and locks: wings asymmetric, the cobblestone debris hanging in the air round it; the sound freezes with it, then silence"
+   "dur": 2.4,
+   "note": "mid-flap it stutters (a twitch back, twice) and locks: wings asymmetric, the cobblestone debris hanging in the air round it; the sound freezes with it, then silence (v4: 1.2 s of complete stillness after the stutter before anything moves)"
   },
   {
    "beat": "wave",
-   "dur": 1.0,
-   "note": "the Noob leans down its neck and waves a hand in front of its eye"
+   "dur": 1.9,
+   "note": "the Noob scoots up to its frozen snout, waves twice in front of its eye, a 0.3 s pause"
   },
   {
    "line": "noob",

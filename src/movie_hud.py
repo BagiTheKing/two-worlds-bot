@@ -51,7 +51,8 @@ def _ease_out(u):
 
 
 class Meter:
-    def __init__(self, steps, start, end, count_from=100, count_to=3, fade=0.25):
+    def __init__(self, steps, start, end, count_from=100, count_to=3, fade=0.25, hold_end=False):
+        self.hold_end = hold_end           # a chapter's cliffhanger: the meter stays up to its last frame (the next one picks it up)
         self.steps = sorted(steps)
         self.start, self.end = start, end
         self.a, self.b = count_from, count_to
@@ -70,6 +71,8 @@ class Meter:
         if self.windows:
             self.windows[-1][1] = max(self.windows[-1][1], self.steps[-1] + FINAL if self.steps else 0)
         self.windows = [[max(a, start), min(b, end)] for a, b in self.windows]
+        if hold_end and self.windows:
+            self.windows[-1][1] = end + 10.0
 
     def presence(self, t):
         """(on screen 0..1, entering 0..1 where 1 = just started, leaving 0..1) for the window holding t."""
@@ -130,7 +133,7 @@ class Meter:
             return
         W, H = img.size
         u = H / 1080.0                                   # 1 at 1080p
-        vis = min(1.0, (t - self.start) / self.fade, (self.end - t) / self.fade)
+        vis = min(1.0, (t - self.start) / self.fade, 1.0 if self.hold_end else (self.end - t) / self.fade)
         shown, swell, drop, since = self.state(t)
         pct = max(0, int(round(shown)))                  # the published meter's numbers (round), every rest value matches
         rnd = random.Random(int(t * 24))
