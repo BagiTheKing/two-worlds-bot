@@ -1476,7 +1476,10 @@ def steve(E, t):
     w0, w1 = b("crystal") + 1.0, b("crystal") + 2.6
     breath = math.sin(2 * math.pi * 0.27 * t)
     if t < w0:                                                    # backs out from under the shuddering dragon,
-        p = _stride(pz, t, b("tearoff") + 0.15, b("fall") + 0.5, p0, clear, steve=True)   # watching the Noob fall
+        p = _stride(pz, t, b("tearoff") + 0.03, b("fall") + 0.15, p0, clear, steve=True)   # watching the Noob fall
+        duck = ss(b("tearoff"), b("tearoff") + 0.15, t) * (1 - ss(b("tearoff") + 0.55, b("fall") + 0.05, t))
+        pz["hips_drop"] = pz.get("hips_drop", 0) + 0.22 * duck  # v3: he ducks out from under the wing, clear of the stones
+        pz["chest_lean"] = pz.get("chest_lean", 0) + 16 * duck
         yaw = _turn_to(35.0, _face_to(clear, RING), ss(b("tearoff") + 0.1, b("fall") + 0.6, t))
         tgt_k = ss(b("crystal") - 0.1, b("crystal") + 0.4, t)
         tl, nd = _look_mix(yaw, p, N_, up, tgt_k)
@@ -1712,14 +1715,14 @@ def _cam(E, t, shot, t0, t1):
     if shot == "no":                                              # Steve: the pause, then "No."
         return _c(-4.0, -0.45, 1.5), STEVE_BACK + _c(0, 0, 1.45), 34, 2.8, None, 0.15
     if shot == "turn":                                            # back and to the left of the Noob: his head soft in the
-        n = REACT_N + _c(0, 0, 1.5)                               # lower right, Patch sharp as it glides in over the top
+        n = REACT_N + _c(0, 0, 1.77)                              # lower right, Patch sharp as it glides in over the top
         d = P_TURN - n                                            # and stops (a steady frame: it comes to its mark)
         d.z = 0
         d.normalize()
         left = Vector((-d.y, d.x, 0))
-        loc = n - d * 3.5 + left * 2.0 + _c(0, 0, 0.7)            # (measured: his head about a fifth of the frame, low right;
-        P_ = Vector(E.PA.root.location) if E.PA.root.location.z > -100 else P_TURN   # Patch left of centre)
-        return loc + d * 0.15 * u, P_TURN - left * 0.3 + _c(0, 0, 0.03), 60, 2.0, (P_ - loc).length, 0.12
+        loc = n - d * 3.5 + left * 2.2 + _c(0, 0, 1.2)            # (measured on his real head, 1.77 m up: about a fifth of
+        P_ = Vector(E.PA.root.location) if E.PA.root.location.z > -100 else P_TURN   # the frame, low right; Patch near centre)
+        return loc + d * 0.15 * u, P_TURN - left * 0.15 + _c(0, 0, 0.15), 60, 2.0, (P_ - loc).length, 0.12
     if shot == "doyou":                                           # beside Patch (out of frame): the Noob's face owns it
         n = REACT_N + _c(0, 0, 1.45)
         d = n - P_TURN
