@@ -1,7 +1,9 @@
 """The movie, chapter 2 ("The Plan"), in the new look and in 16:9.
 
-It picks up on Episode 1's last shot (the eye in the sky's crack, the same model and the same angle),
-then the same meadow, the same floating oak: Steve's plan (a portal home, built block by block on the
+It picks up on Episode 1 v10's last frame (movie_ep01_v10: the 3D rift and its eye, the same camera, the
+same dusk light and glow): the eye narrows, shuts, the rift snaps shut, the day comes back; then the two of
+them in v10's own framings (its two-shot, its close-up on Steve), where v10 leaves them; the same meadow
+plant for plant, the same floating oak, its chunks where they fell: Steve's plan (a portal home, built block by block on the
 place sounds), the Noob and the button. v5 (the creator's corrections, story/movie/fixes_2026-11-23.md):
 the zombies come through close and scary (a hand through the swirl, a head, red eyes; one locks on Steve
 and lunges); the cube that kills the Noob seen leaving the portal, in slow motion, his parts flying clear
@@ -30,12 +32,35 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, ".."))
 import movie_ep00 as M                                                # noqa: E402
 import movie_ep01 as E1                                               # noqa: E402
+import movie_ep01_v10 as T                                            # noqa: E402  chapter 1 as the creator has it
 from ep10_entrance import FPS, lerp, ss                              # noqa: E402
 from kit.timeref import spread                                        # noqa: E402
 
 B = M.B
 STEVE0 = E1.STEVE2                         # where chapter 1 leaves Steve
-NOOB0 = E1.NOOB_BACK                       # and the Noob
+NOOB0 = T.LAND                             # and the Noob (where v10's uppercut hop lands him)
+V10_END = 48.0                             # chapter 1 v10's length: our t = 0 is its t = 48
+V10B = {}
+
+
+def _v10_beats():
+    if not V10B:
+        tl = json.load(open(os.path.join(HERE, "..", "..", "movie", "ep01_v10", "timeline.json")))
+        V10B.update({k: tuple(v) for k, v in tl["beats"].items()})
+        V10B["_tl"] = tl
+    return V10B
+
+
+class InV10:
+    """Chapter 1 v10's beats in the shared table for a moment (its functions read them by name)."""
+    def __enter__(self):
+        self.saved = dict(B)
+        B.clear()
+        B.update(_v10_beats())
+
+    def __exit__(self, *a):
+        B.clear()
+        B.update(self.saved)
 PORTAL = Vector((-3.8, 3.8, 0.0))          # the portal's foot (its frame 6 wide, 8 tall, facing -y)
 PW, PH = 6, 8
 BUILD_AT = Vector((-0.2, 2.2, 0.0))        # where Steve builds from: just right of the frame, placing to his left
@@ -87,14 +112,30 @@ def build(tl, tex_dir, assets, res, samples):
              (2.0, -6.5, 2.4), (-1.0, -7.5, 2.4), (4.0, -4.5, 1.6), (-6.0, -2.0, 1.6), (3.0, 1.8, 1.4), (-0.6, -3.6, 1.6),
              (-6.8, -1.4, 1.8), (-5.6, -0.8, 1.6), (-7.2, -3.4, 2.0), (-4.6, -0.2, 1.6), (0.8, 1.2, 1.4),
              (NOOB_WATCH.x, NOOB_WATCH.y, 1.0), (-5.0, -2.6, 1.6), (-4.2, -5.2, 1.6), (-4.6, -2.0, 1.4), (-0.3, 2.9, 1.0), (-1.4, -4.4, 1.6), (-0.6, -5.0, 1.6), (-0.9, -4.6, 1.4), (STEVE_REST.x, STEVE_REST.y, 1.0), (STEVE_TIRED.x, STEVE_TIRED.y, 1.2), (0.2, 3.0, 1.2), (-0.3, -4.7, 1.6), (1.2, 5.2, 1.4), (-4.4, 1.8, 1.4), (-3.6, -5.4, 1.6), (3.4, -1.0, 1.2), (-0.8, -6.6, 1.6), (-3.2, 2.0, 1.2), (3.6, -1.4, 1.2), (0.2, -1.6, 1.2)]
-    E = M.build_forest(tl, tex_dir, assets, res, samples, drop_trees=[(M.NEAR_OAK[0], M.NEAR_OAK[1])], clear=clear)
+    # chapter 1's meadow plant for plant (its clearings, so the same random sequence), then our own clearings
+    # taken out of it whole plant by whole plant
+    E = M.build_forest(tl, tex_dir, assets, res, samples, drop_trees=[(M.NEAR_OAK[0], M.NEAR_OAK[1])], clear=E1.CLEAR)
+    _clear_more(E, clear)
     E.tl = tl
     E.tex_dir = tex_dir
+    E.noob0 = gp(E, T.NOOB0)
+    E.talk = gp(E, T.TALK)
+    E.hit = gp(E, T.HIT)
+    E.land = gp(E, T.LAND)
+    E.stop = gp(E, T.STEVE_PATH[-1])
     E1._oak(E, assets)                      # the same oak; its lowest log is gone (the tree floats)
+    E.log_mat = E.log0.data.materials[0] if E.log0.data.materials else None
     E.log0.hide_render = True
     E1._decal(E, assets)
     E.shell.hide_render = True
-    E1._crack(E)                            # the same crack and eye as chapter 1's last shot
+    T._chunks(E)                            # the burst's chunks, where they fell
+    T._rift(E)                              # chapter 1 v10's rift and eye
+    T._lights(E)                            # its magenta light and violet fill
+    E.rift.location, E.rift.scale = E.rift_at, (1, 1, 1)
+    bpy.context.view_layer.update()
+    E.core0 = E.eye3d.matrix_world.translation.copy()      # the eye's core (8B's camera aims at it)
+    E.sun0 = E.W.sun.data.energy
+    E.key0 = (E.key.data.energy, tuple(E.key.data.color))
     from props import sprite_item, hold
     pk = sprite_item("iron_pickaxe", os.path.join(assets, "mcprep", "resourcepacks", "mcprep_default", "assets",
                                                   "minecraft", "textures", "item"), px=0.072)
@@ -112,6 +153,41 @@ def build(tl, tex_dir, assets, res, samples):
     E.sc.render.motion_blur_shutter = 0.28                 # fast props stay readable
     E.mats_sky = {}
     return E
+
+
+def _clear_more(E, spots):
+    """Our clearings: every plant (a connected piece of the plants mesh) with a face inside one goes."""
+    import bmesh
+    ob = E.W.plants
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    mw = ob.matrix_world
+    bm.faces.ensure_lookup_table()
+    seen, kill = set(), []
+    for f in bm.faces:
+        if f.index in seen:
+            continue
+        isl, st = [], [f]
+        seen.add(f.index)
+        while st:
+            g = st.pop()
+            isl.append(g)
+            for v in g.verts:
+                for h in v.link_faces:
+                    if h.index not in seen:
+                        seen.add(h.index)
+                        st.append(h)
+        hit = False
+        for g in isl:
+            c = mw @ g.calc_center_median()
+            if any(math.hypot(c.x - x, c.y - y) < r for x, y, r in spots):
+                hit = True
+                break
+        if hit:
+            kill.extend(isl)
+    bmesh.ops.delete(bm, geom=kill, context="FACES")
+    bm.to_mesh(ob.data)
+    bm.free()
 
 
 def _blockmat(name, assets, tex, rough=0.6, spec=0.3):
@@ -149,8 +225,9 @@ def _portal(E, assets):
     one by one on the place sounds; its membrane flashes, swirls, goes dark, and lets the figure be seen."""
     from portal import build_portal
     E.PP = build_portal(E.sc, assets, at=tuple(gp(E, PORTAL)), w=PW, h=PH, name="plan_portal")
-    # the order Steve places them: the bottom row, the left side up, the top, the right side down
-    cells = [(i, 0) for i in range(PW)] + [(0, j) for j in range(1, PH)] + [(i, PH - 1) for i in range(1, PW)] + \
+    # the order Steve places them: the bottom row from his end (right to left), the left side up, the top
+    # (left to right), the right side down: he walks one way, then back, never doubling back
+    cells = [(i, 0) for i in range(PW - 1, -1, -1)] + [(0, j) for j in range(1, PH)] + [(i, PH - 1) for i in range(1, PW)] + \
             [(PW - 1, j) for j in range(PH - 2, 0, -1)]
     home = {tuple(round(v, 3) for v in ob["home"]): ob for ob in E.PP.blocks}
     E.portal_order = [home[(round(i - PW / 2 + 0.5, 3), 0.0, round(j + 0.5, 3))] for i, j in cells]
@@ -631,11 +708,12 @@ def _build_spot(E, t):
     """Where Steve stands as he builds: by the button for its stone and the button, then along the frame's foot,
     just right of the block he is placing (he walks with the work)."""
     pt = place_times()
-    xs = [BUILD_AT.x, BUILD_AT.x] + [_clamp(Vector(ob["home"]).x + Vector(E.PP.root.location).x + 1.4, -5.6, BUILD_AT.x)
+    # he reaches (Minecraft reach): he stays by the frame's right half and drifts toward the block he places,
+    # at a walk (the spot is averaged over a second: no dash from one end of the frame to the other)
+    xs = [BUILD_AT.x, BUILD_AT.x] + [_clamp(Vector(ob["home"]).x + Vector(E.PP.root.location).x + 1.4, -2.4, BUILD_AT.x)
                                       for ob in E.portal_order]
     xs = xs[:len(pt)]
-    x = float(np.interp(t, pt, xs))
-    x = 0.5 * x + 0.5 * float(np.interp(t + 0.25, pt, xs))          # he moves on a little ahead of the next block
+    x = float(np.mean([np.interp(t + dt, pt, xs) for dt in np.linspace(-0.5, 0.5, 21)]))
     return Vector((x, BUILD_AT.y, 0.0))
 
 
@@ -668,22 +746,33 @@ DUSK = {"glow": (236, 190, 230), "power": 8.0, "horizon": (200, 150, 200), "mid"
         "fill": 0.8, "fill_col": (176, 150, 220)}
 
 
+COLD = {"glow": (214, 206, 246), "power": 9.0, "horizon": (176, 172, 220), "mid": (110, 120, 200),
+        "zenith": (42, 56, 150), "fill": 0.55, "fill_col": (160, 150, 236)}          # chapter 1 v10's looks
+RIFT = {"glow": (236, 190, 236), "power": 8.0, "horizon": (196, 150, 206), "mid": (104, 84, 168),
+        "zenith": (40, 30, 92), "fill": 0.5, "fill_col": (176, 150, 220)}
+
+
+def snap_at():
+    """The rift snaps shut."""
+    return b("eye") + 2.1
+
+
 def light(E, t):
+    """Chapter 1 v10's light at its last frame (cold, the tear's magenta, the violet fill), held while the eye
+    watches; the magenta goes out with the rift and the day comes back as they lower their eyes (v10's own
+    mix, run backwards)."""
     from world import set_sky
-    snap = b("eye") + 2.1
-    dk = 1.0 - ss(snap, b("steve_rule"), t)                      # chapter 1's dusk lifts as the crack shuts
-    look = M.mix_look(DAY, DUSK, dk)
+    snap = snap_at()
+    dk2 = 1.0 - ss(snap - 0.1, snap + 0.35, t)
+    dk = 1.0 - ss(snap + 0.1, b("steve_rule") + 0.3, t)
+    look = M.mix_look(M.mix_look(DAY, COLD, dk), RIFT, dk2)
     set_sky(E.W, look)
-    if not hasattr(E, "sun0"):
-        E.sun0 = E.W.sun.data.energy
-        E.key0 = (E.key.data.energy, tuple(E.key.data.color))
     # the dragon's shadow passing over them dims the sun a moment (it is between them and the sun)
     sh = math.exp(-((t - (b("sky_roar") + 0.55)) / 0.16) ** 2)
-    E.W.sun.data.energy = E.sun0 * (1 - 0.6 * dk) * (1 - 0.25 * sh)
     _shadow_caster(E, t)
-    E.sc.view_settings.exposure = -0.05 - 0.3 * dk
-    E.key.data.energy = E.key0[0] * (1 - 0.35 * dk) * (1 - 0.3 * sh)
-    E.key.data.color = tuple(lerp(c0, c1, dk) for c0, c1 in zip(E.key0[1], (0.72, 0.74, 1.0)))
+    E.sc.view_settings.exposure = lerp(lerp(-0.05, -0.38, dk), -0.45, dk2)
+    E.W.sun.data.energy = E.sun0 * (1.0 - 0.45 * dk) * (1.0 - 0.35 * dk2) * (1 - 0.25 * sh)
+    E.fill.data.energy = 0.8 * dk + 0.2 * dk2
     for nm, e0 in (("cloud", 0.85), ("cloud_under", 0.6)):
         mt = bpy.data.materials.get(nm)
         if mt is None:
@@ -691,23 +780,56 @@ def light(E, t):
         bs = mt.node_tree.nodes.get("Principled BSDF")
         if nm not in E.mats_sky:
             E.mats_sky[nm] = tuple(bs.inputs["Base Color"].default_value)[:3]
-        col = tuple(lerp(c0, c1, dk) for c0, c1 in zip(E.mats_sky[nm], (0.42, 0.34, 0.72)))
+        u = max(0.6 * dk, dk2)
+        col = tuple(lerp(c0, c1, u) for c0, c1 in zip(E.mats_sky[nm], (0.42, 0.36, 0.7)))
         bs.inputs["Base Color"].default_value = (*col, 1)
         bs.inputs["Emission Color"].default_value = (*col, 1)
-        bs.inputs["Emission Strength"].default_value = e0 * (1 - 0.45 * dk)
-    E.crack_light.data.energy = 1.0 * (1 - ss(snap, snap + 0.25, t))
-    E.crack.hide_render = t > snap + 0.9
-    if not E.crack.hide_render:
-        to_cam = (E.cam.location - E.crack_at)
-        to_cam.z *= 0.3
-        E.crack.location = E.crack_at
-        E.crack.rotation_mode = "QUATERNION"
-        E.crack.rotation_quaternion = to_cam.to_track_quat("Z", "Y") @ Quaternion((0, 0, 1), math.radians(-14))
-        u = ss(snap - 0.05, snap + 0.12, t)
-        fade = 1 - ss(snap + 0.15, snap + 0.9, t)
-        k_ = max(0.02, (1 - 0.9 * u) * fade ** 0.5)               # it collapses to a point (no line)
-        E.crack.scale = (52.0 * k_, 52.0 * 640 / 2048 * k_, 1)
-    E1.eye_look(E, t + 3.08, (not E.crack.hide_render) and t < snap, 0.0)
+        bs.inputs["Emission Strength"].default_value = e0 * (1 - 0.3 * dk - 0.3 * dk2)
+    E.key.data.energy = E.key0[0] * (1 - 0.4 * dk) * (1 - 0.3 * sh)
+    E.key.data.color = tuple(lerp(c0, c1, dk) for c0, c1 in zip(E.key0[1], (0.8, 0.8, 1.0)))
+    E.rift_light.data.energy = 1.1 * dk2 * (1 + 0.15 * math.sin((t + V10_END) * 19))
+
+
+def opening(E, t):
+    """The rift and its eye go on from v10's last frame: it narrows on them, shuts, the rift snaps shut
+    (the opening run backwards: a stutter, a slit, gone). The burst's chunks lie where they fell; the drop bobs."""
+    snap = snap_at()
+    tv = V10_END + t
+    with InV10():
+        tb = T.t_burst()
+        if t < snap + 0.1:
+            T.rift(E, tv)
+    if t >= snap + 0.1:
+        E.rift.location = (0, 0, -500)
+        E.rift.scale = (1e-3, 1e-3, 1e-3)
+        for ob, _ in E.obby:
+            ob.hide_render = True
+    else:
+        lid = (1 - 0.35 * ss(0.3, 0.8, t)) * (1 - ss(snap - 0.62, snap - 0.42, t))
+        for ob, up in E.lids:
+            x = ob.rotation_euler[0]
+            ob.rotation_euler = (x * lid, 0, 0)
+        c = ss(snap - 0.3, snap + 0.04, t)
+        u = 1.0 - c
+        u = max(0.0, u + 0.07 * math.sin(u * 38) * (1 - u))
+        E.rift.scale = (0.25 + 0.75 * u, max(0.02, u), 1.0)
+    # the chunks: as chapter 1 leaves them (the small ones went up into the tear with the gravity)
+    dt = V10_END - tb
+    for ob, o, v, w, s_, ph in E.chunks:
+        if s_ < 0.22:
+            ob.location = (0, 0, -300)
+            continue
+        p0 = E.tree_foot + Vector((0, 0, 0.5)) + o
+        p = T._ballistic(p0, v, dt)
+        floor = E.ground(p.x, p.y) + s_ / 2
+        tl_ = T._land_time(p0, v, floor)
+        land = T._ballistic(p0, v, tl_)
+        ob.location = (land.x + v.x * 0.18 * 0.35, land.y + v.y * 0.18 * 0.35, floor)
+        ob.rotation_euler = tuple(w * tl_ + Vector((0, 0, 0.7)))
+    base = E.tree_foot + Vector((-0.1, -0.2, 0))
+    z0 = E.ground(base.x, base.y) + 0.3
+    E.drop.location = (base.x, base.y, z0 + 0.4 + 0.07 * math.sin(2 * math.pi * 0.5 * (tv - tb)))
+    E.drop.rotation_euler = (0, 0, 1.6 * (tv - tb))
 
 
 def _pulse(t, times, w=0.12):
@@ -929,6 +1051,11 @@ def _wrap(a):
     return (a + 180.0) % 360.0 - 180.0
 
 
+def _rel(a):
+    """An angle difference in -270..90: one fixed way round for things behind (no flip at 180)."""
+    return ((a + 270.0) % 360.0) - 270.0
+
+
 def _clamp(x, a, b_):
     return max(a, min(b_, x))
 
@@ -1085,17 +1212,20 @@ def _lunge_state(E, st, a, t):
     land = leap + 0.32
     e = gp(E, lunge_end())
     mid = a.lerp(e, 0.45)
+    gather = HUNCH + 6 - 10 * math.exp(-((min(t, leap) - leap + 0.06) / 0.08) ** 2)     # it gathers itself
+    w = ss(leap - 0.05, leap + 0.12, t)                                              # then throws itself (no snap)
     if t < leap:
         u = ss(l0, leap, t)
         st["p"] = a.lerp(mid, u)
         st["phase"] = (t - l0) * 2.4
-        st["lean"] = HUNCH + 6 - 10 * math.exp(-((t - leap + 0.06) / 0.08) ** 2)      # it gathers itself
+        st["lean"] = lerp(gather, HUNCH + 22, w)
+        st["lunge"] = w
     elif t < land:
         u = (t - leap) / (land - leap)
         st["p"] = mid.lerp(e, u) + Vector((0, 0, 0.45 * math.sin(math.pi * u)))
         st["phase"] = None
-        st["lunge"] = 1.0
-        st["lean"] = HUNCH + 22
+        st["lunge"] = w
+        st["lean"] = lerp(gather, HUNCH + 22, w)
     else:
         st["p"] = e
         st["phase"] = (t - land) * 1.2 if t < land + 0.5 else None
@@ -1203,7 +1333,7 @@ def zombies(E, t):
             u = st["lift"]
             p = p.lerp(mouth + Vector((0, 0.6, -1.0)), u ** 1.8) + Vector((0, 0, 1.3 * math.sin(math.pi * min(1.0, u * 1.15)) * (1 - u)))
             pz["root_yaw"] = yaw + 400 * u ** 1.6
-            pz["root_pitch"] = -30 - 140 * u ** 1.4
+            pz["root_pitch"] = lerp(pz.get("root_pitch", 0.0), -30.0, ss(0.0, 0.3, u)) - 140 * u ** 1.4   # no snap
             s = max(0.0, 1 - ss(0.82, 1.0, u))
         pose_mob(Z, pz)
         Z.root.location = p + Vector((0, 0, bob))
@@ -1590,30 +1720,15 @@ def alive(pz, t, seed):
 
 
 def life(E, who, pz, face, t, seed):
-    """Bodies never frozen in dialogue (the creator, 2026-11-25): a slow drift in the chest and head, a head dip
-    and a shoulder lift on each stressed syllable (two frames ahead of it, easing back), and blinks."""
+    """Bodies never frozen in dialogue (the creator, 2026-11-25): a slow drift in the chest and head, and blinks."""
     pz = dict(pz)
     def n(f, sd):
         return math.sin(t * f + sd) * 0.6 + math.sin(t * f * 2.31 + sd * 1.7) * 0.3 + math.sin(t * f * 4.07 + sd * 2.9) * 0.1
     pz["chest_lean"] = pz.get("chest_lean", 0) + 1.2 * n(0.9, seed + 11)
     pz["head_nod"] = pz.get("head_nod", 0) + 1.5 * n(1.1, seed + 12)
     pz["head_tilt"] = pz.get("head_tilt", 0) + 1.5 * n(0.8, seed + 13)
-    mo = E.mouth.get(who, {})
-    f = int(round(t * FPS)) + 2                                  # two frames ahead of the sound
-    acc = 0.0
-    for k in range(0, 7):
-        a_ = mo.get(f - k, {}).get("m_o", 0.0) - mo.get(f - k - 3, {}).get("m_o", 0.0)
-        acc = max(acc, max(0.0, a_) * (1 - k / 7.0))
-    talking = 1.0 if any(mo.get(f - k) for k in range(-3, 4)) else 0.0
-    acc = min(1.0, acc * 2.2)
-    pz["head_nod"] += 4.0 * acc
-    pz["head_tilt"] += 2.5 * talking * math.sin(t * 2.7 + seed)
-    pz["chest_lean"] += 1.5 * acc
-    if who == "steve":
-        for arm in ("arm_sl", "arm_sr"):
-            a = dict(pz.get(arm, {}))
-            a["out"] = a.get("out", 10) + 3 * acc                   # the shoulders lift with it
-            pz[arm] = a
+    # no per-syllable head or shoulder moves: chapter 1's bodies only breathe and sway, slowly, while they talk
+    # (a snap on each stressed syllable read as a glitch)
     # blinks: every few seconds, never in a scream
     per = 3.1 + 0.6 * math.sin(seed)
     ph = (t + seed * 0.37) % per
@@ -1625,6 +1740,74 @@ def life(E, who, pz, face, t, seed):
         else:
             face["both_h"] = lerp(face.get("both_h", 1.6), 0.15, bl)
     return pz
+
+
+def v10_pose(E, who, t):
+    """Chapter 1 v10's pose for Steve ("S") or the Noob ("N") at its t = 48 + t (its last frame, going on)."""
+    from ep09_new import NF, SF
+    cap = {}
+    name = "set_steve" if who == "S" else "set_noob"
+    real = getattr(M, name)
+
+    def grab(E_, loc, yaw, pz, face, t_, *a, **k):
+        cap.update(loc=loc, yaw=yaw, pz=pz, face=face)
+    setattr(M, name, grab)
+    try:
+        with InV10():
+            if who == "S":
+                T.steve(E, V10_END + t, SF)
+            else:
+                T.noob(E, V10_END + t, NF)
+    finally:
+        setattr(M, name, real)
+    return cap
+
+
+def mix_pose(a, c, w):
+    """Pose dicts blended (a missing angle is 0: the rest pose)."""
+    out = {}
+    for k in set(a) | set(c):
+        x, y = a.get(k), c.get(k)
+        if isinstance(x, dict) or isinstance(y, dict):
+            out[k] = mix_pose(x or {}, y or {}, w)
+        elif isinstance(x or 0.0, (int, float)) and isinstance(y or 0.0, (int, float)):
+            out[k] = lerp(x or 0.0, y or 0.0, w)
+        else:
+            out[k] = y if w > 0.5 else x
+    return out
+
+
+def mix_face(a, c, w):
+    out = dict(a)
+    for k, y in c.items():
+        x = a.get(k, y)
+        out[k] = lerp(x, y, w) if isinstance(y, (int, float)) and isinstance(x, (int, float)) else (y if w > 0.5 else x)
+    for k in a:
+        if k not in c:
+            out[k] = a[k]
+    return out
+
+
+def _build_face(E, p, k, k1, f):
+    """(yaw, aim yaw, aim elevation) as he places block k, his eyes going on to k1 (f: how far). The aim is
+    blended as angles from where he stands (a point slid from the button to the frame passes through him); his
+    body is turned a third of the way to the camera, blended as directions (an angle blend flips sides when the
+    block is straight behind him from the camera)."""
+    def aim(q):
+        dq = q - p
+        return (math.degrees(math.atan2(dq.x, -dq.y)),
+                math.degrees(math.atan2(dq.z - 1.6, max(0.5, Vector((dq.x, dq.y, 0)).length))))
+    (ty0, el0), (ty1, el1) = aim(_build_target(E, k)), aim(_build_target(E, k1))
+    ty = ty0 + _rel(ty1 - ty0) * f
+    cy = math.degrees(math.atan2(BUILD_CAM.x - p.x, -(BUILD_CAM.y - p.y)))
+    fv = T.ydir(ty) * 0.65 + T.ydir(cy) * 0.35
+    return math.degrees(math.atan2(fv.x, -fv.y)), ty, lerp(el0, el1, f)
+
+
+def _build_target(E, k):
+    if k >= 2:
+        return Vector(E.portal_order[k - 2]["home"]) + Vector(E.PP.root.location)
+    return gp(E, PILLAR + Vector((0.5, 0.5, 0)))
 
 
 def steve_place_pose(E, t, pz):
@@ -1647,7 +1830,7 @@ def _walk(pz, t, t0, rate, amp=0.3, lift=0.25):
 # exactly the body's speed, so it stays put on the grass whether the body speeds up, slows down, backs off or stops.
 # Rigid block legs (the Noob, the zombies) pivot at the hip: the stance leg's angle is asin(offset / leg length) and
 # the hips rise and fall with it (an inverted pendulum, the way a stiff-legged walk really moves).
-GAIT_FILE = os.path.join(HERE, "..", "..", "movie", "ep02_v8", "gait.json")
+GAIT_FILE = os.path.join(HERE, "..", "..", "movie", "ep02_v9", "gait.json")
 L_HIP = {"N": 0.769, "Z": 0.881}                 # hip height above the sole (measured on the rigs)
 STEVE_FOOT = 1.0 / 0.97                          # Steve's foot controls: rig units per metre (measured)
 GAIT_DT = 1.0 / 48
@@ -1776,7 +1959,7 @@ def gait_rigid(E, who, t, pz, keys, pitch=0.0):
     return drop * w
 
 
-GAIT_VERSION = 5
+GAIT_VERSION = 6
 
 
 def _gait_noob(E, t, p, pz):
@@ -1875,48 +2058,47 @@ def steve(E, t):
     for ob in E.S.holder.children_recursive:
         ob.hide_render = False
     if t < b("steve_plan"):
+        # as v10 leaves him (looking up at the tear, the pickaxe by his thigh), until the day comes back; then he
+        # lowers his eyes and turns to the Noob: "New rule."
         p = gp(E, STEVE0)
-        c = E.crack_at - p
-        yc = math.degrees(math.atan2(c.x, -c.y))
-        n = gp(E, NOOB0) - p
-        yn = math.degrees(math.atan2(n.x, -n.y))
-        yaw = lerp(yc, yn, ss(b("look_up") + 0.1, b("look_up") + 0.6, t))
-        yaw = lerp(yaw, -25.0, ss(b("steve_rule") - 0.15, b("steve_rule") + 0.3, t))
-        pz["head_nod"] = -30 * (1 - ss(b("look_up") + 0.1, b("look_up") + 0.6, t))
-        pz["head_turn"] = 14 * (1 - ss(b("steve_rule") - 0.25, b("steve_rule") + 0.1, t)) * ss(b("steve_rule") - 0.4, b("steve_rule") - 0.15, t)
-        face = dict(SF["worried"]) if t < b("look_up") + 0.5 else dict(SF["flat"])
+        yaw = E1._yawto(p, E.land) - 8
+        pz["arm_sr"] = dict(T.THIGH)
+        face = dict(SF["flat"])
+        face.update({"bb_raise": -0.2, "m_arch": 0.08})
     elif t < b("build") + 2.4:
         u = ss(b("steve_plan"), b("steve_plan") + 1.3, t)
         p = gp(E, STEVE0.lerp(_build_spot(E, t), u))
         k = steve_place_pose(E, t, pz)
-        tgt = Vector(E.portal_order[k - 2]["home"]) + Vector(E.PP.root.location) if k >= 2 else gp(E, PILLAR + Vector((0.5, 0.5, 0)))
-        el = math.degrees(math.atan2(tgt.z - (p.z + 1.6), max(0.5, Vector(((tgt - p).x, (tgt - p).y, 0)).length)))
+        # his eyes travel from the block he places to the next (no snap to each new block)
+        ptk = place_times()
+        k1 = min(k + 1, len(ptk) - 1)
+        f = 0.0 if k1 == k else _clamp((t + 0.08 - ptk[k]) / (ptk[k1] - ptk[k]), 0.0, 1.0)
+        f = 0.5 * f + 0.5 * f * f * (3 - 2 * f)
+        yaw, ty, el = _build_face(E, p, k, k1, f)
         pt_all = place_times()
         jab = math.exp(-((t - pt_all[k] + 0.03) / 0.07) ** 2) if b("steve_plan") - 0.1 <= t <= pt_all[-1] + 0.25 else 0.0
         pz["arm_sr"] = {"fwd": 55 + 0.9 * max(0.0, el) + 30 * jab, "out": 12, "elbow": 35 - 30 * jab}
-        hop = jab * ss(5.0, 6.0, tgt.z - p.z)                    # the top row: a little jump to place it
-        p = p + Vector((0, 0, 0.28 * hop))
         sp = (_build_spot(E, t + 0.05) - _build_spot(E, t - 0.05)).length / 0.1
         if sp > 0.4 and u >= 1:
             _walk(pz, t, b("steve_plan"), 1.7, 0.28, 0.2)
-        d = tgt - p
-        ty = math.degrees(math.atan2(d.x, -d.y))
-        cy = math.degrees(math.atan2(BUILD_CAM.x - p.x, -(BUILD_CAM.y - p.y)))
-        yaw = ty + _wrap(cy - ty) * 0.35
         pz["head_turn"] = max(-50.0, min(50.0, _wrap(ty - yaw)))
+        w0 = ss(b("steve_plan"), b("steve_plan") + 0.8, t)            # from "New rule." (turned to the Noob)
+        y0 = E1._yawto(gp(E, STEVE0), E.land) - 8
+        yaw = y0 + _rel(yaw - y0) * w0                              # he turns round to the frame the same way
+        pz["head_turn"] *= w0
         pt_ = ss(7.7, 7.9, t) * (1 - ss(8.95, 9.2, t))
         if pt_ > 0:
             bd = gp(E, PILLAR + Vector((0.5, 0.5, 0))) - p
             by = math.degrees(math.atan2(bd.x, -bd.y))
-            pz["arm_sl"] = {"fwd": 80 * pt_, "out": 10 + 0.6 * max(-60.0, min(60.0, _wrap(by - yaw))) * pt_, "elbow": 8}
+            pz["arm_sl"] = {"fwd": 80 * pt_, "out": 10 + 0.6 * max(-60.0, min(60.0, _rel(by - yaw))) * pt_, "elbow": 8}
             ny = math.degrees(math.atan2(gp(E, NOOB_WATCH).x - p.x, -(gp(E, NOOB_WATCH).y - p.y)))
-            pz["head_turn"] = lerp(pz["head_turn"], max(-60.0, min(60.0, _wrap(ny - yaw))), pt_)
+            pz["head_turn"] = lerp(pz["head_turn"], max(-60.0, min(60.0, _rel(ny - yaw))), pt_)
             face = dict(SF["flat"])
             face.update({"bb_tilt": 0.3, "bb_raise": -0.05})
         if 0 < u < 1:
             _walk(pz, t, b("steve_plan"), 1.6)
         if pt_ <= 0:
-            pz["head_nod"] = -0.9 * _clamp(el, -10, 50)          # he looks up at the block he places
+            pz["head_nod"] = -0.9 * _clamp(el, -10, 50) * w0     # he looks up at the block he places
             pz["chest_lean"] = -0.25 * _clamp(el, 0, 50)
             pz["chest_side"] = 4 * math.sin((t - b("steve_plan")) * 2.4)   # his weight shifts as he works
         else:
@@ -1926,6 +2108,9 @@ def steve(E, t):
         p = gp(E, _build_spot(E, b("build") + 2.4).lerp(STEVE_DONT, u))
         d = gp(E, PORTAL) - p
         yaw = math.degrees(math.atan2(d.x, -d.y))
+        n_ = len(place_times()) - 1                                 # from how the build left him (no snap)
+        y_b = _build_face(E, gp(E, _build_spot(E, b("build") + 2.4)), n_, n_, 0.0)[0]
+        yaw = y_b + _wrap(yaw - y_b) * ss(b("build") + 2.4, b("build") + 2.9, t)
         pz["head_nod"] = -14 * u
         face = dict(SF["smug"])
         pz["arm_sl"] = {"fwd": 5, "out": 30, "elbow": 80}
@@ -1934,7 +2119,8 @@ def steve(E, t):
         d = gp(E, NOOB_BTN) - p
         yn = math.degrees(math.atan2(d.x, -d.y))
         dpt = gp(E, PORTAL) - p
-        yaw = lerp(math.degrees(math.atan2(dpt.x, -dpt.y)), yn, ss(b("steve_dont") - 0.05, b("steve_dont") + 0.2, t))
+        yp_ = math.degrees(math.atan2(dpt.x, -dpt.y))                # the startle: the short way round, 0.4 s
+        yaw = yp_ + _wrap(yn - yp_) * ss(b("steve_dont") - 0.15, b("steve_dont") + 0.25, t)
         k = ss(b("steve_dont") - 0.02, b("steve_dont") + 0.18, t)
         pz["arm_sl"] = {"fwd": 75 * k, "out": 18, "elbow": 28}
         pz["chest_lean"] = 8 * k
@@ -2135,7 +2321,14 @@ def steve(E, t):
         face = dict(SF["scared"])
     if not getattr(E, "gait_recording", False):
         p = gait_steve(E, t, p, pz)
-    M.set_steve(E, p, yaw, life(E, "steve", alive(pz, t, 21), face, t, 21), face, t)
+    pz = life(E, "steve", alive(pz, t, 21), face, t, 21)
+    w = ss(b("look_up") + 0.05, b("look_up") + 0.65, t)
+    if w < 1:                                                     # from v10's last pose
+        v_ = v10_pose(E, "S", t)
+        yaw = v_["yaw"] + _wrap(yaw - v_["yaw"]) * w
+        pz = mix_pose(v_["pz"], pz, w)
+        face = mix_face(v_["face"], face, w)
+    M.set_steve(E, p, yaw, pz, face, t)
 
 
 def noob(E, t):
@@ -2145,18 +2338,15 @@ def noob(E, t):
     pz = {"arm_sl": {"out": 8}, "arm_sr": {"out": 8}}
     if t < b("steve_plan"):
         p = gp(E, NOOB0)
-        c = E.crack_at - p
-        yc = math.degrees(math.atan2(c.x, -c.y))
         s_ = gp(E, STEVE0) - p
         ys = math.degrees(math.atan2(s_.x, -s_.y))
-        yaw = lerp(yc - 40, ys, ss(b("look_up") + 0.2, b("look_up") + 0.7, t))
-        pz["head_nod"] = -26 * (1 - ss(b("look_up") + 0.2, b("look_up") + 0.7, t))
+        yaw = ys
         w = ss(b("steve_rule") + 0.4, b("steve_rule", 1) + 0.4, t)
         if w > 0:
             p = gp(E, NOOB0.lerp(NOOB_WATCH, w))
             dd = NOOB_WATCH - NOOB0
             yaw = lerp(math.degrees(math.atan2(dd.x, -dd.y)), -25.0, ss(b("steve_rule", 1), b("steve_rule", 1) + 0.5, t))
-        face = dict(NF["worried"]) if t < b("look_up") + 0.6 else dict(NF["neutral"])
+        face = dict(NF["worried"]) if t < b("steve_rule") else dict(NF["neutral"])
     elif t < b("noob_this"):
         w0, w1 = b("build") + 0.6, b("build") + 2.6
         u = ss(w0, w1, t)
@@ -2358,7 +2548,15 @@ def noob(E, t):
             pz.update({"arm_sl": {"fwd": 170, "out": 10}, "arm_sr": {"fwd": 170, "out": 10}, "chest_lean": 30,
                        "leg_sl": {"fwd": -30}, "leg_sr": {"fwd": -20}})
         face = dict(NF["scared"])
-    M.set_noob(E, _gait_noob(E, t, p, pz), yaw, life(E, "noob", alive(pz, t, 7), face, t, 7), face, t)
+    p = _gait_noob(E, t, p, pz)
+    pz = life(E, "noob", alive(pz, t, 7), face, t, 7)
+    w = ss(b("look_up") + 0.15, b("look_up") + 0.75, t)
+    if w < 1:                                                     # from v10's last pose
+        v_ = v10_pose(E, "N", t)
+        yaw = v_["yaw"] + _wrap(yaw - v_["yaw"]) * w
+        pz = mix_pose(v_["pz"], pz, w)
+        face = mix_face(v_["face"], face, w)
+    M.set_noob(E, p, yaw, pz, face, t)
 
 
 def _burst_reset(E):
@@ -2444,6 +2642,7 @@ def apply(E, t):
     if smash_at() <= t < smash_at() + 0.084:
         t = smash_at()
     light(E, t)
+    opening(E, t)
     portal(E, t)
     pad(E, t)
     junk(E, t)
@@ -2465,7 +2664,7 @@ def camera(E, t, shot, t0, t1):
     if os.environ.get("EP2_CAM"):                    # a fixed look-around camera, for checking the action
         v = [float(x) for x in os.environ["EP2_CAM"].split(",")]
         loc, look, lens, fstop, focus, shake = Vector(v[0:3]), Vector(v[3:6]), v[6], 64.0, None, 0.0
-    y1, p1, r1 = handheld(t, shake)
+    y1, p1, r1 = handheld(t + V10_END if shot == "eye" else t, shake)     # the eye: v10's own shake, carried on
     E.cam.location = loc
     E.cam.rotation_mode = "QUATERNION"
     E.cam.rotation_quaternion = M.P6.look_quat(look - loc) @ Quaternion((0, 1, 0), math.radians(y1)) \
@@ -2531,22 +2730,30 @@ def _cam(E, t, shot, t0, t1):
     """(location, look-at, lens mm, f-stop, focus or None, handheld)"""
     u = ss(t0, t1, t) if t1 < 1e8 else 0.0
     if shot == "eye":
-        sp = gp(E, STEVE0)
-        d = (E.crack_at - sp)
-        d = Vector((d.x, d.y, 0)).normalized()
-        side = Vector((-d.y, d.x, 0))
-        loc = sp + d * 1.6 - side * 1.8 + Vector((0, 0, 1.8))
-        loc = loc.lerp(E.crack_at, 0.06 * ss(0.0, 2.1, t))
-        snap = b("eye") + 2.1
-        return loc, E.crack_at, 28, 64.0, None, 0.04 + 0.5 * math.exp(-((t - snap - 0.03) / 0.08) ** 2)
+        # chapter 1 v10's last frame, held: its camera (shot 8B's dolly at its end, 56 mm on the eye's core), its
+        # shake; one jolt as the rift snaps shut
+        mid = 0.5 * (E.land + E.stop) + Vector((-1.0, -0.5, 1.7))
+        core = E.core0
+        d = (core - mid).normalized()
+        sd = d.cross(Vector((0, 0, 1))).normalized()
+        loc = mid + d * 13.0 + sd * 1.8
+        snap = snap_at()
+        return loc, core.copy(), 56.0, 64.0, None, 0.015 + 0.45 * math.exp(-((t - snap - 0.03) / 0.08) ** 2)
     if shot == "lookup":
-        c = _g(E, -0.6, 1.0, 1.7)
-        loc = _g(E, -4.6, -0.2, 0.6)
-        return loc, c, 22, 64.0, None, 0.04
+        # v10's shot 7 two-shot (45 mm, from the side the tear was on, the two at the same distance), at the
+        # framing it ended on: their faces still turned up to it; the day comes back on them, they look down
+        mid = 0.5 * (E.land + E.stop)
+        d = T.flat(E.rift_at - mid).normalized()
+        loc = mid + d * 6.08
+        loc.z = E.ground(loc.x, loc.y) + 1.15
+        look = mid.lerp(E.land, 0.18) + Vector((0, 0, 1.45))
+        return loc, look, 45, 5.6, ((E.land + Vector((0, 0, 1.6))) - loc).length, 0.04
     if shot == "rule":
+        # "New rule." - v10's "That's normal." close-up (shot 6B): Steve close, 55 mm, turned to the Noob
         hs = M.P6._head(E.S.face, E.S.holder)
-        loc = gp(E, STEVE0) + Vector((-1.0, -2.6, 1.78))
-        return loc, hs + Vector((-0.45, 0, -0.18)), 36, 2.8, None, 0.05
+        dd = T.ydir(E1._yawto(E.stop, E.land) - 22)
+        loc = E.stop + dd * 2.9 + Vector((0, 0, 1.55))
+        return loc, hs + Vector((0, 0, -0.3)), 55, 2.8, (hs - loc).length, 0.04
     if shot == "build":
         loc = gp(E, BUILD_CAM) + Vector((0, 0, 1.2)) + Vector((-0.3, 0.4, 0)) * u
         c = _g(E, -1.2, 2.2, 2.6)

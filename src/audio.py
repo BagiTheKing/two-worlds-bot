@@ -2293,12 +2293,16 @@ def build(episode_path, out_dir, keep=None):
         elif kind == "ledge":
             place(mix, sfx_thump(160, 0.3, 1.0), at, 0.7)
     from kit.timeref import spread
+    post = []
     for e in ep.get("sfx", []):                   # timed effects, not tied to a beat
         times = (spread(R(e["from"]), R(e["to"]), e["count"]) if "count" in e else [R(e["at"])])
         if "to" in e and "count" not in e:       # a sound that lasts until a moment
             e = dict(e, dur=R(e["to"]) - R(e["at"]))
         for h in times:
-            place(mix, SFX[e["kind"]](e), h, e.get("gain", 0.6))
+            if e.get("after_master"):             # already at its final level (a chapter's own tail): added
+                post.append((SFX[e["kind"]](e), h, e.get("gain", 1.0)))     # after the master, untouched
+            else:
+                place(mix, SFX[e["kind"]](e), h, e.get("gain", 0.6))
     for name, ts in fx_times.items():
         for k, h in enumerate(ts):
             place(mix, sfx_pop(), h, 0.35 + 0.25 * (k % 3 == 0))
@@ -2376,6 +2380,11 @@ def build(episode_path, out_dir, keep=None):
         if os.getenv("VOICE_STEM"):
             sf.write(os.path.join(out_dir, "voice.wav"), voice.astype(np.float32), SR)
         return _write_timeline(ep, beats, length, impacts, fx_times, lines, out_dir)
+    if ep.get("voice_level") and not ep.get("steady_mix"):
+        # chapter 1 v10's gentle 2:1 vocal leveling on its own (the shouted lines come down, so the master's
+        # dialogue level lands the ordinary lines where chapter 1's sit)
+        vl = ep["voice_level"]
+        voice = level_2to1(voice, vl.get("threshold_db", -22.0), vl.get("ratio", 2.0))
     if ep.get("voice_air"):
         n_ = int(0.35 * SR)
         ir = rng.standard_normal(n_) * np.exp(-np.arange(n_) / (0.07 * SR))
@@ -2402,7 +2411,9 @@ def build(episode_path, out_dir, keep=None):
         duck = np.convolve(np.abs(voice) > 0.02, np.ones(SR // 10) / (SR // 10), "same")
         duck = np.clip(duck * 3, 0, 1)
         out = voice + keep_under(voice, mix * (1 - 0.45 * duck) + score * (1 - 0.75 * duck))
-    out = master(out, voice, ceiling=ep.get("ceiling", 0.95))
+    out = master(out, voice, speech_db=ep.get("speech_db", -16.0), ceiling=ep.get("ceiling", 0.95))
+    for x_, h_, g_ in post:
+        place(out, x_, h_, g_)
     if ep.get("end_fade"):                         # the chapter's own ending: everything fades out by its last beat
         e1 = int(length * SR)
         n = int(ep["end_fade"] * SR)

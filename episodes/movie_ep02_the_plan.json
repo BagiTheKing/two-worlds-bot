@@ -285,18 +285,6 @@
  ],
  "music": [
   {
-   "cue": "dread",
-   "from": 0,
-   "to": "look_up+0.4",
-   "gain": 0.15,
-   "seed": 2,
-   "minimal": true,
-   "offset": 3.23,
-   "hit_at_raw": 1.43,
-   "fade_out": 0.6,
-   "note": "Episode 1's last cue carried straight on (same cue, seed, level and hit): no new start at the cut"
-  },
-  {
    "cue": "theme_soft",
    "from": "look_up",
    "to": "noob_this",
@@ -366,6 +354,14 @@
   }
  ],
  "sfx": [
+  {
+   "kind": "clip",
+   "path": "assets/sfx/ep02/rift_tail_ep2.wav",
+   "at": 0,
+   "gain": 1.0,
+   "note": "chapter 1 v10's rift drone carried on from its last sample (movie/ep01_v10/rift_tail.flac), held while the eye watches, sucked out as the rift snaps shut (1.7-2.4 s); added after the master at unity: the file is chapter 1's final mix, so the level at the cut is chapter 1's",
+   "after_master": true
+  },
   {
    "kind": "snap",
    "at": "eye+2.1",
@@ -2003,5 +1999,12 @@
  "declick": 0.004,
  "declick_blank": 0.0025,
  "own_takes": 3,
- "voice_air": 0.08
+ "voice_air": 0.08,
+ "voice_level": {
+  "threshold_db": -22.0,
+  "ratio": 2.0,
+  "note": "chapter 1 v10's 2:1 leveling, so the dialogue sits at chapter 1's level across the cut"
+ },
+ "speech_db": -13.8,
+ "speech_db_note": "2.2 dB over the default: chapter 2's ordinary lines then sit where chapter 1 v10's do (-17.3 dBFS RMS); its shouts are why the default lands them lower"
 }
