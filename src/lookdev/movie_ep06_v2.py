@@ -1651,7 +1651,7 @@ def noob(E, t):
             wv = math.sin((t - b("noob_hi")) * 2 * math.pi * 2.2) * ss(b("noob_hi") - 0.05, b("noob_hi") + 0.15, t) \
                 * (1 - ss(b("noob_hi", 1) - 0.2, b("noob_hi", 1) + 0.2, t))
             tremble = 1.6 * math.sin(t * 2 * math.pi * 9.0) + 0.8 * math.sin(t * 2 * math.pi * 13.0 + 1)
-            pz["arm_sl"] = {"fwd": 15 + 55 * lift, "out": 10 + 10 * lift + 7 * wv * lift, "elbow": 20 + 75 * lift + tremble * lift}
+            pz["arm_sl"] = {"fwd": 15 + 70 * lift, "out": 10 + 6 * lift + 7 * wv * lift, "elbow": 20 + 85 * lift + tremble * lift}
             pz["arm_sr"] = {"fwd": 8, "out": 8, "elbow": 12}       # the hammer down at his side, out of the shot
             if b("void_hi") + 1.15 <= t:                            # it answered: frozen, wide eyes
                 face = {"both_to": -0.45, "both_ti": 0.3, "both_h": 1.9, "both_w": 1.05, "both_ps": 0.7, "both_bi": 0.7,
@@ -1967,8 +1967,8 @@ def _cam(E, t, shot, t0, t1):
         return pc + _c(2.3, 2.1, -0.1) + _c(0.15, -0.2, 0.0) * u, pc + _c(1.5, -0.5, -0.25), 32, 30, None, 0.06   # cone
                                                                   # running off past it into the void, right of frame
     if shot == "s7a":                                             # 65 mm tight on the Noob (alone in frame), the black ahead
-        # from his left (the waving hand's side, so the tiny wave is seen), Steve well out of the frame
-        return N_EDGE + _c(2.3, 2.7, 1.5), N_EDGE + _c(0.15, 0.1, 1.45), 70, 2.4, None, 0.04
+        # front-right, Steve well out of the frame to the left; the wave raised in front so it is seen
+        return N_EDGE + _c(2.3, -2.8, 1.5), N_EDGE + _c(0.15, 0.05, 1.45), 60, 2.4, None, 0.04
     if shot == "s7b":                                             # dead centre into the black: a slow push-in
         return _c(-3.9, -1.0, 1.9).lerp(_c(-2.6, -1.0, 1.95), u), _c(6.0, -1.0, 2.1), 35, 30, None, 0.03
     if shot == "s8":                                              # 28 mm wide pullback from the front: both side by side,
