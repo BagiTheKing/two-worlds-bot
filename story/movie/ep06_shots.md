@@ -44,3 +44,28 @@ unseen Void Wall; his silhouette stays a surprise until the Ep8 portal / `ep10_p
   frames, Constant interpolation for 4 frames at the hit, then the erase material.
 - The Noob's hammer: only on his right hand (Ep5's `sr` child); hidden after he drops it in panic after shot 4, so
   nothing pokes into shots 7-8. Patch's rear casing bulge removed; the scan cone aimed at Patch_ScanTarget.
+
+## v2 (2026-12-11): the creator's rejection of v1 (46.7 s), fixed
+
+Renderer: `src/lookdev/movie_ep06_v2.py` (v1 kept as `movie_ep06.py`; v1 mix kept as `movie/ep06/audio_v1.flac`).
+
+- **Built on Ep5 v2** (`movie_ep05_v2.py`, `movie/ep05_v2/timeline.json`): opens on Ep5 v2's last wide, held;
+  Ep5 v2's door is the first thing the void's sweep erases (void_in+1.1, top to bottom), so no stray Ep5 prop
+  survives; the crystal shells are hidden; the hammer stays in the Noob's fist the whole chapter (Ep5 v2's
+  smaller, bevelled one).
+- **Clean frame** (`assemble.clean`): no watermark, no captions, no vignette; the REALITY bar is the new
+  `CrispMeter` (instant steps 71-66-62-57-52, same panel as before). The cool grade carries over from Ep5 v2 and
+  fades out in the warp.
+- **The void:** a 3D boundary: violet-black depth, a faint grid, magenta crackle veins, a jagged checker edge,
+  260 torn voxels, a violet rim light. Pickaxe: side-angle wide (s3b) + a close hit shot (s3h) with the 4-frame
+  freeze and the checker dissolve, the strike 0.6 m proud of the face. Stone barrier dissolves bottom to top.
+  TNT dissolves white at the wall. Static ripple in the black (sparse, falling off fast), not a flat stripe.
+  Warp: two smooth subdivided Fresnel spheres, bloom to cyan-white in the last 6 frames.
+- **Acting:** Steve lowers his gaze (no neck snap), forearms low on "...My pickaxe", brace/recoil, athletic TNT
+  throw, steps back at Patch's warning, walks round the Noob (no contact); "...No wall" shot from the Noob's side
+  at his eye line, lids lighter, 3-frame blink. The Noob: matte head, worried brows, a small trembling wave raised
+  out to the side, no fixed mouth. Patch: always in open air, turned 3/4 to the camera, a faint wireframe cone.
+- **Sound:** the arcade blip, the whoop, the theremin/turbine, the warp whistle/charge removed by differencing
+  (voices and timing untouched); a low rumble for the warp; chapter gain +1.2 dB (dialogue matched to Ep5 v2), the
+  first 0.6 s ramped up from -6 dB so the cut from Ep5 v2's quiet tail does not jump.
+- **For Ep7:** Ep6 ends on the cyan-white flash; the cool grade is at 0 by then.
