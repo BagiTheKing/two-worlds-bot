@@ -1,0 +1,373 @@
+{
+ "id": "movie_ep05_v2",
+ "fps": 24,
+ "length": 55.351,
+ "beats": {
+  "still": [
+   0.0,
+   2.4
+  ],
+  "reach": [
+   2.4,
+   3.1
+  ],
+  "patch_wait": [
+   3.1,
+   4.33
+  ],
+  "poke3": [
+   4.33,
+   4.83
+  ],
+  "implode": [
+   4.83,
+   6.53
+  ],
+  "hammer": [
+   6.53,
+   7.43
+  ],
+  "duck": [
+   7.43,
+   8.43
+  ],
+  "noob_build": [
+   8.43,
+   10.484
+  ],
+  "lower": [
+   10.634,
+   11.134
+  ],
+  "steve_since": [
+   11.134,
+   12.664
+  ],
+  "noob_block": [
+   12.764,
+   13.767
+  ],
+  "statue": [
+   14.117,
+   15.917
+  ],
+  "noob_statue": [
+   15.917,
+   17.738
+  ],
+  "crane": [
+   17.938,
+   18.738
+  ],
+  "steve_big": [
+   18.738,
+   20.275
+  ],
+  "noob_see": [
+   20.375,
+   21.572
+  ],
+  "castle": [
+   21.872,
+   23.472
+  ],
+  "pinch": [
+   23.472,
+   24.372
+  ],
+  "steve_home": [
+   24.372,
+   25.443
+  ],
+  "salute": [
+   25.643,
+   26.243
+  ],
+  "door": [
+   26.243,
+   27.543
+  ],
+  "open": [
+   27.543,
+   29.043
+  ],
+  "noob_close": [
+   29.043,
+   29.787
+  ],
+  "stare": [
+   29.887,
+   31.087
+  ],
+  "chime": [
+   31.087,
+   32.087
+  ],
+  "duck_gone": [
+   32.087,
+   33.087
+  ],
+  "noob_duck": [
+   33.087,
+   34.769
+  ],
+  "scan": [
+   34.969,
+   35.769
+  ],
+  "patch_delete": [
+   35.769,
+   40.386
+  ],
+  "castle_gone": [
+   40.686,
+   42.086
+  ],
+  "statue_gone": [
+   42.086,
+   43.886
+  ],
+  "noob_no": [
+   43.886,
+   44.839
+  ],
+  "hush": [
+   45.039,
+   45.839
+  ],
+  "stairs_gone": [
+   45.839,
+   49.439
+  ],
+  "void": [
+   49.439,
+   51.439
+  ],
+  "steve_us": [
+   51.439,
+   52.351
+  ],
+  "hold": [
+   52.751,
+   55.351
+  ]
+ },
+ "impacts": [],
+ "fx_times": {},
+ "lines": [
+  {
+   "name": "patch_wait",
+   "who": "patch",
+   "text": "Wait- don't-",
+   "vo": false,
+   "caption": true,
+   "start": 3.1,
+   "end": 4.33
+  },
+  {
+   "name": "noob_build",
+   "who": "noob",
+   "text": "I can BUILD stuff!",
+   "vo": false,
+   "caption": true,
+   "start": 8.43,
+   "end": 10.484
+  },
+  {
+   "name": "steve_since",
+   "who": "steve",
+   "text": "Since when?",
+   "vo": false,
+   "caption": true,
+   "start": 11.134,
+   "end": 12.664
+  },
+  {
+   "name": "noob_block",
+   "who": "noob",
+   "text": "Since the block!",
+   "vo": false,
+   "caption": true,
+   "start": 12.764,
+   "end": 13.767
+  },
+  {
+   "name": "noob_statue",
+   "who": "noob",
+   "text": "A statue of me!",
+   "vo": false,
+   "caption": true,
+   "start": 15.917,
+   "end": 17.738
+  },
+  {
+   "name": "steve_big",
+   "who": "steve",
+   "text": "Why is it so big?",
+   "vo": false,
+   "caption": true,
+   "start": 18.738,
+   "end": 20.275
+  },
+  {
+   "name": "noob_see",
+   "who": "noob",
+   "text": "So everyone can see me!",
+   "vo": false,
+   "caption": true,
+   "start": 20.375,
+   "end": 21.572
+  },
+  {
+   "name": "steve_home",
+   "who": "steve",
+   "text": "Build us a way home.",
+   "vo": false,
+   "caption": true,
+   "start": 24.372,
+   "end": 25.443
+  },
+  {
+   "name": "noob_close",
+   "who": "noob",
+   "text": "...Close enough!",
+   "vo": false,
+   "caption": true,
+   "start": 29.043,
+   "end": 29.787
+  },
+  {
+   "name": "noob_duck",
+   "who": "noob",
+   "text": "Hey! Where's my duck?",
+   "vo": false,
+   "caption": true,
+   "start": 33.087,
+   "end": 34.769
+  },
+  {
+   "name": "patch_delete",
+   "who": "patch",
+   "text": "It's not you. Something is deleting what doesn't belong.",
+   "vo": false,
+   "caption": true,
+   "start": 35.769,
+   "end": 40.386
+  },
+  {
+   "name": "noob_no",
+   "who": "noob",
+   "text": "NO!",
+   "vo": false,
+   "caption": true,
+   "start": 43.886,
+   "end": 44.839
+  },
+  {
+   "name": "steve_us",
+   "who": "steve",
+   "text": "...That wasn't us.",
+   "vo": false,
+   "caption": true,
+   "start": 51.439,
+   "end": 52.351
+  }
+ ],
+ "cast": {
+  "noob": {
+   "voice": "am_puck",
+   "speed": 1.12,
+   "pitch": 1.0,
+   "caption": "#FFD23F",
+   "emotion": 0.6,
+   "pace": 0.45,
+   "stability": 0.0,
+   "gemini_voice": "Puck",
+   "acting": "bright, fast, cheerful cartoon character, impulsive and oblivious, great comic timing"
+  },
+  "steve": {
+   "voice": "am_michael",
+   "speed": 0.95,
+   "pitch": 1.0,
+   "caption": "#3FE0D0",
+   "emotion": 0.4,
+   "pace": 0.5,
+   "stability": 0.5,
+   "gemini_voice": "Charon",
+   "acting": "calm, low, dry and deadpan; a practical survivor who rarely raises his voice"
+  },
+  "patch": {
+   "voice": "am_puck",
+   "speed": 1.0,
+   "pitch": 1.0,
+   "caption": "#B6F0FF",
+   "emotion": 0.3,
+   "pace": 0.4,
+   "stability": 0.5,
+   "gemini_voice": "Achernar",
+   "acting": "calm, literal, slightly too quiet; announces disasters politely",
+   "fx": "patch"
+  }
+ },
+ "overlays": [
+  {
+   "type": "hud",
+   "text": "REALITY: 85%",
+   "crisp": true,
+   "start": 0.0,
+   "end": 32.687
+  },
+  {
+   "type": "hud",
+   "text": "REALITY: 82%",
+   "start": 32.687,
+   "end": 41.486
+  },
+  {
+   "type": "hud",
+   "text": "REALITY: 80%",
+   "start": 41.486,
+   "end": 43.186
+  },
+  {
+   "type": "hud",
+   "text": "REALITY: 77%",
+   "start": 43.186,
+   "end": 49.389
+  },
+  {
+   "type": "hud",
+   "text": "REALITY: 71%",
+   "hold": true,
+   "start": 49.389,
+   "end": 55.751
+  }
+ ],
+ "assemble": {
+  "watermark": false,
+  "captions": false,
+  "vignette": [
+   [
+    0.0,
+    45.839,
+    0.0
+   ],
+   [
+    45.839,
+    55.351,
+    0.0,
+    0.3
+   ]
+  ],
+  "cool": [
+   [
+    45.839,
+    49.439,
+    0.0,
+    1.0
+   ]
+  ],
+  "gain_db": 0.3,
+  "note": "the creator: no watermark, no captions, no dark vignette on the bright obby; a faint edge darkening and a cooler, paler grade only as the original course is erased"
+ }
+}

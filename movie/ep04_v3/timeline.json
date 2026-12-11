@@ -1,0 +1,370 @@
+{
+ "id": "movie_ep04_v3",
+ "fps": 24,
+ "length": 53.457,
+ "beats": {
+  "shudder": [
+   0.0,
+   1.6
+  ],
+  "tearoff": [
+   1.6,
+   2.5
+  ],
+  "fall": [
+   2.5,
+   3.8
+  ],
+  "crystal": [
+   3.8,
+   5.6
+  ],
+  "noob_secret": [
+   5.6,
+   7.354
+  ],
+  "lean": [
+   7.554,
+   8.054
+  ],
+  "steve_touch": [
+   8.054,
+   10.607
+  ],
+  "poke1": [
+   10.757,
+   11.357
+  ],
+  "die1": [
+   11.357,
+   12.057
+  ],
+  "respawn1": [
+   12.057,
+   13.457
+  ],
+  "noob_touched2": [
+   13.457,
+   14.437
+  ],
+  "stare": [
+   14.537,
+   15.537
+  ],
+  "steve_grew": [
+   15.537,
+   17.082
+  ],
+  "noob_again": [
+   17.532,
+   18.786
+  ],
+  "chop": [
+   18.786,
+   19.486
+  ],
+  "die2": [
+   19.486,
+   20.186
+  ],
+  "respawn2": [
+   20.186,
+   22.086
+  ],
+  "patch_in": [
+   22.086,
+   24.286
+  ],
+  "patch_stop": [
+   24.286,
+   26.676
+  ],
+  "react": [
+   26.826,
+   27.726
+  ],
+  "noob_cube": [
+   27.726,
+   29.241
+  ],
+  "patch_name": [
+   29.541,
+   31.752
+  ],
+  "scan": [
+   31.952,
+   33.752
+  ],
+  "patch_feed": [
+   33.752,
+   36.102
+  ],
+  "patch_grows": [
+   36.202,
+   38.74
+  ],
+  "noob_helping": [
+   38.94,
+   39.864
+  ],
+  "sigh": [
+   39.864,
+   40.764
+  ],
+  "steve_no": [
+   40.764,
+   42.107
+  ],
+  "turn": [
+   42.307,
+   43.807
+  ],
+  "patch_know_a": [
+   43.807,
+   44.357
+  ],
+  "patch_know_b": [
+   44.577,
+   45.467
+  ],
+  "noob_doyou": [
+   45.817,
+   46.937
+  ],
+  "drift": [
+   47.237,
+   47.987
+  ],
+  "patch_deleted": [
+   47.987,
+   49.857
+  ],
+  "hold": [
+   50.157,
+   53.457
+  ]
+ },
+ "impacts": [],
+ "fx_times": {},
+ "lines": [
+  {
+   "name": "noob_secret",
+   "who": "noob",
+   "text": "A secret block!",
+   "vo": false,
+   "caption": true,
+   "start": 5.6,
+   "end": 7.354
+  },
+  {
+   "name": "steve_touch",
+   "who": "steve",
+   "text": "It fell off the dragon. Don't touch it.",
+   "vo": false,
+   "caption": true,
+   "start": 8.054,
+   "end": 10.607
+  },
+  {
+   "name": "noob_touched2",
+   "who": "noob",
+   "text": "I touched it!",
+   "vo": false,
+   "caption": true,
+   "start": 13.457,
+   "end": 14.437
+  },
+  {
+   "name": "steve_grew",
+   "who": "steve",
+   "text": "...It grew.",
+   "vo": false,
+   "caption": true,
+   "start": 15.537,
+   "end": 17.082
+  },
+  {
+   "name": "noob_again",
+   "who": "noob",
+   "text": "Again!",
+   "vo": false,
+   "caption": true,
+   "start": 17.532,
+   "end": 18.786
+  },
+  {
+   "name": "patch_stop",
+   "who": "patch",
+   "text": "Please stop doing that.",
+   "vo": false,
+   "caption": true,
+   "start": 24.286,
+   "end": 26.676
+  },
+  {
+   "name": "noob_cube",
+   "who": "noob",
+   "text": "A talking cube!",
+   "vo": false,
+   "caption": true,
+   "start": 27.726,
+   "end": 29.241
+  },
+  {
+   "name": "patch_name",
+   "who": "patch",
+   "text": "I'm Patch. I find glitches.",
+   "vo": false,
+   "caption": true,
+   "start": 29.541,
+   "end": 31.752
+  },
+  {
+   "name": "patch_feed",
+   "who": "patch",
+   "text": "It's feeding on your respawn loop.",
+   "vo": false,
+   "caption": true,
+   "start": 33.752,
+   "end": 36.102
+  },
+  {
+   "name": "patch_grows",
+   "who": "patch",
+   "text": "It grows every time you come back.",
+   "vo": false,
+   "caption": true,
+   "start": 36.202,
+   "end": 38.74
+  },
+  {
+   "name": "noob_helping",
+   "who": "noob",
+   "text": "So I'm helping!",
+   "vo": false,
+   "caption": true,
+   "start": 38.94,
+   "end": 39.864
+  },
+  {
+   "name": "steve_no",
+   "who": "steve",
+   "text": "No.",
+   "vo": false,
+   "caption": true,
+   "start": 40.764,
+   "end": 42.107
+  },
+  {
+   "name": "patch_know_a",
+   "who": "patch",
+   "text": "Wait.",
+   "vo": false,
+   "caption": true,
+   "start": 43.807,
+   "end": 44.357
+  },
+  {
+   "name": "patch_know_b",
+   "who": "patch",
+   "text": "I know you.",
+   "vo": false,
+   "caption": true,
+   "start": 44.577,
+   "end": 45.467
+  },
+  {
+   "name": "noob_doyou",
+   "who": "noob",
+   "text": "...You do?",
+   "vo": false,
+   "caption": true,
+   "start": 45.817,
+   "end": 46.937
+  },
+  {
+   "name": "patch_deleted",
+   "who": "patch",
+   "text": "From a world that got deleted.",
+   "vo": false,
+   "caption": true,
+   "start": 47.987,
+   "end": 49.857
+  }
+ ],
+ "cast": {
+  "noob": {
+   "voice": "am_puck",
+   "speed": 1.12,
+   "pitch": 1.0,
+   "caption": "#FFD23F",
+   "emotion": 0.6,
+   "pace": 0.45,
+   "stability": 0.0,
+   "gemini_voice": "Puck",
+   "acting": "bright, fast, cheerful cartoon character, impulsive and oblivious, great comic timing"
+  },
+  "steve": {
+   "voice": "am_michael",
+   "speed": 0.95,
+   "pitch": 1.0,
+   "caption": "#3FE0D0",
+   "emotion": 0.4,
+   "pace": 0.5,
+   "stability": 0.5,
+   "gemini_voice": "Charon",
+   "acting": "calm, low, dry and deadpan; a practical survivor who rarely raises his voice"
+  },
+  "patch": {
+   "voice": "am_puck",
+   "speed": 1.0,
+   "pitch": 1.0,
+   "caption": "#B6F0FF",
+   "emotion": 0.3,
+   "pace": 0.4,
+   "stability": 0.5,
+   "gemini_voice": "Achernar",
+   "acting": "calm, literal, slightly too quiet; announces disasters politely",
+   "fx": "patch"
+  }
+ },
+ "overlays": [
+  {
+   "type": "hud",
+   "text": "REALITY: 92%",
+   "crisp": true,
+   "start": 0.0,
+   "end": 12.657
+  },
+  {
+   "type": "hud",
+   "text": "REALITY: 89%",
+   "start": 12.657,
+   "end": 20.886
+  },
+  {
+   "type": "hud",
+   "text": "REALITY: 85%",
+   "start": 20.886,
+   "end": 53.857
+  },
+  {
+   "type": "watermark",
+   "text": "@GLITCHBOUND2469",
+   "start": 0.0,
+   "end": 53.857
+  }
+ ],
+ "assemble": {
+  "vignette": [
+   [
+    0.0,
+    1.5,
+    1.0,
+    0.0
+   ]
+  ],
+  "gain_db": 0.3,
+  "note": "the creator: no dark vignette on the bright obby (Episode 3's fades out over the first 1.5 s so the join doesn't jump); a plain gain, no limiter, as Episode 1 v10"
+ }
+}

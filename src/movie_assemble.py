@@ -56,7 +56,8 @@ def meter_for(tl):
         prev = v
     if not steps:
         return None
-    return Meter(steps, start=huds[0]["start"], end=huds[-1]["end"], count_from=vals[0], count_to=vals[-1])
+    return Meter(steps, start=huds[0]["start"], end=huds[-1]["end"], count_from=vals[0], count_to=vals[-1],
+                 crisp=bool(huds[0].get("crisp")), hold_end=bool(huds[-1].get("hold")))
 
 
 def crisp_meter_for(tl):
@@ -167,7 +168,8 @@ def main():
     end = a.end if a.end is not None else tl["length"]
     f0, f1 = int(round(a.start * fps)) + 1, int(round(end * fps))
     overlays = [o for o in tl.get("overlays", []) if o["type"] not in DROP and o["type"] != "clip"]
-    if clean:
+    asm0 = tl.get("assemble", {})
+    if clean or asm0.get("watermark", True) is False:     # the creator (Ep5 v2, 2026-12-11): no watermark in the movie
         overlays = [o for o in overlays if o["type"] != "watermark"]
     elif not any(o["type"] == "watermark" for o in overlays):
         overlays.append({"type": "watermark", "text": WATERMARK, "start": 0.0, "end": 1e9})
@@ -177,15 +179,42 @@ def main():
         if o["type"] == "timer":
             o["y"] = 104                 # the PLAN stopwatch at the top centre in landscape, clear of the action
     meter = crisp_meter_for(tl) if clean else meter_for(tl)
-    caps = [] if clean else captions(tl)
+    caps = captions(tl) if (asm0.get("captions", True) and not clean) else []    # the creator (Ep5 v2): no burned-in captions
     fonts = {"mono": ImageFont.truetype(A.MONO, 54), "mono_small": ImageFont.truetype(A.MONO, 40),
              "big": ImageFont.truetype(A.FONT, 80), "mid": ImageFont.truetype(A.FONT, 50),
              "small": ImageFont.truetype(A.FONT, 38), "title": ImageFont.truetype(A.FONT, 130)}
     vig = A.vignette()
+    asm = tl.get("assemble", {})                  # opt-in, per chapter: the vignette's strength by time
+    vig_at = asm.get("vignette")                  # [[t0, t1, strength(, strength at t1)], ...], 1.0 = the usual;
+    vig_cache = {}                                # none outside them; with two strengths it fades from one to the other
+
+    def vignette_at(t):
+        if vig_at is None:
+            return vig
+        k = 0.0
+        for e_ in vig_at:
+            if e_[0] <= t < e_[1]:
+                k = e_[2] if len(e_) < 4 else e_[2] + (e_[3] - e_[2]) * (t - e_[0]) / (e_[1] - e_[0])
+                break
+        k = round(k * 40) / 40
+        if k not in vig_cache:
+            vig_cache[k] = vig.point(lambda v: int(round(v * k)))
+        return vig_cache[k]
+    cool = asm.get("cool")                        # [[t0, t1, k0, k1], ...]: the grade fading from k0 to k1
+
+    def cool_at(t):
+        for e_ in cool or []:
+            if e_[0] <= t < e_[1]:
+                return e_[2] + (e_[3] - e_[2]) * (t - e_[0]) / max(1e-6, e_[1] - e_[0])
+        if cool and t >= cool[-1][1]:
+            return cool[-1][3]
+        return 0.0
     black = Image.new("RGB", (W, H), (0, 0, 0))
     dur = (f1 - f0 + 1) / fps
     af = f"afade=t=out:st={max(0.0, dur - a.fade):.3f}:d={a.fade:.3f}"
-    if a.lufs is not None:
+    if "gain_db" in asm:                          # a chapter mixed to the movie's dialogue level: a plain gain
+        af = f"volume={asm['gain_db']:.2f}dB," + af
+    elif a.lufs is not None:
         af = loudness(a.audio, a.start, dur, a.lufs) + "," + af
     ff = subprocess.Popen(
         ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
@@ -203,8 +232,16 @@ def main():
             img, missing = black.copy(), missing + 1
         if img.size != (W, H):
             img = img.resize((W, H), Image.LANCZOS)
-        if not clean:
-            img = Image.composite(black, img, vig)
+        k_cool = cool_at(t)
+        if k_cool > 0:                                   # the world emptying: less colour, a cooler sky
+            g_ = img.convert("L").convert("RGB")
+            img = Image.blend(img, g_, 0.35 * k_cool)
+            r_, g2, b_ = img.split()
+            img = Image.merge("RGB", (r_.point(lambda v: int(v * (1 - 0.06 * k_cool))), g2,
+                                      b_.point(lambda v: min(255, int(v * (1 + 0.05 * k_cool))))))
+        v_ = vignette_at(t)
+        if not clean and (vig_at is None or v_.getextrema()[1] > 0):
+            img = Image.composite(black, img, v_)
         for o in overlays:                                   # full-frame ones first
             if o["type"] in A.FULL and o["start"] <= t < o["end"]:
                 A.DRAW[o["type"]](img, o, t, f, fonts)
