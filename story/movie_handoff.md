@@ -525,3 +525,23 @@ cleanly (corr 0.999). With today's code or a rounded timeline the bed is off (Ep
   correcting." / the face: Null's first "...Hi?" copying the Noob's / "Someone is watching... you." Null is new on
   screen: he must be seen coming from somewhere (the bible: he is made of the Noob's respawned bodies; the dark cubes
   that drifted off at each of Ep4's deaths are the planted clue).
+
+**v4 (2026-12-11): a reviewer's list, and what it taught us.**
+- **Chapters are wired together in code.** Episode 4 poses Episode 3's own functions at Ep3 v3's last time (with v3's
+  beats) for its first frame, and Episode 5 builds on Episode 4. So Episode 3's *final tableau* (where the dragon
+  freezes and how, the cobblestones, Steve's spot, the Noob's last pose) is frozen: a change there changes Ep4's
+  opening and everything staged round the dragon in Ep4-Ep5. Timing changes are free (Ep4 uses v3's timeline). Check
+  with `tools/check_ep03_endstate.py` (v4: 52 parts identical). The reviewer's freeze restage (2.5 m higher, the Noob
+  seated) was declined for that reason; the moments before it were fixed (the Noob sits up and waves twice at its eye,
+  then clings flat to its neck on "Worlds don't lag." into v3's exact pose; 1.2 s of stillness; Steve's blink and turn).
+- **Measure contact on real mesh points** (vertices, wing sheets sampled), not bounding boxes: box tests of a rotated
+  wing are useless. The probes found: the dragon's legs hang ~3.2 m below its root even "tucked" (`legs=1.7` folds them
+  to ~2.1 m; v3's freeze pose keeps `legs=1.0`); a teleport of 8 m in two frames between the ride and the cage pass
+  (the "slicing through the players" note); a wingtip that is a 3.5 m sheet (it can only hit cages one at a time if it
+  moves fast: 8 m/s, 0.16 s apart, the glass sounds moved to match).
+- **A frozen state must not depend on the previous frame**: v3's frozen bank came from whatever frame a shard rendered
+  before (now from the path at the lock).
+- Two chats on one branch: fetch before pushing; when both touched a file, keep what the creator already approved.
+- Declined (the creator's standing rules): removing the watermark, the captions and the movie-wide vignette, and the
+  REALITY meter's glitch-in (approved 2026-11-13); the Noob's pixel skin (chosen for the series). Kept the meter up to
+  the last frame (`"hold": true` on the last REALITY overlay).
