@@ -939,8 +939,8 @@ def _warp6(E):
     smooth shaded, subdivided), a faster thin shockwave shell, a light; the bloom and the cyan-white flash in the
     finish."""
     objs = []
-    for nm, colour, blend, strength in (("warp6_sphere", (0.35, 0.95, 1.0), 0.22, 1.8),
-                                        ("warp6_ring", (0.7, 1.0, 1.0), 0.25, 2.6)):
+    for nm, colour, blend, strength in (("warp6_sphere", (0.35, 0.95, 1.0), 0.35, 1.8),
+                                        ("warp6_ring", (0.7, 1.0, 1.0), 0.7, 0.9)):
         bpy.ops.mesh.primitive_uv_sphere_add(radius=1.0, segments=64, ring_count=32)
         sp = bpy.context.active_object
         sp.name = nm
@@ -1422,7 +1422,7 @@ def warp(E, t):
     ring.location = c if 0 < w < 1 else FAR
     rr = 0.5 + 12.0 * w
     ring.scale = (rr, rr, rr)
-    E.warp6_st[1].default_value = 3.0 * (1 - w)
+    E.warp6_st[1].default_value = 0.9 * (1 - w)                # a faint haze bubble, no hard ring
     lo.location = c
     lo.data.energy = 300.0 + 2600.0 * u ** 2
 
