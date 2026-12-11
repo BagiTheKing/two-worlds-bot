@@ -56,7 +56,7 @@ SIZES = (0.45, 0.85, 1.45)               # overhangs the terrace's east edge by 
 HOVER = 0.15                             # its bottom above the terrace
 N_LOOK = Vector((-5.75, -1.0, 0.0)) + SHIFT   # the Noob crouching to it ("A secret block!")
 POKE_N = Vector((-5.48, -1.15, 0.0)) + SHIFT  # stepping in to poke
-CHOP_N = Vector((-5.78, -1.32, 0.0)) + SHIFT  # the karate chop (it is 0.85 m now)
+CHOP_N = Vector((-6.08, -1.32, 0.0)) + SHIFT  # the karate chop (it is 0.85 m now)
 WIND_N = Vector((-6.75, -1.05, 0.0))     # the third swing, wound up (1.45 m now): an arm's length clear of it
 REACT_N = Vector((-6.95, -0.8, 0.0))     # he hops back from Patch
 STEVE_CLEAR = Vector((-2.5, -2.25, 0.0))  # Steve's step back out from under the shuddering dragon (clear of the stones)
@@ -247,14 +247,27 @@ def _warp(E):
     ob = bpy.context.active_object
     ob.name = "warp_disc"
     ob.rotation_euler = (math.radians(90), 0, 0)
-    m, mx, em = E3._emit_mat("warp", (0.2, 0.85, 1.0), 10.0)
+    m, mx, em = E3._emit_mat("warp", (0.12, 0.45, 1.0), 4.0)    # v3: a blue glow, soft at its edge (not a white disc)
+    nt = m.node_tree
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    gr = nt.nodes.new("ShaderNodeTexGradient")
+    gr.gradient_type = "SPHERICAL"
+    pw = nt.nodes.new("ShaderNodeMath")
+    pw.operation = "POWER"
+    pw.inputs[1].default_value = 1.6
+    k = nt.nodes.new("ShaderNodeMath")
+    k.operation = "MULTIPLY"
+    nt.links.new(tc.outputs["Object"], gr.inputs["Vector"])
+    nt.links.new(gr.outputs["Fac"], pw.inputs[0])
+    nt.links.new(pw.outputs[0], k.inputs[1])
+    nt.links.new(k.outputs[0], mx.inputs[0])
     ob.data.materials.append(m)
     ob.visible_shadow = False
     ob.location = (0, 0, -300)
-    E.warp, E.warp_mix = ob, mx
+    E.warp, E.warp_mix = ob, k                                   # warp() animates k.inputs[0]
     rnd = random.Random(33)
     E.pix = []
-    m2, _, _ = E3._emit_mat("warp_pix", (0.3, 0.95, 1.0), 10.0)
+    m2, _, _ = E3._emit_mat("warp_pix", (0.15, 0.55, 1.0), 5.0)
     for k in range(14):
         bpy.ops.mesh.primitive_cube_add(size=0.07)
         p = bpy.context.active_object
@@ -1262,25 +1275,29 @@ def noob(E, t):
             tl, nd = _look(yaw, p, cube_c + Vector((0, 0, 0.5)), h=1.4)
             pz["head_turn"], pz["head_nod"] = tl, nd
             pz["chest_lean"] = -5
-        wind = ss(r2 + 1.4, r2 + 1.7, t)                           # the fist back over his shoulder
-        arm = {"fwd": 5 + 140 * wind, "out": 6 + 14 * wind}
-        lean = -5 * wind
+        wind = ss(r2 + 1.4, r2 + 1.7, t)                           # a backswing: the arm back, the chest turned away
+        arm = {"fwd": 5 - 55 * wind, "out": 6 + 22 * wind}
+        pz["chest_twist"] = -18 * wind
+        pz["arm_sl"] = {"fwd": 5 + 30 * wind, "out": 8}
+        lean = 4 * wind
         fl_t = b("patch_in") + 0.7                                # the flash over the gap
         if t >= fl_t - 0.1:                                       # the arm drops, startled; he looks at the flash
             k = ss(fl_t - 0.1, fl_t + 0.15, t)
             tgt = P_ if P_.z > -100 else P_FLASH
             tl, nd = _look(yaw, p, tgt, h=1.4, lim=80)
             pz["head_turn"], pz["head_nod"] = tl * k, nd * k
-            arm = _blend(arm, {"fwd": 18, "out": 10}, ss(fl_t, fl_t + 0.3, t))
-            pz["arm_sl"] = {"fwd": 14 * k, "out": 10 * k + 4}
+            arm = _blend(arm, {"fwd": 8, "out": 8}, ss(fl_t, fl_t + 0.3, t))
+            pz["arm_sl"] = _blend(pz["arm_sl"], {"fwd": 8, "out": 8}, k)
+            pz["chest_twist"] = pz.get("chest_twist", 0) * (1 - k)
             lean = lean * (1 - k) - 4 * k
             face = dict(_nf("shock")) if t < fl_t + 0.5 else dict(_nf("confused"))
             blinks.append(fl_t - 0.12)
         fl = ss(b("patch_in") + 1.95, b("patch_in") + 2.1, t) * (1 - ss(b("patch_stop") + 0.4, b("patch_stop") + 0.9, t))
         if fl > 0:                                                # it stops in his face: a flinch, forearms up a moment
-            arm = _blend(arm, {"fwd": 55, "out": -6}, fl)
-            pz["arm_sl"] = _blend(pz.get("arm_sl", {}), {"fwd": 50, "out": -6}, fl)
-            lean = lean - 8 * fl
+            arm = _blend(arm, {"fwd": 125, "out": -28}, fl)           # one forearm up over his face, the other hand back
+            pz["arm_sl"] = _blend(pz.get("arm_sl", {}), {"fwd": -15, "out": 14}, fl)
+            lean = lean - 10 * fl
+            pz["head_turn"] = pz.get("head_turn", 0) * (1 - 0.5 * fl)
             face = dict(_nf("shock"))
         if t >= b("patch_stop") + 0.4:                            # "Please stop doing that.": hands down; he leans in
             k = ss(b("patch_stop") + 0.6, b("patch_stop") + 1.2, t)   # with a tilt, one hand scratching his head
@@ -1677,8 +1694,8 @@ def _cam(E, t, shot, t0, t1):
     if shot == "stop":                                            # Patch between the fist and the cube
         return _c(-6.0, -4.9, 1.5), _c(-6.1, -1.2, 1.4), 30, 3.2, None, 0.2
     if shot == "react":                                           # Steve flinches back, the pickaxe up (cube out of shot)
-        a = STEVE_BACK + _c(-1.0, -3.0, 1.5)
-        return a + _c(-0.15, 0.1, 0) * u, STEVE_BACK + _c(0.05, 0, 1.25), 32, 3.0, None, 0.35
+        a = STEVE_BACK + _c(-1.7, -4.7, 1.6)
+        return a + _c(-0.15, 0.1, 0) * u, STEVE_BACK + _c(0.05, 0, 1.15), 30, 3.2, None, 0.35
     if shot == "cube":                                            # the Noob, pointing at it: "A talking cube!"
         return REACT_N + _c(2.3, -2.7, 1.45), REACT_N + _c(0.35, -0.2, 1.45), 32, 2.8, None, 0.25
     if shot == "name":                                            # Patch, three-quarter: "I'm Patch."
@@ -1687,9 +1704,9 @@ def _cam(E, t, shot, t0, t1):
         a = _c(-4.6, -7.4, 2.3)                                   # Noob left, the cube in the middle, Patch right over
         return a + _c(0.3, 0.2, -0.1) * u, _c(-4.8, -0.9, 1.25), 26, 30, None, 0.2   # the gap, the beam across the air
     if shot == "feed":                                            # Patch three-quarter, the cube beside it: a slow arc
-        a = _c(-3.45, -3.15, 1.85).lerp(_c(-3.95, -3.05, 1.95), u)
-        c = cube_centre(E, t) or CUBE
-        return a, P_SCAN.lerp(c, 0.3) + _c(0, 0, 0.25), 32, 3.2, (P_SCAN - a).length, 0.3
+        a = _c(-3.75, -3.75, 1.3).lerp(_c(-4.15, -3.6, 1.4), u)   # low, south of the gap: Patch up right, the cube's face
+        c = cube_centre(E, t) or CUBE                             # beside it on the left
+        return a, P_SCAN.lerp(c, 0.4) + _c(0, 0, 0.3), 30, 3.2, (P_SCAN - a).length, 0.3
     if shot == "helping":                                         # the Noob, proud
         return REACT_N + _c(0.8, -3.2, 1.5), REACT_N + _c(0, 0, 1.45), 34, 2.8, None, 0.2
     if shot == "no":                                              # Steve: the pause, then "No."
