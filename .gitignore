@@ -5,3 +5,4 @@ __pycache__/
 .env
 client_secret*.json
 src/lookdev/_*.png
+deliver/
