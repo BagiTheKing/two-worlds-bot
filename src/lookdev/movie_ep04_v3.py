@@ -1674,10 +1674,10 @@ def _cam(E, t, shot, t0, t1):
     if shot == "drop":                                            # wide and low from the south-west: the cube and the Noob fall
         return _c(-10.5, -10.5, 1.6), _c(-3.6, 0.4, 2.6), 20, 30, None, 0.4
     if shot == "getup":                                           # side on to his run, low: he drops onto the pad, bounces,
-        loc = _c(-8.5, -3.7, 1.15) + _c(0.25, 0.1, 0) * u         # pushes up, shakes his head and scampers off to the cube
-        lk = RING + _c(0.1, -0.1, 0.45)
+        loc = _c(-9.7, -5.1, 1.45) + _c(0.3, 0.15, 0) * u         # pushes up, shakes his head and scampers off to the cube
+        lk = RING + _c(0.1, -0.1, 0.55 + 0.4 * ss(b("fall") + 1.3, b("fall") + 1.9, t))
         if N_.z > -100 and t > b("fall") + 1.9:
-            lk = lk.lerp(Vector((N_.x, N_.y, 0.75)), 0.7 * ss(b("fall") + 1.9, t1, t))
+            lk = lk.lerp(Vector((N_.x, N_.y, 0.95)), 0.7 * ss(b("fall") + 1.9, t1, t))
         return loc, lk, 35, 4.0, None, 0.25
     if shot == "secret":                                          # close: the Noob bent to the little cube
         return _c(-3.0, -4.9, 1.05), N_LOOK + _c(0.2, -0.2, 0.85), 30, 3.2, None, 0.25
