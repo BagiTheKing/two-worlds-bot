@@ -397,7 +397,7 @@ def _matte_noob(E):
 
 
 # ------------------------------------------------------------------ the shots
-SHOTS = [("open", "shudder", 0), ("drop", "tearoff", 0), ("getup", "crystal", 0), ("secret", "noob_secret", 0),
+SHOTS = [("open", "shudder", 0), ("drop", "tearoff", 0), ("getup", "fall", 0.6), ("secret", "noob_secret", 0),
          ("warn", "lean", 0), ("master", "poke1", 0), ("grew", "stare", 0.45), ("master2", "noob_again", 0),
          ("arrive", "patch_in", 0), ("stop", "patch_stop", 0), ("react", "react", 0), ("cube", "noob_cube", 0),
          ("name", "patch_name", 0), ("scan", "scan", 0), ("feed", "patch_feed", 0), ("helping", "noob_helping", 0),
@@ -1149,7 +1149,7 @@ def noob(E, t):
         p = p + Vector((0, 0, 0.035 * bounce))
         pz.update({"chest_lean": 9 * cr + 3 * bounce, "head_nod": nd * 0.5 * cr + 3 * bounce,
                    "head_turn": tl + 5 * math.sin(t * 2.3), "head_tilt": 7 * math.sin(t * 1.7),
-                   "arm_sl": {"fwd": 52 * cr + 4 * bounce, "out": 5 - 17 * cr}, "arm_sr": {"fwd": 52 * cr + 4 * bounce, "out": 5 - 17 * cr},
+                   "arm_sl": {"fwd": 60 * cr + 4 * bounce, "out": 5 - 35 * cr}, "arm_sr": {"fwd": 60 * cr + 4 * bounce, "out": 5 - 35 * cr},
                    "leg_sl": {"out": 3}, "leg_sr": {"out": 3}})
         face = dict(JOY)
         if t >= b("lean"):                                        # one hand drifts out toward it
@@ -1656,12 +1656,12 @@ def _cam(E, t, shot, t0, t1):
         return loc, look, lens, 30, None, 0.0
     if shot == "drop":                                            # wide and low from the south-west: the cube and the Noob fall
         return _c(-10.5, -10.5, 1.6), _c(-3.6, 0.4, 2.6), 20, 30, None, 0.4
-    if shot == "getup":                                           # low by the pad: he lands on it, bounces, pushes up,
-        a = RING + _c(-0.9, -2.7, 0.55)                           # shakes his head and scampers off to the cube
-        lk = RING + _c(0.25, -0.3, 0.35 + 0.5 * ss(t0 + 0.9, t0 + 1.2, t))
-        if N_.z > -100:
-            lk = lk.lerp(N_ + _c(0, 0, 0.8), 0.6 * ss(t0 + 1.2, t1, t))
-        return a + _c(0.25, 0, 0.1) * u, lk, 30, 4.0, None, 0.25
+    if shot == "getup":                                           # side on to his run, low: he drops onto the pad, bounces,
+        loc = _c(-8.5, -3.7, 1.15) + _c(0.25, 0.1, 0) * u         # pushes up, shakes his head and scampers off to the cube
+        lk = RING + _c(0.1, -0.1, 0.45)
+        if N_.z > -100 and t > b("fall") + 1.9:
+            lk = lk.lerp(Vector((N_.x, N_.y, 0.75)), 0.7 * ss(b("fall") + 1.9, t1, t))
+        return loc, lk, 35, 4.0, None, 0.25
     if shot == "secret":                                          # close: the Noob bent to the little cube
         return _c(-3.0, -4.9, 1.05), N_LOOK + _c(0.2, -0.2, 0.85), 30, 3.2, None, 0.25
     if shot == "warn":                                            # Steve at the pad's edge, the portal behind him
