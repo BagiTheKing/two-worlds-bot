@@ -1956,7 +1956,7 @@ def _cam(E, t, shot, t0, t1):
     if shot == "s4":                                              # 32 mm wide two-shot: the terrace left, the void right
         return _c(-1.8, -11.0, 2.2).lerp(_c(-1.6, -10.2, 2.1), u), _c(-1.2, 0.0, 1.7), 32, 30, None, 0.12
     if shot == "s4s":                                             # Steve, deadpan
-        return SH + _c(-1.5, -2.8, 1.72), SH + _c(0, 0, 1.72), 38, 2.6, None, 0.06
+        return SH + _c(-2.4, -1.5, 1.7), SH + _c(0, 0, 1.68), 38, 2.6, None, 0.06
     if shot == "s5a":                                             # 35 mm medium on Steve: the TNT at his side, lit
         return SH + _c(2.9, -3.3, 1.3), SH + _c(0.3, 0, 1.15), 35, 3.5, None, 0.12
     if shot == "s5b":                                             # 35 mm wide: the Noob left third, the TNT right
