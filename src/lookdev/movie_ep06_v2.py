@@ -1964,7 +1964,7 @@ def _cam(E, t, shot, t0, t1):
         return _c(-5.6, -13.0, 3.0).lerp(_c(-5.4, -12.4, 2.9), u), _c(-0.9, -2.4, 2.1), 24, 30, None, 0.1
     if shot == "s6b":                                             # 35 mm on Patch 3/4: the scan cone to the crackling edge
         pc = P_SCAN                                               # from in front-right: its eye and face to us, the
-        return pc + _c(2.4, -2.9, -0.15) + _c(0.15, 0.25, 0.0) * u, pc + _c(1.4, 0.2, -0.25), 32, 30, None, 0.06   # cone
+        return pc + _c(2.3, 2.1, -0.1) + _c(0.15, -0.2, 0.0) * u, pc + _c(1.5, -0.5, -0.25), 32, 30, None, 0.06   # cone
                                                                   # running off past it into the void, right of frame
     if shot == "s7a":                                             # 65 mm tight on the Noob (alone in frame), the black ahead
         # from his left (the waving hand's side, so the tiny wave is seen), Steve well out of the frame
