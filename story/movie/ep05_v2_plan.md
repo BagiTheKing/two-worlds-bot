@@ -57,3 +57,14 @@ no GPU viewport here), assembled as the final will be.
 - BTools: a lock-in click and a size thud (a rubber pop for the duck, a concrete slam for the statue, a brick
   clatter for the castle, a wooden thunk for the door). The door's creak, then a plain breeze (no howl). Patch's hover
   and sonar pulses (no warble). One deletion sound for every erasure (no bleeps).
+
+## State (2026-12-11)
+- Stills: four local rounds (31 + 12 + 6 + 3).
+- Playblast: CI run 48828971615 (360p, 8 samples) -> `preview-movie_ep05_v2_playblast`, sent with the sound
+  (`movie/ep05_v2/ep05_v2_sound_preview.m4a`).
+- Known item: on "NO!" the reaching arms and the hammer hide his face from that camera. Next pass: frame it from his
+  front-left.
+- Open for the creator: Ep4 v3 needs the same dragon lift (2.8 m) for a perfect seam; the watermark/captions switch and
+  the matte Noob for Ep0-4.
+- Final render on approval: the same inputs with `res=1080`, `new_samples=64`; re-render only what changed (`reuse_run_id` +
+  `new_range`).
