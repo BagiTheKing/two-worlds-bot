@@ -253,7 +253,7 @@ def _hide_leftovers(E, t=0.0):
 
 def _scan_cone(E):
     """Patch's scan: a subtle translucent cyan cone with a fine wireframe (no opaque stripes)."""
-    bpy.ops.mesh.primitive_cone_add(vertices=24, radius1=1.0, radius2=0.02, depth=1.0, end_fill_type="NOTHING")
+    bpy.ops.mesh.primitive_cone_add(vertices=12, radius1=1.0, radius2=0.02, depth=1.0, end_fill_type="NOTHING")
     ob = bpy.context.active_object
     ob.name = "scan_cone6"
     m = bpy.data.materials.new("scan_cone6")
@@ -1931,6 +1931,7 @@ def _c(x, y, z):
 def _cam(E, t, shot, t0, t1):
     """(location, look-at, lens mm, f-stop, focus or None, handheld). Time only (shards start anywhere)."""
     u = ss(t0, t1, t) if t1 < 1e8 else ss(t0, t0 + 3, t)
+    SH = Vector((S0.x, S0.y, getattr(E, "steve_z", S0.z)))          # his pad's real height (Ep5 v2)
     if shot == "s0":                                              # Ep5 v2's last wide, held: the void rises east (right)
         q = E.cam_end5
         return q[0], q[1], q[2], 30, None, 0.05
@@ -1939,9 +1940,9 @@ def _cam(E, t, shot, t0, t1):
     if shot == "s1n":                                             # the Noob looking up: "The world is DELETING itself!"
         return N0 + _c(1.6, -2.6, 0.9), N0 + _c(0, 0, 1.8), 35, 2.8, None, 0.3
     if shot == "s2":                                              # 50 mm MCU Steve, the void's rim on his face
-        return S0 + _c(2.3, -1.9, 1.5), S0 + _c(0, 0, 1.55), 50, 2.6, None, 0.1
+        return SH + _c(2.3, -1.9, 1.2), SH + _c(0, 0, 1.18), 50, 2.6, None, 0.1
     if shot == "s3a":                                             # 35 mm three-quarter front: the wind-up
-        return S0 + _c(2.6, -2.9, 1.25), S0 + _c(0.1, 0, 1.4), 35, 3.5, None, 0.15
+        return SH + _c(2.6, -2.9, 1.25), SH + _c(0.1, 0, 1.4), 35, 3.5, None, 0.15
     if shot == "s3b":                                             # side-angle wide: Steve's pad left, the boundary right,
         k = ss(b("throw"), b("pick_gone") + 0.3, t)               # the whole arc between; easing toward the hit
         return _c(-0.6, -10.6, 2.6).lerp(_c(0.2, -10.2, 2.7), k), _c(3.4, -0.8, 2.5).lerp(_c(4.2, -0.8, 2.7), k), \
@@ -1950,13 +1951,13 @@ def _cam(E, t, shot, t0, t1):
         ph = hit_point(E)
         return ph + _c(-1.9, -2.5, 0.15), ph + _c(-0.35, 0.0, -0.05), 40, 30, None, 0.05
     if shot == "s3c":                                             # Steve's stunned blink; "...My pickaxe."
-        return S0 + _c(2.6, -2.1, 1.2), S0 + _c(0, 0, 1.6), 40, 2.6, None, 0.08
+        return SH + _c(2.6, -2.1, 1.12), SH + _c(0, 0, 1.15), 40, 2.6, None, 0.08
     if shot == "s4":                                              # 32 mm wide two-shot: the terrace left, the void right
         return _c(-1.8, -11.0, 2.2).lerp(_c(-1.6, -10.2, 2.1), u), _c(-1.2, 0.0, 1.7), 32, 30, None, 0.12
     if shot == "s4s":                                             # Steve, deadpan
-        return S0 + _c(-1.5, -2.8, 1.45), S0 + _c(0, 0, 1.75), 38, 2.6, None, 0.06
+        return SH + _c(-1.5, -2.8, 1.15), SH + _c(0, 0, 1.2), 38, 2.6, None, 0.06
     if shot == "s5a":                                             # 35 mm medium on Steve: the TNT at his side, lit
-        return S0 + _c(2.9, -3.3, 1.3), S0 + _c(0.3, 0, 1.15), 35, 3.5, None, 0.12
+        return SH + _c(2.9, -3.3, 1.3), SH + _c(0.3, 0, 1.15), 35, 3.5, None, 0.12
     if shot == "s5b":                                             # 35 mm wide: the Noob left third, the TNT right
         return _c(-4.6, -10.4, 1.9), _c(-0.8, 0.0, 2.4), 32, 30, None, 0.12
     if shot == "s6":                                              # wide: Patch whips in, Steve backs off the pad, the wall right
