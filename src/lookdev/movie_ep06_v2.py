@@ -338,6 +338,10 @@ def edge_voxels(E, t):
             continue
         d = 0.15 + 0.6 * _hash(k * 13, step // 3)                 # standing proud of the face, ragged
         p = face_edge(E, t, y, z) + Vector((-d, 0, 0))
+        cl = getattr(E, "cam_loc_now", None)
+        if cl is not None and (p - cl).length < 3.0:                # none blurred huge across the lens
+            ob.location = FAR
+            continue
         sz = s * (0.6 + 0.6 * _hash(k * 7, step // 2))
         ob.location = p
         ob.scale = (sz, sz, sz)
