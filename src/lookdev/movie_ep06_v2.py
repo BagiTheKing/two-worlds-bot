@@ -1970,7 +1970,7 @@ def _cam(E, t, shot, t0, t1):
         # front-right, Steve well out of the frame to the left; the wave raised in front so it is seen
         return N_EDGE + _c(2.3, -2.8, 1.5), N_EDGE + _c(0.15, 0.05, 1.45), 60, 2.4, None, 0.04
     if shot == "s7b":                                             # dead centre into the black: a slow push-in
-        return _c(-4.6, -1.0, 1.9).lerp(_c(-3.6, -1.0, 1.95), u), _c(6.0, -1.0, 2.1), 24, 30, None, 0.03
+        return _c(-3.7, -1.0, 1.9).lerp(_c(-2.6, -1.0, 1.95), u), _c(6.0, -1.0, 2.1), 24, 30, None, 0.03
     if shot == "s8":                                              # 28 mm wide pullback from the front: both side by side,
         k = ss(t0, b("flash"), t)                                 # Patch above them, the bite on the right
         # kept west of the wall's curving south flank (face x = void_x - 0.02 y^2 - jag): never inside the black
