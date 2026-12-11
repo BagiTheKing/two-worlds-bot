@@ -261,3 +261,72 @@ class Meter:
             self._fonts[key] = m.filter(ImageFilter.GaussianBlur(min(W, H) * 0.02))
         m = self._fonts[key].point(lambda v: int(v * strength))
         img.paste((230, 20, 60), (0, 0), m)
+
+
+class CrispMeter:
+    """A plain REALITY readout (the creator, 2026-12-11, Ep6: "Step the crisp white segmented bar cleanly
+    (71% -> 66% -> 62% -> 57% -> 52%)"): no scramble, no colour split, no counting through the numbers, no red edge.
+    It fades in shortly before each drop, steps cleanly to the new value on the drop (the lost cells go dark), holds,
+    and fades out. White text and white cells on a soft dark plate, top left.
+
+        m = CrispMeter([(0.0, 71), (4.9, 66), (12.38, 62)])     # (second, value): the first is where it starts
+        m.draw(img, t)
+    """
+    def __init__(self, values, lead=0.6, hold=2.2, fade=0.25):
+        self.values = sorted(values)
+        self.lead, self.hold, self.fade = lead, hold, fade
+        self.fonts = {}
+
+    def font(self, path, size):
+        k = (path, size)
+        if k not in self.fonts:
+            self.fonts[k] = ImageFont.truetype(path, size)
+        return self.fonts[k]
+
+    def value(self, t):
+        v = self.values[0][1]
+        for s, x in self.values:
+            if t >= s:
+                v = x
+        return v
+
+    def alpha(self, t):
+        a = 0.0
+        for s, _ in self.values[1:]:
+            if s - self.lead - self.fade <= t <= s + self.hold + self.fade:
+                if t < s - self.lead:
+                    a = max(a, (t - (s - self.lead - self.fade)) / self.fade)
+                elif t > s + self.hold:
+                    a = max(a, 1 - (t - s - self.hold) / self.fade)
+                else:
+                    a = 1.0
+        return max(0.0, min(1.0, a))
+
+    def draw(self, img, t):
+        a = self.alpha(t)
+        if a <= 0:
+            return
+        W, H = img.size
+        k = H / 1080
+        v = self.value(t)
+        lay = Image.new("RGBA", img.size, (0, 0, 0, 0))
+        d = ImageDraw.Draw(lay)
+        x0, y0 = int(56 * k), int(44 * k)
+        cw, ch, gap = int(15 * k), int(30 * k), int(5 * k)
+        bw = 20 * cw + 19 * gap
+        d.rounded_rectangle((x0 - int(18 * k), y0 - int(14 * k), x0 + bw + int(18 * k), y0 + int(128 * k)),
+                            radius=int(12 * k), fill=(0, 0, 0, int(110 * a)))
+        lab = self.font(FONT, int(26 * k))
+        num = self.font(FONT, int(54 * k))
+        white = (255, 255, 255, int(255 * a))
+        d.text((x0, y0), "REALITY", font=lab, fill=white)
+        d.text((x0 + bw, y0 - int(8 * k)), f"{v}%", font=num, fill=white, anchor="ra")
+        on = int(round(v / 5.0))
+        cy = y0 + int(80 * k)
+        for i in range(20):
+            cx = x0 + i * (cw + gap)
+            if i < on:
+                d.rectangle((cx, cy, cx + cw, cy + ch), fill=white)
+            else:
+                d.rectangle((cx, cy, cx + cw, cy + ch), outline=(255, 255, 255, int(90 * a)), width=max(1, int(2 * k)))
+        img.paste(lay, (0, 0), lay)
