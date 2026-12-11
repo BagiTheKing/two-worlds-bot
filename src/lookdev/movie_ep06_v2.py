@@ -780,7 +780,23 @@ def light(E, t):
     E.vlight.location = (x - 1.0, -1.0, 4.5)
     E.vlight.rotation_euler = (0, math.radians(-90), 0)             # facing west, at the arena
     near = ss(12.0, 3.0, x - 3.0 + 12.0 * (1 - ss(b("void_in"), b("void_in", 1), t)))
-    E.vlight.data.energy = 900.0 * (0.25 + 0.75 * near) * ss(b("void_in"), b("void_in", 1), t)
+    E.vlight.data.energy = 450.0 * (0.25 + 0.75 * near) * ss(b("void_in"), b("void_in", 1), t)
+    # no salmon on the skin (the creator, 2026-12-11): the violet lights on Steve's tan skin, with the warm key and
+    # the skin's subsurface, pushed it pink-red. Ep5's portal arrival light fades down, the key is a neutral white.
+    al = bpy.data.objects.get("arrival_light")
+    if al is not None:
+        if not hasattr(E, "arrival_e0"):
+            E.arrival_e0 = al.data.energy
+        al.data.energy = E.arrival_e0 * lerp(1.0, 0.25, ss(0.0, b("void_in", 1), t))
+    if getattr(E, "key", None) is not None:
+        E.key.data.color = (1.0, 0.97, 0.94)
+    if not getattr(E, "skin_sss_done", False):
+        for m in bpy.data.materials:
+            if m.name.startswith("Skin") and m.use_nodes:
+                for n_ in m.node_tree.nodes:
+                    if n_.type == "BSDF_PRINCIPLED" and "Subsurface Weight" in n_.inputs:
+                        n_.inputs["Subsurface Weight"].default_value = min(n_.inputs["Subsurface Weight"].default_value, 0.03)
+        E.skin_sss_done = True
 
 
 # -------- the props
@@ -923,7 +939,7 @@ def _warp6(E):
     smooth shaded, subdivided), a faster thin shockwave shell, a light; the bloom and the cyan-white flash in the
     finish."""
     objs = []
-    for nm, colour, blend, strength in (("warp6_sphere", (0.35, 0.95, 1.0), 0.3, 3.2),
+    for nm, colour, blend, strength in (("warp6_sphere", (0.35, 0.95, 1.0), 0.22, 1.8),
                                         ("warp6_ring", (0.7, 1.0, 1.0), 0.25, 2.6)):
         bpy.ops.mesh.primitive_uv_sphere_add(radius=1.0, segments=64, ring_count=32)
         sp = bpy.context.active_object
@@ -1401,14 +1417,14 @@ def warp(E, t):
     r = 0.35 + 9.0 * u ** 2.2
     sp.location = c
     sp.scale = (r, r, r)
-    E.warp6_st[0].default_value = 4.0 + 10.0 * u
+    E.warp6_st[0].default_value = 1.6 + 3.4 * u              # they stay seen in it; the finish blooms
     w = ss(t0 + 0.35, t0 + 1.05, t)                               # the shockwave: out fast, fading as it goes
     ring.location = c if 0 < w < 1 else FAR
     rr = 0.5 + 12.0 * w
     ring.scale = (rr, rr, rr)
-    E.warp6_st[1].default_value = 9.0 * (1 - w)
+    E.warp6_st[1].default_value = 3.0 * (1 - w)
     lo.location = c
-    lo.data.energy = 300.0 + 5000.0 * u ** 2
+    lo.data.energy = 300.0 + 2600.0 * u ** 2
 
 
 # ------------------------------------------------------------------ Patch
@@ -1651,7 +1667,7 @@ def noob(E, t):
             wv = math.sin((t - b("noob_hi")) * 2 * math.pi * 2.2) * ss(b("noob_hi") - 0.05, b("noob_hi") + 0.15, t) \
                 * (1 - ss(b("noob_hi", 1) - 0.2, b("noob_hi", 1) + 0.2, t))
             tremble = 1.6 * math.sin(t * 2 * math.pi * 9.0) + 0.8 * math.sin(t * 2 * math.pi * 13.0 + 1)
-            pz["arm_sl"] = {"fwd": 15 + 30 * lift, "out": 10 + 50 * lift + 9 * wv * lift + tremble * lift, "elbow": 20 + 30 * lift}
+            pz["arm_sl"] = {"fwd": 15 + 20 * lift, "out": 10 + 28 * lift + 7 * wv * lift + tremble * lift, "elbow": 20 + 30 * lift}
             pz["arm_sr"] = {"fwd": 8, "out": 8, "elbow": 12}       # the hammer down at his side, out of the shot
             if b("void_hi") + 1.15 <= t:                            # it answered: frozen, wide eyes
                 face = {"both_to": -0.45, "both_ti": 0.3, "both_h": 1.9, "both_w": 1.05, "both_ps": 0.7, "both_bi": 0.7,
@@ -2044,7 +2060,8 @@ def finish_void(path, mist_path):
         rad = max(4, int(w_ * (0.012 + 0.02 * g)))
         glow = np.asarray(Image.fromarray(hi.clip(0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(rad))).astype(np.float32)
         tint = np.array([0.55, 1.0, 1.05], np.float32)
-        out = out + glow * tint * (0.6 + 1.6 * g)
+        late = ss(tf - 0.3, tf, t)                                # the glow held down until the last frames
+        out = out + glow * tint * (0.25 + 0.35 * g + 1.4 * late)
         fl = ss(tf - 0.02, tf + 0.22, t) ** 0.8                    # the last 6 frames: to cyan-white
         cw = np.array([200.0, 247.0, 255.0], np.float32)
         out = out * (1 - fl) + cw * fl + (1 - fl) * fl * 60.0
