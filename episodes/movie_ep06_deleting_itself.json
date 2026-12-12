@@ -56,39 +56,76 @@
   "voice_air": 0.12,
   "music": [
     {
-      "cue": "drone",
+      "cue": "dread",
       "from": 0,
-      "to": "void_in+1.6",
-      "gain": 0.07,
-      "seed": 4,
-      "offset": 7.112,
-      "fade_out": 1.6,
-      "note": "Ep5's faint void drone goes on (the same seed, level, offset = the seconds already heard), handing over to the industrial pulse (v2: fades in: Ep5 v2 ends on the bare wind, no drone)",
-      "fade_in": 1.5
-    },
-    {
-      "cue": "industrial",
-      "from": "void_in",
-      "to": "bank",
-      "gain": 0.16,
-      "seed": 11,
+      "to": "noob_delete+0.7",
+      "gain": 0.24,
+      "smooth": true,
+      "hit_at": "dragon_gone+0.15",
+      "seed": 6,
+      "fade_in": 1.0,
       "fade_out": 0.8,
-      "mutes": [
-        [
-          "tnt_gone",
-          "tnt_gone+0.45"
-        ]
-      ],
-      "note": "low pulsing industrial tension, no melody, under the attempts; out dead with the TNT"
+      "note": "v3 (the creator, 2026-12-12: 'add soundtracks'): the series' dread (the published Ep6's cue): the heartbeat quickening and the tension rising as the void rolls in, the braam hit as the dragon is erased"
     },
     {
-      "cue": "drone",
-      "from": "bank",
-      "to": "patch_correct.end",
-      "gain": 0.08,
-      "seed": 4,
+      "cue": "theme_full",
+      "from": "resolve",
+      "to": "pick_gone",
+      "gain": 0.22,
+      "smooth": true,
+      "no_sting": true,
       "hard_end": true,
-      "note": "a steady low drone under Patch's scan, cut dead into the silence (the creator, 2026-12-11: no warble under Patch's speech; the tremolo and the scan tone removed)"
+      "seed": 7,
+      "note": "the series theme, driving: Steve takes charge ('Then we stop it.'), the wind-up, the throw; cut dead on the hit (the joke's silence for '...My pickaxe.')"
+    },
+    {
+      "cue": "theme_full",
+      "from": "raise",
+      "to": "wall_gone",
+      "gain": 0.22,
+      "smooth": true,
+      "no_sting": true,
+      "hard_end": true,
+      "seed": 8,
+      "note": "back in for the Noob's 'Wall!'; cut dead as the void touches the wall ('...No wall.' in silence)"
+    },
+    {
+      "cue": "chase",
+      "from": "tnt_pull",
+      "to": "tnt_gone",
+      "gain": 0.2,
+      "smooth": true,
+      "hard_end": true,
+      "seed": 9,
+      "note": "the third try, faster: the TNT lit and thrown; cut dead with the boom (dead silence)"
+    },
+    {
+      "cue": "null",
+      "from": "bank",
+      "to": "hush",
+      "gain": 0.25,
+      "fade_out": 1.0,
+      "seed": 10,
+      "note": "Null's theme (the published Ep6 has it here): Patch reads the void, 'It's not attacking. It's correcting.' The theme says who is behind it; he stays unseen"
+    },
+    {
+      "cue": "dread",
+      "from": "surge-0.3",
+      "to": "end",
+      "gain": 0.28,
+      "smooth": true,
+      "sustain": true,
+      "hit_at": "surge",
+      "seed": 11,
+      "swell": [
+        {
+          "from": "patch_hold.end",
+          "to": "end",
+          "gain": 1.5,
+          "ramp": 0.4
+        }
+      ],
+      "note": "the published Ep6's closing cue: the braam on the surge, the heartbeat racing through 'It's copying me!' and 'Hold still', swelling into the warp"
     }
   ],
   "ambience": [
@@ -628,5 +665,42 @@
   "sound_notes": [
     "2026-12-11, the creator: removed the arcade blip on the wall (btool), the whoop on Patch's entrance (servo, ping), the warble under Patch's speech (scan tone, tremolo), and the rising whistle/siren on the warp (turbine, charge).",
     "v2 (on Episode 5 v2): the door's erase added; the void wind starts at Ep5 v2's level; Ep5's drone fades in (Ep5 v2 has none at its end)."
+  ],
+  "music_v2": [
+    {
+      "cue": "drone",
+      "from": 0,
+      "to": "void_in+1.6",
+      "gain": 0.07,
+      "seed": 4,
+      "offset": 7.112,
+      "fade_out": 1.6,
+      "note": "Ep5's faint void drone goes on (the same seed, level, offset = the seconds already heard), handing over to the industrial pulse (v2: fades in: Ep5 v2 ends on the bare wind, no drone)",
+      "fade_in": 1.5
+    },
+    {
+      "cue": "industrial",
+      "from": "void_in",
+      "to": "bank",
+      "gain": 0.16,
+      "seed": 11,
+      "fade_out": 0.8,
+      "mutes": [
+        [
+          "tnt_gone",
+          "tnt_gone+0.45"
+        ]
+      ],
+      "note": "low pulsing industrial tension, no melody, under the attempts; out dead with the TNT"
+    },
+    {
+      "cue": "drone",
+      "from": "bank",
+      "to": "patch_correct.end",
+      "gain": 0.08,
+      "seed": 4,
+      "hard_end": true,
+      "note": "a steady low drone under Patch's scan, cut dead into the silence (the creator, 2026-12-11: no warble under Patch's speech; the tremolo and the scan tone removed)"
+    }
   ]
 }
