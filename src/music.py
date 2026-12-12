@@ -466,9 +466,109 @@ def tremolo(sec, seed=0):
     return reverb(out, 2.8, 0.45, seed)[:int(sec * SR)]
 
 
+def marimba(m, sec=0.7):
+    """A wooden bar struck with a soft mallet: the fundamental, the bar's 4th partial, a little knock."""
+    t = _t(sec)
+    f = hz(m)
+    x = np.sin(2 * np.pi * f * t) * np.exp(-t * 7) + 0.25 * np.sin(2 * np.pi * 3.93 * f * t) * np.exp(-t * 28)
+    knock = np.sin(2 * np.pi * 2 * f * t) * np.exp(-t * 90) * 0.3
+    return (x + knock) * env(len(t), 0.002, 10, 1.0, 0.02) * 0.5
+
+
+def pizz(m, sec=0.5, bright=0.5):
+    """A plucked string (Karplus-Strong): pizzicato strings and the pizz bass."""
+    f = hz(m)
+    n, p = int(sec * SR), max(2, int(round(SR / f)))
+    r = np.random.default_rng(int(m * 7))
+    buf = r.uniform(-1, 1, p)
+    out = np.empty(n)
+    for i in range(n):
+        out[i] = buf[i % p]
+        buf[i % p] = 0.5 * (buf[i % p] + buf[(i + 1) % p]) * (0.992 + 0.006 * bright)
+    out = lowpass(out, 1200 + 3000 * bright)
+    return out / (np.max(np.abs(out)) or 1) * env(n, 0.003, sec * 0.45, 0.0, 0.03) * 0.5
+
+
+def woodblock(hi=True):
+    """A real woodblock: a noise strike ringing two wooden modes (inharmonic), short and dry, not a sine bip."""
+    t = _t(0.1)
+    f = 1150 if hi else 820
+    r = np.random.default_rng(11 if hi else 12)
+    strike = r.standard_normal(len(t)) * np.exp(-t * 900)
+    x = np.zeros(len(t))
+    for fm, dec, g in ((f, 70, 1.0), (f * 2.63, 110, 0.35)):
+        x += g * np.sin(2 * np.pi * fm * t) * np.exp(-t * dec)
+    y = lowpass(strike, 4000) * 0.5 + x * (0.5 + 0.5 * np.exp(-t * 300))
+    return y / (np.max(np.abs(y)) or 1) * 0.35
+
+
+def romp(sec, seed=0, bpm=121.5, intro_bars=1):
+    """Episode 1's comedy: a light pizzicato and marimba groove on the series motif (D F A G F E), played
+    bouncy. The first bar is the marimba alone (it grows out of chapter 0's quiet ending), then the pizz bass
+    and the woodblock come in. At bpm 121.5 bar 5 falls on 7.90 s: the one-punch stop lands on a downbeat."""
+    r = np.random.default_rng(seed)
+    beat = 60 / bpm
+    bar = beat * 4
+    out = np.zeros(int((sec + 2) * SR))
+    prog = [[D - 12, D - 9, D - 5, D + 0], [D - 7, D - 3, D + 0, D + 5],      # Dm  G
+            [D - 12, D - 9, D - 5, D + 0], [D - 5, D - 1, D + 2, D + 7]]      # Dm  A
+    roots = [D - 12, D - 7, D - 12, D - 5]
+    tune = MOTIF + [0, None]
+    k = 0
+    while k * bar < sec:
+        b0 = k * bar
+        ch = prog[k % 4]
+        for i in range(8):                                   # the marimba: a bouncing broken chord in 8ths
+            at = b0 + i * beat / 2 + (0.018 if i % 2 else 0.0)   # a touch of swing
+            place(out, marimba(ch[[0, 2, 1, 3, 2, 1, 3, 2][i]] + 12, 0.5), at, 0.42 if i % 2 else 0.55)
+        if k >= intro_bars:
+            for i, off in enumerate((0, 1.5, 2, 3.5)):        # pizz bass: root, fifth, a little skip
+                m = roots[k % 4] - 12 + (7 if i in (1, 3) else 0)
+                place(out, pizz(m, 0.45, 0.3), b0 + off * beat, 0.9)
+            for i in (1, 3):
+                place(out, woodblock(True), b0 + i * beat, 0.5)
+            place(out, woodblock(False), b0 + 3.5 * beat, 0.35)
+            if r.random() < 0.6:
+                place(out, woodblock(True), b0 + 2.75 * beat, 0.25)
+        if k >= intro_bars and k % 2 == 1:                    # the motif on pizzicato strings, every other bar
+            for j, n in enumerate(tune):
+                if n is not None:
+                    place(out, pizz(D + 12 + n + (0 if k % 4 == 1 else 2), 0.35, 0.8), b0 + j * beat / 2, 0.55)
+        k += 1
+    if intro_bars:                                            # the first bar eases in
+        n = int(bar * SR)
+        out[:n] *= np.linspace(0.35, 1.0, n)
+    return reverb(out, 1.2, 0.18, seed)[:int(sec * SR)]
+
+
+def rift(sec, seed=0, hit_at=None, rise_s=6.0, rise_pow=1.6):
+    """The sky tear: one long swell, no hits, no melody. Low brass (detuned saws, the filter opening slowly)
+    over a sub-bass (D2 73 Hz with A1 55 Hz), rising steadily from nothing over its first 6 s and then holding.
+    hit_at: where the tear opens: the brass opens a little more (no choir: the spec asks for brass and sub only)."""
+    x = _t(sec + 2)
+    n = len(x)
+    rise = np.minimum(1, x / rise_s) ** rise_pow
+    sub = (np.sin(2 * np.pi * 73.42 * x) + 0.7 * np.sin(2 * np.pi * 55.0 * x)) \
+        * (0.85 + 0.15 * np.sin(2 * np.pi * 0.11 * x))                     # 55-73 Hz: inside the spec's 45-90
+    brass = np.zeros(n)
+    for m in (D - 24, D - 17, D - 12):                        # D2 A2 D3: open, no third (awe, not sadness)
+        for det in (-0.1, 0.0, 0.09):
+            brass += saw(hz(m + det), sec + 2)
+    brass /= 9
+    opened = rise if hit_at is None else np.clip(rise * 0.7 + 0.3 * np.clip((x - hit_at) / 3.0, 0, 1), 0, 1)
+    y = np.zeros(n)
+    blk = int(0.05 * SR)
+    for i in range(0, n, blk):                                # the filter opens with the swell (250 -> 900 Hz)
+        lo, hi = max(0, i - blk), min(n, i + 2 * blk)
+        seg = lowpass(brass[lo:hi], 250 + 650 * opened[min(i, n - 1)])
+        y[i:i + blk] = seg[i - lo:i - lo + len(y[i:i + blk])]
+    out = (0.55 * sub + 0.9 * y) * rise
+    return reverb(out, 3.0, 0.35, seed)[:int(sec * SR)]
+
+
 CUES = {"drone": drone, "memory": memory, "theme_soft": theme_soft, "chase": chase, "null": null_theme, "theme_full": theme_full,
         "dread": dread, "bounce": bounce, "curious": curious, "deleted": deleted, "industrial": industrial,
-        "tremolo": tremolo}
+        "tremolo": tremolo, "romp": romp, "rift": rift}
 
 
 def render(cue, sec, seed=0, hard_end=False, offset=0.0, open_tail=False, **kw):
