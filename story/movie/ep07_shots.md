@@ -85,3 +85,41 @@ checkerboard head, no smile): the dark residue becomes a shapeless core; his sil
 - Faces: the Noob worried brows and a solemn mouth from shot 3 on, lip-sync on every line; Steve flat, wary; Patch's
   eye dims, flickers, looks down on his line, flashes amber on the breach line.
 - Steve's hands empty; the Noob's hammer gone.
+
+## v8 (the creator's notes, 2026-12-11)
+
+Locked as the creator asked: the navy Memory Grid, no Obby/Null bookends, Steve empty-handed, no hip hammer, Null
+hidden in the core, the red kill-brick loop, the varied pullback, Patch's dimming eye on "...I stopped counting."
+
+- **Chain:** built on Episode 6 v2 (and through it Ep5 v2 / Ep4 v3): the Noob's head and arms solid matte Roblox
+  yellow (smooth, weighted normals), Steve's skin without the salmon cast, Ep6 v2's smooth Fresnel warp sphere and its
+  cyan-white bloom; the chapter opens and ends on Ep6 v2's exact flash colour (200, 247, 255), laid in the finish
+  (no lens-wash sheet: it was the "white blob").
+- **Export:** `assemble.clean`: no watermark, no burned-in captions, no vignette (no dark seam on the flashes), the
+  crisp REALITY bar; as Ep5 v2 / Ep6 v2.
+- **The static:** the raw render was clean; the speckle came from Cycles' mist pass (not denoised, binary on every
+  see-through surface) driving the fog. Now: a min filter (the nearest depth in a small window) and a guided filter
+  steered by the clean render, and near glowing surfaces kept out of the fog. The pads are a tinted transparent sheet
+  plus a Fresnel edge (no Glass BSDF); hologram scanlines are crisp bands (a stepped wave).
+- **Arrival:** the Noob tumbles once and lands flat on the pad face down, a dazed beat, then Ep4 v3's approved
+  push-up (hands under the shoulders 5 frames, legs under him 7 frames), never inside the pad. Steve lands in a
+  crouch, catches himself on his right hand, pushes off it; his lowest point is measured each frame and kept on top.
+- **"Hey, that's me!":** the s2b cut moves 0.2 s earlier (8.75 s) for a 0.45 s beat of his face lighting up (a real
+  smile, raised lids); Patch moves beside his head, off his forehead.
+- **Blinks:** the Noob's blinks are the curved lid (`open`, as Ep1 v10), never the flat slit.
+- **"...Where does it go?":** the under-floor angle is gone: a high three-quarter over the pad's edge, the Noob leaning
+  forward looking down, his smile fading; it tilts down to the core.
+- **Shot 6:** the recorded trio has its own brighter, crisper hologram material; the crowd darkens behind it and the
+  lens focuses on the trio (f/2.8). Cells within 24 m are cleared from the s7 and s9a close-ups.
+- **Arms:** the Noob's arms hang naturally (no A-pose) in "That's... us?" and the look-out.
+- **Pullback start:** both turned outward, looking round in awe.
+- **The look-out / hush:** Steve's gaze goes to the Noob, then slowly down to the floor at his feet, a slow blink,
+  breathing; one guilty glance up in the hush. The Noob's head lowers in the quiet after "deleted".
+- **Breach:** the pad's rim breaks into shards on the crack (shudder, tilt outward about the inner edge, fall); three
+  cells in the wide are swallowed by growing black voids; both stumble back a step, arms swinging, heads whipping down
+  to the crack then up at Patch (+0.6 s); Steve then steps in for the Noob's arm; Patch darts in quick snaps, his eye
+  flashing amber-red. The warp is Ep6 v2's smooth sphere.
+- **Sound:** the steady mix (Ep1 v10), the memory cue lower (0.14); the cartoon siren is gone, replaced by a fixed-pitch
+  energy surge and a low bloom on the flash.
+- **Timing (pushback):** the holds asked for are already there: 1.55 s of quiet between "I don't want to be deleted"
+  and the crack, 1.8 s from the crack to "It found the archive!"; the fix is the acting that fills them.

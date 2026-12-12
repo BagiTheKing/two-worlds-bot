@@ -1,7 +1,7 @@
 {
  "id": "movie_ep07_another_world",
  "fps": 24,
- "length": 52.492,
+ "length": 52.138,
  "beats": {
   "wash": [
    0.0,
@@ -105,15 +105,15 @@
   ],
   "patch_archive": [
    46.687,
-   50.692
+   50.338
   ],
   "warp": [
-   50.792,
-   52.192
+   50.438,
+   51.838
   ],
   "flash": [
-   52.192,
-   52.492
+   51.838,
+   52.138
   ]
  },
  "impacts": [],
@@ -207,7 +207,7 @@
    "vo": false,
    "caption": true,
    "start": 46.687,
-   "end": 50.692
+   "end": 50.338
   }
  ],
  "cast": {
@@ -273,7 +273,39 @@
    "text": "REALITY: 30%",
    "alert": true,
    "start": 45.287,
-   "end": 52.892
+   "end": 52.538
   }
- ]
+ ],
+ "assemble": {
+  "vignette": [
+   [
+    0.0,
+    0.7,
+    0.0
+   ],
+   [
+    0.7,
+    1.5,
+    0.0,
+    1.0
+   ],
+   [
+    1.5,
+    50.8,
+    1.0
+   ],
+   [
+    50.8,
+    52.0,
+    1.0,
+    0.0
+   ],
+   [
+    52.0,
+    999.0,
+    0.0
+   ]
+  ],
+  "note": "the creator 2026-12-11: no dark vignette ring on the white warp flashes (the joins with Ep6 and Ep8): none in the opening flash, fading in by 1.5 s; fading out into the closing flash"
+ }
 }
