@@ -1731,6 +1731,32 @@ def sfx_turbine(dur=1.6):
     return norm(0.5 * whine + 0.5 * air + 0.6 * sub, 0.9)
 
 
+def sfx_energy_surge(dur=2.4):
+    """A serious sci-fi warp building (Ep7's end, in place of the rising turbine whine): no pitch glide, no
+    whistle. A fixed low sub (41 Hz, a slow beat against 43.5 Hz) swelling, a dark band of energy noise
+    opening from 150-900 Hz up to 150-4000 Hz, and a fast pulse tightening inside it; it ends at full
+    power on the flash (cut there)."""
+    x = t(dur)
+    u = x / dur
+    sub = (np.sin(2 * np.pi * 41 * x) + 0.6 * np.sin(2 * np.pi * 43.5 * x)) * u ** 1.4
+    lo = band(rng.standard_normal(len(x)), 150, 900)
+    hi = band(rng.standard_normal(len(x)), 900, 4000)
+    energy = lo * (0.3 + 0.7 * u) + hi * u ** 2.2
+    rate = 6 + 16 * u ** 1.5                                    # the pulse tightens (amplitude only)
+    pulse = 0.65 + 0.35 * np.sin(2 * np.pi * np.cumsum(rate) / SR)
+    return norm((0.9 * sub + 0.55 * energy * pulse) * np.minimum(1, x / 0.15), 0.9)
+
+
+def sfx_energy_bloom(dur=1.6):
+    """The warp flash itself (Ep7's end): one deep, soft bloom of energy, a low boom with an air burst that
+    opens and dies away; no chirp."""
+    x = t(dur)
+    boom = np.sin(2 * np.pi * (52 - 14 * np.minimum(1, x / 0.6)) * x) * np.exp(-x * 2.6)
+    air = band(rng.standard_normal(len(x)), 300, 6000) * np.exp(-x * 4.0) * (1 - np.exp(-x / 0.02))
+    body = band(rng.standard_normal(len(x)), 80, 400) * np.exp(-x * 3.0)
+    return norm(boom + 0.5 * air + 0.6 * body, 0.9)
+
+
 def sfx_pressure(dur=4.0):
     """Room pressure in total silence: a faint sub-50 Hz swell, felt more than heard."""
     x = t(dur)
@@ -1809,7 +1835,8 @@ SFX = {"step": lambda e: sfx_step(), "run": lambda e: sfx_run(e.get("dur", 2.0),
        "knuckles": lambda e: sfx_knuckles(), "wood_hit": lambda e: sfx_wood_hit(e.get("pitch", 1.0)),
        "crack_pop": lambda e: sfx_crack_pop(), "tumble": lambda e: sfx_tumble(e.get("n", 6), e.get("dur", 0.9)),
        "tear": lambda e: sfx_tear(e.get("dur", 2.5)), "air_rise": lambda e: sfx_air_rise(e.get("dur", 4.0)),
-       "crackle_air": lambda e: sfx_crackle_air(e.get("dur", 4.0)), "leaves": lambda e: sfx_leaves(e.get("dur", 10.0)), "low_thrum": lambda e: sfx_low_thrum(e.get("dur", 1.6))}
+       "crackle_air": lambda e: sfx_crackle_air(e.get("dur", 4.0)), "leaves": lambda e: sfx_leaves(e.get("dur", 10.0)), "low_thrum": lambda e: sfx_low_thrum(e.get("dur", 1.6)),
+       "energy_surge": lambda e: sfx_energy_surge(e.get("dur", 2.4)), "energy_bloom": lambda e: sfx_energy_bloom(e.get("dur", 1.6))}
 
 
 # ---- Episode 1 in the movie: wood that sounds like wood, and a sky that sounds like a sky (no blips)

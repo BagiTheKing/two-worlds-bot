@@ -42,6 +42,16 @@
   "voices_cache_only": true,
   "declick": 0.004,
   "declick_blank": 0.0025,
+  "steady_mix": true,
+  "voice_chain": {
+    "threshold_db": -22.0,
+    "ratio": 2.0,
+    "wet": 0.0,
+    "size": 0.35,
+    "peak_db": -3.0,
+    "note": "Ep1 v10's steady mix (the creator, 2026-12-11: 'look at ep1 v10 ... sounds'): no ducking on words, 2:1 leveling, the voices' own peak limit; no outdoor reflections (the Memory Grid has its own hall, voice_hall)"
+  },
+  "ceiling": 0.87,
   "voice_hall": {
     "decay": 1.1,
     "wet": 0.13,
@@ -54,10 +64,10 @@
       "cue": "memory",
       "from": "wash+0.3",
       "to": "breach",
-      "gain": 0.3,
+      "gain": 0.14,
       "hit_at": "pull",
       "hard_end": true,
-      "note": "the melancholic piano/music-box bed of the archive (the published cue); the hit on the pullback; cut dead on the breach"
+      "note": "the melancholic piano/music-box bed of the archive (the published cue); the hit on the pullback; cut dead on the breach (steady mix: a fixed level under the voices, no ducking)"
     }
   ],
   "ambience": [
@@ -234,18 +244,12 @@
       "gain": 0.35
     },
     {
-      "kind": "turbine",
+      "kind": "energy_surge",
       "at": "patch_archive+1.0",
       "dur": 3.4,
-      "gain": 0.45,
+      "gain": 0.5,
       "cut": "flash",
-      "note": "the emergency warp spinning up"
-    },
-    {
-      "kind": "charge",
-      "at": "warp",
-      "dur": 1.4,
-      "gain": 0.35
+      "note": "the creator 2026-12-11: the rising turbine whine read as a cartoon siren; a serious energy warp building instead (no pitch glide)"
     },
     {
       "kind": "chime",
@@ -253,6 +257,12 @@
       "pitch": 1.25,
       "gain": 0.6,
       "note": "Patch's warp chime, the same as Ep6's: rings over the cut into Ep8"
+    },
+    {
+      "kind": "energy_bloom",
+      "at": "flash",
+      "gain": 0.55,
+      "note": "the warp burst itself: a deep soft bloom (in place of the rising charge)"
     },
     {
       "kind": "whoosh",
@@ -528,5 +538,37 @@
       "unused": true,
       "note": "the published line: replaced by Ep6's 'Hold still- I'm pulling us out!'; kept unused so its scene stays as recorded"
     }
-  ]
+  ],
+  "assemble": {
+    "vignette": [
+      [
+        0,
+        0.7,
+        0.0
+      ],
+      [
+        0.7,
+        1.5,
+        0.0,
+        1.0
+      ],
+      [
+        1.5,
+        50.8,
+        1.0
+      ],
+      [
+        50.8,
+        52.0,
+        1.0,
+        0.0
+      ],
+      [
+        52.0,
+        999,
+        0.0
+      ]
+    ],
+    "note": "the creator 2026-12-11: no dark vignette ring on the white warp flashes (the joins with Ep6 and Ep8): none in the opening flash, fading in by 1.5 s; fading out into the closing flash"
+  }
 }
