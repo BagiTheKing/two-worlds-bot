@@ -69,3 +69,19 @@ peaks under -1 dBTP.
 The void: one clean shape: a dark deep wall with a bright jagged magenta edge, far fewer floating voxels (debris only
 near the edge), the veins faint. Bodies: no locked holds longer than 0.5 s, weight shifts and breathing on every
 hold, the surge played with Steve grabbing the Noob's shoulder and both bracing.
+
+## Built (src/lookdev/movie_ep06_v3.py; v2's renderer kept)
+
+- 23 shots as the table above. The look and the focus follow the posed heads (Ep1 v10's `_head`); the camera's
+  position is time only (Patch turns to it before the rigs are posed). A 6-frame shake burst on the pickaxe hit, the
+  wall's slam, the surge and the flash; the surge and the warp add a sustained rumble.
+- Changes after the first local stills: s1 at 24 mm from further back (Steve's whole figure with the dragon and the
+  portal); s3a looks nearer him (he was cut at the frame's edge); s4a from the Noob's front-left (from the south his
+  raised arm hid him); s5b follows the TNT's lob (it flew out of the top of the frame); the whip-pan comes from the
+  west (from the east it swept across Steve's head); s6b travels with Patch as he backs off; s8a side-on from the
+  south (both were seen from behind), the bite in the foreground.
+- The Noob's run to the edge starts on the cut into s4a (seen, not across the cut).
+- The surge: Steve lunges from the terrace to the Noob (S_GRAB), his left hand on his shoulder, both braced; on
+  "It's copying me!" the Noob turns to him. Patch's warp point between and above them.
+- Ep5's portal erased east to west 0.2 s after the dragon starts, its light out with it, dead pixels off it.
+- The void: 70 edge voxels (was 260) in the arena's band, 32 debris cubes (was 70), the veins at 0.55 (was 1.8).
