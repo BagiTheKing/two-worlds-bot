@@ -144,6 +144,7 @@ HORIZON = _hex("#0A2438")
 ZENITH = _hex("#030B14")
 FOG_HEX = "#0E2C44"                       # the mist colour (#0A2438, a touch lifted)
 FOG_START, FOG_DEPTH, FOG_MAX = 5.0, 85.0, 0.85
+FOG_BASE = (("mg_pad", 0.78), ("mg_floor", 0.6))   # v7's measured look: the pads ~85% mist, the floor ~40%
 
 
 def _srgb_mix(lin, hexs, k):
@@ -988,7 +989,7 @@ def _field(E):
     E.groups = {k: _pose_group(E, k) for k in POSES}
     # v8 (the creator: "separate the foreground trio (crisp glowing cyan edges) from the background crowd (darker,
     # soft DOF)"): the recorded trio in cell P gets its own copy, brighter and crisper than the crowd
-    E.holo_trio, _ = _holo_mat("mg_holo_trio", strength=3.6, alpha=0.8)
+    E.holo_trio, _ = _holo_mat("mg_holo_trio", rgb=(0.2, 0.85, 1.0), strength=1.7, alpha=0.6)
     trio = _pose_group(E, "reach")
     for ob in trio.objects:
         if not ob.name.startswith("mg_fis_"):
@@ -1078,6 +1079,13 @@ def _shader_fog(E):
         mu.operation = "MULTIPLY"
         nt.links.new(pw.outputs[0], mu.inputs[0])
         mu.inputs[1].default_value = FOG_MAX
+        base = next((v for k_, v in FOG_BASE if m.name == k_ or m.name.startswith(k_ + "_l")), 0.0)
+        if base > 0:                                              # see-through sheets: the old pass saw the far
+            mxm = nt.nodes.new("ShaderNodeMath")                  # distance through them (the v7 look keeps it)
+            mxm.operation = "MAXIMUM"
+            nt.links.new(mu.outputs[0], mxm.inputs[0])
+            mxm.inputs[1].default_value = base
+            mu = mxm
         em = nt.nodes.new("ShaderNodeEmission")
         em.inputs["Color"].default_value = (*fog, 1)
         em.inputs["Strength"].default_value = 1.0
@@ -1247,7 +1255,7 @@ def fx(E, t):
     clear = shot in ("s7", "s9a")                                 # v8: no hologram clump behind the close-ups
     cl = Vector(E.cam_loc_now)
     for e in E.cells:
-        e.hide_render = not far_vis or (clear and (Vector(e.location) - cl).length < 24.0)
+        e.hide_render = not far_vis or (clear and (Vector(e.location) - cl).length < 42.0)
     dim = ss(b("past") - 0.3, b("past"), t) * (1 - ss(b("noob_us") - 0.2, b("noob_us") + 0.3, t))
     E.field_gain.inputs[1].default_value = 2.4 * (1 - 0.55 * dim)  # the crowd darker behind the trio
     E.past.hide_render = not (b("past") - 0.3 <= t)
@@ -1720,6 +1728,8 @@ def steve(E, t):
             look_at = CUBES[0] + Vector((0, 0, 0.1))
             pz["head_nod"] = 14
             face["both_py"] = -0.6                                # the eyes down too, never the lens
+            face["both_px"] = -0.45                               # v8: both pupils the same way (no cross-eye)
+            face["both_ti"] = 0.0
     elif t < b("past"):
         yaw = _face_to(p, CUBES[1])
         look_at = Vector(E.PA.root.location) if t < b("drop") else Vector(E.N.root.location) + Vector((0, 0, 1.0))
@@ -1736,8 +1746,8 @@ def steve(E, t):
         aw = ss(b("pull") - 0.3, b("pull") + 0.3, t) * (1 - ss(b("crowd") - 0.2, b("crowd") + 0.5, t))
         if aw > 0:                                                # v8: the pullback: turned out, looking round
             sw = math.sin((t - b("pull")) * 0.8 + 1.0)
-            yaw = _alerp(yaw, _face_to(p, p + Vector((-5.0, 4.5, 0))), aw)
-            look_at = look_at.lerp(p + Vector((-7.0 + 5.0 * sw, 8.0, 3.5)), aw)
+            yaw = _alerp(yaw, _face_to(p, p + Vector((-5.0, -3.0, 0))), aw)   # side-on to the crane, away from it
+            look_at = look_at.lerp(p + Vector((-7.0, -3.0 + 4.0 * sw, 3.5)), aw)
         if b("weight") <= t:
             look_at = Vector(E.PA.root.location)
         if b("look") <= t:
@@ -1922,7 +1932,7 @@ def _cam(E, t, shot, t0, t1):
         return _c(3.3, 0.27, 1.05), _c(0.7, 0.45, 1.95), 42, 3.5, None, 0.06  # the wide's side of the line; low: Steve hidden behind him, Patch whole above
     if shot == "s3":                                              # 50 mm MCU Steve, front-left; he looks down
         s = S_STAND
-        return s + _c(-0.3, 3.3, 1.55), s + _c(0.1, 0, 1.4), 45, 2.8, None, 0.06   # v8: the Noob's arm out of frame
+        return s + _c(-0.3, 3.3, 1.55), s + _c(-0.3, 0, 1.4), 55, 2.8, None, 0.06   # v8: tighter; the Noob out of frame
     if shot == "s4":                                              # 40 mm: a slow tilt down onto the cubes; Patch in
         c = CUBES[1]
         lk = c + _c(-0.3, 0.1, 0.5)                               # on the cubes from the first frame; Patch drifts down behind them
@@ -1935,7 +1945,7 @@ def _cam(E, t, shot, t0, t1):
             # v8 (the creator: the camera clipped through the floor; "a clean high-angle 3/4 above the glass edge,
             # the Noob leaning forward looking down, his smile fading"): high, out over the drop, three-quarter on
             # his face as he peers down; then it tilts down past him to the core far below.
-            loc = N_EDGE + _c(2.7, 2.5, 2.15) + _c(0.15, 0.1, 0.05) * ss(b("noob_where") - 0.1, b("core"), t)
+            loc = N_EDGE + _c(3.3, 1.4, 2.0) + _c(0.15, 0.1, 0.05) * ss(b("noob_where") - 0.1, b("core"), t)
             lk = (N_EDGE + _c(0.15, 0.15, 1.3)).lerp(CORE + _c(0, 0, 2.0), ss(b("core"), b("core") + 0.9, t) ** 1.4)
             return loc, lk, 32, 30, None, 0.04
         return loc, lk, 24, 30, None, 0.05
