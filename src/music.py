@@ -175,7 +175,7 @@ def braam(sec, root=D - 24, smooth=False):
 
 # ------------------------------------------------------------------- cues
 
-def theme_soft(sec, seed=0):
+def theme_soft(sec, seed=0, smooth=False):
     out = np.zeros(int((sec + 2) * SR))
     chords = [[D - 12, D - 5, D + 3], [D - 14, D - 7, D + 0], [D - 9, D - 2, D + 5], [D - 7, D + 0, D + 4]]
     bar = BEAT * 4
@@ -187,7 +187,7 @@ def theme_soft(sec, seed=0):
     for i, n in enumerate(notes * 4):
         at = BEAT * 0.5 + i * BEAT * (1 if i % 8 < 6 else 1.5)
         if at < sec - 0.3:
-            place(out, pluck(D + 12 + n, 0.5), at, 0.35)
+            place(out, (soft_pluck if smooth else pluck)(D + 12 + n, 0.5), at, 0.35)
     return reverb(out, 2.2, 0.35, seed)[:int(sec * SR)]
 
 
@@ -231,7 +231,7 @@ def null_theme(sec, seed=0):
     return reverb(out, 3.0, 0.4, seed)[:int(sec * SR)]
 
 
-def theme_full(sec, seed=0):
+def theme_full(sec, seed=0, smooth=False, sting=True):
     r = np.random.default_rng(seed)
     out = np.zeros(int((sec + 2) * SR))
     chords = [[D - 12, D - 5, D + 3], [D - 14, D - 7, D + 0], [D - 9, D - 2, D + 5], [D - 7, D + 0, D + 4]]
@@ -247,9 +247,10 @@ def theme_full(sec, seed=0):
                 place(out, snare(r), at, 0.6)
             place(out, hat(r), at, 0.5)
     for j, n in enumerate(MOTIF + [0]):
-        place(out, lead(D + 12 + n, BEAT * (0.95 if j < 6 else 2.5)), j * BEAT, 0.4)
-    sting_at = max(0.0, sec - 1.2)
-    place(out, braam(1.6, D - 24), sting_at, 0.6)
+        place(out, (soft_lead if smooth else lead)(D + 12 + n, BEAT * (0.95 if j < 6 else 2.5)), j * BEAT, 0.4)
+    if sting:
+        sting_at = max(0.0, sec - 1.2)
+        place(out, braam(1.6, D - 24, smooth), sting_at, 0.6)
     return reverb(out, 1.8, 0.25, seed)[:int(sec * SR)]
 
 
@@ -358,7 +359,7 @@ def drone(sec, seed=0):
     return reverb(out, 2.6, 0.35, seed)[:int(sec * SR)]
 
 
-def marimba(m, sec=0.35):
+def marimba_dry(m, sec=0.35):
     """A marimba bar: a warm sine with its 4x partial dying fast (wood, not plastic)."""
     t = _t(sec)
     f = hz(m)
@@ -378,10 +379,10 @@ def bounce(sec, seed=0):
         at = i * eighth
         bar = (i // 8) % 4
         if i % 2 == 0:
-            place(out, marimba(D - 12 + roots[bar], 0.3), at, 0.5)
+            place(out, marimba_dry(D - 12 + roots[bar], 0.3), at, 0.5)
         n = (MOTIF + [0, -2])[i % 8]
         if i % 8 not in (3, 7):
-            place(out, marimba(D + 12 + n + (12 if i % 16 == 14 else 0), 0.25), at, 0.38 + 0.06 * r.random())
+            place(out, marimba_dry(D + 12 + n + (12 if i % 16 == 14 else 0), 0.25), at, 0.38 + 0.06 * r.random())
         if i % 2 == 1:
             tk = np.random.default_rng(i).standard_normal(int(0.02 * SR)) * env(int(0.02 * SR), 0.0005, 0.004)
             place(out, tk, at, 0.12)
@@ -567,8 +568,118 @@ def rift(sec, seed=0, hit_at=None, rise_s=6.0, rise_pow=1.6):
 
 
 CUES = {"drone": drone, "memory": memory, "theme_soft": theme_soft, "chase": chase, "null": null_theme, "theme_full": theme_full,
-        "dread": dread, "bounce": bounce, "curious": curious, "deleted": deleted, "industrial": industrial,
-        "tremolo": tremolo, "romp": romp, "rift": rift}
+        "dread": dread, "bounce": bounce, "curious": curious, "deleted": deleted, "romp": romp, "rift": rift}
+
+
+# ------------------------------------------------------------------ Episode 4 v3 (the creator, 2026-12-11): one score
+def unease(sec, seed=0, darken=(), pulse=1.7):
+    """Tense and mysterious, straight out of Ep3's freeze: a low close cluster held and slowly breathing, a soft
+    distant pulse in the sub, a faint airy tremble. No melody, no beat. darken: cue times where it steps a
+    semitone lower and a little heavier (each growth of the block)."""
+    r = np.random.default_rng(seed)
+    x = _t(sec + 2)
+    n = len(x)
+    step = np.zeros(n)
+    for d in darken:
+        step += np.clip((x - d) / 1.2, 0, 1)
+    k = 2 ** (-step / 12)
+    out = np.zeros(n)
+    for m, a in ((D - 24, 0.55), (D - 23, 0.32), (D - 17, 0.25), (D - 12, 0.12)):
+        f = hz(m) * k
+        ph = 2 * np.pi * np.cumsum(f) / SR
+        out += a * (np.sin(ph) + 0.18 * np.sin(2 * ph))
+    out *= 0.8 + 0.2 * np.sin(2 * np.pi * 0.09 * x + seed)
+    out *= 1 + 0.18 * step
+    t_ = 0.6
+    while t_ < sec + 1:                                     # the slow pulse, like a far heartbeat in the floor
+        m_ = int(0.5 * SR)
+        xp = np.arange(m_) / SR
+        place(out, np.sin(2 * np.pi * 46 * xp) * np.exp(-xp / 0.12) * np.minimum(1, xp / 0.02), t_, 0.55)
+        t_ += pulse * (0.95 + 0.1 * r.random())
+    air = lowpass(r.standard_normal(n), 700) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.23 * x)) * 0.08
+    out += air
+    out *= np.minimum(1, x / 1.0)
+    return reverb(out, 2.8, 0.35, seed)[:int(sec * SR)]
+
+
+def _soft_synth(m, sec, cutoff=1400):
+    """A muted synth pluck: a triangle and a sine, low-passed, quick decay."""
+    t = _t(sec)
+    f = hz(m)
+    x = tri(f, sec) * 0.6 + np.sin(2 * np.pi * f * t) * 0.6
+    return lowpass(x, cutoff) * env(len(t), 0.004, sec * 0.35, 0.0, 0.04)
+
+
+def probe(sec, seed=0, bpm=92):
+    """Patch investigating: a sleek, curious, slightly ominous underscore. A dark low pad (D minor, a flat
+    sixth), a muted synth arpeggio ticking in sixteenths with a tritone in it, a soft sub on each beat. No bells."""
+    beat = 60 / bpm
+    bar = beat * 4
+    out = np.zeros(int((sec + 3) * SR))
+    chords = [[D - 24, D - 17, D - 12, D - 7], [D - 26, D - 19, D - 14, D - 10],
+              [D - 24, D - 17, D - 12, D - 8], [D - 23, D - 16, D - 11, D - 6]]
+    arps = [[0, 3, 7, 10, 8, 7, 3, 7], [0, 3, 8, 10, 8, 3, 0, 3], [0, 3, 7, 6, 7, 3, 0, -2], [0, 3, 6, 7, 6, 3, 1, 3]]
+    k = 0
+    while k * bar < sec:
+        ch = chords[k % 4]
+        place(out, lowpass(pad(ch, bar + 1.0), 900) * 0.9, k * bar, 0.45)
+        for i in range(16):
+            at = k * bar + i * beat / 4
+            if at >= sec:
+                break
+            m = D + arps[k % 4][i % 8] + (12 if i % 8 == 4 else 0)
+            place(out, _soft_synth(m, 0.25, 1100 + 500 * (i % 4 == 0)), at, 0.38 if i % 4 == 0 else 0.24)
+        for b_ in range(4):
+            at = k * bar + b_ * beat
+            m_ = int(0.35 * SR)
+            xp = np.arange(m_) / SR
+            place(out, np.sin(2 * np.pi * hz(ch[0] - 12) * xp) * np.exp(-xp / 0.15) * np.minimum(1, xp / 0.01), at, 0.5)
+        k += 1
+    x = _t(len(out) / SR)
+    out *= np.minimum(1, x / 1.2)
+    return reverb(out, 2.2, 0.32, seed)[:int(sec * SR)]
+
+
+def piano(m, sec=3.0, vel=1.0):
+    """A felt-soft piano note: slightly stretched partials, the high ones dying first, a soft hammer."""
+    t = _t(sec)
+    f = hz(m)
+    out = np.zeros(len(t))
+    for k in range(1, 9):
+        fk = f * k * np.sqrt(1 + 0.0004 * k * k)
+        if fk > 5000:
+            break
+        out += (1 / k ** 1.3) * np.sin(2 * np.pi * fk * t) * np.exp(-t * (0.9 + 0.9 * k) * (1 + m / 120))
+    ham = lowpass(np.random.default_rng(int(m)).standard_normal(len(t)), 900) * np.exp(-t * 60) * 0.25
+    return (out + ham) * np.minimum(1, t / 0.004) * vel * 0.5
+
+
+def elegy(sec, seed=0, notes_at=0.0):
+    """'From a world that got deleted': a dark, melancholic piano. Low octaves under a slow falling phrase
+    (F E D, then C# resolving down), over a quiet low string pad; it ends on a low D minor chord that rings on
+    into the next chapter. Nothing high or thin (no whine): the top note is A4."""
+    out = np.zeros(int((sec + 4) * SR))
+    a = notes_at
+    place(out, piano(D - 24, 6.0, 0.9) + piano(D - 12, 6.0, 0.6), a, 0.8)
+    for dt, m, v in ((0.0, D + 3, 0.8), (0.9, D + 2, 0.7), (1.8, D + 0, 0.75), (2.9, D - 1, 0.6), (3.6, D - 3, 0.7)):
+        place(out, piano(m, 4.0, v), a + dt, 0.7)
+    place(out, piano(D - 17, 6.0, 0.7), a + 1.8, 0.6)
+    end = a + 4.4
+    for m in (D - 24, D - 17, D - 12, D - 9, D - 5):           # the low chord that rings on
+        place(out, piano(m, 8.0, 0.65), end, 0.55)
+    x = _t(len(out) / SR)
+    strings = np.zeros(len(x))
+    for m, g in ((D - 24, 0.4), (D - 17, 0.3), (D - 12, 0.25), (D - 9, 0.15)):
+        f = hz(m)
+        strings += g * (np.sin(2 * np.pi * f * x) + 0.25 * np.sin(2 * np.pi * 2 * f * x)) \
+            * (1 + 0.003 * np.sin(2 * np.pi * 5 * x))
+    strings = lowpass(strings, 800) * np.clip((x - a) / 2.5, 0, 1) ** 1.5
+    out += strings * 0.35
+    return reverb(out, 3.4, 0.42, seed)[:int(sec * SR)]
+
+
+CUES.update({"unease": unease, "probe": probe, "elegy": elegy})
+CUES.update({"industrial": industrial, "tremolo": tremolo})
 
 
 def render(cue, sec, seed=0, hard_end=False, offset=0.0, open_tail=False, **kw):

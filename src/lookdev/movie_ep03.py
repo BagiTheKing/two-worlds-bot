@@ -32,7 +32,41 @@ from kit.timeref import spread                                        # noqa: E4
 
 B = M.B
 _yaw, _wrap, _clamp, _cr = E2._yaw, E2._wrap, E2._clamp, E2._cr
-life = E2.life
+def life(E, who, pz, face, t, seed):
+    pz = E2.life(E, who, pz, face, t, seed)
+    if hasattr(E, "B3"):                                   # Episode 4 posing Ep3's last instant: v3's pose exactly
+        return pz
+    br = 2 * math.pi * t / 3.4 + seed
+    pz["chest_lean"] = pz.get("chest_lean", 0) + 1.8 * math.sin(br)            # breathing
+    pz["head_nod"] = pz.get("head_nod", 0) + 1.0 * math.sin(br + 0.6)
+    pz["head_tilt"] = pz.get("head_tilt", 0) + 1.2 * math.sin(t * 0.73 + seed * 2)
+    return pz
+
+
+_set_noob0 = M.set_noob
+
+
+def _set_noob(E, loc, yaw, pose_d, face, t, grip=None, grip_sides=("sl", "sr"), N=None):
+    """movie_ep00.set_noob, but an excited face keeps its smile and wide eyes over the lip sync (the voice's
+    mouth used to pull it into a frown on the excited lines)."""
+    face = dict(face)
+    smile = face.pop("_smile", None)
+    _set_noob0(E, loc, yaw, pose_d, face, t, grip, grip_sides, N)
+    if smile is None or (N is not None and N is not E.N):
+        return
+    from faceplate import set_face, MOUTH_DEFAULTS, NOOB_EYES, NOOB_EYE_DEFAULTS, NOOB_MOUTH
+    from ep09_new import talk
+    fn = {f"{e}_{k}": v for e in NOOB_EYES for k, v in NOOB_EYE_DEFAULTS.items()}
+    fn.update(MOUTH_DEFAULTS)
+    fn.update(NOOB_MOUTH)
+    fn.update(M._face(NOOB_EYES, NOOB_EYE_DEFAULTS, face))
+    talk(fn, E.mouth.get("noob", {}).get(int(round(t * FPS))))
+    fn["m_arch"] = min(fn["m_arch"], smile)                  # the corners up: a grin, open on the vowels
+    fn["m_vee"] = max(fn.get("m_vee", 0.0), 0.25)
+    set_face(E.N.face, fn)
+
+
+M.set_noob = _set_noob
 
 # ------------------------------------------------------------------ the place (metres, z up; the camera mostly south, looking north)
 SPAWN = (Vector((0, 0, 0)), (6.0, 5.0, 1.2))            # the spawn pad (top at z 0)
@@ -42,22 +76,31 @@ CRY_X = (-9.0, -7.7, -6.4, -5.1)                         # the four crystals on 
 CRY_Y, CRY_Z = 2.9, 1.1
 CP = (Vector((8.0, -1.0, 0.5)), (3.4, 3.4, 0.8))         # the checkpoint (top at z 0.5)
 STONE = (Vector((4.6, -1.2, 0.2)), (1.4, 1.4, 0.6))      # a stepping stone to it
-AHEAD = [Vector((10.0, -5.0, 5.5)), Vector((14.0, -7.5, 7.5)), Vector((18.0, -10.0, 9.5))]   # the course ahead (smashed)
+AHEAD = [Vector((10.0, -5.0, 6.8)), Vector((14.0, -7.5, 8.8)), Vector((18.0, -10.0, 10.8))]   # the course ahead (smashed)
 PORTAL = Vector((0.0, 4.6, 1.0))                          # the portal's foot (6 x 8, facing -y), floating behind the pad
 PW, PH = 6, 8
 WALL_X = -1.6                                             # Steve's wall (3 wide along y, 2 high)
 WALL_Y = (-1.3, -0.3, 0.7)
+FREEZE_AT = Vector((-1.0, 0.8, 5.2))             # v3's: Episode 4 opens on this tableau (and Ep5 builds on Ep4)
+KICK_TO = [Vector((2.2, -2.1, -3.9)), Vector((3.6, -1.5, -3.7)), Vector((0.4, -3.0, -3.6)), Vector((2.6, -3.4, -2.6))]   # round it at the lock            # where it locks: west of the portal, clear of it, high over Steve's left
 STEVE_LAND = Vector((-0.9, -0.5, 0))
 NOOB_LAND = Vector((1.1, -1.0, 0))
 HIDE_S = Vector((-5.0, 1.55, 0))
 HIDE_N = Vector((-7.95, 1.55, 0))
 EDGE_N = Vector((-6.8, -2.25, 0))                         # the terrace's front edge: the Noob's jump
 STEVE_WALL = Vector((-0.45, -0.3, 0))
-STEVE_FLAT = Vector((0.7, -2.0, 0))
+STEVE_FLAT = Vector((0.25, -2.05, 0))            # on the pad (its south edge is y -2.5)           # south-west of the wall: clear of the debris (it flies east)
 STEVE_PLAN = Vector((0.8, -2.4, 0))
 CP_SPOT = Vector((7.6, -1.0, 0.5))
 CP_EDGE = Vector((6.75, -0.9, 0.5))
+WEST = [(-10.0, -0.3, 0.0), (-11.9, -0.5, 0.0), (-14.4, -0.2, 0.5), (-16.9, 0.1, 1.0), (-19.4, 0.4, 1.5),
+        (-21.9, 0.7, 2.0), (-24.4, 1.0, 2.5), (-26.9, 1.3, 3.0), (-29.4, 1.6, 3.5)]   # the stones west of the terrace
 DRAGON_SCALE = 0.95
+HOLO = Vector((-10.2, -5.0, 5.0))                         # the tutorial hologram (south-west of them: the sun behind the camera)
+CAGE_Y = CRY_Y - 6.9                                      # its path past the cages (the wing reaches 7.75 m)
+CAGE_LEAD = 0.46                                          # its north wingtip's leading edge, x from its root, heading west (probed)
+CAGE_X3 = CRY_X[3] + 0.5 - CAGE_LEAD                       # its root when that edge meets the east crystal's east face
+TIP_DX, CAGE_Z = -0.6, 3.1                                 # the north wingtip's x behind its root, and the pass's height (measured)
 HEAD_AHEAD = 3.6                                          # its head is this far ahead of its root (measured)
 
 
@@ -83,6 +126,8 @@ def build(tl, tex_dir, assets, res, samples):
     E.sky = sky(sc, E.to_sun, fill=1.05)
     E.plastic = plastic_material()
     E.tops = []                                           # (x0, x1, y0, y1, top z) for the ground under a spot
+    E.cage_bank = -2.5                                     # degrees: the cage pass tips its north wing down into the glass
+    E._flap = 0.0
     _course(E)
     _far_world(E)
     _clouds(E)
@@ -212,9 +257,10 @@ def _course(E):
     for dx in (-0.45, 0.45):
         part(E, f"truss_s_{dx}", Vector((-11.4 + dx, 5.2, 6.6)), (0.12, 0.12, 13.0), "Medium stone grey", top=False)
     part(E, "high_stage", Vector((-11.4, 6.8, 13.0)), (4.0, 4.0, 0.8), "Bright green", top=False)
-    for k, (x, z) in enumerate(((-11.8, 0.0), (-14.2, 0.5), (-16.6, 1.0), (-19.0, 1.5), (-22.0, 2.0))):   # the course west
-        part(E, f"west_{k}", Vector((x, -0.6 + 0.4 * k, z - 0.3)), (1.6, 1.6, 0.6), ("Bright yellow", "Bright green", "Bright orange",
-                                                                                     "Bright red", "Bright blue")[k], top=False)
+    for k, (x, y, z) in enumerate(WEST[1:]):                                                               # the course west
+        part(E, f"west_{k}", Vector((x, y, z - 0.3)), (1.9, 1.9, 0.6), ("Bright yellow", "Bright green", "Bright orange",
+                                                                      "Bright red", "Bright blue", "Lime green", "Bright violet",
+                                                                      "Bright yellow")[k], top=False)
     part(E, "high_stage2", Vector((-4.0, 12.0, 16.0)), (3.0, 3.0, 0.8), "Bright yellow", top=False)
     E.spinners = []
     hub = part(E, "spin_post", Vector((15.0, 7.0, 1.5)), (0.6, 0.6, 3.0), "Dark stone grey", shape="cyl", top=False)
@@ -453,14 +499,42 @@ def _emit_mat(name, rgb, strength):
 
 
 def _respawn(E):
-    bpy.ops.mesh.primitive_cylinder_add(vertices=24, radius=0.9, depth=1.0)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=40, radius=0.9, depth=1.0, end_fill_type="NOTHING")
     beam = bpy.context.active_object
     beam.name = "respawn_beam"
-    m, mx, em = _emit_mat("respawn_beam", (0.3, 1.0, 0.55), 6.0)
+    m = bpy.data.materials.new("respawn_beam")
+    m.use_nodes = True
+    m.use_backface_culling = False
+    nt = m.node_tree
+    for n_ in list(nt.nodes):
+        nt.nodes.remove(n_)
+    lw = nt.nodes.new("ShaderNodeLayerWeight")
+    lw.inputs["Blend"].default_value = 0.35
+    ramp = nt.nodes.new("ShaderNodeMapRange")
+    ramp.inputs["From Min"].default_value = 0.0
+    ramp.inputs["From Max"].default_value = 1.0
+    ramp.inputs["To Min"].default_value = 0.25
+    ramp.inputs["To Max"].default_value = 1.0
+    nt.links.new(lw.outputs["Facing"], ramp.inputs["Value"])
+    al = nt.nodes.new("ShaderNodeMath")
+    al.operation = "MULTIPLY"
+    al.inputs[1].default_value = 0.0
+    nt.links.new(ramp.outputs["Result"], al.inputs[0])
+    em = nt.nodes.new("ShaderNodeEmission")
+    em.inputs["Color"].default_value = (0.25, 0.95, 1.0, 1)
+    em.inputs["Strength"].default_value = 2.6
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+    mx = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(al.outputs[0], mx.inputs[0])
+    nt.links.new(tr.outputs[0], mx.inputs[1])
+    nt.links.new(em.outputs[0], mx.inputs[2])
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    nt.links.new(mx.outputs[0], out.inputs["Surface"])
     beam.data.materials.append(m)
-    beam.visible_shadow = False
+    for k in ("visible_shadow", "visible_diffuse", "visible_glossy"):
+        setattr(beam, k, False)
     beam.location = (0, 0, -300)
-    E.beam, E.beam_mix = beam, mx
+    E.beam, E.beam_alpha = beam, al.inputs[1]
 
 
 def _hologram(E):
@@ -469,7 +543,7 @@ def _hologram(E):
     W_, H_ = 1400, 600
     im = Image.new("RGBA", (W_, H_), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    d.rounded_rectangle((10, 10, W_ - 10, H_ - 10), 40, fill=(10, 40, 70, 170), outline=(120, 240, 255, 255), width=10)
+    d.rounded_rectangle((10, 10, W_ - 10, H_ - 10), 40, fill=(8, 22, 58, 166), outline=(90, 235, 255, 255), width=16)
     for yy in range(20, H_ - 20, 9):
         d.line((30, yy, W_ - 30, yy), fill=(120, 240, 255, 26), width=2)
     f1 = ImageFont.truetype(os.path.join(HERE, "..", "..", "fonts", "InterDisplay-Black.otf"), 96)
@@ -490,7 +564,7 @@ def _hologram(E):
     tx = nt.nodes.new("ShaderNodeTexImage")
     tx.image = img
     em = nt.nodes.new("ShaderNodeEmission")
-    em.inputs["Strength"].default_value = 3.0
+    em.inputs["Strength"].default_value = 2.2
     nt.links.new(tx.outputs["Color"], em.inputs["Color"])
     tr = nt.nodes.new("ShaderNodeBsdfTransparent")
     mul = nt.nodes.new("ShaderNodeMath")
@@ -612,8 +686,7 @@ def _matte_noob(E):
 SHOTS = [("tunnel", "tumble"), ("arrive", "tear"), ("burst", "burst"), ("boss", "noob_boss"), ("hide_line", "steve_hide"),
          ("hide", "hide"), ("hi", "noob_hi"), ("tap", "tap"), ("frozen", "noob_frozen"), ("here", "steve_here"),
          ("panel", "panel"), ("tut", "noob_tut"), ("dont", "steve_dont"), ("jump", "jump"), ("respawn", "respawn"),
-         ("wheel", "wheel"), ("wall_line", "steve_wall"), ("build", "build"), ("crash", "crash"), ("again", "noob_again"),
-         ("done", "noob_done"), ("ride", "ride"), ("free", "free"), ("thanks", "thanks"), ("myplan", "steve_myplan"),
+         ("wheel", "wheel"), ("done", "noob_done"), ("ride", "ride"), ("free", "free"), ("thanks", "thanks"), ("myplan", "steve_myplan"),
          ("planwall", "noob_planwall"), ("bank", "bank"), ("freeze", "freeze"), ("wave", "wave"), ("lag", "noob_lag"),
          ("look", "look"), ("lagline", "steve_lag"), ("glitch", "glitch")]
 
@@ -644,14 +717,14 @@ def _dragon_keys():
     W = WALL_X - HEAD_AHEAD                              # its root when the snout meets the wall (heading +x)
     seat_x = CP_EDGE.x - 1.6                              # where the Noob comes down on it
     return [
-        (T("burst") - 0.3, Vector((0, 9.0, 5.0))),
-        (T("burst"), Vector((0, 7.4, 4.8))),               # its head at the membrane
-        (T("burst") + 0.35, Vector((0, 4.2, 4.6))),
-        (T("burst") + 0.75, Vector((0.6, -1.4, 4.4))),     # right over them (they duck)
-        (T("burst") + 1.1, Vector((5.5, -3.3, 4.6))),     # its snout through the course ahead, climbing east
-        (T("burst") + 1.45, Vector((9.5, -5.8, 6.5))),
-        (T("burst") + 1.8, Vector((13.5, -8.3, 8.5))),
-        (T("burst", 1), Vector((17.0, -11.5, 11.0))),
+        (T("burst") - 0.3, Vector((0, 9.0, 6.2))),
+        (T("burst"), Vector((0, 7.4, 6.0))),               # its head at the membrane (1.2 m higher: its wings clear their heads)
+        (T("burst") + 0.35, Vector((0, 4.2, 6.2))),
+        (T("burst") + 0.75, Vector((0.6, -1.4, 6.6))),     # right over them (they duck): its feet 2 m above their heads
+        (T("burst") + 1.1, Vector((5.5, -3.3, 6.6))),     # its snout through the course ahead, climbing east
+        (T("burst") + 1.45, Vector((9.5, -5.8, 8.2))),
+        (T("burst") + 1.8, Vector((13.5, -8.3, 10.0))),
+        (T("burst", 1), Vector((17.0, -11.5, 12.2))),
         (T("noob_boss") + 0.6, Vector((14, -20, 12))),
         (T("steve_hide") + 0.8, Vector((12, -25, 15))),
         (T("hide"), Vector((4, -18, 12))),
@@ -676,32 +749,32 @@ def _dragon_keys():
         (T("steve_wall", 1), Vector((-19, -0.5, 3.6))),
         (T("build") + 0.8, Vector((-13.5, -0.35, 3.0))),
         (T("crash") + 0.1, Vector((W, -0.3, 2.75))),      # the snout meets the wall
-        (T("crash") + 0.45, Vector((W + 1.6, -0.35, 2.45))),   # knocked low, slowed
-        (T("crash") + 1.0, Vector((W + 3.6, -0.5, 2.3))),
-        (T("crash", 1), Vector((W + 5.6, -0.6, 2.25))),
-        (T("noob_again", 1), Vector((seat_x - 2.5, -0.8, 2.25))),
-        (T("leap") + 0.75, Vector((seat_x - 0.3, -0.9, 2.3))),   # he lands on it (the seat is a little ahead of the root)
+        (T("crash") + 0.45, Vector((W + 1.6, -0.35, 2.7))),    # knocked low, slowed (its tucked feet just over the pad)
+        (T("crash") + 1.0, Vector((W + 3.6, -0.5, 2.65))),
+        (T("crash", 1), Vector((W + 5.6, -0.6, 2.65))),
+        (T("noob_again", 1), Vector((seat_x - 2.5, -0.8, 2.65))),
+        (T("leap") + 0.75, Vector((seat_x - 0.3, -0.9, 2.75))),   # he lands on it (the seat is a little ahead of the root)
         (T("leap", 1), Vector((seat_x + 2.3, -0.9, 3.3))),
         (T("noob_done") + 0.7, Vector((11, -1.0, 4.5))),
-        (T("ride"), Vector((14, 1, 5.5))),
-        (T("ride") + 0.6, Vector((14, 7.5, 6.0))),
-        (T("ride") + 1.25, Vector((3, 13, 6.0))),
-        (T("ride") + 1.9, Vector((-14, 9, 4.6))),
-        (T("ride", 1), Vector((-20, 4.4, 3.6))),
-        (T("free") + 0.05, Vector((CRY_X[0] - HEAD_AHEAD, CRY_Y + 0.1, 3.2))),     # its snout into the first crystal
-        (T("free") + 0.5, Vector((CRY_X[1] - HEAD_AHEAD, CRY_Y + 0.1, 3.2))),
-        (T("free") + 0.95, Vector((CRY_X[2] - HEAD_AHEAD, CRY_Y + 0.1, 3.25))),
-        (T("free") + 1.4, Vector((CRY_X[3] - HEAD_AHEAD, CRY_Y + 0.1, 3.35))),
-        (T("free") + 1.9, Vector((-7.0, 5.5, 5.2))),       # up and away north of the ledge, clear of the portal
-        (T("free", 1), Vector((-2, 11, 7.5))),
-        (T("thanks") + 0.8, Vector((9, 8, 8.0))),
+        (T("ride"), Vector((14, -2.5, 5.2))),             # dazed: it swerves round, back west along the south of the course
+        (T("ride") + 0.8, Vector((10, -5.2, 4.4))),
+        (T("ride") + 1.6, Vector((3.0, -4.6, 3.6))),
+        (T("free") - 0.25, Vector((CAGE_X3 + 2.4, CAGE_Y, CAGE_Z))),
+        (T("free") + 0.05, Vector((CAGE_X3, CAGE_Y, CAGE_Z))),          # its wingtip's leading edge into the east crystal:
+        (T("free") + 0.45, Vector((CAGE_X3 - 3.2, CAGE_Y, CAGE_Z))),    # the four burst one after another (8 m/s, 0.16 s apart)
+        (T("free") + 0.65, Vector((CAGE_X3 - 4.8, CAGE_Y, CAGE_Z))),
+        (T("free") + 0.85, Vector((CAGE_X3 - 6.4, CAGE_Y, CAGE_Z + 0.3))),
+        (T("free") + 1.5, Vector((-17.0, CAGE_Y + 2.0, 6.0))),
+        (T("free", 1), Vector((-14.0, 10.0, 9.0))),
+        (T("thanks"), Vector((-2.0, 11.0, 9.5))),        # high round the north, clear of the portal
+        (T("thanks") + 0.8, Vector((11, -2, 8.0))),
         (T("steve_myplan") + 0.4, Vector((12, -3, 7.0))),
         (T("steve_myplan", 1), Vector((9.2, -9.6, 6.0))),
         (T("noob_planwall"), Vector((8.6, -9.3, 5.7))),    # hovering, turned to Steve
         (T("noob_planwall", 1), Vector((8.3, -9.0, 5.7))),
         (T("bank"), Vector((7.8, -8.6, 5.6))),
         (T("bank") + 0.8, Vector((3.0, -3.0, 4.3))),       # the bank: low over the pad, its wings kick up the cobblestones
-        (T("freeze"), Vector((-1.0, 0.8, 5.2))),           # locked: over the pad, north-west of Steve
+        (T("freeze"), FREEZE_AT.copy()),                   # locked (v3's keys exactly: Episode 4's first frame)
     ]
 
 
@@ -739,9 +812,16 @@ def dragon_head(E):
     return E.D.head.matrix_world.translation
 
 
+def neck_top(E, k, up=0.0):
+    """The top of neck segment k (0 by the shoulders .. 4 by the head), `up` metres above it."""
+    D = E.D
+    m = D.neck[k].matrix_world
+    return m @ Vector((0, 0, 0.3125)) + (m.to_3x3().normalized() @ Vector((0, 0, 1))) * up
+
+
 def dragon_seat(E):
-    """Where the Noob sits: on its shoulders, just behind the neck."""
-    return E.D.root.matrix_world @ Vector((0, -0.25 * 16 * 0.0625, -0.18))
+    """Where the Noob sits: astride the first neck segment, just in front of the shoulders."""
+    return neck_top(E, 0, 0.32)
 
 
 def dragon(E, t):
@@ -765,29 +845,33 @@ def dragon(E, t):
     to = gp(E, STEVE_PLAN) + Vector((0, 0, 1.5)) - p
     yaw = yaw + _wrap(_yaw(Vector((to.x, to.y, 0))) - yaw) * face
     # the ledge: it ploughs along it heading east (held: no flip as it slows)
-    plough = ss(b("free") - 0.3, b("free"), te) * (1 - ss(b("free") + 1.4, b("free") + 1.8, te))
-    yaw = yaw + _wrap(_yaw(Vector((1, 0, 0))) - yaw) * plough
+    plough = ss(b("free") - 0.3, b("free") - 0.1, te) * (1 - ss(b("free") + 1.25, b("free") + 1.6, te))   # level till it is clear of them
+    yaw = yaw + _wrap(_yaw(Vector((-1, 0, 0))) - yaw) * plough
     pn = _dragon_pos(E, te + 0.1)
     yaw_rate = _wrap(_yaw(Vector(((pn - p).x, (pn - p).y, 0))) - _yaw(hv)) / 0.1 if hv.length > 0.5 else 0.0
-    if frozen:
-        yaw_rate = E._dragon_last_rate if hasattr(E, "_dragon_last_rate") else yaw_rate
+    # (frozen: the turn rate from the path at the lock, the same in every shard and in Episode 4's first frame; v3 took
+    # it from whatever frame a shard had rendered before)
     pitch = _clamp(math.degrees(math.atan2(-v.z, max(0.5, hv.length))), -35, 35) * (1 - face)
-    bank = _clamp(-yaw_rate * 0.3, -45, 45) * (1 - face) * (1 - plough)
+    if b("burst") <= te < b("burst", 1) + 0.5:
+        pitch = max(pitch, -12.0)                        # climbing out over them: nose up only a little (its tail stays high)
+    bank = _clamp(-yaw_rate * 0.3, -45, 45) * (1 - face) * (1 - plough) + E.cage_bank * plough
     # the wall: its snout knocked down, the body pitched nose-down, dazed
     knock = ss(b("crash") + 0.08, b("crash") + 0.2, te) * (1 - ss(b("crash") + 0.9, b("noob_again", 1), te))
     pitch += 12 * knock
     # wings: folded through the portal, then spread; a glide when it skims after the wall; full beats in the bank
     fold = 1 - ss(b("burst") + 0.45, b("burst") + 0.9, te)
-    fold = max(fold, 0.55 * plough)
+    fold = max(fold, 0.85 * ss(b("wheel", 1) - 0.4, b("steve_wall"), te) * (1 - ss(b("crash") + 2.0, b("crash") + 2.6, te)))     # spread again only once past the ledge
     glide = max(0.8 * knock, 0.3 * ss(b("leap"), b("leap") + 0.3, te) * (1 - ss(b("noob_done"), b("noob_done") + 0.5, te)))
     flap = 1.15 * te + 0.5 * max(0.0, min(te, b("freeze")) - b("bank"))
+    E._flap = flap
+    glide = max(glide, plough)                   # the cage pass: wings out and level, the tip through the glass
     amp = 1.0 + 0.35 * ss(b("bank"), b("bank") + 0.4, te)
     jaw = 0.9 * ss(b("burst"), b("burst") + 0.15, te) * (1 - ss(b("burst") + 1.2, b("burst") + 1.5, te)) \
         + 0.8 * ss(b("wheel") + 0.1, b("wheel") + 0.3, te) * (1 - ss(b("wheel") + 1.2, b("wheel") + 1.4, te)) \
         + 0.7 * ss(b("build") + 1.0, b("build") + 1.2, te) * (1 - ss(b("crash") + 0.05, b("crash") + 0.15, te)) \
         + 0.6 * ss(b("leap") + 0.8, b("leap") + 0.95, te) * (1 - ss(b("leap") + 1.3, b("leap") + 1.5, te)) \
         + 0.9 * ss(b("bank") + 0.2, b("bank") + 0.45, te)
-    neck_pitch = 22 * knock - 15 * plough
+    neck_pitch = 22 * knock - 5 * plough
     head_pitch = 12 * knock
     # watching Steve while hovering
     neck_yaw = 0.0
@@ -798,7 +882,7 @@ def dragon(E, t):
         el = math.degrees(math.atan2(-to.z, max(1.0, Vector((to.x, to.y, 0)).length)))
         neck_pitch += _clamp(el, -10, 40) * 0.6 * face
     heave = pose_dragon(D, te, flap=flap, amp=amp, glide=glide, neck_pitch=neck_pitch, neck_yaw=neck_yaw,
-                        head_pitch=head_pitch, head_yaw=head_yaw, jaw=min(1.0, jaw), legs=1.0, turn=_clamp(yaw_rate, -120, 120),
+                        head_pitch=head_pitch, head_yaw=head_yaw, jaw=min(1.0, jaw), legs=1.7 - 0.7 * ss(b("bank") + 0.95, b("freeze") - 0.05, te), turn=_clamp(yaw_rate, -120, 120),
                         frozen=None)
     if fold > 0:
         for side, sx in (("l", 1), ("r", -1)):
@@ -814,8 +898,8 @@ def dragon(E, t):
         k = int(round(t * FPS))
         u = (t - b("glitch")) / max(0.1, b("glitch", 1) - b("glitch"))
         on = (k * 7919 % 13) / 13.0 < 0.25 + 0.5 * u
-        if t < b("glitch") + 0.12 or t >= b("glitch", 1) - 8.0 / FPS:   # held over the last frames: Ep4 opens on it
-            on = True
+        if t < b("glitch") + 0.12 or t >= b("glitch", 1) - 1.8:
+            on = True                                    # held to the last frame: Episode 4 picks up the glitched dragon
     for ob in D.meshes:
         ob.material_slots[0].material = E.checker if on else D.mat
     bpy.context.view_layer.update()
@@ -912,7 +996,7 @@ def wall(E, t):
             p.z = 0.5
             r = w * land_t
             r = Vector((round(r.x / (math.pi / 2)) * math.pi / 2, round(r.y / (math.pi / 2)) * math.pi / 2, r.z))
-        if i < 4 and te >= kick:                         # kicked up by its wings
+        if i < 4 and te >= kick:                         # kicked up by its wings (v3's: Episode 4 opens with them hanging)
             dk = te - kick
             kv = E.kick_v[i]
             p = p + Vector((kv.x * dk, kv.y * dk, kv.z * dk - 4.9 * dk * dk))
@@ -922,8 +1006,13 @@ def wall(E, t):
         ob.rotation_euler = tuple(r)
 
 
+def cage_hits():
+    """When each crystal bursts (index west to east): the wingtip goes through them east to west."""
+    return [b("free") + 0.05 + 0.16 * (3 - k) for k in range(4)]
+
+
 def crystals(E, t):
-    hits = [b("free") + 0.05 + 0.45 * k for k in range(4)]
+    hits = cage_hits()
     # the dragon ploughs east along the ledge: the first it hits is the west one
     for k, ob in enumerate(E.crystals):
         ob.hide_render = t >= hits[k]
@@ -942,7 +1031,7 @@ def crystals(E, t):
 def ledge(E, t):
     """The ledge shakes as it is hit."""
     hit = b("free") + 0.05
-    if hit <= t < hit + 1.8:
+    if hit <= t < hit + 1.8:                                  # (the first burst)
         dt = t - hit
         E.ledge.location = E.ledge_home + Vector((0.05 * math.sin(dt * 60) * math.exp(-dt * 2), 0, 0))
     else:
@@ -957,9 +1046,10 @@ def hologram(E, t):
     u = ss(a, a + 0.35, t) * (1 - ss(z, z + 0.3, t))
     k = int(t * FPS)
     flick = 1.0 if u >= 1 else (1.0 if k % 3 else 0.35)
-    E.holo.location = Vector((-3.6, -9.5, 7.8))
-    E.holo.rotation_euler = (math.radians(100), 0, math.radians(195))      # facing them (north), tipped down
-    E.holo.scale = (7.0, 3.0 * (0.15 + 0.85 * ss(a, a + 0.3, t)), 1)
+    E.holo.location = HOLO.copy()
+    d = gp(E, HIDE_N) + Vector((0, 0, 1.7)) - HOLO
+    E.holo.rotation_euler = (math.radians(100), 0, math.atan2(-d.x, d.y) + math.pi)      # facing them, tipped down
+    E.holo.scale = (5.6, 2.4 * (0.15 + 0.85 * ss(a, a + 0.3, t)), 1)
     E.holo_vis.default_value = 0.95 * u * flick
 
 
@@ -970,6 +1060,20 @@ def _lie(S_or_root, pitch, z=0.22):
     e = ob.rotation_euler
     ob.rotation_euler = (math.radians(pitch), e[1], e[2])
     ob.location = Vector(ob.location) + Vector((0, 0, z * abs(math.sin(math.radians(pitch)))))
+
+
+NOOB_RUN = [Vector((1.1, -1.0, 0)), Vector((-1.0, -2.1, 0)), Vector((-5.4, 0.0, 0)), Vector((-7.95, 1.55, 0))]
+
+
+def _polyline(pts, u):
+    """A point a fraction u along a path of points (by length)."""
+    segs = [(a, c, (c - a).length) for a, c in zip(pts, pts[1:])]
+    L = sum(l for _, _, l in segs) * _clamp(u, 0, 1)
+    for a, c, l in segs:
+        if L <= l:
+            return a.lerp(c, L / l if l else 0)
+        L -= l
+    return pts[-1].copy()
 
 
 def _arc(a, c, h, u):
@@ -998,7 +1102,7 @@ def steve(E, t):
     from ep09_new import SF
     S = E.S
     face = dict(SF["flat"])
-    pz = {"arm_sr": {"fwd": 25, "out": 12, "elbow": 35}, "arm_sl": {"fwd": 10, "out": 8, "elbow": 20}}
+    pz = {"arm_sr": {"fwd": 8, "out": 16, "elbow": 12}, "arm_sl": {"fwd": 10, "out": 8, "elbow": 20}}
     lie = 0.0
     dragon_at = dragon_head(E) if E.D.root.location.z > -100 else Vector((5, -15, 12))
     if t < b("tear"):
@@ -1006,33 +1110,47 @@ def steve(E, t):
     if t < b("drop") + 0.3:
         S.holder.location = (0, 0, -500)
         return
-    if t < b("drop") + 0.75:                                    # out of the membrane, falling onto the pad
+    land = gp(E, STEVE_LAND) + Vector((0, 0.8, 0))
+    if t < b("drop") + 0.75:                                    # out of the membrane, falling feet first onto the pad
         u = ss(b("drop") + 0.3, b("drop") + 0.75, t)
         a = PORTAL + Vector((-0.7, -0.3, 2.2))
-        p = _arc(a, gp(E, STEVE_LAND), 0.4, u)
-        yaw = 180.0
-        pz.update({"arm_sl": {"fwd": 120, "out": 40}, "arm_sr": {"fwd": 110, "out": 40}, "chest_lean": -20})
-        face = dict(SF["scared"])
-        M.set_steve(E, p, yaw, pz, face, t)
-        _lie(S.holder, -70 * u)
+        p = _arc(a, land, 0.4, u)
+        pz.update({"arm_sl": {"fwd": 70, "out": 35, "elbow": 40}, "arm_sr": {"fwd": 60, "out": 35, "elbow": 40}, "chest_lean": 10 + 15 * u,
+                   "foot_sl": {"y": -0.2, "z": 0.25 * (1 - u)}, "foot_sr": {"y": 0.15, "z": 0.1 * (1 - u)}})
+        M.set_steve(E, p, 0.0, pz, dict(SF["scared"]), t)
         return
-    if t < b("noob_boss") + 0.4:                               # on his back; up on his elbows as it bursts over them
+    if t < b("drop") + 1.25:                                    # the roll: forward, curled, about his middle
+        u = ss(b("drop") + 0.75, b("drop") + 1.25, t)
+        c = land.lerp(gp(E, STEVE_LAND), u) + Vector((0, 0, 0.5))
+        th = 2 * math.pi * u
+        pz.update({"hips_drop": 0.5, "chest_lean": 45 * math.sin(math.pi * u) + 20, "head_nod": 30 * math.sin(math.pi * u),
+                   "arm_sl": {"fwd": 60, "out": 15, "elbow": 90}, "arm_sr": {"fwd": 50, "out": 15, "elbow": 90},
+                   "foot_sl": {"y": -0.35, "z": 0.25}, "foot_sr": {"y": -0.25, "z": 0.3}})
+        M.set_steve(E, c, 0.0, pz, dict(SF["scared"]), t)
+        Rm = Matrix.Rotation(math.radians(0.0), 3, "Z") @ Matrix.Rotation(th, 3, "X")
+        S.holder.rotation_euler = (th, 0, 0)
+        S.holder.location = c + Rm @ Vector((0, 0, -0.5))
+        return
+    if t < b("noob_boss") + 0.3:                               # on one knee; it bursts over them: he ducks
         p = gp(E, STEVE_LAND)
-        yaw = 180.0 - 20
-        up = ss(b("drop") + 1.0, b("drop") + 1.4, t)
-        tilt = -90 + 35 * up
-        pz.update({"head_nod": -20 * up, "arm_sl": {"fwd": -30, "out": 30, "elbow": 60}, "arm_sr": {"fwd": -30, "out": 30, "elbow": 60}})
+        yaw = 0.0
+        pz.update({"hips_drop": 0.55, "foot_sl": {"y": -0.42}, "foot_sr": {"y": 0.35, "z": 0.0}, "chest_lean": 10})
         face = dict(SF["stunned"])
-        if t > b("burst"):
+        if t > b("burst") + 0.2:
+            k = ss(b("burst") + 0.25, b("burst") + 0.45, t) * (1 - ss(b("burst") + 1.0, b("burst") + 1.3, t))
+            pz.update({"chest_lean": 10 + 30 * k, "arm_sl": {"fwd": 150 * k, "out": 20, "elbow": 60 * k}, "head_nod": 25 * k})
             face = dict(SF["scared"])
-            pz["head_turn"] = _clamp(30 * math.sin(min(1.0, (t - b("burst")) / 1.4) * math.pi), -40, 40)
+            tl, nd = _look(yaw, p, dragon_head(E), h=1.1)
+            pz["head_turn"] = tl * (1 - k)
+            pz["head_nod"] = pz["head_nod"] + nd * (1 - k) * 0.7
+        pz = life(E, "steve", pz, face, t, 0.8)
         M.set_steve(E, p, yaw, pz, face, t)
-        _lie(S.holder, tilt)
         return
     if t < b("hide"):                                           # up; "It used our portal. HIDE!"
         p = gp(E, STEVE_LAND)
-        up = ss(b("noob_boss") + 0.4, b("steve_hide") - 0.1, t)
-        yaw = lerp(160.0, _face_to(p, gp(E, NOOB_LAND) + Vector((0, -3, 0))), up)
+        up = ss(b("noob_boss") + 0.3, b("steve_hide") - 0.1, t)
+        yaw = lerp(0.0, _face_to(p, gp(E, NOOB_LAND) + Vector((0, -3, 0))), up)
+        pz.update({"hips_drop": 0.55 * (1 - up), "foot_sl": {"y": -0.42 * (1 - up)}, "foot_sr": {"y": 0.35 * (1 - up)}})
         tl, nd = _look(yaw, p, E.PP.root.location + Vector((0, 0, 4)))
         back = ss(b("steve_hide") + 0.1, b("steve_hide") + 0.4, t) * (1 - ss(b("steve_hide") + 1.0, b("steve_hide") + 1.3, t))
         pz["head_turn"] = tl * back
@@ -1044,13 +1162,12 @@ def steve(E, t):
             pz["arm_sl"] = {"fwd": 85 * hide_, "out": 10 + 40 * hide_, "elbow": 10}
         pz = life(E, "steve", pz, face, t, 1.0)
         M.set_steve(E, p, yaw, pz, face, t)
-        if up < 1:
-            _lie(S.holder, -55 * (1 - up))
         return
     if t < b("hide") + 1.25:                                   # the run to the ledge (a hop over the gap)
         u = (t - b("hide")) / 1.25
         a, c = gp(E, STEVE_LAND), gp(E, HIDE_S)
         p = a.lerp(c, u * u * (3 - 2 * u))
+        p.z = 0.0
         gx = -3.5
         if abs(p.x - gx) < 0.9:
             p.z += 0.45 * math.cos((p.x - gx) / 0.9 * math.pi / 2)
@@ -1154,33 +1271,43 @@ def steve(E, t):
         pz = life(E, "steve", pz, face, t, 2.1)
         M.set_steve(E, p, yaw, pz, face, t)
         return
-    if t < b("ride") + 0.3:                                       # he dives flat; stays down while it passes
+    if t < b("thanks") + 0.55:                                    # he dives flat sideways, clear of the debris (it flies east)
         a, c = gp(E, STEVE_WALL), gp(E, STEVE_FLAT)
-        u = ss(b("crash") + 0.1, b("crash") + 0.5, t)
-        p = a.lerp(c, u) + Vector((0, 0, 0.35 * math.sin(math.pi * u)))
+        u = ss(b("crash") + 0.1, b("crash") + 0.45, t)
+        p = a.lerp(c, u) + Vector((0, 0, 0.3 * math.sin(math.pi * u)))
         yaw = _face_to(a, c)
         face = dict(SF["scared"])
-        pz.update({"arm_sl": {"fwd": 170 * u, "out": 15}, "arm_sr": {"fwd": 170 * u, "out": 15}, "head_nod": -25 * u})
-        M.set_steve(E, p, yaw, pz, face, t)
-        _lie(S.holder, 85 * u, z=0.2)
+        prop = ss(b("noob_again") - 0.3, b("noob_again") + 0.3, t)     # up on one elbow to watch the Noob jump
+        pz.update({"arm_sl": {"fwd": lerp(150 * u, 25, prop), "out": 10 + 8 * prop, "elbow": lerp(10, 100, prop)},
+                   "arm_sr": {"fwd": 140 * u * (1 - prop) + 10 * prop, "out": 12, "elbow": 10},
+                   "head_nod": -20 * u * (1 - prop) - 30 * prop})
+        tl, nd = _look(yaw, p, Vector(E.N.root.location) + Vector((0, 0, 1.0)), h=0.6)
+        pz["head_turn"] = _clamp(tl, -55, 55) * prop
         if t > b("noob_done"):
             face = dict(SF["stunned"])
+        M.set_steve(E, p, yaw, pz, face, t)
+        _lie(S.holder, 85 * u - 30 * prop, z=0.2)
         return
-    if t < b("steve_myplan"):                                    # up; he walks over, watching the ride and the crash
+    if t < b("steve_myplan"):                                    # he pushes himself up, a step to his spot, dusts his shoulders
         a, c = gp(E, STEVE_FLAT), gp(E, STEVE_PLAN)
-        up = ss(b("ride") + 0.3, b("ride") + 1.0, t)
-        u = ss(b("ride") + 1.0, b("free") + 0.8, t)
+        up = ss(b("thanks") + 0.55, b("thanks", 1) - 0.1, t)
+        u = ss(b("thanks", 1) - 0.4, b("dust"), t)
         p = a.lerp(c, u)
-        yaw = _face_to(p, Vector((CRY_X[1], CRY_Y, 2)))
+        yaw = lerp(_face_to(gp(E, STEVE_WALL), a), 35.0, up)
+        pz.update({"hips_drop": 0.5 * (1 - up), "arm_sl": {"fwd": 40 * (1 - up), "out": 15, "elbow": 60 * (1 - up)}})
         if 0 < u < 1:
-            E2._walk(pz, t, b("ride"), 1.6)
-        tgt = dragon_head(E)
-        tl, nd = _look(yaw, p, tgt)
-        pz["head_turn"], pz["head_nod"] = tl * up, nd * up
-        face = dict(SF["stunned"])
+            E2._walk(pz, t, b("thanks"), 1.6)
+        dust = ss(b("dust") - 0.05, b("dust") + 0.08, t) * (1 - ss(b("dust", 1) - 0.08, b("dust", 1) + 0.05, t))
+        if dust > 0:
+            pz["arm_sl"] = {"fwd": 75 * dust, "out": -5, "elbow": 120 * dust + 14 * math.sin(t * 22) * dust, "twist": 30}
+            pz["head_turn"] = -25 * dust
+            pz["head_nod"] = 12 * dust
+        face = dict(SF["flat"])
+        face.update({"both_to": -0.12, "both_tm": -0.14})
+        pz = life(E, "steve", pz, face, t, 2.5)
         M.set_steve(E, p, yaw, pz, face, t)
         if up < 1:
-            _lie(S.holder, 85 * (1 - up), z=0.2)
+            _lie(S.holder, 55 * (1 - up), z=0.2)
         return
     # "That was my plan." onward: at his spot
     p = gp(E, STEVE_PLAN)
@@ -1191,9 +1318,9 @@ def steve(E, t):
         tl, nd = _look(yaw, p, tgt)
         side = ss(b("noob_planwall") - 0.2, b("noob_planwall") + 0.3, t)
         pz["head_turn"], pz["head_nod"] = tl * side, nd * side
-        if t < b("steve_myplan", 1):
-            face = dict(SF["flat"])
-            face.update({"bb_raise": -0.12, "both_to": -0.45, "both_tm": -0.5})
+        if t < b("noob_planwall"):                           # deadpan, then proud of it (the 0.4 s beat): eyes open
+            face = dict(SF["flat"]) if t < b("steve_myplan", 1) else dict(SF["smug"])
+            face.update({"both_to": -0.1, "both_tm": -0.12, "bb_raise": 0.0})
     elif t < b("look"):                                           # it banks over him; he ducks; then he dusts himself off
         k = ss(b("bank") + 0.5, b("bank") + 0.8, t) * (1 - ss(b("bank") + 1.3, b("freeze"), t))
         pz["hips_drop"] = 0.35 * k
@@ -1215,6 +1342,9 @@ def steve(E, t):
         pz["head_turn"], pz["head_nod"] = tl * u1, nd * u1
         face = dict(SF["flat"])
         face.update({"both_to": -0.2, "bb_raise": 0.0, "bb_tilt": 0.25})
+        bl = math.exp(-((t - (b("look") + 0.06)) / 0.035) ** 2)       # a blink before he turns (3 frames)
+        for k_ in ("both_to", "both_tm", "both_ti"):
+            face[k_] = lerp(face.get(k_, 0.0), -1.0, bl)
     pz = life(E, "steve", pz, face, t, 2.7)
     M.set_steve(E, p, yaw, pz, face, t)
 
@@ -1222,39 +1352,48 @@ def steve(E, t):
 def _tumble(E, t, who):
     """In the swirl: tumbling slowly ahead of the camera toward the light."""
     base = Vector((0, -2000, 500))
-    rot = t * (1.6 if who == "steve" else -2.1)
+    rot = t * (1.1 if who == "steve" else -1.3)
     off = Vector((-0.9, 11 + 2.0 * t, 0.3)) if who == "steve" else Vector((0.9, 12.5 + 2.4 * t, -0.4))
     if who == "steve":
         from ep09_new import SF
-        pz = {"arm_sl": {"fwd": 140, "out": 50}, "arm_sr": {"fwd": 120, "out": 60}, "chest_lean": -15}
+        pz = {"arm_sl": {"fwd": 95, "out": 20, "elbow": 70}, "arm_sr": {"fwd": 80, "out": 25, "elbow": 80}, "chest_lean": 25, "hips_drop": 0.35,
+              "foot_sl": {"y": -0.35, "z": 0.3}, "foot_sr": {"y": -0.1, "z": 0.45}}
         M.set_steve(E, base + off, 180.0, pz, dict(SF["scared"]), t)
         E.S.holder.rotation_euler = (rot, 0.4 * rot, math.radians(180))
     else:
         from ep09_new import NF
-        pz = {"arm_sl": {"fwd": 160, "out": 40}, "arm_sr": {"fwd": 150, "out": 50}, "leg_sl": {"fwd": 30}, "leg_sr": {"fwd": -20}}
+        pz = {"arm_sl": {"fwd": 120, "out": 18}, "arm_sr": {"fwd": 105, "out": 22}, "leg_sl": {"fwd": 45, "out": 6}, "leg_sr": {"fwd": 25, "out": 6},
+              "chest_lean": 20}
         M.set_noob(E, base + off, 180.0, pz, dict(NF["shock"]), t)
         E.N.root.rotation_euler = (rot, -0.3 * rot, math.radians(180))
 
 
-HYPE = {"both_h": 1.95, "both_w": 1.06, "m_o": 0.8, "m_w": 1.8, "m_up": 0.9, "m_r": 0.85, "m_vee": 0.3, "m_arch": -0.45}
+HYPE = {"both_h": 2.0, "both_w": 1.08, "m_o": 0.8, "m_w": 1.9, "m_up": 0.9, "m_r": 0.85, "m_vee": 0.3, "m_arch": -0.6, "_smile": -0.62}
 
 
-def _seat_noob(E, pz, t, yaw_off=0.0):
-    """The Noob astride the dragon: his hips on its shoulders, turned with it."""
-    N = E.N
-    D = E.D
+def _seat_noob(E, pz, t, yaw_off=0.0, seg=0.0, lean=0.0):
+    """The Noob astride its neck (the creator's notes, 2026-12-11): his hips on top of a segment, legs splayed down
+    its sides (gripping), turned and tilted with the neck; a little bounce on each wingbeat. seg: 0 (by the
+    shoulders) .. 4 (by the head)."""
+    N, D = E.N, E.D
     pz = dict(pz)
-    pz.update({"hips_drop": 1.0})
-    pz.setdefault("leg_sl", {"fwd": 70, "out": 28})
-    pz.setdefault("leg_sr", {"fwd": 70, "out": 28})
-    dyaw = math.degrees(D.root.rotation_euler.z)
+    face = pz.pop("_face", None)
+    pz["hips_drop"] = 1.0
+    pz.setdefault("leg_sl", {"fwd": 38, "out": 52})
+    pz.setdefault("leg_sr", {"fwd": 38, "out": 52})
+    pz["chest_lean"] = pz.get("chest_lean", 0) + lean
     from ep09_new import NF
     s = N.root.scale.z
-    seat = dragon_seat(E)
-    M.set_noob(E, seat - Vector((0, 0, 1.0 * s)), dyaw + yaw_off, pz, pz.pop("_face", dict(NF["happy"])), t)
-    rx, ry = D.root.rotation_euler.x, D.root.rotation_euler.y
-    e = N.root.rotation_euler
-    N.root.rotation_euler = (rx, ry, e[2])
+    k0 = int(min(3, math.floor(seg)))
+    f = seg - k0
+    top = neck_top(E, k0, 0.32).lerp(neck_top(E, k0 + 1, 0.32), f) if seg > 0 else neck_top(E, 0, 0.32)
+    rot = D.neck[min(4, int(round(seg)))].matrix_world.to_3x3().normalized()
+    bob = 0.05 * max(0.0, math.cos(2 * math.pi * getattr(E, "_flap", 0.0))) if t < b("freeze") else 0.0
+    M.set_noob(E, top, 0.0, pz, face or dict(NF["happy"]), t)
+    if yaw_off:
+        rot = rot @ Matrix.Rotation(math.radians(yaw_off), 3, "Z")
+    loc = top - rot @ Vector((0, 0, 1.0 * s)) + Vector((0, 0, bob))
+    N.root.matrix_world = Matrix.Translation(loc) @ rot.to_4x4() @ Matrix.Diagonal((s, s, s, 1))
 
 
 def noob(E, t):
@@ -1269,19 +1408,31 @@ def noob(E, t):
     if t < b("drop") + 0.15:
         N.root.location = (0, 0, -500)
         return
-    if t < b("drop") + 0.65:                                     # out first, landing on his feet
+    flop = gp(E, NOOB_LAND) + Vector((0, 0.55, 0))
+    if t < b("drop") + 0.65:                                     # out first, flat out like a skydiver
         u = ss(b("drop") + 0.15, b("drop") + 0.65, t)
         a = PORTAL + Vector((0.8, -0.3, 2.4))
-        p = _arc(a, gp(E, NOOB_LAND), 0.6, u)
-        pz.update({"arm_sl": {"fwd": 150, "out": 30}, "arm_sr": {"fwd": 150, "out": 30}, "leg_sl": {"fwd": 25}, "leg_sr": {"fwd": -15}})
-        face = dict(NF["shock"])
-        M.set_noob(E, p, 180.0 - 180 * u, pz, face, t)
+        p = _arc(a, flop, 0.6, u)
+        pz.update({"arm_sl": {"fwd": 140, "out": 35}, "arm_sr": {"fwd": 140, "out": 35}, "leg_sl": {"fwd": -10, "out": 12}, "leg_sr": {"fwd": -10, "out": 12}})
+        M.set_noob(E, p + Vector((0, 0, 0.3 * u)), 0.0, pz, dict(NF["shock"]), t)
+        N.root.rotation_euler = (math.radians(80 * u), 0, 0)
+        return
+    if t < b("drop") + 1.15:                                     # the belly-flop: squashed, then he bounces up onto his feet
+        u = (t - (b("drop") + 0.65)) / 0.5
+        hop = 0.55 * math.sin(math.pi * ss(0.15, 1.0, u))
+        p = flop.lerp(gp(E, NOOB_LAND), ss(0.15, 1.0, u)) + Vector((0, 0, 0.3 * (1 - ss(0.1, 0.5, u)) + hop))
+        pz.update({"arm_sl": {"fwd": lerp(140, 30, u), "out": 35}, "arm_sr": {"fwd": lerp(140, 30, u), "out": 35}})
+        M.set_noob(E, p, 0.0, pz, dict(NF["shock"]) if u < 0.4 else dict(HYPE), t)
+        N.root.rotation_euler = (math.radians(80 * (1 - ss(0.15, 0.85, u))), 0, 0)
+        s0 = getattr(E, "noob_scale0", N.root.scale[0])
+        sq = 1 - 0.18 * math.exp(-((u - 0.08) / 0.07) ** 2) + 0.1 * math.exp(-((u - 0.55) / 0.12) ** 2)
+        N.root.scale = (s0 / math.sqrt(sq), s0 / math.sqrt(sq), s0 * sq)
         return
     p = gp(E, NOOB_LAND)
     if t < b("hide"):
         yaw = 15.0
-        dt = t - (b("drop") + 0.65)
-        bounce = abs(math.sin(dt * 6.0)) * 0.25 * math.exp(-dt * 1.5)
+        dt = t - (b("drop") + 1.15)
+        bounce = abs(math.sin(dt * 6.0)) * 0.15 * math.exp(-dt * 1.5)
         face = dict(NF["awe"])
         pz.update({"arm_sl": {"fwd": 20, "out": 60}, "arm_sr": {"fwd": 20, "out": 60}})
         if b("burst") <= t < b("burst") + 1.0:                   # it bursts over them: he ducks
@@ -1308,7 +1459,10 @@ def noob(E, t):
         u = (t - b("hide") - 0.05) / 1.2
         u = _clamp(u, 0, 1)
         a, c = gp(E, NOOB_LAND), gp(E, HIDE_N)
-        p = a.lerp(c, u * u * (3 - 2 * u))
+        p = _polyline(NOOB_RUN, u * u * (3 - 2 * u))
+        p.z = 0.0
+        a = _polyline(NOOB_RUN, max(0.0, u * u * (3 - 2 * u) - 0.02))
+        c = _polyline(NOOB_RUN, min(1.0, u * u * (3 - 2 * u) + 0.02))
         for gx in (-3.5,):
             if abs(p.x - gx) < 0.9:
                 p.z += 0.5 * math.cos((p.x - gx) / 0.9 * math.pi / 2)
@@ -1332,7 +1486,7 @@ def noob(E, t):
         wave = ss(b("noob_hi"), b("noob_hi") + 0.15, t) * (1 - ss(b("noob_hi") + 0.7, b("noob_hi") + 0.9, t))
         if wave > 0:
             pz["arm_sl"] = {"out": 150 * wave, "fwd": 10 + 15 * math.sin((t - b("noob_hi")) * 14)}
-            face = dict(NF["happy"])
+            face = dict(HYPE)
         if t >= b("noob_hi") + 0.8:
             face = dict(NF["confused"])
         tap = ss(b("tap") - 0.1, b("tap") + 0.15, t) * (1 - ss(b("tap", 1) - 0.1, b("noob_frozen") + 0.2, t))
@@ -1353,6 +1507,7 @@ def noob(E, t):
         tl, nd = _look(yaw, p, E.holo.location, h=1.7)
         pz["head_turn"], pz["head_nod"] = tl, nd
         face = dict(NF["awe"])
+        p = p + Vector((-0.4, -0.35, 0)) * ss(b("panel") + 0.4, b("noob_tut"), t)
         if t >= b("noob_tut"):
             face = dict(HYPE)
             k = ss(b("noob_tut"), b("noob_tut") + 0.2, t)
@@ -1410,7 +1565,11 @@ def noob(E, t):
         s0 = getattr(E, "noob_scale0", N.root.scale[0])
         pz = life(E, "noob", pz, face, t, 1.4)
         M.set_noob(E, p, yaw, pz, face, t)
-        N.root.scale = (s0 * (0.2 + 0.8 * pop),) * 3
+        dt = t - (b("respawn") + 0.1)
+        if dt < 0.34:
+            k8 = dt / 0.34
+            sz = 1.12 + (0.92 - 1.12) * ss(0.0, 0.45, k8) + (1.0 - 0.92) * ss(0.45, 1.0, k8)
+            N.root.scale = (s0 / math.sqrt(sz), s0 / math.sqrt(sz), s0 * sz)
         return
     land = b("leap") + 0.75
     if t < land:                                                   # the blind jump: up, and down onto its back
@@ -1419,7 +1578,7 @@ def noob(E, t):
         a = gp(E, CP_EDGE)
         bpy.context.view_layer.update()
         s = N.root.scale.z
-        c = _seat_at(E, land) - Vector((0, 0, 1.0 * s))
+        c = _seat_at(E, land) - Vector((0, 0, 1.0 * s))       # (approximately: the straddle takes over on landing)
         p = _arc(a, c, 2.0, u)
         pz.update({"arm_sl": {"fwd": 170, "out": 25}, "arm_sr": {"fwd": 165, "out": 30}, "leg_sl": {"fwd": 35}, "leg_sr": {"fwd": -20},
                    "hips_drop": 1.0 * ss(0.75, 1.0, u)})
@@ -1428,16 +1587,16 @@ def noob(E, t):
     # on its back from here
     dt = t - land
     face = dict(NF["shock"]) if dt < 0.4 else dict(NF["happy"])
-    pz["chest_lean"] = 20 * math.exp(-dt * 4)
-    pz["arm_sl"] = {"fwd": 60, "out": 30}
-    pz["arm_sr"] = {"fwd": 60, "out": 30}
+    pz["chest_lean"] = 15 + 20 * math.exp(-dt * 4)
+    pz["arm_sl"] = {"fwd": 62, "out": 4}                         # his left hand on the spike in front of him
+    pz["arm_sr"] = {"fwd": 35, "out": 40}
     if b("noob_done") - 0.1 <= t < b("ride"):                       # "Tutorial complete!"
         k = ss(b("noob_done") - 0.1, b("noob_done") + 0.1, t) * (1 - ss(b("noob_done", 1), b("ride"), t))
         pz["arm_sl"] = {"fwd": 10, "out": 60 + 100 * k}
         pz["arm_sr"] = {"fwd": 10, "out": 60 + 100 * k}
         face = dict(HYPE)
     if b("ride") <= t < b("free", 1):                              # clinging on
-        pz.update({"chest_lean": 40, "arm_sl": {"fwd": 75, "out": 12}, "arm_sr": {"fwd": 75, "out": 12}, "head_nod": -10})
+        pz.update({"chest_lean": 32, "arm_sl": {"fwd": 62, "out": 4}, "arm_sr": {"fwd": 66, "out": 6}, "head_nod": -8})
         face = dict(NF["shock"]) if t < b("free") + 1.5 else dict(NF["awe"])
     if b("free", 1) <= t < b("noob_planwall"):                      # he waves to the freed players
         k = ss(b("thanks") + 0.2, b("thanks") + 0.4, t) * (1 - ss(b("thanks", 1), b("thanks", 1) + 0.3, t))
@@ -1451,15 +1610,13 @@ def noob(E, t):
         pz["head_turn"] = -25
         face = dict(NF["happy"])
     if b("bank") <= t < b("freeze"):                                # holding on through the bank, laughing
-        pz.update({"chest_lean": 30, "arm_sl": {"fwd": 75, "out": 15}, "arm_sr": {"fwd": 30, "out": 120}})
+        pz.update({"chest_lean": 26, "arm_sl": {"fwd": 62, "out": 4}, "arm_sr": {"fwd": 20, "out": 125}})
         face = dict(NF["happy"])
     if t >= b("freeze"):
         jolt = math.exp(-((t - (b("freeze") + 0.15)) / 0.08) ** 2) + math.exp(-((t - (b("freeze") + 0.32)) / 0.06) ** 2)
-        pz.update({"chest_lean": 30 + 12 * jolt, "arm_sl": {"fwd": 75, "out": 15}, "arm_sr": {"fwd": 75, "out": 15}})
-        look = ss(b("freeze") + 0.6, b("freeze") + 1.0, t)
-        pz["head_turn"] = 35 * math.sin((t - b("freeze")) * 2.0) * look * (1 - ss(b("freeze") + 1.5, b("freeze", 1), t))
+        pz.update({"chest_lean": 26 + 12 * jolt, "arm_sl": {"fwd": 62, "out": 4}, "arm_sr": {"fwd": 20, "out": 125 - 60 * jolt}})
         face = dict(NF["confused"])
-        if t >= b("freeze") + 1.4:
+        if t >= b("freeze") + 1.56:                              # after 1.2 s of stillness: he looks round, scoots up to its snout
             return _crawl(E, t, pz)
     pz["_face"] = face
     pz = life(E, "noob", pz, face, t, 1.6)
@@ -1476,33 +1633,95 @@ def _seat_at(E, t):
     return s
 
 
-def _crawl(E, t, pz):
-    """After the freeze he crawls up its neck and waves a hand in front of its eye."""
+def _crawl_v3(E, t):
+    """v3's pose on the neck (lying along it, his head turned down to Steve): Episode 4 starts its slide from it."""
     from ep09_new import NF
     N, D = E.N, E.D
     u = ss(b("freeze") + 1.4, b("wave") + 0.1, t)
-    seat = dragon_seat(E)
-    neck_top = D.neck[2].matrix_world @ Vector((0, 0, 0.36))
-    p = seat.lerp(neck_top, u)
+    seat = E.D.root.matrix_world @ Vector((0, -0.25 * 16 * 0.0625, -0.18))
+    neck_top_ = D.neck[2].matrix_world @ Vector((0, 0, 0.36))
+    p = seat.lerp(neck_top_, u)
     dyaw = math.degrees(D.root.rotation_euler.z)
     lie = 70 * u
     ph = (t - b("freeze")) * 5.0
     pz = {"arm_sl": {"fwd": 150 + 25 * math.sin(ph) * (u < 1), "out": 15}, "arm_sr": {"fwd": 150 - 25 * math.sin(ph) * (u < 1), "out": 15},
           "leg_sl": {"fwd": 20}, "leg_sr": {"fwd": 20}, "head_nod": -60 * u}
     face = dict(NF["confused"])
-    if t >= b("wave"):                                               # the wave in front of its eye
+    if t >= b("wave"):
         k = ss(b("wave"), b("wave") + 0.15, t)
         pz["arm_sr"] = {"fwd": 120, "out": 50 + 25 * math.sin((t - b("wave")) * 16) * (t < b("noob_lag")), "twist": 20}
         pz["head_nod"] = -60 + 20 * k
         pz["head_turn"] = 30 * k
-        face = dict(NF["confused"])
-    if t >= b("noob_lag"):                                           # "...Is it lagging?" down to Steve
+    if t >= b("noob_lag"):
         pz["head_turn"] = 55
         pz["head_nod"] = -25
         face = dict(NF["worried"])
     s = N.root.scale.z
-    M.set_noob(E, p - Vector((0, 0, 0.35 * s)), dyaw, pz, face, t)
-    N.root.rotation_euler = (math.radians(lie) + D.root.rotation_euler.x, D.root.rotation_euler.y, N.root.rotation_euler[2])
+    loc = p - Vector((0, 0, 0.35 * s))
+    rot = Euler((math.radians(lie) + D.root.rotation_euler.x, D.root.rotation_euler.y, math.radians(dyaw)), "XYZ")
+    return loc, rot, pz, face
+
+
+def _blend_pz(a, c, w):
+    out = {}
+    for k in set(a) | set(c):
+        x, y = a.get(k), c.get(k)
+        if isinstance(x, dict) or isinstance(y, dict):
+            out[k] = _blend_pz(x or {}, y or {}, w)
+        elif isinstance(x, (int, float)) or isinstance(y, (int, float)):
+            out[k] = lerp(float(x or 0.0), float(y or 0.0), w)
+    return out
+
+
+def _crawl(E, t, pz):
+    """After the stillness he scoots up its neck, sits up by its head, leans over the frozen snout and waves twice in
+    front of its eye; a beat; "...Is it lagging?" (turned down to Steve)."""
+    from ep09_new import NF
+    t0 = b("freeze") + 1.56
+    u = ss(t0, b("wave") + 0.4, t)
+    look = math.sin(min(1.0, (t - t0) / 0.6) * math.pi) * (1 - u)
+    pz = {"leg_sl": {"fwd": 38, "out": 52}, "leg_sr": {"fwd": 38, "out": 52},
+          "arm_sl": {"fwd": 70 + 15 * math.sin((t - t0) * 9) * (0 < u < 1), "out": 4},
+          "arm_sr": {"fwd": 70 - 15 * math.sin((t - t0) * 9) * (0 < u < 1), "out": 6},
+          "head_turn": 40 * look}
+    face = dict(NF["confused"])
+    lean = 30 * u
+    w0 = b("wave") + 0.45                                        # two waves, 0.4 s each, then 0.3 s still
+    if w0 <= t < b("noob_lag"):
+        wv = (t - w0) / 0.4
+        k = ss(w0, w0 + 0.12, t) * (1 - ss(w0 + 0.8, w0 + 0.95, t))
+        pz["arm_sr"] = {"fwd": 95, "out": 25 + 30 * math.sin(2 * math.pi * min(wv, 2.0)) * k, "twist": 25}
+        pz["head_nod"] = 22
+        lean = 38
+    if t >= b("noob_lag"):                                        # down to Steve
+        pz["arm_sr"] = {"fwd": 80, "out": 20}
+        pz["head_turn"] = 55
+        pz["head_nod"] = 10
+        face = dict(NF["worried"])
+    pz["_face"] = face
+    pz = life(E, "noob", pz, face, t, 1.9)
+    pz["_face"] = face
+    w = ss(b("steve_lag") - 0.05, b("steve_lag") + 0.55, t)     # "Worlds don't lag.": he clings flat to its neck
+    if w <= 0:
+        _seat_noob(E, pz, t, seg=3.2 * u, lean=lean)
+        return
+    N = E.N
+    loc3, rot3, pz3, face3 = _crawl_v3(E, t)
+    if w >= 1:                                                    # v3's last pose exactly (a shiver that dies before the end)
+        shiver = 2.5 * (1 - ss(b("glitch", 1) - 0.7, b("glitch", 1) - 0.15, t)) * math.sin(t * 31.0)
+        pz3 = dict(pz3)
+        pz3["head_tilt"] = pz3.get("head_tilt", 0) + shiver
+        M.set_noob(E, loc3, math.degrees(rot3.z), pz3, face3, t)
+        N.root.rotation_euler = rot3
+        return
+    _seat_noob(E, pz, t, seg=3.2 * u, lean=lean)
+    mA = N.root.matrix_world.copy()
+    locA, rotA, _ = mA.decompose()
+    pzb = _blend_pz({k: v for k, v in pz.items() if k != "_face"}, pz3, w)
+    M.set_noob(E, locA.lerp(loc3, w), 0.0, pzb, face3 if w > 0.5 else face, t)
+    q = rotA.slerp(rot3.to_quaternion(), w)
+    s_ = N.root.scale.z
+    N.root.matrix_world = Matrix.Translation(locA.lerp(loc3, w)) @ q.to_matrix().to_4x4() @ Matrix.Diagonal((s_, s_, s_, 1))
 
 
 def _burst_reset(E):
@@ -1541,34 +1760,41 @@ def _burst_apply(E, dt):
         E.dark_cube.scale = (s, s, s)
 
 
-WEST = [(-10.0, 0.0), (-11.8, 0.0), (-14.2, 0.5), (-16.6, 1.0), (-19.0, 1.5), (-22.0, 2.0)]   # the stones west of the terrace
-
-
 def _west_z(x):
-    """The freed players' way west: the terrace, then a hop to each stepping stone."""
+    """The freed players' way west: the terrace, then a hop to each stepping stone (x, y, top)."""
     if x >= WEST[0][0]:
         return 0.0
-    for (x0, z0), (x1, z1) in zip(WEST, WEST[1:]):
+    for (x0, y0, z0), (x1, y1, z1) in zip(WEST, WEST[1:]):
         if x1 <= x <= x0:
             u = (x0 - x) / (x0 - x1)
             return lerp(z0, z1, u) + 0.7 * math.sin(math.pi * u)
-    return WEST[-1][1]
+    return WEST[-1][2]
+
+
+def _west_y(x):
+    for (x0, y0, z0), (x1, y1, z1) in zip(WEST, WEST[1:]):
+        if x1 <= x <= x0:
+            return lerp(y0, y1, (x0 - x) / (x0 - x1))
+    return WEST[-1][1] if x < WEST[-1][0] else WEST[0][1]
 
 
 def respawn_fx(E, t):
-    a = b("respawn")
-    if not (a <= t < a + 0.7):
+    """A translucent cyan ring of light round him (fresnel: bright at its edges, clear through the middle), in 2
+    frames, fading over 8."""
+    a = b("respawn") + 0.05
+    if not (a <= t < a + 0.45):
         E.beam.location = (0, 0, -300)
         return
-    u = (t - a) / 0.7
-    E.beam.location = gp(E, CP_SPOT) + Vector((0, 0, 1.4))
-    E.beam.scale = (0.9 * (1 - 0.6 * u), 0.9 * (1 - 0.6 * u), 3.0)
-    E.beam_mix.inputs[0].default_value = 0.7 * math.sin(math.pi * u)
+    u = t - a
+    alpha = 0.42 * ss(0.0, 0.08, u) * (1 - ss(0.1, 0.43, u))
+    E.beam.location = gp(E, CP_SPOT) + Vector((0, 0, 1.2))
+    E.beam.scale = (0.8 + 0.2 * u, 0.8 + 0.2 * u, 2.4)
+    E.beam_alpha.default_value = alpha
 
 
 def players(E, t):
     """Frozen mid-run in the crystals; freed (tumbling out, up, looking round), they wave and run off west."""
-    hits = [b("free") + 0.05 + 0.45 * k for k in range(4)]
+    hits = cage_hits()
     from ep09_new import NF
     for k, P in enumerate(E.players):
         home = Vector((CRY_X[k], CRY_Y, CRY_Z))
@@ -1587,7 +1813,7 @@ def players(E, t):
             P.root.rotation_euler = (math.radians(-50 * math.sin(math.pi * u)), 0, P.root.rotation_euler[2])
             continue
         wave_t = b("thanks") + 0.1 * k
-        run_t = b("thanks") + 0.8 + 0.12 * k
+        run_t = b("thanks") + 0.8 + 0.35 * k                   # west one first: nobody runs through anybody
         if t < run_t:
             look = ss(hits[k] + 0.6, hits[k] + 1.2, t)
             yaw = 180.0 + 50 * math.sin((t - hits[k]) * 1.5 + k) * look * (1 - ss(wave_t - 0.3, wave_t, t))
@@ -1598,12 +1824,15 @@ def players(E, t):
             continue
         u = (t - run_t)
         a = floor
-        c = Vector((-22.0, -1.0 + 0.8 * k, 0.0))
-        p = a + (c - a).normalized() * min((c - a).length, 4.5 * u)
+        path = [a, Vector((WEST[0][0], WEST[0][1], 0))] + [Vector((x, y, 0)) for x, y, z in WEST[1:]]
+        L = sum((q - r).length for q, r in zip(path, path[1:]))
+        p = _polyline(path, min(1.0, 4.2 * u / L))
+        p.y += 0.22 * (k - 1.5) * (p.x < WEST[0][0])
         p.z = _west_z(p.x)
+        q = _polyline(path, min(1.0, 4.2 * (u + 0.05) / L))
         pz = {}
         _run(pz, t, run_t, 2.8, steve=False)
-        M.set_noob(E, p, _face_to(a, c), pz, {}, t, N=P)
+        M.set_noob(E, p, _face_to(p, q) if (q - p).length > 0.01 else -90.0, pz, {}, t, N=P)
 
 
 # ------------------------------------------------------------------ one frame
@@ -1681,6 +1910,38 @@ def camera(E, t, shot, t0, t1):
     E.key.data.energy = 0.0 if shot == "tunnel" else 260.0
 
 
+def _take(E, t):
+    """One continuous take (the creator, 2026-12-11: no glued cuts, cinema like Episode 1), from Steve's run back to
+    the pad to the Noob landing on the dragon's back: it follows Steve in, pushes in for "Plan: wall.", pulls back and
+    rises as the wall goes up so the dragon can be seen coming, rides the impact low, then pans with the dragon east to
+    the Noob's blind jump and his landing. (time, camera, aim, lens): aims are functions, so it keeps following them."""
+    S_ = lambda: Vector(E.S.holder.location) + Vector((0, 0, 1.3))
+    N_ = lambda: Vector(E.N.root.location) + Vector((0, 0, 1.3))
+    W_ = Vector((WALL_X, -0.3, 1.4))
+    keys = [
+        (b("wheel"), _c(-4.2, -12.0, 2.9), lambda: S_().lerp(dragon_head(E), 0.35), 22),
+        (b("wheel", 1) - 0.1, _c(-2.2, -5.0, 1.8), S_, 27),
+        (b("steve_wall") + 0.35, _c(-1.6, -3.1, 1.55), lambda: S_() + _c(0, 0, 0.3), 32),
+        (b("build") + 0.5, _c(-0.4, -5.0, 1.8), lambda: S_().lerp(W_, 0.5), 26),
+        (b("build", 1) - 0.25, _c(0.8, -7.4, 1.85), lambda: W_.lerp(dragon_head(E), 0.45), 20),
+        (b("crash") + 0.35, _c(1.3, -7.6, 1.55), lambda: W_ + _c(0.6, 0, 0.3), 20),
+        (b("crash") + 0.9, _c(2.4, -8.0, 1.5), lambda: dragon_head(E).lerp(S_(), 0.3), 20),
+        (b("noob_again"), _c(4.0, -9.0, 1.8), lambda: dragon_head(E).lerp(N_(), 0.6), 22),
+        (b("leap") + 0.75, _c(5.4, -10.4, 2.6), lambda: dragon_seat(E) + _c(0, 0, 0.6), 24),
+        (b("noob_done"), _c(6.6, -11.6, 3.6), lambda: dragon_seat(E) + _c(0, 0, 0.6), 26),
+    ]
+    ts = [k[0] for k in keys]
+    i = max(0, min(len(keys) - 2, max(j for j in range(len(ts)) if ts[j] <= t) if t >= ts[0] else 0))
+    u = _clamp((t - ts[i]) / max(1e-3, ts[i + 1] - ts[i]), 0.0, 1.0)
+    p0 = keys[max(0, i - 1)][1]
+    p3 = keys[min(len(keys) - 1, i + 2)][1]
+    loc = _cr(p0, keys[i][1], keys[i + 1][1], p3, u)
+    w = u * u * (3 - 2 * u)
+    look = keys[i][2]().lerp(keys[i + 1][2](), w)
+    lens = lerp(keys[i][3], keys[i + 1][3], w)
+    return loc, look, lens, 30, None, 0.3
+
+
 def _neck_side(E, lens, toward_noob=False, dist=4.6):
     """From the dragon's side (the side toward the cameras' south): its head and the Noob on its neck together."""
     D = E.D
@@ -1740,11 +2001,11 @@ def _cam(E, t, shot, t0, t1):
         loc = gp(E, HIDE_S) + _c(1.4, -2.3, 1.55)
         return loc, gp(E, HIDE_S) + _c(-0.2, 0.2, 1.55), 42, 2.6, None, 0.25
     if shot == "panel":                                      # low behind them: the hologram over the course, the dragon
-        loc = _c(-9.3, 2.05, 2.2)                          # over his shoulder: he looks up at the panel over the course
-        return loc, _c(-5.4, -6.0, 5.6), 18, 30, None, 0.3
+        loc = _c(-7.1, 2.3, 2.5)                           # over his shoulder: him lower right, the panel up left (the sun behind us)
+        return loc, loc + _c(-0.55, -0.75, 0.0) * 5.0, 16, 30, None, 0.3
     if shot == "tut":                                        # the Noob, pointing up at it
-        loc = gp(E, HIDE_N) + _c(1.2, -2.4, 1.0)
-        return loc, gp(E, HIDE_N) + _c(0, 0, 1.75), 32, 3.0, None, 0.3
+        n0 = gp(E, HIDE_N) + _c(-0.4, -0.35, 0)
+        return n0 + _c(-0.35, -2.65, 1.05), n0 + _c(0, 0, 1.75), 32, 3.0, None, 0.3
     if shot == "dont":                                       # Steve: DON'T!, the Noob already running at the edge
         loc = gp(E, HIDE_S) + _c(2.2, -2.8, 1.5)
         return loc, gp(E, HIDE_S) + _c(-1.2, -0.6, 1.4), 26, 4.0, None, 0.35
@@ -1754,9 +2015,8 @@ def _cam(E, t, shot, t0, t1):
     if shot == "respawn":                                    # the checkpoint: the pop, "Checkpoint!!"
         loc = gp(E, CP_SPOT) + _c(-1.2, -3.6, 1.1)
         return loc, gp(E, CP_SPOT) + _c(0.1, 0, 1.3), 30, 3.2, None, 0.25
-    if shot == "wheel":                                      # wide from the south: Steve running east, the dragon coming round behind
-        loc = _c(-2.5, -15.0, 3.0)
-        return loc, _c(-6.0, -0.5, 3.0).lerp(_c(-3.0, -0.5, 2.5), u), 20, 30, None, 0.35
+    if shot == "wheel":                                      # the continuous take: the run, the wall, the crash, the blind jump
+        return _take(E, t)
     if shot == "wall_line":                                  # Steve: "Plan: wall."
         loc = gp(E, STEVE_WALL) + _c(-1.15, -2.6, 1.45)
         return loc, gp(E, STEVE_WALL) + _c(-0.4, 0, 1.45), 36, 2.8, None, 0.3
@@ -1778,8 +2038,8 @@ def _cam(E, t, shot, t0, t1):
         v = Vector((v.x, v.y, 0)).normalized() if v.length > 0.01 else Vector((1, 0, 0))
         return sd - v * 6.5 + _c(0, 0, 2.5), sd + v * 4.0, 24, 30, None, 0.6
     if shot == "free":                                       # the ledge from the south: the crystals bursting one by one
-        loc = _c(-6.0, -6.8, 2.3)
-        return loc, _c(-7.0, 2.4, 2.4), 22, 30, None, 0.4
+        loc = _c(-15.5, 4.4, 3.2)                          # from the ledge's west end: the wingtip through the cages, one by one
+        return loc, _c(-6.5, 1.0, 2.3), 24, 30, None, 0.4
     if shot == "thanks":                                     # the freed players waving, running off
         loc = _c(-5.0, -4.2, 1.5)
         return loc, _c(-8.0, 1.2, 1.3), 26, 30, None, 0.3
@@ -1798,8 +2058,8 @@ def _cam(E, t, shot, t0, t1):
         loc = _c(-1.0, -13.0, 1.4)
         return loc, _c(-0.5, -3.0, 3.5), 20, 30, None, 0.4
     if shot in ("freeze", "wave"):                           # the same wide: it locks mid-flap, the cobblestones hanging
-        loc = _c(1.5, -17.5, 2.0)
-        look = _c(-1.5, 0.5, 4.2)
+        loc = _c(1.5, -18.5, 2.2)
+        look = _c(-1.2, 0.2, 4.4)
         if shot == "wave":
             return _neck_side(E, 32)
         return loc, look, 28, 30, None, 0.0
@@ -1807,8 +2067,8 @@ def _cam(E, t, shot, t0, t1):
         return _neck_side(E, 36, toward_noob=True)
     if shot in ("look", "lagline"):                          # Steve turns and looks up at it; it hangs over him
         p = gp(E, STEVE_PLAN)
-        c = p + _c(-2.6, -2.7, 0.85)
-        return c, p + _c(-0.9, 1.0, 2.4), 24, 4.0, (p + _c(0, 0, 1.6) - c).length, 0.0
+        c = p + _c(-0.8, -3.6, 0.7)                        # Steve on the right third, the frozen dragon up on the left
+        return c, p + _c(-1.7, 0.9, 3.0), 20, 5.6, (p + _c(0, 0, 1.6) - c).length, 0.0
     if shot == "glitch":                                     # the frozen dragon, flickering, the Noob on its neck
         loc, look, lens, f, fo, sh = _neck_side(E, 26, dist=8.5)
         return loc, look, lens, 30, None, 0.0

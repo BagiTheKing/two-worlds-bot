@@ -26,7 +26,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import assemble as A                                                   # noqa: E402
-from movie_hud import Meter                                            # noqa: E402
+from movie_hud import CrispMeter, Meter                                # noqa: E402
 
 W, H = 1920, 1080
 A.W, A.H = W, H                      # the Shorts' overlay drawers read these at call time
@@ -56,7 +56,19 @@ def meter_for(tl):
         prev = v
     if not steps:
         return None
-    return Meter(steps, start=huds[0]["start"], end=huds[-1]["end"], count_from=vals[0], count_to=vals[-1])
+    return Meter(steps, start=huds[0]["start"], end=huds[-1]["end"], count_from=vals[0], count_to=vals[-1],
+                 crisp=bool(huds[0].get("crisp")), hold_end=bool(huds[-1].get("hold")))
+
+
+def crisp_meter_for(tl):
+    """The crisp REALITY bar: the values of the timeline's hud overlays, each from its start."""
+    huds = sorted((o for o in tl.get("overlays", []) if o["type"] == "hud" and "REALITY" in o.get("text", "")),
+                  key=lambda o: o["start"])
+    if not huds:
+        return None
+    asm = tl.get("assemble", {})
+    return CrispMeter([(o["start"], int(re.search(r"(\d+)\s*%", o["text"]).group(1))) for o in huds],
+                      open_hold=float(asm.get("meter_open_hold", 0.0)), hold_end=bool(huds[-1].get("hold")))
 
 
 def achievement(img, o, t, f, fonts, k=0.62, x0=48, y0=44):
@@ -149,21 +161,27 @@ def main():
     ap.add_argument("--end", type=float, default=None, help="the chapter's last second on the timeline")
     ap.add_argument("--fade", type=float, default=0.03, help="sound fade at the chapter's end (seconds): a click guard only - the movie is one film, chapters run into each other")
     ap.add_argument("--lufs", type=float, default=-15.0, help="the chapter's loudness (all chapters match); none to keep the mix")
+    ap.add_argument("--clean", action="store_true", help="no watermark, no captions, no vignette, the crisp REALITY bar "
+                    "(the creator, 2026-12-11); also on when the timeline says \"assemble\": {\"clean\": true}")
     a = ap.parse_args()
     tl = json.load(open(a.timeline))
+    clean = a.clean or bool(tl.get("assemble", {}).get("clean"))
     fps = tl["fps"]
     end = a.end if a.end is not None else tl["length"]
     f0, f1 = int(round(a.start * fps)) + 1, int(round(end * fps))
     overlays = [o for o in tl.get("overlays", []) if o["type"] not in DROP and o["type"] != "clip"]
-    if not any(o["type"] == "watermark" for o in overlays):
+    asm0 = tl.get("assemble", {})
+    if clean or asm0.get("watermark", True) is False:     # the creator (Ep5 v2, 2026-12-11): no watermark in the movie
+        overlays = [o for o in overlays if o["type"] != "watermark"]
+    elif not any(o["type"] == "watermark" for o in overlays):
         overlays.append({"type": "watermark", "text": WATERMARK, "start": 0.0, "end": 1e9})
     for o in overlays:
         if o["type"] == "watermark":
             o["end"] = 1e9
         if o["type"] == "timer":
             o["y"] = 104                 # the PLAN stopwatch at the top centre in landscape, clear of the action
-    meter = meter_for(tl)
-    caps = captions(tl)
+    meter = crisp_meter_for(tl) if clean else meter_for(tl)
+    caps = captions(tl) if (asm0.get("captions", True) and not clean) else []    # the creator (Ep5 v2): no burned-in captions
     fonts = {"mono": ImageFont.truetype(A.MONO, 54), "mono_small": ImageFont.truetype(A.MONO, 40),
              "big": ImageFont.truetype(A.FONT, 80), "mid": ImageFont.truetype(A.FONT, 50),
              "small": ImageFont.truetype(A.FONT, 38), "title": ImageFont.truetype(A.FONT, 130)}
@@ -184,6 +202,15 @@ def main():
         if k not in vig_cache:
             vig_cache[k] = vig.point(lambda v: int(round(v * k)))
         return vig_cache[k]
+    cool = asm.get("cool")                        # [[t0, t1, k0, k1], ...]: the grade fading from k0 to k1
+
+    def cool_at(t):
+        for e_ in cool or []:
+            if e_[0] <= t < e_[1]:
+                return e_[2] + (e_[3] - e_[2]) * (t - e_[0]) / max(1e-6, e_[1] - e_[0])
+        if cool and t >= cool[-1][1]:
+            return cool[-1][3]
+        return 0.0
     black = Image.new("RGB", (W, H), (0, 0, 0))
     dur = (f1 - f0 + 1) / fps
     af = f"afade=t=out:st={max(0.0, dur - a.fade):.3f}:d={a.fade:.3f}"
@@ -207,8 +234,15 @@ def main():
             img, missing = black.copy(), missing + 1
         if img.size != (W, H):
             img = img.resize((W, H), Image.LANCZOS)
+        k_cool = cool_at(t)
+        if k_cool > 0:                                   # the world emptying: less colour, a cooler sky
+            g_ = img.convert("L").convert("RGB")
+            img = Image.blend(img, g_, 0.35 * k_cool)
+            r_, g2, b_ = img.split()
+            img = Image.merge("RGB", (r_.point(lambda v: int(v * (1 - 0.06 * k_cool))), g2,
+                                      b_.point(lambda v: min(255, int(v * (1 + 0.05 * k_cool))))))
         v_ = vignette_at(t)
-        if vig_at is None or v_.getextrema()[1] > 0:
+        if not clean and (vig_at is None or v_.getextrema()[1] > 0):
             img = Image.composite(black, img, v_)
         for o in overlays:                                   # full-frame ones first
             if o["type"] in A.FULL and o["start"] <= t < o["end"]:

@@ -51,7 +51,9 @@ def _ease_out(u):
 
 
 class Meter:
-    def __init__(self, steps, start, end, count_from=100, count_to=3, fade=0.25):
+    def __init__(self, steps, start, end, count_from=100, count_to=3, fade=0.25, crisp=False, hold_end=False):
+        self.crisp = crisp            # Ep4 v3 (the creator): a clean white bar stepping down, no tear, split or debris
+        self.hold_end = hold_end           # a chapter's cliffhanger: the meter stays up to its last frame (the next one picks it up)
         self.steps = sorted(steps)
         self.start, self.end = start, end
         self.a, self.b = count_from, count_to
@@ -70,6 +72,8 @@ class Meter:
         if self.windows:
             self.windows[-1][1] = max(self.windows[-1][1], self.steps[-1] + FINAL if self.steps else 0)
         self.windows = [[max(a, start), min(b, end)] for a, b in self.windows]
+        if hold_end and self.windows:
+            self.windows[-1][1] = end + 10.0
 
     def presence(self, t):
         """(on screen 0..1, entering 0..1 where 1 = just started, leaving 0..1) for the window holding t."""
@@ -130,7 +134,7 @@ class Meter:
             return
         W, H = img.size
         u = H / 1080.0                                   # 1 at 1080p
-        vis = min(1.0, (t - self.start) / self.fade, (self.end - t) / self.fade)
+        vis = min(1.0, (t - self.start) / self.fade, 1.0 if self.hold_end else (self.end - t) / self.fade)
         shown, swell, drop, since = self.state(t)
         pct = max(0, int(round(shown)))                  # the published meter's numbers (round), every rest value matches
         rnd = random.Random(int(t * 24))
@@ -139,11 +143,15 @@ class Meter:
             vis *= 0.45                                  # a few blinks, then it holds (the faces keep the attention)
         # the entrance: a pop that overshoots and settles; the exit: it shrinks a little as it tears away
         pop = math.sin(math.pi * min(1.0, (1 - enter) / 0.6)) * GROW * (1 if enter > 0 else 0)          # the entrance pops to 1.3x too
+        if self.crisp:                                   # a clean fade in and out, a small settle on each step
+            vis *= min(1.0, (1 - enter) / 0.6) * (1 - leave)
+            enter, leave, pop, swell = 0.0, 0.0, 0.0, swell * 0.25
+            col = (245, 245, 245)
         scale = 1.0 + GROW * swell + pop - 0.15 * leave
         vis *= min(1.0, (1 - enter) / 0.12) * (1 - leave)
-        col = self.colour(pct)
+        col = (245, 245, 245) if self.crisp else self.colour(pct)
         # the edge glow on big drops, and a red pulse every drop
-        if since < 0.6 or enter > 0:
+        if (since < 0.6 or enter > 0) and not self.crisp:
             k = max((1 - since / 0.6) ** 2 if since < 0.6 else 0.0, enter)
             strong = drop >= 10 and self._strong_ok(t - since)
             strength = (0.5 if strong else 0.2) * k            # strong only on the heaviest bursts, once a second at most
@@ -158,7 +166,7 @@ class Meter:
         num = f"{pct}%"
         nx, ny = int(4 * u), int(38 * u)
         # the colour split grows with the swell, and is hard as it arrives or leaves
-        split = int((3 + 9 * swell + 26 * enter + 18 * leave) * u)
+        split = 0 if self.crisp else int((3 + 9 * swell + 26 * enter + 18 * leave) * u)
         for dx, c in ((-split, (255, 0, 200)), (split, (0, 230, 255))):
             d.text((nx + dx, ny), num, font=big, fill=(*c, int(a * (0.55 + 0.4 * swell))))
         d.text((nx, ny), num, font=big, fill=(*col, a), stroke_width=int(4 * u), stroke_fill=(0, 0, 0, int(a * 0.85)))
@@ -185,14 +193,15 @@ class Meter:
         # grow out of the corner, shaking while it's swollen
         if abs(scale - 1.0) > 0.001:
             layer = layer.resize((int(pw * scale), int(ph * scale)), Image.LANCZOS)
-        jx = int(rnd.uniform(-1, 1) * 9 * u * max(swell, enter))
-        jy = int(rnd.uniform(-1, 1) * 6 * u * max(swell, enter))
+        jx = 0 if self.crisp else int(rnd.uniform(-1, 1) * 9 * u * max(swell, enter))
+        jy = 0 if self.crisp else int(rnd.uniform(-1, 1) * 6 * u * max(swell, enter))
         ox, oy = int(56 * u) + jx, int(40 * u) + jy
         shadow = layer.split()[3].filter(ImageFilter.GaussianBlur(6 * u * scale))
         img.paste((0, 0, 0), (ox + int(3 * u), oy + int(3 * u)), shadow.point(lambda v: int(v * 0.5)))
         img.paste(layer, (ox, oy), layer)
         # the lost cells break off: pixels fly out of the bar and fall down the frame, fading
-        self._debris(img, t, bx, by, cw, chh, gap, u, vis)
+        if not self.crisp:
+            self._debris(img, t, bx, by, cw, chh, gap, u, vis)
 
     def _debris(self, img, t, bx, by, cw, chh, gap, u, vis):
         """Each drop's pixels leave the bar where it was at that drop (its own swell), then fly on their
@@ -261,3 +270,76 @@ class Meter:
             self._fonts[key] = m.filter(ImageFilter.GaussianBlur(min(W, H) * 0.02))
         m = self._fonts[key].point(lambda v: int(v * strength))
         img.paste((230, 20, 60), (0, 0), m)
+
+
+class CrispMeter:
+    """A REALITY readout that steps cleanly (the creator, 2026-12-11, Ep6: "Step the crisp white segmented bar cleanly
+    (71% -> 66% -> 62% -> 57% -> 52%)"): the movie's crisp panel (as Meter(crisp=True): the mono label, the big
+    white number, the bar of 20 cells, the soft shadow) but it never counts through the numbers in between and never
+    smears: on each drop the number and the lost cells change on the frame. It fades in shortly before each drop,
+    holds, and fades out; `open_hold` keeps it up from the chapter's first frame (the last chapter ended with it up).
+
+        m = CrispMeter([(0.0, 71), (4.9, 66), (12.38, 62)], open_hold=1.6)
+        m.draw(img, t)
+    """
+    def __init__(self, values, lead=0.6, hold=2.2, fade=0.25, open_hold=0.0, hold_end=False):
+        self.values = sorted(values)
+        self.lead, self.hold, self.fade = lead, hold, fade
+        self.open_hold, self.hold_end = open_hold, hold_end
+        self.fonts = {}
+
+    def font(self, path, size):
+        k = (path, size)
+        if k not in self.fonts:
+            self.fonts[k] = ImageFont.truetype(path, size)
+        return self.fonts[k]
+
+    def value(self, t):
+        v = self.values[0][1]
+        for s, x in self.values:
+            if t >= s:
+                v = x
+        return v
+
+    def alpha(self, t):
+        a = 0.0
+        if t < self.open_hold + self.fade:
+            a = 1.0 if t < self.open_hold else 1 - (t - self.open_hold) / self.fade
+        last = self.values[-1][0]
+        for s, _ in self.values[1:]:
+            end = 1e9 if (self.hold_end and s == last) else s + self.hold
+            if s - self.lead - self.fade <= t <= end + self.fade:
+                if t < s - self.lead:
+                    a = max(a, (t - (s - self.lead - self.fade)) / self.fade)
+                elif t > end:
+                    a = max(a, 1 - (t - end) / self.fade)
+                else:
+                    a = 1.0
+        return max(0.0, min(1.0, a))
+
+    def draw(self, img, t):
+        vis = self.alpha(t)
+        if vis <= 0:
+            return
+        u = img.size[1] / 1080.0
+        pct = self.value(t)
+        col = (245, 245, 245)
+        pw, ph = int(600 * u), int(150 * u)
+        layer = Image.new("RGBA", (pw, ph), (0, 0, 0, 0))
+        d = ImageDraw.Draw(layer)
+        a = int(255 * vis)
+        d.text((int(4 * u), int(4 * u)), "REALITY", font=self.font(MONO, int(34 * u)), fill=(*col, int(a * 0.85)))
+        d.text((int(4 * u), int(38 * u)), f"{pct}%", font=self.font(FONT, int(76 * u)), fill=(*col, a),
+               stroke_width=int(4 * u), stroke_fill=(0, 0, 0, int(a * 0.85)))
+        bx, by, cw, chh, gap = int(250 * u), int(76 * u), int(13 * u), int(30 * u), int(3 * u)
+        on = int(round(pct / 100.0 * CELLS))
+        for i in range(CELLS):
+            x0 = bx + i * (cw + gap)
+            if i < on:
+                d.rectangle((x0, by, x0 + cw, by + chh), fill=(*col, a))
+            else:
+                d.rectangle((x0, by, x0 + cw, by + chh), outline=(*col, int(a * 0.12)), width=max(1, int(u)))
+        ox, oy = int(56 * u), int(40 * u)
+        shadow = layer.split()[3].filter(ImageFilter.GaussianBlur(6 * u))
+        img.paste((0, 0, 0), (ox + int(3 * u), oy + int(3 * u)), shadow.point(lambda v: int(v * 0.5)))
+        img.paste(layer, (ox, oy), layer)
