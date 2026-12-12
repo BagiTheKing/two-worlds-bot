@@ -617,9 +617,26 @@ check every new camera against the 180° line and for slivers of anyone behind a
 **Sound additions.** `voice_hall` (episode): a wide digital hall on the dialogue (`decay`, `wet` as a plugin-style mix,
 `hp`, optional `from`/`to`), added after the ducking. Ep7 uses decay 1.1, wet 0.13, hp 250, to the breach.
 
+**2026-12-12: v8 (the creator's notes of 2026-12-11, "push back where you don't agree"; look at Ep1 v10).**
+Full list in `story/movie/ep07_shots.md` (v8 section). Key facts for the next session:
+- Ep7 now imports **`movie_ep06_v2`** (matte Noob via `movie_ep04_v3._matte_noob`, skin SSS clamp, Ep6 v2's smooth
+  warp sphere and cyan-white bloom). Opening and closing flash = Ep6 v2's last frame colour (200, 247, 255), laid in
+  `finish_grid` (no lens-wash sheet). `assemble.clean` (no watermark, captions or vignette), as Ep5 v2 / Ep6 v2.
+- **The static was the mist pass.** Cycles' mist pass is a binary speckle on transparent surfaces and is not
+  denoised; the old post fog drove off it. The fog now lives in every `mg_*` material (`_shader_fog`: camera
+  distance, the old quadratic curve, a floor of 0.78 on the pads and 0.6 on the floor to keep v7's navy look); the
+  mist pass is ignored. Don't bring the post fog back.
+- Sound v3 on CI (run 48907880866, `voices_from=movie/ep07_published`): steady mix, memory cue 0.14, the siren
+  replaced by `energy_surge` + `energy_bloom` (new in `src/audio.py`). Patch's breach line was **re-recorded**
+  (the TTS cache did not carry v7's take; same words, 0.35 s shorter), so **length 52.138**, warp [50.438, 51.838],
+  flash [51.838, 52.138]. v7's sound kept in `movie/ep07/v7/`. The artifact host for prep zips was refused
+  here (sa4); the sound came from `preview-logs`.
+- The playblast is a 360p / 8-sample CI render (no GPU here for a viewport playblast): run 48911291307, branch
+  `preview-movie_ep07_v8_playblast`.
+
 **What Episode 8 picks up** (confirm against `movie_ep07.py`'s final version and the CI timeline before staging):
 - **The cut:** Ep7 ends on a full white-cyan flash (Patch's emergency warp out of the cracking Memory Grid), held
-  ~0.3 s. Ep8 opens on that flash clearing onto the grass in front of Steve's hidden mossy obsidian portal, late
+  ~0.3 s (v8: exactly (200, 247, 255), as Ep6 v2 ends). Ep8 opens on that flash clearing onto the grass in front of Steve's hidden mossy obsidian portal, late
   golden sunset (the forest of `video_2.mp4`). Never the obby, never Null.
 - **Who:** Steve (empty-handed), the Noob (no hammer; scared, worried brows: he just said "I don't want to be
   deleted."), Patch (his eye flashed amber on "It found the archive- I only have one stable coordinate left!", then
