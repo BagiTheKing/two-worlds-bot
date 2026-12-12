@@ -2086,7 +2086,7 @@ def steve(E, t):
         y0 = E1._yawto(gp(E, STEVE0), E.land) - 8
         yaw = y0 + _rel(yaw - y0) * w0                              # he turns round to the frame the same way
         pz["head_turn"] *= w0
-        pt_ = ss(7.7, 7.9, t) * (1 - ss(8.95, 9.2, t))
+        pt_ = ss(7.6, 7.95, t) * (1 - ss(8.95, 9.5, t))
         if pt_ > 0:
             bd = gp(E, PILLAR + Vector((0.5, 0.5, 0))) - p
             by = math.degrees(math.atan2(bd.x, -bd.y))
@@ -2097,21 +2097,21 @@ def steve(E, t):
             face.update({"bb_tilt": 0.3, "bb_raise": -0.05})
         if 0 < u < 1:
             _walk(pz, t, b("steve_plan"), 1.6)
-        if pt_ <= 0:
-            pz["head_nod"] = -0.9 * _clamp(el, -10, 50) * w0     # he looks up at the block he places
-            pz["chest_lean"] = -0.25 * _clamp(el, 0, 50)
-            pz["chest_side"] = 4 * math.sin((t - b("steve_plan")) * 2.4)   # his weight shifts as he works
-        else:
-            pz["head_nod"] = -6
+        # he looks up at the block he places (blended with the pointing, no switch)
+        pz["head_nod"] = lerp(-0.9 * _clamp(el, -10, 50) * w0, -6.0, pt_)
+        pz["chest_lean"] = -0.25 * _clamp(el, 0, 50) * (1 - pt_)
+        pz["chest_side"] = 4 * math.sin((t - b("steve_plan")) * 2.4) * (1 - pt_)   # his weight shifts as he works
     elif t < b("steve_dont"):
         u = ss(b("build") + 2.4, b("build") + 2.9, t)
         p = gp(E, _build_spot(E, b("build") + 2.4).lerp(STEVE_DONT, u))
         d = gp(E, PORTAL) - p
         yaw = math.degrees(math.atan2(d.x, -d.y))
         n_ = len(place_times()) - 1                                 # from how the build left him (no snap)
-        y_b = _build_face(E, gp(E, _build_spot(E, b("build") + 2.4)), n_, n_, 0.0)[0]
+        y_b, ty_b, el_b = _build_face(E, gp(E, _build_spot(E, b("build") + 2.4)), n_, n_, 0.0)
         yaw = y_b + _wrap(yaw - y_b) * ss(b("build") + 2.4, b("build") + 2.9, t)
-        pz["head_nod"] = -14 * u
+        w_ = ss(b("build") + 2.4, b("build") + 2.8, t)
+        pz["head_nod"] = lerp(-0.9 * _clamp(el_b, -10, 50), -14 * u, w_)
+        pz["head_turn"] = max(-50.0, min(50.0, _wrap(ty_b - y_b))) * (1 - w_)
         face = dict(SF["smug"])
         pz["arm_sl"] = {"fwd": 5, "out": 30, "elbow": 80}
     elif t < b("portal_open"):
