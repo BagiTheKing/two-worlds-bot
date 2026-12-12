@@ -277,35 +277,7 @@
   }
  ],
  "assemble": {
-  "vignette": [
-   [
-    0.0,
-    0.7,
-    0.0
-   ],
-   [
-    0.7,
-    1.5,
-    0.0,
-    1.0
-   ],
-   [
-    1.5,
-    50.8,
-    1.0
-   ],
-   [
-    50.8,
-    52.0,
-    1.0,
-    0.0
-   ],
-   [
-    52.0,
-    999.0,
-    0.0
-   ]
-  ],
-  "note": "the creator 2026-12-11: no dark vignette ring on the white warp flashes (the joins with Ep6 and Ep8): none in the opening flash, fading in by 1.5 s; fading out into the closing flash"
+  "clean": true,
+  "note": "v8 (the creator, 2026-12-11): as Ep5 v2 / Ep6 v2, no watermark, no burned-in captions, no vignette (no dark seam on the flashes), the crisp REALITY bar"
  }
 }
