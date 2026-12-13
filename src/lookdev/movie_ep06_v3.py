@@ -914,7 +914,7 @@ def _sparks(E):
         E.sparks6.append(ob)
 
 
-def _warp_mat(name, colour, blend, strength):
+def _warp_mat(name, colour, blend, strength, base=0.0):
     """Additive: transparent plus a Fresnel emission (bright at the sphere's rim, clear through its middle)."""
     m = bpy.data.materials.new(name)
     m.use_nodes = True
@@ -926,9 +926,13 @@ def _warp_mat(name, colour, blend, strength):
     lw.inputs["Blend"].default_value = blend
     st = N("ShaderNodeValue")
     st.outputs[0].default_value = strength
+    fb = N("ShaderNodeMath")                                       # v3: a glow through the whole globe, a soft rim
+    fb.operation = "ADD"
+    L(lw.outputs["Fresnel"], fb.inputs[0])
+    fb.inputs[1].default_value = base
     mul = N("ShaderNodeMath")
     mul.operation = "MULTIPLY"
-    L(lw.outputs["Fresnel"], mul.inputs[0])
+    L(fb.outputs[0], mul.inputs[0])
     L(st.outputs[0], mul.inputs[1])
     em = N("ShaderNodeEmission")
     em.inputs["Color"].default_value = (*colour, 1)
@@ -948,15 +952,15 @@ def _warp6(E):
     smooth shaded, subdivided), a faster thin shockwave shell, a light; the bloom and the cyan-white flash in the
     finish."""
     objs = []
-    for nm, colour, blend, strength in (("warp6_sphere", (0.35, 0.95, 1.0), 0.35, 1.8),
-                                        ("warp6_ring", (0.7, 1.0, 1.0), 0.7, 0.9)):
+    for nm, colour, blend, strength, base in (("warp6_sphere", (0.3, 0.9, 1.0), 0.2, 1.0, 0.35),
+                                              ("warp6_ring", (0.2, 0.8, 1.0), 0.5, 0.45, 0.0)):
         bpy.ops.mesh.primitive_uv_sphere_add(radius=1.0, segments=64, ring_count=32)
         sp = bpy.context.active_object
         sp.name = nm
         bpy.ops.object.shade_smooth()
         sd = sp.modifiers.new("subd", "SUBSURF")
         sd.levels = sd.render_levels = 1
-        m, st = _warp_mat(nm, colour, blend, strength)
+        m, st = _warp_mat(nm, colour, blend, strength, base)
         sp.data.materials.append(m)
         sp.visible_shadow = False
         for k_ in ("visible_diffuse", "visible_glossy"):
@@ -1446,15 +1450,15 @@ def warp(E, t):
         return
     c = Vector(E.PA.root.location)
     u = ss(t0, t1 + 0.1, t)
-    r = 0.35 + 9.0 * u ** 2.2
+    r = 0.35 + 5.8 * u ** 2.2                                     # v3: encloses them, never reaches the lens
     sp.location = c
     sp.scale = (r, r, r)
-    E.warp6_st[0].default_value = 1.6 + 3.4 * u              # they stay seen in it; the finish blooms
+    E.warp6_st[0].default_value = 0.7 + 1.3 * u              # they stay seen in it; the finish blooms
     w = ss(t0 + 0.35, t0 + 1.05, t)                               # the shockwave: out fast, fading as it goes
     ring.location = c if 0 < w < 1 else FAR
-    rr = 0.5 + 12.0 * w
+    rr = 0.5 + 6.5 * w                                            # v3: dies out short of the camera
     ring.scale = (rr, rr, rr)
-    E.warp6_st[1].default_value = 0.9 * (1 - w)                # a faint haze bubble, no hard ring
+    E.warp6_st[1].default_value = 0.45 * (1 - w)                # a faint haze bubble, no hard ring
     lo.location = c
     lo.data.energy = 300.0 + 2600.0 * u ** 2
 
@@ -2126,8 +2130,8 @@ def _cam(E, t, shot, t0, t1, posed=False):
         return loc, _c(-6.1, -0.8, 2.1), 30, 4.0, hp, 0.15
     if shot == "s8d":                                             # 28 mm wide pushing in: the warp sphere, the flash
         k = ss(t0, b("flash"), t)
-        loc = _c(-6.7, -8.6, 2.3).lerp(_c(-6.5, -6.9, 2.15), k)
-        return loc, _c(-6.0, -0.6, 1.9), 28, 30, None, 0.12 + 0.9 * ss(b("warp"), b("flash"), t)
+        loc = _c(-7.3, -11.0, 2.8).lerp(_c(-7.0, -10.2, 2.7), k)  # 10 m back: the sphere a clean globe, never a ring
+        return loc, _c(-6.0, -0.6, 2.1), 28, 30, None, 0.12 + 0.9 * ss(b("warp"), b("flash"), t)
     return _c(-5, -12, 3), _c(-5, 0, 2), 24, 30, None, 0.3
 
 
