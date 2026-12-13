@@ -85,3 +85,12 @@ hold, the surge played with Steve grabbing the Noob's shoulder and both bracing.
   "It's copying me!" the Noob turns to him. Patch's warp point between and above them.
 - Ep5's portal erased east to west 0.2 s after the dragon starts, its light out with it, dead pixels off it.
 - The void: 70 edge voxels (was 260) in the arena's band, 32 debris cubes (was 70), the veins at 0.55 (was 1.8).
+
+## Sent (2026-12-13)
+
+Full render run 48912695262; the "...Hi?" (33.0-35.8, now from the front) and the warp (45.0-46.77, a cyan globe lit
+through with a soft rim, the camera 10 m back, the shockwave a faint cyan halo that dies short of the lens)
+re-rendered in run 49138954060, the rest reused. review_part: loudness -16.1 LUFS; picture and sound outside the
+changed ranges unchanged; flags as v2 (dark void shots meant, the "c" of "correcting" at 32.15 s in the take, the
+theme's hi-hat/snare after "Then we stop it." and "Wall!"). Left for the creator: the warp globe's rim still reads
+brighter than its middle.
