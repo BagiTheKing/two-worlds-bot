@@ -2114,8 +2114,8 @@ def _cam(E, t, shot, t0, t1, posed=False):
         loc = pc + _c(2.4, -4.6, 0.15) + _c(0.25, 0.45, 0.0) * u
         return loc, pc + _c(1.6, 0.0, -0.3), 28, 5.6, hp, 0.05
     if shot == "s7a":                                             # 48 mm on the Noob, worried; the small trembling wave
-        loc = N_EDGE + _c(2.3, -2.8, 1.5).lerp(_c(2.0, -2.45, 1.5), u)
-        return loc, hn + _c(0.1, 0.05, -0.4), 48, 2.8, hn, 0.04
+        loc = N_EDGE + _c(3.1, 0.9, 1.6).lerp(_c(2.8, 0.8, 1.6), u)   # from the front: his face and the lifting,
+        return loc, hn + _c(0.0, 0.15, -0.3), 40, 2.8, hn, 0.04      # trembling hand both in the frame
     if shot == "s7b":                                             # 24 mm push into the black: the static ripple, "...Hi?"
         loc = _c(-3.7, -1.0, 1.9).lerp(_c(-1.6, -1.0, 2.0), u * u * (3 - 2 * u))
         return loc, _c(6.0, -1.0, 2.1), 24, 30, None, 0.03
