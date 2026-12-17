@@ -1,7 +1,7 @@
 {
  "id": "movie_ep08_steve_hiding",
  "fps": 24,
- "length": 61.243,
+ "length": 57.843,
  "beats": {
   "wash": [
    0.0,
@@ -117,31 +117,31 @@
   ],
   "warm": [
    48.767,
-   51.167
+   49.467
   ],
   "hush": [
-   51.167,
-   51.867
+   49.467,
+   49.717
   ],
   "ignite": [
-   51.867,
-   54.467
+   49.717,
+   52.317
   ],
   "reveal": [
-   54.467,
-   56.667
+   52.317,
+   54.517
   ],
   "steve_didnt": [
-   56.667,
-   58.643
+   54.517,
+   56.493
   ],
   "dread": [
-   58.743,
-   60.243
+   56.593,
+   56.843
   ],
   "crack": [
-   60.243,
-   61.243
+   56.843,
+   57.843
   ]
  },
  "impacts": [],
@@ -225,8 +225,8 @@
    "text": "...I didn't do that.",
    "vo": false,
    "caption": true,
-   "start": 56.667,
-   "end": 58.643
+   "start": 54.517,
+   "end": 56.493
   }
  ],
  "cast": {
@@ -270,29 +270,47 @@
    "type": "hud",
    "text": "REALITY: 30%",
    "alert": true,
+   "intro": 3.0,
+   "note": "v2: shown for the first 3 s (where reality stands after Ep7), then again for the drop",
    "start": 0.0,
-   "end": 52.167
+   "end": 50.017
   },
   {
    "type": "hud",
    "text": "REALITY: 21%",
    "alert": true,
-   "start": 52.167,
-   "end": 52.317
+   "start": 50.017,
+   "end": 50.167
   },
   {
    "type": "hud",
    "text": "REALITY: 30%",
    "alert": true,
-   "start": 52.317,
-   "end": 52.417
+   "start": 50.167,
+   "end": 50.267
   },
   {
    "type": "hud",
    "text": "REALITY: 12%",
    "alert": true,
-   "start": 52.417,
-   "end": 61.643
+   "start": 50.267,
+   "end": 58.243
+  },
+  {
+   "type": "vignette",
+   "strength": 0.0,
+   "ramp": 0.6,
+   "note": "v2 (the creator): no vignette on the sunset and the memory",
+   "start": 0.0,
+   "end": 23.279
+  },
+  {
+   "type": "vignette",
+   "strength": 0.45,
+   "ramp": 0.6,
+   "note": "v2 (the creator): a light one in the twilight, the edges never crushed",
+   "start": 23.279,
+   "end": 58.243
   }
  ]
 }
