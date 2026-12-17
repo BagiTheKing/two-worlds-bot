@@ -244,7 +244,9 @@
       "text": "REALITY: 30%",
       "alert": true,
       "from": 0,
-      "to": "ignite+0.3"
+      "to": "ignite+0.3",
+      "intro": 3.0,
+      "note": "v2: shown for the first 3 s (where reality stands after Ep7), then again for the drop"
     },
     {
       "type": "hud",
@@ -266,6 +268,22 @@
       "alert": true,
       "from": "ignite+0.55",
       "to": "end"
+    },
+    {
+      "type": "vignette",
+      "from": 0,
+      "to": "back",
+      "strength": 0.0,
+      "ramp": 0.6,
+      "note": "v2 (the creator): no vignette on the sunset and the memory"
+    },
+    {
+      "type": "vignette",
+      "from": "back",
+      "to": "end",
+      "strength": 0.45,
+      "ramp": 0.6,
+      "note": "v2 (the creator): a light one in the twilight, the edges never crushed"
     }
   ],
   "events": [
@@ -472,12 +490,12 @@
     },
     {
       "beat": "warm",
-      "dur": 2.4,
-      "note": "the two side by side in the twilight; the piano's last phrase"
+      "dur": 0.7,
+      "note": "v2: a short breath of warm relief (Steve's half-smile at the Noob) before the glow (the creator: cut the 3.5 s freeze to under a second)"
     },
     {
       "beat": "hush",
-      "dur": 0.7,
+      "dur": 0.25,
       "note": "a breath of stillness"
     },
     {
@@ -497,13 +515,13 @@
       "direction_text": "[a breathless whisper close to the mic, quiet dread] ...I didn't do that.",
       "pad": 0.1,
       "solo_only": true,
-      "new_take": true,
-      "note": "added: the published line was Patch's (a voice-swap the creator caught); now Steve's own deep voice, quiet and breathless"
+      "note": "added: the published line was Patch's (a voice-swap the creator caught); now Steve's own deep voice, quiet and breathless; recorded in the v1 sound (movie/ep08), kept exactly (the creator approved the voice)",
+      "taken_in": "movie/ep08"
     },
     {
       "beat": "dread",
-      "dur": 1.5,
-      "note": "suffocating silence on the blazing portal"
+      "dur": 0.25,
+      "note": "v2: short; the crack follows at once (the creator: about 1.2 s of hold after the line)"
     },
     {
       "beat": "crack",

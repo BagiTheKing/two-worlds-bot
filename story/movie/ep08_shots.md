@@ -84,3 +84,34 @@ two-shot ~3 m in front of the frame.
   Steve flat and guilty, eyes down, the blink, the eyes up (3B), the half-smile (4B), dread (5A). Lip-sync on every
   on-screen line.
 - Strays: no hammer, no pickaxe, no floating cubes or blocks; the stills are checked shot by shot.
+
+## v2 (the creator's notes on preview v1, 2026-12-17)
+
+Timing (sound rebuilt from `movie/ep08`, every take kept exactly, Steve's "...I didn't do that." included):
+`warm` 2.4 -> 0.7 s, `hush` 0.7 -> 0.25 s (the 3 s freeze after "Kinda is" is now under a second of relief),
+`dread` 1.5 -> 0.25 s (about 1.2 s of hold after the whisper, on the fracture). 61.24 s -> 57.84 s; nothing
+before 48.77 s moves. The 0.4 s on the Noob's face before "You had a PORTAL?!" needed no retime: the cut comes
+0.4 s before the line.
+
+Shots (CI times): 1A 0-3.6 wide from the clearing's open side (the far peaks), out of Ep7's cyan-white warp
+flash; 1B 3.6-8.5 from inside the dark opening, the vines part on Steve's face; 1C 8.5-12.68 the Noob front 3/4,
+Patch clear beside his head; 2A place / 2B flint and flare / 2C face / 2D the hazy obby glimpse over his
+shoulder / 2E face; 3A, 3B (wider: the Noob's shoulder out), 4A; 4B/5A 43.01-52.32 one front two-shot (Steve
+left, the Noob right, Patch up left; the pat; the portal ignites behind them, a violet rim, they turn their
+heads; nobody swaps sides); 5B 52.32-54.52 low front-right, the three against the blaze; 5C 54.52-56.59
+Steve's face (blue-violet light, lip-synced); 5D 56.59-57.84 the membrane close, the 3D fracture.
+
+Fixes: the Noob lands face down and pushes up in 11 frames pitched about his own feet (never under the grass);
+four vine clusters hang from the lintel and the two middle ones are pulled aside by Steve's hands (they swing and
+stay hanging, nothing tips); the portal light sits in front of the frame's plane (no lit white inner border, the
+obsidian takes only the plasma's glow); the flashback's block is held small and pops into the right column,
+a flint-and-steel prop, Steve stands and leans over the sill, then steps back, breathes, half-steps in, raises a
+hand; the glimpse lasts ~3 s, hazy and shimmering, then dark static; the crack is a jagged line of glowing 3D
+shards with forks and sparks; Steve's arms relaxed (not the idle A-pose); the Noob's smile held through his
+line and no squint on "Kinda is"; the vignette off on the sunset and the memory, light in the twilight
+(`movie_assemble.py`: optional `vignette` overlays); the REALITY meter shown for the first 3 s (`intro`).
+
+Pushed back (the creator to decide): the watermark and captions stay (their own standing rules, every chapter has
+them); the Noob's pixel skin stays (every movie chapter and the finale use it; see the note to the creator);
+the Noob's arms stay rigid (the R6 rig has no elbows); the far peaks show in the sunset wide (the range lies at
+-x; the twilight shots look at the portal, away from it).

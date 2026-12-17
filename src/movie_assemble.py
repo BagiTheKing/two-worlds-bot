@@ -56,7 +56,22 @@ def meter_for(tl):
         prev = v
     if not steps:
         return None
-    return Meter(steps, start=huds[0]["start"], end=huds[-1]["end"], count_from=vals[0], count_to=vals[-1])
+    m = Meter(steps, start=huds[0]["start"], end=huds[-1]["end"], count_from=vals[0], count_to=vals[-1])
+    intro = huds[0].get("intro")              # optional: also on screen for the chapter's first seconds (where it stands)
+    if intro:
+        m.windows = [[huds[0]["start"], huds[0]["start"] + float(intro)]] + m.windows
+    return m
+
+
+def vignette_at(vigs, t):
+    """The vignette's strength at t (1 = as every chapter has it). Optional "vignette" overlays set a strength over
+    a range ("strength", "ramp" seconds of easing at each end); outside them it stays 1."""
+    k = 1.0
+    for o in vigs:
+        r = max(1e-3, o.get("ramp", 0.4))
+        w = min(1.0, max(0.0, (t - o["start"]) / r + 0.5), max(0.0, (o["end"] - t) / r + 0.5))
+        k += (o["strength"] - 1.0) * w
+    return k
 
 
 def achievement(img, o, t, f, fonts, k=0.62, x0=48, y0=44):
@@ -155,6 +170,8 @@ def main():
     end = a.end if a.end is not None else tl["length"]
     f0, f1 = int(round(a.start * fps)) + 1, int(round(end * fps))
     overlays = [o for o in tl.get("overlays", []) if o["type"] not in DROP and o["type"] != "clip"]
+    vigs = [o for o in overlays if o["type"] == "vignette"]
+    overlays = [o for o in overlays if o["type"] != "vignette"]
     if not any(o["type"] == "watermark" for o in overlays):
         overlays.append({"type": "watermark", "text": WATERMARK, "start": 0.0, "end": 1e9})
     for o in overlays:
@@ -189,7 +206,11 @@ def main():
             img, missing = black.copy(), missing + 1
         if img.size != (W, H):
             img = img.resize((W, H), Image.LANCZOS)
-        img = Image.composite(black, img, vig)
+        kv = vignette_at(vigs, t)
+        if kv > 0.999:
+            img = Image.composite(black, img, vig)
+        elif kv > 0.001:
+            img = Image.composite(black, img, vig.point(lambda v, kv=kv: int(v * kv)))
         for o in overlays:                                   # full-frame ones first
             if o["type"] in A.FULL and o["start"] <= t < o["end"]:
                 A.DRAW[o["type"]](img, o, t, f, fonts)
