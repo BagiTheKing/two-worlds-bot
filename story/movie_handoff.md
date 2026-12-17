@@ -638,7 +638,8 @@ Full list in `story/movie/ep07_shots.md` (v8 section). Key facts for the next se
   "v8 playblast review fixes"); the second playblast is `preview-movie_ep07_v8_playblast2`.
 - Later playblasts are range re-renders, each reusing the one before: `..._playblast4` (run 50046706020),
   `..._playblast5` (the warp, 50051824945), `..._playblast6` ("Where does it go?" and the breach glances,
-  50058753192), `..._playblast7` (the drop's glow softened, 50061908143). The **latest is `preview-movie_ep07_v8_playblast7`**;
+  50058753192), `..._playblast7` (the drop's glow softened, 50061908143), `..._playblast8` (the tilt slerped, Patch out of the edge,
+  50067132550). The **latest is `preview-movie_ep07_v8_playblast8`**;
   reuse its run for the next range render. The fixes for each review are in the shots file's v8 sections.
 - **`movie/ep07/audio.flac` was patched locally** (the surge on to the flash, the steps): the episode file has the
   same events, but a CI sound rebuild would re-roll the noise and could re-record lines; the pre-patch mix is in
