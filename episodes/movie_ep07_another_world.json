@@ -244,12 +244,46 @@
       "gain": 0.35
     },
     {
+      "kind": "step",
+      "at": "tumble+1.65",
+      "gain": 0.5,
+      "note": "v8 review: the Noob's palms on the pad as he pushes up"
+    },
+    {
+      "kind": "step",
+      "at": "tumble+1.92",
+      "gain": 0.5,
+      "note": "his hop to his feet"
+    },
+    {
+      "kind": "step",
+      "at": "breach+2.32",
+      "gain": 0.45,
+      "note": "the pair shuffle back from the cracks"
+    },
+    {
+      "kind": "step",
+      "at": "breach+2.55",
+      "gain": 0.45
+    },
+    {
+      "kind": "step",
+      "at": "breach+3.72",
+      "gain": 0.45,
+      "note": "and again"
+    },
+    {
+      "kind": "step",
+      "at": "breach+3.95",
+      "gain": 0.45
+    },
+    {
       "kind": "energy_surge",
       "at": "patch_archive+1.0",
-      "dur": 3.4,
       "gain": 0.5,
       "cut": "flash",
-      "note": "the creator 2026-12-11: the rising turbine whine read as a cartoon siren; a serious energy warp building instead (no pitch glide)"
+      "note": "the creator 2026-12-11: the rising turbine whine read as a cartoon siren; a serious energy warp building instead (no pitch glide); v8 review: on to the flash (it ended 0.73 s early, a hole of digital silence before the bloom)",
+      "to": "flash"
     },
     {
       "kind": "chime",

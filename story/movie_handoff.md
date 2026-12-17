@@ -632,7 +632,13 @@ Full list in `story/movie/ep07_shots.md` (v8 section). Key facts for the next se
   flash [51.838, 52.138]. v7's sound kept in `movie/ep07/v7/`. The artifact host for prep zips was refused
   here (sa4); the sound came from `preview-logs`.
 - The playblast is a 360p / 8-sample CI render (no GPU here for a viewport playblast): run 48911291307, branch
-  `preview-movie_ep07_v8_playblast`.
+  `preview-movie_ep07_v8_playblast`. Its review said FIX FIRST (Steve never caught himself on a hand; the Noob's face
+  hidden on "Where does it go?"; the pair frozen 46.7-50.4; 0.73 s of digital silence before the flash; it still had
+  the watermark/captions because the timeline lacked `assemble.clean`). Fixed 2026-12-17 (see the shots file's
+  "v8 playblast review fixes"); the second playblast is `preview-movie_ep07_v8_playblast2`.
+- **`movie/ep07/audio.flac` was patched locally** (the surge on to the flash, the steps): the episode file has the
+  same events, but a CI sound rebuild would re-roll the noise and could re-record lines; the pre-patch mix is in
+  `movie/ep07/v8pb1/`.
 
 **What Episode 8 picks up** (confirm against `movie_ep07.py`'s final version and the CI timeline before staging):
 - **The cut:** Ep7 ends on a full white-cyan flash (Patch's emergency warp out of the cracking Memory Grid), held

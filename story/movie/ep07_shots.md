@@ -98,19 +98,23 @@ hidden in the core, the red kill-brick loop, the varied pullback, Patch's dimmin
 - **Export:** `assemble.clean`: no watermark, no burned-in captions, no vignette (no dark seam on the flashes), the
   crisp REALITY bar; as Ep5 v2 / Ep6 v2.
 - **The static:** the raw render was clean; the speckle came from Cycles' mist pass (not denoised, binary on every
-  see-through surface) driving the fog. Now: a min filter (the nearest depth in a small window) and a guided filter
-  steered by the clean render, and near glowing surfaces kept out of the fog. The pads are a tinted transparent sheet
-  plus a Fresnel edge (no Glass BSDF); hologram scanlines are crisp bands (a stepped wave).
+  see-through surface) driving the post fog. A min filter and a guided filter both left blotches, so the fog moved
+  into the materials (`_shader_fog`: the camera's view distance, mapped 5-90 m, ^2.6, x0.85, mixed toward #0E2C44,
+  with floors of 0.78 on the pads and 0.6 on the floor to keep v7's navy depth); the mist pass is not used. The pads
+  are a tinted transparent sheet plus a Fresnel edge (no Glass BSDF); hologram scanlines are crisp bands.
 - **Arrival:** the Noob tumbles once and lands flat on the pad face down, a dazed beat, then Ep4 v3's approved
-  push-up (hands under the shoulders 5 frames, legs under him 7 frames), never inside the pad. Steve lands in a
-  crouch, catches himself on his right hand, pushes off it; his lowest point is measured each frame and kept on top.
+  push-up (hands under the shoulders 5 frames, legs under him 7 frames), never inside the pad. Steve lands on one
+  knee, his body tipped so his palm is flat on the pad (measured on the rig), his face up to us, looking round;
+  he pushes off the palm and rises (0.5 s sooner than the first playblast); his lowest point is kept on top.
 - **"Hey, that's me!":** the s2b cut moves 0.2 s earlier (8.75 s) for a 0.45 s beat of his face lighting up (a real
   smile, raised lids); Patch moves beside his head, off his forehead.
 - **Blinks:** the Noob's blinks are the curved lid (`open`, as Ep1 v10), never the flat slit.
-- **"...Where does it go?":** the under-floor angle is gone: a high three-quarter over the pad's edge, the Noob leaning
-  forward looking down, his smile fading; it tilts down to the core.
+- **"...Where does it go?":** the under-floor angle is gone. After the review of the first playblast (the high angle
+  showed only the top of his head), the camera is in front of him, out over the drop, 25 degrees off his line and just
+  under his eyes (35 mm): we look up into his face as he peers down (the head less far down, the eyes lowered), his
+  smile fading; it tilts down to the core.
 - **Shot 6:** the recorded trio has its own brighter, crisper hologram material; the crowd darkens behind it and the
-  lens focuses on the trio (f/2.8). Cells within 24 m are cleared from the s7 and s9a close-ups.
+  lens focuses on the trio (f/2.8). Cells within 42 m are cleared from the s7 and s9a close-ups.
 - **Arms:** the Noob's arms hang naturally (no A-pose) in "That's... us?" and the look-out.
 - **Pullback start:** both turned outward, looking round in awe.
 - **The look-out / hush:** Steve's gaze goes to the Noob, then slowly down to the floor at his feet, a slow blink,
@@ -123,3 +127,21 @@ hidden in the core, the red kill-brick loop, the varied pullback, Patch's dimmin
   energy surge and a low bloom on the flash.
 - **Timing (pushback):** the holds asked for are already there: 1.55 s of quiet between "I don't want to be deleted"
   and the crack, 1.8 s from the crack to "It found the archive!"; the fix is the acting that fills them.
+
+### v8 playblast review fixes (2026-12-17)
+
+The first playblast (run 48911291307) went back as FIX FIRST. Fixed:
+- **Steve's landing:** a real one-hand catch (above), no stiff arm out, the hold shortened.
+- **"...Where does it go?":** his face, not the top of his head (above).
+- **The breach hold (46.7-50.4):** never still. Steve's hand on the Noob's shoulder, pulling him back, his weight
+  rocking, the free arm out for balance; the Noob's arms in at his chest, trembling (no rigid arm out). Both start at
+  each cell going dark, shuffle back together twice (with steps in the sound), and keep glancing (crack, void, Patch,
+  each other), Patch most; into the warp they look at Patch and shield their eyes.
+- **The silence before the flash:** the energy surge now runs to the flash (it ended 0.73 s early). The chapter's
+  sound was patched in place (the surge's last 0.75 s and the steps mixed in, the peak held at -1.2 dB) instead of a
+  voice rebuild that could re-record lines; the episode file carries the same events. The pre-fix mix is kept in
+  `movie/ep07/v8pb1/`.
+- **Smaller:** the warp sphere fades in (no flat white disc at its start); the breaking rim has its own brighter glass
+  with magenta edges (it was fogged to faint outlines); the voids are lifted off the floor with a hot magenta rim
+  (they read as black domes); the Noob's pullback turn is partial; his head lowers further in the quiet; s3 is 50 mm
+  with his whole head in; Steve catches his breath and looks round at 5-7 s.

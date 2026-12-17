@@ -346,6 +346,10 @@ def _shards(E):
     sx, sy = PAD_A
     w = SHARD_W
     E.shards = []
+    # v8 review ("the shards read as faint see-through outlines": the pad glass carries the 0.78 fog floor): the
+    # broken rim in its own brighter glass, no fog floor, its edges lit the cracks' magenta (the corruption in them)
+    sh_mat = _glass_mat("mg_shardglass", edge=(0.35, 0.95, 1.0), strength=3.6, alpha=0.5)
+    sh_wire, _ = _wire_mat("mg_shardwire", rgb=(1.0, 0.3, 0.85), strength=3.2)
     edges = []                                                    # (start, direction, length, outward normal)
     edges.append((Vector((-sx / 2, 0.1 - sy / 2 + w / 2, 0)), Vector((1, 0, 0)), sx, Vector((0, -1, 0))))   # the front
     edges.append((Vector((-sx / 2, 0.1 + sy / 2 - w / 2, 0)), Vector((1, 0, 0)), sx, Vector((0, 1, 0))))    # the back
@@ -360,7 +364,7 @@ def _shards(E):
             ln = b2 - a_ - 0.02
             size = (ln, w - 0.02, 0.18) if d.x else (w - 0.02, ln, 0.18)
             c = e0 + d * ((a_ + b2) / 2) + Vector((0, 0, -0.09))
-            ob, wi = _slab(f"mg_shard{n}", size, c, E.pad_mat, E.pad_wire)
+            ob, wi = _slab(f"mg_shard{n}", size, c, sh_mat, sh_wire)
             front = out.y < 0
             delay = (0.0 if front else 0.5) + r.uniform(0.0, 1.6) ** 1.3
             E.shards.append({"obs": (ob, wi), "p0": c.copy(), "out": out.copy(), "axis": d.copy(), "delay": delay,
@@ -445,12 +449,43 @@ def _voids(E):
         bm.free()
         for pl in me.polygons:
             pl.use_smooth = True
-        me.materials.append(E.dark)
+        me.materials.append(_void_mat())
         ob = bpy.data.objects.new(f"mg_voidcell{i}", me)
         E.sc.collection.objects.link(ob)
         ob.location = FAR
         ob.visible_shadow = False
         E.void_cells.append({"cell": e, "pads": pads, "ob": ob, "at": 0.55 + 0.75 * i})
+
+
+def _void_mat():
+    """v8 review ("the voids read as black domes"): a black hole with a hot magenta rim (Fresnel), the cracks' colour."""
+    m = bpy.data.materials.get("mg_void") or bpy.data.materials.new("mg_void")
+    if m.get("built"):
+        return m
+    nt = _nt(m)
+    lw = nt.nodes.new("ShaderNodeLayerWeight")
+    lw.inputs["Blend"].default_value = 0.35
+    pw = nt.nodes.new("ShaderNodeMath")
+    pw.operation = "POWER"
+    nt.links.new(lw.outputs["Facing"], pw.inputs[0])
+    pw.inputs[1].default_value = 5.0
+    mul = nt.nodes.new("ShaderNodeMath")
+    mul.operation = "MULTIPLY"
+    nt.links.new(pw.outputs[0], mul.inputs[0])
+    mul.inputs[1].default_value = 2.2
+    em = nt.nodes.new("ShaderNodeEmission")
+    em.inputs["Color"].default_value = (1.0, 0.12, 0.75, 1)
+    nt.links.new(mul.outputs[0], em.inputs["Strength"])
+    dk = nt.nodes.new("ShaderNodeEmission")
+    dk.inputs["Color"].default_value = (0.0, 0.0, 0.0, 1)
+    dk.inputs["Strength"].default_value = 0.0
+    ad = nt.nodes.new("ShaderNodeAddShader")
+    nt.links.new(dk.outputs[0], ad.inputs[0])
+    nt.links.new(em.outputs[0], ad.inputs[1])
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    nt.links.new(ad.outputs[0], out.inputs["Surface"])
+    m["built"] = True
+    return m
 
 
 def voids(E, t):
@@ -461,10 +496,10 @@ def voids(E, t):
         if k <= 0:
             ob.location = FAR
             continue
-        c = Vector(v["cell"].location) + Vector((0, 0, 1.0))
+        c = Vector(v["cell"].location) + Vector((0, 0, 1.5))   # v8 review: lifted off the floor (not a dome)
         ob.location = c
         wob = 1 + 0.05 * math.sin(t * 17 + v["at"] * 5)
-        ob.scale = (3.2 * k * wob, 3.2 * k / wob, 2.4 * k)
+        ob.scale = (2.6 * k * wob, 2.6 * k / wob, 2.2 * k)
         gone = k > 0.6
         for e in [v["cell"]] + v["pads"]:
             e.hide_render = gone or e.hide_render
@@ -1323,7 +1358,7 @@ def warp(E, t):
     r = 0.35 + 9.0 * u ** 2.2
     sp.location = c
     sp.scale = (r, r, r)
-    E.warp6_st[0].default_value = 1.6 + 3.4 * u
+    E.warp6_st[0].default_value = (1.6 + 3.4 * u) * ss(t0, t0 + 0.35, t)   # v8 review: fades in (no flat white disc)
     w = ss(t0 + 0.35, t0 + 1.05, t)
     ring.location = c if 0 < w < 1 else FAR
     rr = 0.5 + 12.0 * w
@@ -1352,7 +1387,24 @@ def _noob_breach_pos(E, t):
     away = p0 - E.crack_origin
     away.z = 0.0
     away.normalize()
-    return p0 + away * 0.45 * ss(b("breach") + 0.05, b("breach") + 0.75, t)
+    br = b("breach")
+    back = 0.45 * ss(br + 0.05, br + 0.75, t) + 0.22 * ss(br + 2.3, br + 2.7, t) + 0.22 * ss(br + 3.7, br + 4.1, t)
+    return p0 + away * back
+
+
+def _glance(E, t, t0, seq, dwell=0.75):
+    """A look that keeps moving: through the targets in seq, dwell s each, a quick eye-led turn between them."""
+    i = max(0.0, (t - t0) / dwell)
+    n = int(i)
+    a, b_ = seq[n % len(seq)], seq[(n + 1) % len(seq)]
+    return a.lerp(b_, ss(0.7, 1.0, i - n))
+
+
+def _flinch(t):
+    """0..1: a start each time a cell goes dark (the voids' times)."""
+    br = b("breach")
+    return max([math.exp(-max(0.0, t - (br + 0.55 + 0.75 * i)) * 5.0) * (1.0 if t >= br + 0.55 + 0.75 * i else 0.0)
+                for i in range(3)] + [0.0])
 
 
 N_LAND_YAW = 30.0                      # the Noob lands face down, his body lying away from Steve (to his right)
@@ -1593,8 +1645,8 @@ def noob(E, t):
         yaw = _face_to(p, Vector((N_EDGE.x + 1.0, N_EDGE.y + 3.0, 0)))
         if 0.05 < k < 0.95:
             _run(pz, t, b("drop") + 0.2, 1.2, k=0.25, steve=False)
-        look_at = p + Vector((1.0, 3.0, -4.0))
-        pz["chest_lean"] = 20 * k
+        look_at = p + Vector((1.0, 3.0, -2.4))                    # v8 review: the head less far down (his face reads),
+        pz["chest_lean"] = 20 * k                                 # the eyes do the rest
         pz["arm_sl"] = {"fwd": 25, "out": 20, "elbow": 20}
         pz["arm_sr"] = {"fwd": 25, "out": 20, "elbow": 20}
         face = dict(worried)
@@ -1602,6 +1654,7 @@ def noob(E, t):
         face["m_arch"] = lerp(-0.3, 0.3, fade)
         face["both_to"] = lerp(0.0, -0.6, fade)
         face["both_bm"] = 0.2 * (1 - fade)
+        face["both_py"] = -0.55 * k                               # looking down into the drop
     else:
         p = N_EDGE.lerp(Vector((0.9, 0.9, 0)), ss(b("past") - 0.2, b("past") + 1.2, t))
         yaw = _face_to(p, CELL_P)
@@ -1616,7 +1669,7 @@ def noob(E, t):
         aw = ss(b("pull") - 0.4, b("pull") + 0.2, t) * (1 - ss(b("crowd") - 0.2, b("crowd") + 0.5, t))
         if aw > 0:                                                # v8: the pullback: turned out, looking round in awe
             sw = math.sin((t - b("pull")) * 0.9)
-            yaw = _alerp(yaw, _face_to(p, p + Vector((5.0, 4.0, 0))), aw)
+            yaw = _alerp(yaw, _face_to(p, p + Vector((5.0, 4.0, 0))), 0.55 * aw)   # v8 review: only partly turned out
             look_at = look_at.lerp(p + Vector((6.0 + 5.0 * sw, 8.0, 3.0 + 1.0 * sw)), aw)
             if aw > 0.5:
                 face = dict(NF["awe"])
@@ -1628,8 +1681,8 @@ def noob(E, t):
             pz["arm_sl"] = {"fwd": 8 * (1 - k) + 3, "out": 7 - 4 * k, "elbow": 14 * (1 - k) + 8}   # v8: arms down
             pz["arm_sr"] = {"fwd": 8 * (1 - k) + 3, "out": 7 - 4 * k, "elbow": 14 * (1 - k) + 8}
             hd = ss(b("noob_deleted", 1) + 0.1, b("noob_deleted", 1) + 0.9, t)                     # the quiet: his head lowers
-            pz["chest_lean"] = 6 * k + 3 * hd
-            pz["head_nod"] = 6 * k + 10 * hd
+            pz["chest_lean"] = 6 * k + 4 * hd
+            pz["head_nod"] = 6 * k + 16 * hd                       # v8 review: the head lowers so it reads
             face = {"both_to": -0.62, "both_ti": 0.38, "both_h": 1.6, "both_ps": 0.8, "m_arch": 0.34, "m_o": 0.0}
         if b("breach") <= t:                                      # the floor cracks under him: he stumbles back
             br = b("breach")
@@ -1645,12 +1698,35 @@ def noob(E, t):
             pz["arm_sl"] = {"fwd": 60 + 35 * math.sin(t * 9.0) * wob, "out": 32 + 10 * math.sin(t * 7.0), "elbow": 20}
             pz["arm_sr"] = {"fwd": 60 - 35 * math.sin(t * 9.0 + 0.6) * wob, "out": 14 + 6 * math.sin(t * 6.3), "elbow": 25}
             pz["chest_lean"] = -10 + 8 * math.sin(t * 5.0) * wob
+            # v8 review ("the Noob stands rigid with one arm out", 46.7-50.4): his arms come in to his chest, shaking;
+            # he starts at each cell going dark, sways, glances crack / void / Patch / Steve, shuffles back with Steve
+            gk = ss(br + 1.0, br + 1.7, t)
+            if gk > 0:
+                tt = t - br
+                fl = _flinch(t)
+                tr = math.sin(t * 23.0) * 2.5 + math.sin(t * 17.0) * 1.5            # a tremble
+                # (his arms are stiff blocks, no elbows: held low in front of him, not raised)
+                guard_l = {"fwd": 16 + 14 * fl + tr, "out": 5 + 2 * math.sin(tt * 1.7), "elbow": 0}
+                guard_r = {"fwd": 14 + 14 * fl - tr, "out": 5 + 2 * math.sin(tt * 1.5 + 1.0), "elbow": 0}
+                for sd, gd in (("arm_sl", guard_l), ("arm_sr", guard_r)):
+                    pz[sd] = {key: lerp(pz[sd].get(key, 0.0), gd[key], gk) for key in gd}
+                pz["chest_lean"] = lerp(pz["chest_lean"], -4 - 7 * fl + 2.5 * math.sin(tt * 2.2), gk)
+                pz["chest_side"] = 3.0 * math.sin(tt * 1.3) * gk
+                yaw += 7.0 * math.sin(tt * 0.9) * gk
+                pa = Vector(E.PA.root.location)
+                vd = Vector(E.void_cells[0]["ob"].location) if E.void_cells else E.crack_origin
+                n_seq = [E.crack_origin, pa, vd, pa, Vector(E.S.holder.location) + Vector((0, 0, 1.5)), pa]
+                look_at = look_at.lerp(_glance(E, t, br + 1.2, [Vector(v) for v in n_seq], 0.8), gk)
+                for st in (2.3, 3.7):                             # the shuffle steps back
+                    if br + st - 0.05 < t < br + st + 0.45:
+                        _run(pz, t, br + st - 0.05, 1.8, k=0.18 * (1 - ss(br + st + 0.3, br + st + 0.45, t)), steve=False)
             if b("warp") - 0.2 <= t:                              # shields his eyes from the warp
                 k = ss(b("warp") - 0.2, b("warp") + 0.3, t)
-                pz["arm_sl"] = {"fwd": lerp(55, 125, k), "out": lerp(45, 15, k), "elbow": lerp(20, 70, k)}
-                pz["chest_lean"] = lerp(-10, 12, k)
-            if b("patch_archive") <= t:
-                look_at = Vector(E.PA.root.location)
+                a0 = pz["arm_sl"]
+                pz["arm_sl"] = {"fwd": lerp(a0["fwd"], 125, k), "out": lerp(a0["out"], 15, k), "elbow": lerp(a0["elbow"], 70, k)}
+                pz["chest_lean"] = lerp(pz["chest_lean"], 12, k)
+            if b("warp") - 0.3 <= t:                              # v8 review: the glances go on to the warp
+                look_at = look_at.lerp(Vector(E.PA.root.location), ss(b("warp") - 0.3, b("warp"), t))
     tl, nd = _look(yaw, p, look_at, h=1.4, lim=75)
     pz["head_turn"], pz["head_nod"] = tl + pz.pop("head_turn_add", 0.0), nd + pz.get("head_nod", 0)
     h_keep = face.get("both_h")
@@ -1691,23 +1767,27 @@ def steve(E, t):
             # up"): lands in a deep crouch, his right hand slapping down to the pad to catch himself, a breath, then
             # pushes off that hand and rises (his lowest point kept on the pad's top below).
             imp = math.exp(-max(0.0, t - t_l) * 7) * ss(t_l - 0.02, t_l + 0.04, t)   # the impact dip
-            up = ss(b("settle") - 0.25, b("settle") + 0.55, t)
+            up = ss(b("settle") - 0.6, b("settle") + 0.3, t)
             k = ss(t_l - 0.04, t_l + 0.1, t) * (1 - up)
-            pz = _crouch(lib, 0.9 * k)
-            press = math.sin(math.pi * ss(b("settle") - 0.45, b("settle") + 0.05, t))  # the elbow loads, then drives
-            pz["chest_lean"] = pz.get("chest_lean", 0) + (26 + 14 * imp) * k
-            pz["head_nod"] = (8 + 12 * imp) * k
-            pz["hips_drop"] = pz.get("hips_drop", 0) + 0.06 * imp * k
-            pz["arm_sr"] = {"fwd": (62 + 10 * imp) * k + 10 * up, "out": 22 * k + 12, "elbow": 6 + 30 * press * k}
-            pz["arm_sl"] = {"fwd": 25 * k + 8, "out": 38 * k + 12, "elbow": 30 * k + 15}   # out for balance
+            # v8 review: down on his left knee, the body tipped to the right so the right palm is flat on the pad
+            # (measured on the rig: the hand lands within a few cm of the top), the left hand on the front knee;
+            # his head up and looking round (not the top of his head to us); then he pushes off the palm and rises
+            pz = _kneel(lib, k, imp)
+            press = math.sin(math.pi * ss(b("settle") - 0.75, b("settle") - 0.15, t))  # the elbow loads, then drives
+            pz["hips_drop"] = (LAND[1] + 0.1 * imp) * k
+            pz["chest_lean"] = (LAND[0] + 8 * imp) * k
+            pz["chest_side"] = -LAND[4] * k
+            pz["head_nod"] = (LAND[3] + 10 * imp) * k
+            pz["arm_sr"] = {"fwd": (LAND[2] + 8 * imp) * k + 10 * up, "out": 5 + 6 * up, "elbow": 4 + 26 * press * k}
+            pz["arm_sl"] = {"fwd": 38 * k + 8, "out": 4 - 30 * k + 6 * up, "elbow": 50 * k + 12}   # in to the knee (the tip swings it out)
             # breathing, then a look round the place from his knee
             br = 0.5 + 0.5 * math.sin((t - t_l) * 4.2)
             pz["chest_lean"] = pz.get("chest_lean", 0) + 3 * br * k
-            look_at = p + Vector((0.4, 2.0, -0.6))
-            g = ss(t_l + 0.45, t_l + 0.9, t)
-            if g > 0:
-                sweep = math.sin(ss(t_l + 0.45, b("settle") + 0.2, t) * math.pi * 1.3)
-                look_at = look_at.lerp(p + Vector((4.0 * sweep - 1.0, 6.0, 1.6)), g)
+            look_at = p + Vector((0.3, -3.0, 0.4))                # dazed, ahead and low (he faces -y, us)
+            g = ss(t_l + 0.3, t_l + 0.7, t)
+            if g > 0:                                             # then up and round the place, left to right
+                sweep = math.sin(ss(t_l + 0.3, b("settle") + 0.2, t) * math.pi * 1.3)
+                look_at = look_at.lerp(p + Vector((5.0 * sweep - 1.5, -5.0, 2.2)), g)
         else:
             pz = {"arm_sr": {"fwd": 70 * tum, "out": 50, "elbow": 30}, "arm_sl": {"fwd": 70 * tum, "out": 50, "elbow": 30}}
             look_at = p + Vector((2.0, 6.0, 1.2))
@@ -1720,6 +1800,15 @@ def steve(E, t):
         yaw = _face_to(p, GHOST0 + Vector((0, 1, 0)))
         look_at = N_ if t < b("spot") else GHOST0 + Vector((0, 1.0, 1.0))
         face = dict(SF["stunned"])
+        # v8 review ("Steve nearly motionless 4.25-6.5"): still catching his breath, the weight shifting, a look
+        # round the place before the ghost catches his eye
+        tt = t - b("settle")
+        pz["chest_lean"] = pz.get("chest_lean", 0) + 3.0 + 2.5 * math.sin(tt * 3.4) * (1 - ss(b("spot"), b("replay"), t) * 0.6)
+        pz["chest_side"] = 2.5 * math.sin(tt * 1.1)
+        pz["arm_sr"] = {"fwd": 10 + 3 * math.sin(tt * 3.4), "out": 13, "elbow": 18}
+        pz["arm_sl"] = {"fwd": 8 + 3 * math.sin(tt * 3.4 + 0.4), "out": 13, "elbow": 18}
+        if t < b("spot"):
+            look_at = look_at.lerp(p + Vector((3.0 * math.sin(tt * 0.9) - 1.0, -4.0, 2.4)), 0.6 * ss(b("settle") + 1.3, b("settle") + 1.7, t))
     elif t < b("residue"):                                        # watches; "What are those?": looking DOWN at the cubes
         yaw = _face_to(p, CUBES[0])
         look_at = GHOST0 + Vector((0, 2.0, 1.0))
@@ -1778,7 +1867,7 @@ def steve(E, t):
             away = away.normalized() if away.length > 1e-3 else Vector((-1, 0, 0))
             back = p + away * 0.4 * ss(br + 0.02, br + 0.4, t)
             go = ss(br + 0.75, br + 1.5, t)
-            p = back.lerp(n_ + Vector((-2.0, -0.15, 0)), go)
+            p = back.lerp(n_ + Vector((-1.25, -0.2, 0)), go)        # v8 review: close enough to take his shoulder
             yaw = lerp(_face_to(p, E.crack_origin), _face_to(p, n_), go)
             look_at = E.crack_origin.lerp(Vector(E.PA.root.location), ss(br + 0.55, br + 0.7, t))
             if t >= br + 0.9 and t < b("patch_archive"):
@@ -1793,12 +1882,35 @@ def steve(E, t):
             pz["arm_sr"] = {"fwd": lerp(40 + 40 * math.sin(t * 9.0) * wob, 78, go), "out": lerp(35, 6, go), "elbow": lerp(20, 30, go)}
             pz["arm_sl"] = {"fwd": 35 - 35 * math.sin(t * 9.0 + 0.7) * wob, "out": 30 + 8 * wob, "elbow": 20}
             pz["chest_lean"] = -8 * wob + 8 * ss(br + 1.4, br + 2.0, t)
-            pz["hips_drop"] = 0.2 * ss(br + 1.4, br + 2.0, t)                          # braced
+            pz["hips_drop"] = 0.12 * ss(br + 1.4, br + 2.0, t)                         # braced
+            hk = ss(br + 1.35, br + 1.8, t)
+            if hk > 0:
+                # v8 review ("Steve holds a leaning reach with his back foot lifted", 46.7-50.4): his hand on the
+                # Noob's shoulder, pulling him back; the weight rocking, the free arm out for balance, the head never
+                # still (cracks, the voids, Patch, the Noob), a start at each cell going dark, two shuffle steps back
+                tt = t - br
+                fl = _flinch(t)
+                pz["arm_sr"] = {"fwd": lerp(pz["arm_sr"]["fwd"], 64 + 6 * math.sin(tt * 2.3), hk), "out": lerp(pz["arm_sr"]["out"], -4, hk),
+                                "elbow": lerp(pz["arm_sr"]["elbow"], 34 + 8 * math.sin(tt * 2.3 + 0.8), hk)}
+                pz["arm_sl"] = {"fwd": lerp(pz["arm_sl"]["fwd"], 16 + 8 * math.sin(tt * 1.6) + 14 * fl, hk),
+                                "out": lerp(pz["arm_sl"]["out"], 22 + 6 * fl, hk), "elbow": lerp(pz["arm_sl"]["elbow"], 38, hk)}
+                pz["chest_lean"] = lerp(pz["chest_lean"], 3 + 4 * math.sin(tt * 1.9) - 6 * fl, hk)
+                pz["chest_twist"] = pz.get("chest_twist", 0) + 7 * math.sin(tt * 0.95) * hk
+                pz["hips_drop"] = 0.1 + 0.04 * math.sin(tt * 1.9)
+                s_seq = [Vector(E.PA.root.location), E.crack_origin, n_ + Vector((0, 0, 1.3)),
+                         Vector(E.void_cells[1]["ob"].location) if len(E.void_cells) > 1 else E.crack_origin,
+                         Vector(E.PA.root.location), n_ + Vector((0, 0, 1.3))]
+                look_at = look_at.lerp(_glance(E, t, br + 1.5, s_seq, 0.7), hk)
+                yaw = yaw + 6.0 * math.sin(tt * 0.95) * hk
+                for st in (2.3, 3.7):                             # the shuffle steps back, with the Noob
+                    if br + st - 0.05 < t < br + st + 0.45:
+                        _run(pz, t, br + st - 0.05, 1.8, k=0.18 * (1 - ss(br + st + 0.3, br + st + 0.45, t)), steve=True)
             if b("warp") - 0.2 <= t:                              # a forearm up against the flash
                 k = ss(b("warp") - 0.2, b("warp") + 0.3, t)
-                pz["arm_sl"] = {"fwd": lerp(30, 120, k), "out": lerp(30, 10, k), "elbow": lerp(20, 80, k)}
-            if b("patch_archive") <= t:
-                look_at = Vector(E.PA.root.location)
+                a0 = pz["arm_sl"]
+                pz["arm_sl"] = {"fwd": lerp(a0["fwd"], 120, k), "out": lerp(a0["out"], 10, k), "elbow": lerp(a0["elbow"], 80, k)}
+            if b("warp") - 0.3 <= t:
+                look_at = look_at.lerp(Vector(E.PA.root.location), ss(b("warp") - 0.3, b("warp"), t))
     tl, nd = _look(yaw, p, look_at, h=1.55, lim=80)
     if b("look") <= t < b("breach"):                              # the head leads, the shoulders follow
         pz["chest_twist"] = pz.get("chest_twist", 0) + 0.35 * tl
@@ -1833,6 +1945,7 @@ def _s_min_z(E):
     return mz
 
 
+LAND = [52.0, 1.0, 65.0, -30.0, 28.0]   # the landing kneel: chest lean, hips drop, right arm fwd, head nod, side tip
 S_LAND_YAW = 0.0                       # Steve lands facing us (yaw 0 faces -y, the camera)
 
 
@@ -1932,7 +2045,7 @@ def _cam(E, t, shot, t0, t1):
         return _c(3.3, 0.27, 1.05), _c(0.7, 0.45, 1.95), 42, 3.5, None, 0.06  # the wide's side of the line; low: Steve hidden behind him, Patch whole above
     if shot == "s3":                                              # 50 mm MCU Steve, front-left; he looks down
         s = S_STAND
-        return s + _c(-0.3, 3.3, 1.55), s + _c(-0.3, 0, 1.4), 55, 2.8, None, 0.06   # v8: tighter; the Noob out of frame
+        return s + _c(-0.3, 3.3, 1.55), s + _c(-0.3, 0, 1.5), 50, 2.8, None, 0.06   # v8 review: his whole head in   # v8: tighter; the Noob out of frame
     if shot == "s4":                                              # 40 mm: a slow tilt down onto the cubes; Patch in
         c = CUBES[1]
         lk = c + _c(-0.3, 0.1, 0.5)                               # on the cubes from the first frame; Patch drifts down behind them
@@ -1945,9 +2058,11 @@ def _cam(E, t, shot, t0, t1):
             # v8 (the creator: the camera clipped through the floor; "a clean high-angle 3/4 above the glass edge,
             # the Noob leaning forward looking down, his smile fading"): high, out over the drop, three-quarter on
             # his face as he peers down; then it tilts down past him to the core far below.
-            loc = N_EDGE + _c(3.3, 1.4, 2.0) + _c(0.15, 0.1, 0.05) * ss(b("noob_where") - 0.1, b("core"), t)
-            lk = (N_EDGE + _c(0.15, 0.15, 1.3)).lerp(CORE + _c(0, 0, 2.0), ss(b("core"), b("core") + 0.9, t) ** 1.4)
-            return loc, lk, 32, 30, None, 0.04
+            # v8 review ("his face is hidden, the top of his head"): lower and in front of him, out over the drop,
+            # 25 degrees off his line, just under his eyes, so we look up into his face as he peers down past us
+            loc = N_EDGE + _c(2.35, 2.45, 1.0) + _c(0.12, 0.08, 0.0) * ss(b("noob_where") - 0.1, b("core"), t)
+            lk = (N_EDGE + _c(0.1, 0.3, 1.4)).lerp(CORE + _c(0, 0, 2.0), ss(b("core"), b("core") + 0.9, t) ** 1.4)
+            return loc, lk, 35, 30, None, 0.04
         return loc, lk, 24, 30, None, 0.05
     if shot == "s6":                                              # 45 mm past the recorded trio toward its fissure
         loc = CELL_P + _c(-4.2, -6.4, 1.7).lerp(_c(-3.6, -5.6, 1.7), u)
