@@ -191,3 +191,13 @@ The second playblast (run 50033538677, core shot re-rendered in 50040561732) wen
   to a shard breaking in front instead (B_FRONT), and Steve's body opens a third of the way to the lens while he
   holds the Noob.
 - Warp: verified in playblast5 (smooth swell, no pumping).
+
+## v8 fourth playblast review fixes (2026-12-17)
+
+- The tilt down to the core snapped (a 30-degree roll gone in one frame at 23.0): the camera aimed at a point that
+  moved from the Noob to the core straight below, so the heading whipped round, and look_quat switches its up-vector
+  within 14 degrees of straight down. The rotation is now slerped from "on the Noob" to "on the core" (both ends
+  fixed), and from 23.48 the camera is identical to before.
+- Half of Patch slid in at the right edge during the line: he drifts 1.2 m aside (out of that frame) while the camera
+  is down in the dive, and back while it looks down at the core (his later path is unchanged).
+- Steve's hair touched the top of the frame: the camera aims 0.15 m higher.

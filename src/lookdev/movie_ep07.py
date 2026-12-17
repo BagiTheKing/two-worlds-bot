@@ -1534,7 +1534,10 @@ def patch_pos(E, t):
         u = ss(b("residue"), b("residue") + 1.5, t)
         return P_HOME.lerp(P_RES, u)
     if t < b("past"):
-        return PAD_R + Vector((-1.6, 0.6, 1.6))
+        # v8 fourth review (half of Patch at the right edge during "...Where does it go?"): he drifts aside, out of
+        # that frame, while the camera is down in the dive, and back while it looks down at the core
+        aside = ss(b("noob_where") - 0.7, b("noob_where") - 0.15, t) * (1 - ss(b("core") + 0.5, b("core") + 1.2, t))
+        return PAD_R + Vector((-1.6, 0.6, 1.6)) + Vector((0.0, 1.2, 0.0)) * aside
     if t < b("weight"):
         u = ss(b("past"), b("past") + 1.5, t)
         # v8 review ("Patch sits on Steve's head like a hat" in the pullback's first frames): up and to the side for
@@ -2051,7 +2054,11 @@ def camera(E, t, shot, t0, t1):
     y1, p1, r1 = handheld(t, shake)
     E.cam.location = loc
     E.cam.rotation_mode = "QUATERNION"
-    E.cam.rotation_quaternion = M.P6.look_quat(look - loc) @ Quaternion((0, 1, 0), math.radians(y1)) \
+    q = M.P6.look_quat(look - loc)
+    if E.cam_slerp is not None:                                   # a tilt that turns past straight down: slerp it
+        lk0, lk1, u = E.cam_slerp
+        q = M.P6.look_quat(lk0 - loc).slerp(M.P6.look_quat(lk1 - loc), u)
+    E.cam.rotation_quaternion = q @ Quaternion((0, 1, 0), math.radians(y1)) \
         @ Quaternion((1, 0, 0), math.radians(p1)) @ Quaternion((0, 0, 1), math.radians(r1))
     E.cam.data.lens = lens
     E.cam.data.dof.use_dof = fstop < 30
@@ -2074,6 +2081,7 @@ def _c(x, y, z):
 
 def _cam(E, t, shot, t0, t1):
     """(location, look-at, lens mm, f-stop, focus or None, handheld). Time only (shards start anywhere)."""
+    E.cam_slerp = None
     u = ss(t0, t1, t) if t1 < 1e8 else ss(t0, t0 + 3, t)
     if shot == "s1":                                              # 28 mm wide, low: the arrival; a slow push-in
         return _c(-1.2, -8.0, 1.1).lerp(_c(-0.6, -6.6, 1.2), u), _c(1.0, 2.0, 1.1), 28, 30, None, 0.15
@@ -2109,8 +2117,12 @@ def _cam(E, t, shot, t0, t1):
             loc = N_TOE + d * 3.2 + _c(0, 0, 1.6) + _c(0.12, 0.08, 0.0) * ss(b("noob_where") - 0.1, b("core"), t)
             # as it tilts down to the core it cranes back to the first playblast's spot (the core stays clear)
             loc = loc.lerp(N_EDGE + _c(3.45, 1.5, 2.05), ss(b("core") - 0.15, b("core") + 0.9, t))
-            lk = (N_TOE + N_FACE * 0.45 + _c(0, 0, 0.8)).lerp(CORE + _c(0, 0, 2.0), ss(b("core"), b("core") + 0.9, t) ** 1.4)
-            return loc, lk, 26, 30, None, 0.04
+            # v8 fourth review (a one-frame roll snap at 23.0: the look point passed under the camera, so the heading
+            # whipped round): the camera's rotation is slerped from on the Noob to on the core (see camera())
+            lk0, lk1 = N_TOE + N_FACE * 0.45 + _c(0, 0, 0.95), CORE + _c(0, 0, 2.0)
+            u = ss(b("core"), b("core") + 0.9, t) ** 1.4
+            E.cam_slerp = (lk0, lk1, u)
+            return loc, lk0.lerp(lk1, u), 26, 30, None, 0.04
         return loc, lk, 24, 30, None, 0.05
     if shot == "s6":                                              # 45 mm past the recorded trio toward its fissure
         loc = CELL_P + _c(-4.2, -6.4, 1.7).lerp(_c(-3.6, -5.6, 1.7), u)
