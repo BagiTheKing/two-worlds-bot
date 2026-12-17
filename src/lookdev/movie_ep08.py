@@ -232,7 +232,7 @@ def _glimpse(E):
     tex.extension = "EXTEND"
     nt.links.new(mp.outputs[0], tex.inputs["Vector"])
     em = nt.nodes.new("ShaderNodeEmission")
-    em.inputs["Strength"].default_value = 2.0
+    em.inputs["Strength"].default_value = 1.1
     nt.links.new(tex.outputs["Color"], em.inputs["Color"])
     tr = nt.nodes.new("ShaderNodeBsdfTransparent")
     mx = nt.nodes.new("ShaderNodeMixShader")
@@ -884,7 +884,8 @@ def portal(E, t, past):
         mem.hide_render = k <= 0
         surge = math.exp(-max(0.0, t - fl - 0.15) / 0.5) if t >= fl else 0.0
         E.power.inputs[2].default_value = 0.42 + 2.2 * surge
-        P.light.data.energy = 260 * k * (1 + 0.6 * surge)
+        face_shot = which(t, past_shots()) in ("face", "face2")
+        P.light.data.energy = (110 if face_shot else 260) * k * (1 + 0.6 * surge)
         g0 = b("steve_first") + 0.7                                         # the hazy glimpse of the obby, ~3 s
         g = ss(g0, g0 + 0.6, t) * (1 - ss(g0 + 2.4, g0 + 3.1, t))
         g *= 0.75 + 0.25 * math.sin(t * 9.0) * math.sin(t * 3.7 + 1)        # shimmering in the swirl
