@@ -270,8 +270,6 @@
    "type": "hud",
    "text": "REALITY: 30%",
    "alert": true,
-   "intro": 3.0,
-   "note": "v2: shown for the first 3 s (where reality stands after Ep7), then again for the drop",
    "start": 0.0,
    "end": 50.017
   },
@@ -294,23 +292,13 @@
    "text": "REALITY: 12%",
    "alert": true,
    "start": 50.267,
-   "end": 58.243
-  },
-  {
-   "type": "vignette",
-   "strength": 0.0,
-   "ramp": 0.6,
-   "note": "v2 (the creator): no vignette on the sunset and the memory",
-   "start": 0.0,
-   "end": 23.279
-  },
-  {
-   "type": "vignette",
-   "strength": 0.45,
-   "ramp": 0.6,
-   "note": "v2 (the creator): a light one in the twilight, the edges never crushed",
-   "start": 23.279,
-   "end": 58.243
+   "end": 58.243,
+   "hold": true
   }
- ]
+ ],
+ "assemble": {
+  "clean": true,
+  "meter_open_hold": 3.0,
+  "note": "v2: as Ep5 v2 to Ep7 (the creator, 2026-12-11): no watermark, no burned-in captions, no vignette, the crisp REALITY bar. Ep7 ends with 30% up, so the bar is up from the first frame for 3 s; the last value (12%) holds to the end over the crack"
+ }
 }

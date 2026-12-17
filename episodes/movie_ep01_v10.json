@@ -1,0 +1,426 @@
+{
+ "id": "movie_ep01_v10",
+ "number": 1,
+ "title": "The Noob Who Punched a Tree",
+ "movie_note": "Movie chapter 1, v10: the creator's 'Absolute Cinema' spec (2026-12-04, story/movie/ep01_v10_plan.md). The same voice takes (movie/ep01/voice.flac), re-timed to the new shots; 'Okay. A tree.' split from 'One punch. Watch this.'. No walk to the tree (v8's cut). Steady mix: no ducking on words.",
+ "voices_cache_only": true,
+ "declick": 0.004,
+ "declick_blank": 0.0025,
+ "steady_mix": true,
+ "cast": {
+  "noob": {
+   "voice": "am_puck",
+   "speed": 1.12,
+   "pitch": 1.0,
+   "caption": "#FFD23F",
+   "emotion": 0.6,
+   "pace": 0.45,
+   "stability": 0.0,
+   "gemini_voice": "Puck",
+   "acting": "bright, fast, cheerful cartoon character, impulsive and oblivious, great comic timing"
+  },
+  "steve": {
+   "voice": "am_michael",
+   "speed": 0.95,
+   "pitch": 1.0,
+   "caption": "#3FE0D0",
+   "emotion": 0.4,
+   "pace": 0.5,
+   "stability": 0.5,
+   "gemini_voice": "Charon",
+   "acting": "calm, low, dry and deadpan; a practical survivor who rarely raises his voice"
+  }
+ },
+ "events": [
+  {
+   "beat": "look_around",
+   "dur": 2.4,
+   "note": "shot 1: the arc from chapter 0's last frame; he steps up to the oak, looks up the trunk, taps his chin"
+  },
+  {
+   "line": "noob",
+   "name": "noob_tree_a",
+   "from_line": "noob_tree",
+   "voice_cut": [
+    0.0,
+    1.12
+   ],
+   "text": "Okay. A tree.",
+   "pad": 1.48
+  },
+  {
+   "beat": "spot_steve",
+   "dur": 0.55,
+   "note": "shot 2A: he spots Steve, puffs his chest, cracks his knuckles"
+  },
+  {
+   "line": "noob",
+   "name": "noob_tree_b",
+   "from_line": "noob_tree",
+   "voice_cut": [
+    1.44,
+    null
+   ],
+   "text": "One punch. Watch this.",
+   "pad": 0.0
+  },
+  {
+   "beat": "wind_up",
+   "dur": 0.471,
+   "note": "the arm goes way back, torso twisted"
+  },
+  {
+   "beat": "one_punch",
+   "dur": 1.6,
+   "hits": [
+    0.0
+   ],
+   "hit_sfx": "thunk",
+   "hit_gain": 0.45,
+   "note": "shot 2B: the haymaker lands at the start (the groove stops dead on the downbeat); 0.8 s of stillness, a leaf on his head, the wince"
+  },
+  {
+   "beat": "steve_arrives",
+   "dur": 1.8,
+   "note": "shot 3: Steve walks into the midground past the Noob's shoulder"
+  },
+  {
+   "line": "steve",
+   "name": "steve_tool",
+   "text": "It's a tree. You need a tool.",
+   "pad": 1.334
+  },
+  {
+   "beat": "noob_turns",
+   "dur": 0.2,
+   "note": "shot 4: reverse over Steve's shoulder; the Noob turns to him"
+  },
+  {
+   "line": "noob",
+   "name": "noob_roblox",
+   "text": "I don't need tools. I'm a Roblox player.",
+   "pad": 0.606
+  },
+  {
+   "beat": "turbo",
+   "dur": 4.0,
+   "hits": [
+    0.2,
+    0.45,
+    0.7,
+    0.95,
+    1.2,
+    1.45,
+    1.7,
+    1.95,
+    2.2,
+    2.41,
+    2.62,
+    2.83,
+    3.04,
+    3.25,
+    3.46,
+    3.67,
+    3.88
+   ],
+   "hit_pitch": [
+    1.0,
+    1.45
+   ],
+   "hit_gain": [
+    0.3,
+    0.42
+   ],
+   "note": "shot 5A (0-2 s) alternating hooks, cracks 1 and 2; 5B (2-4 s) Steve blinks as chips bounce off him, the hits go on off screen"
+  },
+  {
+   "beat": "uppercut",
+   "dur": 1.3,
+   "note": "shot 5C: the push-in as he winds up the uppercut"
+  },
+  {
+   "beat": "final_hit",
+   "dur": 1.7,
+   "hits": [
+    0.0
+   ],
+   "hit_pitch": [
+    1.5,
+    1.5
+   ],
+   "hit_gain": 0.36,
+   "note": "the fist on the log at 0.0; a 2-frame hit-stop, the log bursts at +0.083; he lands, fist pump; the tree stays up"
+  },
+  {
+   "beat": "wait_timber",
+   "dur": 1.8,
+   "note": "shot 6A: fists down, looks up for the fall... 0.6 s... crouches to peek under the trunk"
+  },
+  {
+   "line": "noob",
+   "name": "noob_float",
+   "text": "...Why is it floating?",
+   "pad": 0.8
+  },
+  {
+   "line": "steve",
+   "name": "steve_normal",
+   "text": "That's normal.",
+   "pad": 1.933,
+   "dip": [
+    [
+     0.49,
+     0.63,
+     -3.5
+    ]
+   ],
+   "dip_note": "the vocal fry at the end of 'normal' back to v8's level (the 2:1 leveling had lifted it)"
+  },
+  {
+   "beat": "gravity",
+   "dur": 6.0,
+   "note": "shot 7: the light goes cold, chips and petals lift; both look up; REALITY 99% at +2.5"
+  },
+  {
+   "beat": "rift",
+   "dur": 4.5,
+   "note": "shot 8A: the 3D tear opens over the cherry branches"
+  },
+  {
+   "line": "steve",
+   "name": "steve_not",
+   "text": "...That's not.",
+   "pad": 0.3
+  },
+  {
+   "beat": "eye",
+   "dur": 3.97,
+   "note": "shot 8B: the push-in; the 3D eye opens inside the rift; the last 1.5 s held for chapter 2"
+  }
+ ],
+ "music": [
+  {
+   "cue": "romp",
+   "from": 0,
+   "to": "one_punch",
+   "gain": 0.25,
+   "hard_end": true,
+   "args": {
+    "bpm": 121.5
+   },
+   "seed": 1,
+   "note": "bar 5 lands on one_punch (7.90 s): the groove stops dead on that downbeat"
+  },
+  {
+   "cue": "romp",
+   "from": "steve_tool",
+   "to": "wait_timber+1.0",
+   "gain": 0.25,
+   "fade_out": 1.0,
+   "args": {
+    "bpm": 121.5
+   },
+   "seed": 2,
+   "note": "back in casually under Steve's line; fades over the first second of the floating shot"
+  },
+  {
+   "cue": "rift",
+   "from": "gravity",
+   "to": "end",
+   "gain": 0.155,
+   "hit_at": "rift",
+   "open_tail": true,
+   "seed": 3,
+   "note": "rises from the gravity shift (4 s), holds steady under '...That's not.', then grows about +7 dB into the eye; no fade at the end",
+   "swell": [
+    {
+     "from": "eye+1.55",
+     "to": "end",
+     "gain": 2.2,
+     "ramp": 1.6
+    }
+   ],
+   "args": {
+    "rise_s": 4.0,
+    "rise_pow": 1.0
+   }
+  }
+ ],
+ "ambience": [
+  {
+   "kind": "meadow",
+   "from": 0,
+   "to": "gravity+2.0",
+   "gain": 0.12,
+   "fade_out": 1.5,
+   "quiet": [
+    [
+     "noob_float.end",
+     "steve_normal"
+    ]
+   ],
+   "note": "no bird call in the deadpan pause"
+  }
+ ],
+ "sfx": [
+  {
+   "kind": "step",
+   "at": "look_around+0.55",
+   "gain": 0.9
+  },
+  {
+   "kind": "step",
+   "at": "look_around+0.98",
+   "gain": 0.8
+  },
+  {
+   "kind": "knuckles",
+   "at": "spot_steve+0.12",
+   "gain": 0.7
+  },
+  {
+   "kind": "whoosh",
+   "at": "one_punch-0.32",
+   "dur": 0.36,
+   "gain": 0.35
+  },
+  {
+   "kind": "leaf",
+   "at": "one_punch+0.35",
+   "dur": 1.1,
+   "gain": 0.5
+  },
+  {
+   "kind": "step",
+   "at": "steve_arrives+0.1",
+   "gain": 1.0
+  },
+  {
+   "kind": "step",
+   "at": "steve_arrives+0.52",
+   "gain": 1.0
+  },
+  {
+   "kind": "step",
+   "at": "steve_arrives+0.94",
+   "gain": 1.0
+  },
+  {
+   "kind": "step",
+   "at": "steve_arrives+1.36",
+   "gain": 0.9
+  },
+  {
+   "kind": "step",
+   "at": "noob_turns+0.05",
+   "gain": 0.8
+  },
+  {
+   "kind": "whoosh",
+   "at": "uppercut+0.92",
+   "dur": 0.4,
+   "gain": 0.4
+  },
+  {
+   "kind": "crack_pop",
+   "at": "final_hit+0.083",
+   "gain": 0.36
+  },
+  {
+   "kind": "tumble",
+   "at": "final_hit+0.35",
+   "n": 7,
+   "dur": 0.9,
+   "gain": 0.38
+  },
+  {
+   "kind": "thump",
+   "at": "final_hit+0.55",
+   "freq": 60,
+   "gain": 0.28
+  },
+  {
+   "kind": "air_rise",
+   "at": "gravity+0.3",
+   "dur": 5.5,
+   "gain": 0.3
+  },
+  {
+   "kind": "low_thrum",
+   "at": "gravity+2.5",
+   "dur": 1.6,
+   "gain": 0.12
+  },
+  {
+   "kind": "tear",
+   "at": "rift",
+   "dur": 2.6,
+   "gain": 0.22
+  },
+  {
+   "kind": "crackle_air",
+   "at": "rift",
+   "to": "end",
+   "gain": 0.2
+  },
+  {
+   "kind": "low_thrum",
+   "at": "eye+0.2",
+   "dur": 2.4,
+   "gain": 0.12
+  },
+  {
+   "kind": "leaves",
+   "at": 0,
+   "to": "gravity+2.0",
+   "gain": 0.05,
+   "note": "the breeze through the cherry leaves, under the birds"
+  }
+ ],
+ "overlays": [
+  {
+   "type": "hud",
+   "text": "REALITY: 100%",
+   "from": 0,
+   "to": "gravity+2.5"
+  },
+  {
+   "type": "hud",
+   "text": "REALITY: 99%",
+   "alert": true,
+   "from": "gravity+2.5",
+   "to": "end"
+  },
+  {
+   "type": "watermark",
+   "text": "@GLITCHBOUND2469",
+   "from": 0,
+   "to": "end"
+  }
+ ],
+ "ceiling": 0.87,
+ "voice_chain": {
+  "threshold_db": -22.0,
+  "ratio": 2.0,
+  "wet": 0.06,
+  "size": 0.35,
+  "note": "the spec: gentle 2:1 vocal leveling, outdoor early reflections < 0.4 s, 6% wet",
+  "peak_db": -3.0
+ },
+ "assemble": {
+  "vignette": [
+   [
+    0,
+    1.5,
+    1.0,
+    0.0
+   ],
+   [
+    "gravity",
+    999,
+    0.47
+   ]
+  ],
+  "note": "vignette: the usual one at chapter 0's last frame, gone by 1.5 s (shots 1-6 have none), 0.15 (0.47 of the usual 0.32) from shot 7"
+ }
+}

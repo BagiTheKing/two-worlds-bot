@@ -1,0 +1,735 @@
+{
+ "id": "movie_ep05_v2",
+ "number": 5,
+ "title": "Noob Found Creative Mode",
+ "cast": {
+  "noob": {
+   "voice": "am_puck",
+   "speed": 1.12,
+   "pitch": 1.0,
+   "caption": "#FFD23F",
+   "emotion": 0.6,
+   "pace": 0.45,
+   "stability": 0.0,
+   "gemini_voice": "Puck",
+   "acting": "bright, fast, cheerful cartoon character, impulsive and oblivious, great comic timing"
+  },
+  "steve": {
+   "voice": "am_michael",
+   "speed": 0.95,
+   "pitch": 1.0,
+   "caption": "#3FE0D0",
+   "emotion": 0.4,
+   "pace": 0.5,
+   "stability": 0.5,
+   "gemini_voice": "Charon",
+   "acting": "calm, low, dry and deadpan; a practical survivor who rarely raises his voice"
+  },
+  "patch": {
+   "voice": "am_puck",
+   "speed": 1.0,
+   "pitch": 1.0,
+   "caption": "#B6F0FF",
+   "emotion": 0.3,
+   "pace": 0.4,
+   "stability": 0.5,
+   "gemini_voice": "Achernar",
+   "acting": "calm, literal, slightly too quiet; announces disasters politely",
+   "fx": "patch"
+  }
+ },
+ "movie_note": "Movie Episode 5 v2 (the creator's notes, 2026-12-11, with Episode 1 v10's and Episode 4 v3's techniques): picks up Ep4 v3's last instant; the same finished takes (movie/ep05/voice.flac, every line placed as finished, Patch's 'Wait- don't-' included); the dragon flash cut; a 1.2 s deadpan beat after 'Close enough!'; a 1 s stare at the void and a slow turn before '...That wasn't us.'. Steady mix. Ep4 v3's elegy rings on into the opening; Ep1's romp groove for the builds, out dead on the door gag and cut dead when the duck goes; a low unease bed, no melody, darkening on each erasure and cut to the bare wind before the last line. Grounded effects only: BTools lock-in clicks and size thuds (a rubber pop, a concrete slam, a brick clatter, a wooden thunk), the door creak, a plain breeze, Patch's hover and sonar, one deletion sound.",
+ "voices_cache_only": true,
+ "declick": 0.004,
+ "declick_blank": 0.0025,
+ "voice_air": 0.12,
+ "music": [
+  {
+   "cue": "elegy",
+   "from": 0,
+   "to": "implode+0.4",
+   "gain": 0.36,
+   "seed": 5,
+   "offset": 5.62,
+   "args": {
+    "notes_at": 0.15
+   },
+   "fade_out": 1.4,
+   "note": "Ep4 v3's last cue (the dark piano's low chord) rings on, dying as the cube implodes (gain raised to Ep4 v3's level at the cut)"
+  },
+  {
+   "cue": "romp",
+   "from": "duck+0.45",
+   "to": "duck_gone",
+   "gain": 0.2,
+   "seed": 6,
+   "hard_end": true,
+   "args": {
+    "bpm": 121.5
+   },
+   "mutes": [
+    [
+     "open+0.3",
+     "stare.end"
+    ]
+   ],
+   "note": "Episode 1's pizz and marimba groove for the builds; out dead for the door gag, back for a bar, cut dead the frame the duck is erased"
+  },
+  {
+   "cue": "unease",
+   "from": "duck_gone+0.35",
+   "to": "stairs_gone+3.4",
+   "gain": 0.16,
+   "seed": 4,
+   "fade_in": 1.0,
+   "hard_end": true,
+   "args_at": {
+    "darken": [
+     "castle_gone",
+     "statue_gone",
+     "stairs_gone"
+    ]
+   },
+   "note": "no melody: a low breathing bed under Patch's warning, a step darker on each erasure, cut dead to the bare wind before the last line"
+  }
+ ],
+ "ambience": [
+  {
+   "kind": "sky",
+   "from": 0,
+   "to": "stairs_gone",
+   "gain": 0.05,
+   "note": "the obby's breeze"
+  },
+  {
+   "kind": "sky",
+   "from": "open+0.8",
+   "to": "stare.end",
+   "gain": 0.04,
+   "fade_in": 0.4,
+   "note": "a plain high-altitude breeze through the doorway (no howl)"
+  },
+  {
+   "kind": "void",
+   "from": "stairs_gone",
+   "to": "end",
+   "gain": 0.1,
+   "fade_in": 1.2,
+   "note": "the world emptied: the bare wind"
+  }
+ ],
+ "sfx": [
+  {
+   "kind": "hum",
+   "at": 0,
+   "to": "implode+0.2",
+   "semi": -7.0,
+   "sub": 0.6,
+   "gain": 0.1,
+   "note": "Ep4 v3's faint cube hum goes on"
+  },
+  {
+   "kind": "step",
+   "at": "reach+0.15",
+   "gain": 0.25
+  },
+  {
+   "kind": "step",
+   "at": "reach+0.5",
+   "gain": 0.25
+  },
+  {
+   "kind": "thunk",
+   "at": "poke3+0.05",
+   "gain": 0.4,
+   "note": "the finger on the block: a dull knock, no zap"
+  },
+  {
+   "kind": "crackle_air",
+   "at": "implode",
+   "dur": 1.1,
+   "gain": 0.4,
+   "note": "the cube folding into code"
+  },
+  {
+   "kind": "tether_zap",
+   "at": "implode+0.1",
+   "dur": 1.0,
+   "gain": 0.35,
+   "note": "the code pouring into his fist (an arc, no rising tone)"
+  },
+  {
+   "kind": "low_thrum",
+   "at": "implode+0.2",
+   "dur": 1.0,
+   "gain": 0.3
+  },
+  {
+   "kind": "thunk",
+   "at": "implode+1.0",
+   "gain": 0.5,
+   "note": "the hammer solid in his fist"
+  },
+  {
+   "kind": "click",
+   "at": "duck-0.35",
+   "gain": 0.45,
+   "note": "BTools: the selection locks"
+  },
+  {
+   "kind": "rubber_pop",
+   "at": "duck+0.02",
+   "gain": 0.7,
+   "note": "a giant rubber duck lands"
+  },
+  {
+   "kind": "quack",
+   "at": "duck+0.55",
+   "n": 1,
+   "gain": 0.3
+  },
+  {
+   "kind": "step",
+   "at": "duck+0.15",
+   "gain": 0.25,
+   "note": "Steve's half step back"
+  },
+  {
+   "kind": "whoosh",
+   "at": "statue+0.05",
+   "dur": 0.35,
+   "gain": 0.18,
+   "note": "the swing"
+  },
+  {
+   "kind": "click",
+   "at": "statue+0.39",
+   "gain": 0.45
+  },
+  {
+   "kind": "slam",
+   "at": "statue+0.65",
+   "gain": 0.9,
+   "note": "concrete: the giant statue lands"
+  },
+  {
+   "kind": "cube_thud",
+   "at": "statue+0.66",
+   "gain": 0.5
+  },
+  {
+   "kind": "whoosh",
+   "at": "castle",
+   "dur": 0.3,
+   "gain": 0.16
+  },
+  {
+   "kind": "click",
+   "at": "castle+0.34",
+   "gain": 0.45
+  },
+  {
+   "kind": "brick_scatter",
+   "at": "castle+0.6",
+   "dur": 0.8,
+   "n": 9,
+   "gain": 0.5,
+   "note": "a clean toy-brick clatter"
+  },
+  {
+   "kind": "step",
+   "at": "pinch+0.6",
+   "gain": 0.2
+  },
+  {
+   "kind": "whoosh",
+   "at": "door",
+   "dur": 0.3,
+   "gain": 0.16
+  },
+  {
+   "kind": "click",
+   "at": "door+0.34",
+   "gain": 0.45
+  },
+  {
+   "kind": "wood_hit",
+   "at": "door+0.6",
+   "gain": 0.45,
+   "note": "the door's frame lands on its sill"
+  },
+  {
+   "kind": "step",
+   "at": "open+0.1",
+   "gain": 0.22
+  },
+  {
+   "kind": "step",
+   "at": "open+0.35",
+   "gain": 0.22
+  },
+  {
+   "kind": "click",
+   "at": "open+0.5",
+   "gain": 0.3,
+   "note": "the latch"
+  },
+  {
+   "kind": "door",
+   "at": "open+0.55",
+   "dur": 1.5,
+   "gain": 0.6,
+   "note": "the slow wooden creak"
+  },
+  {
+   "kind": "erase",
+   "at": "duck_gone+0.05",
+   "dur": 0.55,
+   "size": 1.0,
+   "gain": 0.58
+  },
+  {
+   "kind": "hover",
+   "at": "scan",
+   "dur": 0.8,
+   "pitch": 1.2,
+   "gain": 0.3,
+   "note": "Patch darts over the ring"
+  },
+  {
+   "kind": "sonar",
+   "at": "scan+0.6",
+   "gain": 0.4
+  },
+  {
+   "kind": "sonar",
+   "at": "patch_delete+1.2",
+   "gain": 0.32
+  },
+  {
+   "kind": "sonar",
+   "at": "patch_delete+2.6",
+   "gain": 0.32
+  },
+  {
+   "kind": "sonar",
+   "at": "patch_delete+4.0",
+   "pitch": 0.9,
+   "gain": 0.35
+  },
+  {
+   "kind": "erase",
+   "at": "castle_gone+0.25",
+   "dur": 0.55,
+   "size": 1.2,
+   "gain": 0.58
+  },
+  {
+   "kind": "erase",
+   "at": "statue_gone+0.2",
+   "dur": 0.9,
+   "size": 2.2,
+   "gain": 0.65
+  },
+  {
+   "kind": "step",
+   "at": "statue_gone+0.4",
+   "gain": 0.3
+  },
+  {
+   "kind": "step",
+   "at": "statue_gone+0.7",
+   "gain": 0.3
+  },
+  {
+   "kind": "erase",
+   "at": "stairs_gone+0.1",
+   "dur": 0.45,
+   "size": 0.8,
+   "gain": 0.5
+  },
+  {
+   "kind": "erase",
+   "at": "stairs_gone+0.6",
+   "dur": 0.45,
+   "size": 0.8,
+   "gain": 0.52
+  },
+  {
+   "kind": "erase",
+   "at": "stairs_gone+1.1",
+   "dur": 0.45,
+   "size": 0.8,
+   "gain": 0.53
+  },
+  {
+   "kind": "erase",
+   "at": "stairs_gone+1.6",
+   "dur": 0.45,
+   "size": 0.9,
+   "gain": 0.55
+  },
+  {
+   "kind": "erase",
+   "at": "stairs_gone+2.05",
+   "dur": 0.45,
+   "size": 0.9,
+   "gain": 0.56
+  },
+  {
+   "kind": "erase",
+   "at": "stairs_gone+2.5",
+   "dur": 0.55,
+   "size": 1.2,
+   "gain": 0.59,
+   "note": "the stepping stone and the checkpoint"
+  },
+  {
+   "kind": "erase",
+   "at": "stairs_gone+2.95",
+   "dur": 0.6,
+   "size": 2.0,
+   "gain": 0.61,
+   "note": "the truss tower"
+  },
+  {
+   "kind": "step",
+   "at": "stairs_gone+0.7",
+   "gain": 0.2,
+   "note": "the Noob backing away"
+  }
+ ],
+ "stutters": [
+  {
+   "at": "duck_gone+0.6",
+   "n": 0,
+   "silence": 0.15,
+   "note": "the instant the duck is gone: 0.15 s of dead air"
+  },
+  {
+   "at": "castle_gone+0.8",
+   "n": 0,
+   "silence": 0.15
+  },
+  {
+   "at": "statue_gone+1.1",
+   "n": 0,
+   "silence": 0.15
+  },
+  {
+   "at": "stairs_gone+3.55",
+   "n": 0,
+   "silence": 0.15
+  }
+ ],
+ "overlays": [
+  {
+   "type": "hud",
+   "text": "REALITY: 85%",
+   "from": 0,
+   "to": "duck_gone+0.6",
+   "crisp": true
+  },
+  {
+   "type": "hud",
+   "text": "REALITY: 82%",
+   "from": "duck_gone+0.6",
+   "to": "castle_gone+0.8"
+  },
+  {
+   "type": "hud",
+   "text": "REALITY: 80%",
+   "from": "castle_gone+0.8",
+   "to": "statue_gone+1.1"
+  },
+  {
+   "type": "hud",
+   "text": "REALITY: 77%",
+   "from": "statue_gone+1.1",
+   "to": "stairs_gone+3.55"
+  },
+  {
+   "type": "hud",
+   "text": "REALITY: 71%",
+   "from": "stairs_gone+3.55",
+   "to": "end",
+   "hold": true
+  }
+ ],
+ "events": [
+  {
+   "beat": "still",
+   "dur": 2.4,
+   "note": "Ep4's last instant goes on: the Noob stunned on the blue terrace, Patch facing him (eye dim), Steve on the grey pad's edge, the 1.45 m glitch cube crackling at the terrace's front corner, the sealed dragon in the sky; silence, the low swell still ringing. The Noob blinks, then his eyes slide sideways to the cube"
+  },
+  {
+   "beat": "reach",
+   "dur": 0.7,
+   "note": "zero impulse control: he turns to the cube and reaches out a finger; Patch's eye snaps wide"
+  },
+  {
+   "line": "patch",
+   "name": "patch_wait",
+   "text": "Wait- don't-",
+   "direction_text": "[alarmed, quick] Wait- don't-",
+   "pad": 0.0,
+   "note": "added line (the creator's blueprint): Patch, too late; the poke cuts him off",
+   "from_line": "patch_wait"
+  },
+  {
+   "beat": "poke3",
+   "dur": 0.5,
+   "note": "the third poke: the finger lands on the cube; a pink flash, and this time no zap"
+  },
+  {
+   "beat": "implode",
+   "dur": 1.7,
+   "note": "the cube implodes inward: it folds into a stream of magenta-cyan code that pours into the Noob's hand and condenses into a glowing BTools hammer (white head, cyan rim); the hum dies; the tether is gone; REALITY stays at 85"
+  },
+  {
+   "beat": "hammer",
+   "dur": 0.9,
+   "note": "he stares at the hammer in his fist, then points it at the white spawn plate next to Steve: a cyan selection box snaps round it"
+  },
+  {
+   "beat": "duck",
+   "dur": 1.0,
+   "note": "BTools materialize (8 frames): the box locks, a cyan scan plane sweeps up, a giant yellow rubber duck pops in with a 1.04 -> 1.0 bounce and square dust puffs; Steve jumps half a step back; the duck quacks"
+  },
+  {
+   "line": "noob",
+   "name": "noob_build",
+   "text": "I can BUILD stuff!",
+   "direction_text": "[thrilled, shouting with joy] I can BUILD stuff!",
+   "pad": 0.15,
+   "note": "the original take; he forgets the lore bomb and beams, the hammer up",
+   "from_line": "noob_build"
+  },
+  {
+   "beat": "lower",
+   "dur": 0.5,
+   "note": "Steve lowers his pickaxe slowly, staring from the duck to the Noob"
+  },
+  {
+   "line": "steve",
+   "name": "steve_since",
+   "text": "Since when?",
+   "direction_text": "[flat, suspicious] Since when?",
+   "pad": 0.1,
+   "note": "the original take; flat, suspicious",
+   "from_line": "steve_since"
+  },
+  {
+   "line": "noob",
+   "name": "noob_block",
+   "text": "Since the block!",
+   "direction_text": "[proud] Since the block!",
+   "pad": 0.35,
+   "note": "the original take; he lifts the glowing hammer proudly",
+   "from_line": "noob_block"
+  },
+  {
+   "beat": "statue",
+   "dur": 1.8,
+   "note": "he swings the hammer at the checkpoint pad east of the spawn: the selection box (sized to the statue, arms included), the scan, and a giant grey Noob statue slams down: a dust ring, a camera shake"
+  },
+  {
+   "line": "noob",
+   "name": "noob_statue",
+   "text": "A statue of me!",
+   "direction_text": "[delighted] A statue of me!",
+   "pad": 0.2,
+   "note": "the original take; arms wide, delighted",
+   "from_line": "noob_statue"
+  },
+  {
+   "beat": "crane",
+   "dur": 0.8,
+   "note": "Steve's head tilts up 30 degrees to the statue's top; a 3-frame blink as his gaze drops to the Noob"
+  },
+  {
+   "line": "steve",
+   "name": "steve_big",
+   "text": "Why is it so big?",
+   "direction_text": "[deadpan] Why is it so big?",
+   "pad": 0.1,
+   "note": "the original take; deadpan",
+   "from_line": "steve_big"
+  },
+  {
+   "line": "noob",
+   "name": "noob_see",
+   "text": "So everyone can see me!",
+   "direction_text": "[proud, beaming] So everyone can see me!",
+   "pad": 0.3,
+   "note": "the original take; proud, beaming",
+   "from_line": "noob_see"
+  },
+  {
+   "beat": "castle",
+   "dur": 1.6,
+   "note": "a quick swing back over his shoulder: a pastel toy castle (towers, tiny flags) snaps onto the violet ledge behind him with a toy-brick clatter"
+  },
+  {
+   "beat": "pinch",
+   "dur": 0.9,
+   "note": "Steve pinches the bridge of his nose, then points out at the open sky past the terrace"
+  },
+  {
+   "line": "steve",
+   "name": "steve_home",
+   "text": "Build us a way home.",
+   "direction_text": "[dry, practical] Build us a way home.",
+   "pad": 0.2,
+   "note": "the original take; dry",
+   "from_line": "steve_home"
+  },
+  {
+   "beat": "salute",
+   "dur": 0.6,
+   "note": "the Noob salutes"
+  },
+  {
+   "beat": "door",
+   "dur": 1.3,
+   "note": "he swings at the terrace's front edge: the box, the scan, a single freestanding wooden door on a threshold sill (4 cm above the terrace), facing the open sky"
+  },
+  {
+   "beat": "open",
+   "dur": 1.5,
+   "note": "he reaches over and pulls the handle: the door creaks wide open (hinge origin, local Z 0 -> 95 degrees, clear of the terrace) onto nothing: clouds and a long drop; the music drops out"
+  },
+  {
+   "line": "noob",
+   "name": "noob_close",
+   "text": "...Close enough!",
+   "direction_text": "[cheerful] ...Close enough!",
+   "pad": 0.1,
+   "note": "the original take; cheerful, presenting it",
+   "from_line": "noob_close"
+  },
+  {
+   "beat": "stare",
+   "dur": 1.2,
+   "note": "after 'Close enough!': Steve's slow blink, his shoulders drop, a look from the door to the Noob (live eyes and brows); only the breeze"
+  },
+  {
+   "beat": "chime",
+   "dur": 1.0,
+   "note": "the groove comes back for a bar; then a soft glitch chime behind Steve pulls focus to the white plate"
+  },
+  {
+   "beat": "duck_gone",
+   "dur": 1.0,
+   "note": "the erase rule (every erasure the same): the duck turns pink-and-black checkerboard top to bottom, slices into transparency, a few magenta pixels float up; the music cut dead; REALITY 85 -> 82"
+  },
+  {
+   "line": "noob",
+   "name": "noob_duck",
+   "text": "Hey! Where's my duck?",
+   "direction_text": "[confused, upset] Hey! Where's my duck?",
+   "pad": 0.2,
+   "note": "the original take; the smile gone, brows up and in (worry), only vowel mouth shapes",
+   "from_line": "noob_duck"
+  },
+  {
+   "beat": "scan",
+   "dur": 0.8,
+   "note": "Patch darts forward over the empty white plate and aims his cyan scan cone straight down at it, where faint pink static still hangs; the Noob leans in, anxious"
+  },
+  {
+   "line": "patch",
+   "name": "patch_delete",
+   "text": "It's not you. Something is deleting what doesn't belong.",
+   "direction_text": "[calm, quiet, serious] It's not you. Something is deleting what doesn't belong.",
+   "pad": 0.3,
+   "note": "the original take; quiet; the cone sweeps the plate, then whips over to the castle just before it goes",
+   "from_line": "patch_delete"
+  },
+  {
+   "beat": "castle_gone",
+   "dur": 1.4,
+   "note": "behind the Noob the castle erases (the same rule); REALITY 82 -> 80; the low tension rises"
+  },
+  {
+   "beat": "statue_gone",
+   "dur": 1.8,
+   "note": "over Steve's shoulder the giant statue erases top to bottom; REALITY 80 -> 77; the Noob steps toward it, both hands out, the hammer dipping"
+  },
+  {
+   "line": "noob",
+   "name": "noob_no",
+   "text": "NO!",
+   "direction_text": "[scared, shouting] NO!",
+   "pad": 0.2,
+   "note": "the original take, pushed (presence +3 dB): real alarm",
+   "from_line": "noob_no"
+  },
+  {
+   "beat": "hush",
+   "dur": 0.8,
+   "note": "hard silence; the camera settles on the original course west of the terrace (the yellow, green, orange, red and blue stones the four players ran off along)"
+  },
+  {
+   "beat": "stairs_gone",
+   "dur": 3.6,
+   "note": "one by one the stones erase, nearest first, then the orange stepping stone and the checkpoint east, and two far towers go with them; REALITY 77 -> 75 -> 73 -> 71; the sun pales, the sky turns cooler; only the grey pad, the blue terrace, the door and the dragon in the sky are left"
+  },
+  {
+   "beat": "void",
+   "dur": 2.0,
+   "note": "the last stone gone: 1 s on Steve staring at the empty gap, then his head turns slowly to the Noob and Patch"
+  },
+  {
+   "line": "steve",
+   "name": "steve_us",
+   "text": "...That wasn't us.",
+   "direction_text": "[quiet, serious] ...That wasn't us.",
+   "pad": 0.4,
+   "note": "the original take, closer and quieter (-3 dB); he turns his head slowly to the Noob and Patch, shoulders down, flat brow",
+   "from_line": "steve_us"
+  },
+  {
+   "beat": "hold",
+   "dur": 2.6,
+   "note": "the end: breathing, both glance out at the empty gap, the camera drifting back across the emptied sky"
+  }
+ ],
+ "steady_mix": true,
+ "ceiling": 0.87,
+ "voice_chain": {
+  "threshold_db": -22.0,
+  "ratio": 2.0,
+  "wet": 0.06,
+  "size": 0.35,
+  "peak_db": -3.0,
+  "note": "Episode 1 v10's chain: gentle 2:1 leveling, outdoor early reflections, 6% wet"
+ },
+ "assemble": {
+  "watermark": false,
+  "captions": false,
+  "vignette": [
+   [
+    0,
+    "stairs_gone",
+    0.0
+   ],
+   [
+    "stairs_gone",
+    "end",
+    0.0,
+    0.3
+   ]
+  ],
+  "cool": [
+   [
+    "stairs_gone",
+    "void",
+    0.0,
+    1.0
+   ]
+  ],
+  "gain_db": 0.3,
+  "note": "the creator: no watermark, no captions, no dark vignette on the bright obby; a faint edge darkening and a cooler, paler grade only as the original course is erased"
+ }
+}

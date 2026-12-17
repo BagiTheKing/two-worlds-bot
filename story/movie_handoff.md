@@ -634,6 +634,25 @@ cleanly (corr 0.999). With today's code or a rounded timeline the bed is off (Ep
   screen: he must be seen coming from somewhere (the bible: he is made of the Noob's respawned bodies; the dark cubes
   that drifted off at each of Ep4's deaths are the planted clue).
 
+**v4 (2026-12-11): a reviewer's list, and what it taught us.**
+- **Chapters are wired together in code.** Episode 4 poses Episode 3's own functions at Ep3 v3's last time (with v3's
+  beats) for its first frame, and Episode 5 builds on Episode 4. So Episode 3's *final tableau* (where the dragon
+  freezes and how, the cobblestones, Steve's spot, the Noob's last pose) is frozen: a change there changes Ep4's
+  opening and everything staged round the dragon in Ep4-Ep5. Timing changes are free (Ep4 uses v3's timeline). Check
+  with `tools/check_ep03_endstate.py` (v4: 52 parts identical). The reviewer's freeze restage (2.5 m higher, the Noob
+  seated) was declined for that reason; the moments before it were fixed (the Noob sits up and waves twice at its eye,
+  then clings flat to its neck on "Worlds don't lag." into v3's exact pose; 1.2 s of stillness; Steve's blink and turn).
+- **Measure contact on real mesh points** (vertices, wing sheets sampled), not bounding boxes: box tests of a rotated
+  wing are useless. The probes found: the dragon's legs hang ~3.2 m below its root even "tucked" (`legs=1.7` folds them
+  to ~2.1 m; v3's freeze pose keeps `legs=1.0`); a teleport of 8 m in two frames between the ride and the cage pass
+  (the "slicing through the players" note); a wingtip that is a 3.5 m sheet (it can only hit cages one at a time if it
+  moves fast: 8 m/s, 0.16 s apart, the glass sounds moved to match).
+- **A frozen state must not depend on the previous frame**: v3's frozen bank came from whatever frame a shard rendered
+  before (now from the path at the lock).
+- Two chats on one branch: fetch before pushing; when both touched a file, keep what the creator already approved.
+- Declined (the creator's standing rules): removing the watermark, the captions and the movie-wide vignette, and the
+  REALITY meter's glitch-in (approved 2026-11-13); the Noob's pixel skin (chosen for the series). Kept the meter up to
+  the last frame (`"hold": true` on the last REALITY overlay).
 
 ## Episode 7: how it was made (2026-11-27, in progress)
 
@@ -641,15 +660,60 @@ cleanly (corr 0.999). With today's code or a rounded timeline the bed is off (Ep
 from run 41463846907 (scene lines -78..-87 dB; the solos "From last time." (`solo_text`) and "I don't want to be
 deleted." (`own_scene`) were missed by the tool at first: it now lifts them). Episode file
 `episodes/movie_ep07_another_world.json` (~51.5 s, local build); shot plan `story/movie/ep07_shots.md`; a local sound
-preview `movie/ep07/ep07_sound_preview_local.m4a` (Patch's one new line a placeholder). Next: the voices-only CI run
-(the new take), the sound preview, the renderer `src/lookdev/movie_ep07.py`, stills, the CI preview.
+preview `movie/ep07/ep07_sound_preview_local.m4a` (Patch's one new line a placeholder).
+
+**2026-11-28.** Renderer `src/lookdev/movie_ep07.py` done. The v1 CI preview (run 46142119649; see
+`movie/ep07/preview/timeline_v1.json`) was held back by the reviewer (landing, cubes, core, Patch's dim and amber
+eye, breach staging, a 0.2 s silence before the warp); all fixed. Sound v2: the turbine runs 3.4 s (was 2.9) into
+the charge, rebuilt on CI (run 46165042927) from `movie/ep07_published` so Patch's filter is applied once: identical
+before 47 s; warp [50.792, 52.192], flash [52.192, 52.492], **length 52.492**. The v1 sound is kept in
+`movie/ep07/v1/`; `movie/ep07/ep07_sound_preview_v2.m4a`. v2 preview: run 46166619245 (branch
+`preview-movie_ep07`; `movie/ep07/preview/timeline_v2.json`). Rebuilding sound locally from `movie/ep07/voice.flac`
+would filter Patch twice: always rebuild on CI with `voices_from=movie/ep07_published`.
+
+**2026-11-29.** Picture-only fix rounds v3-v7 (sound unchanged since v2; timelines in `movie/ep07/preview/`):
+v3 (run 46180119680) faces to camera on the landing, a new "Hey, that's me!" insert (s2b), a solid red kill-brick,
+Patch framed in the two-shot, Steve beside the Noob in the breach, the cracks invisible to diffuse/glossy rays.
+v4-v7 (runs 46192351219, 46202666006, 46213919269, 46223110307) re-staged s2b and s4: the brick goes dormant after
+the replay and lights nothing; s4 is shot from beyond the cubes, high, with Patch drifting down behind them and
+looking at the front cube (no turn, no line to the lens); s2b is low on the wides' side of the line (Steve hidden
+behind the Noob, Patch whole above). **v7 passed review and was sent to the creator** (run 46223110307). Lesson:
+check every new camera against the 180° line and for slivers of anyone behind a foreground head before rendering.
 
 **Sound additions.** `voice_hall` (episode): a wide digital hall on the dialogue (`decay`, `wet` as a plugin-style mix,
 `hp`, optional `from`/`to`), added after the ducking. Ep7 uses decay 1.1, wet 0.13, hp 250, to the breach.
 
+**2026-12-12: v8 (the creator's notes of 2026-12-11, "push back where you don't agree"; look at Ep1 v10).**
+Full list in `story/movie/ep07_shots.md` (v8 section). Key facts for the next session:
+- Ep7 now imports **`movie_ep06_v2`** (matte Noob via `movie_ep04_v3._matte_noob`, skin SSS clamp, Ep6 v2's smooth
+  warp sphere and cyan-white bloom). Opening and closing flash = Ep6 v2's last frame colour (200, 247, 255), laid in
+  `finish_grid` (no lens-wash sheet). `assemble.clean` (no watermark, captions or vignette), as Ep5 v2 / Ep6 v2.
+- **The static was the mist pass.** Cycles' mist pass is a binary speckle on transparent surfaces and is not
+  denoised; the old post fog drove off it. The fog now lives in every `mg_*` material (`_shader_fog`: camera
+  distance, the old quadratic curve, a floor of 0.78 on the pads and 0.6 on the floor to keep v7's navy look); the
+  mist pass is ignored. Don't bring the post fog back.
+- Sound v3 on CI (run 48907880866, `voices_from=movie/ep07_published`): steady mix, memory cue 0.14, the siren
+  replaced by `energy_surge` + `energy_bloom` (new in `src/audio.py`). Patch's breach line was **re-recorded**
+  (the TTS cache did not carry v7's take; same words, 0.35 s shorter), so **length 52.138**, warp [50.438, 51.838],
+  flash [51.838, 52.138]. v7's sound kept in `movie/ep07/v7/`. The artifact host for prep zips was refused
+  here (sa4); the sound came from `preview-logs`.
+- The playblast is a 360p / 8-sample CI render (no GPU here for a viewport playblast): run 48911291307, branch
+  `preview-movie_ep07_v8_playblast`. Its review said FIX FIRST (Steve never caught himself on a hand; the Noob's face
+  hidden on "Where does it go?"; the pair frozen 46.7-50.4; 0.73 s of digital silence before the flash; it still had
+  the watermark/captions because the timeline lacked `assemble.clean`). Fixed 2026-12-17 (see the shots file's
+  "v8 playblast review fixes"); the second playblast is `preview-movie_ep07_v8_playblast2`.
+- Later playblasts are range re-renders, each reusing the one before: `..._playblast4` (run 50046706020),
+  `..._playblast5` (the warp, 50051824945), `..._playblast6` ("Where does it go?" and the breach glances,
+  50058753192), `..._playblast7` (the drop's glow softened, 50061908143), `..._playblast8` (the tilt slerped, Patch out of the edge,
+  50067132550). The **latest is `preview-movie_ep07_v8_playblast8`**;
+  reuse its run for the next range render. The fixes for each review are in the shots file's v8 sections.
+- **`movie/ep07/audio.flac` was patched locally** (the surge on to the flash, the steps): the episode file has the
+  same events, but a CI sound rebuild would re-roll the noise and could re-record lines; the pre-patch mix is in
+  `movie/ep07/v8pb1/`.
+
 **What Episode 8 picks up** (confirm against `movie_ep07.py`'s final version and the CI timeline before staging):
 - **The cut:** Ep7 ends on a full white-cyan flash (Patch's emergency warp out of the cracking Memory Grid), held
-  ~0.3 s. Ep8 opens on that flash clearing onto the grass in front of Steve's hidden mossy obsidian portal, late
+  ~0.3 s (v8: exactly (200, 247, 255), as Ep6 v2 ends). Ep8 opens on that flash clearing onto the grass in front of Steve's hidden mossy obsidian portal, late
   golden sunset (the forest of `video_2.mp4`). Never the obby, never Null.
 - **Who:** Steve (empty-handed), the Noob (no hammer; scared, worried brows: he just said "I don't want to be
   deleted."), Patch (his eye flashed amber on "It found the archive- I only have one stable coordinate left!", then

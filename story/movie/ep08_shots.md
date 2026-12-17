@@ -108,10 +108,10 @@ obsidian takes only the plasma's glow); the flashback's block is held small and 
 a flint-and-steel prop, Steve stands and leans over the sill, then steps back, breathes, half-steps in, raises a
 hand; the glimpse lasts ~3 s, hazy and shimmering, then dark static; the crack is a jagged line of glowing 3D
 shards with forks and sparks; Steve's arms relaxed (not the idle A-pose); the Noob's smile held through his
-line and no squint on "Kinda is"; the vignette off on the sunset and the memory, light in the twilight
-(`movie_assemble.py`: optional `vignette` overlays); the REALITY meter shown for the first 3 s (`intro`).
+line and no squint on "Kinda is"; the clean assembly as Ep5 v2 to Ep7 (`"assemble": {"clean": true}`: no
+watermark, no burned-in captions, no vignette, the crisp REALITY bar), the bar up for the first 3 s (Ep7 ends
+with it up, `meter_open_hold` 3.0) and the last 12% held over the crack.
 
-Pushed back (the creator to decide): the watermark and captions stay (their own standing rules, every chapter has
-them); the Noob's pixel skin stays (every movie chapter and the finale use it; see the note to the creator);
+Pushed back (the creator to decide): the Noob's pixel skin stays (every movie chapter and the finale use it; see the note to the creator);
 the Noob's arms stay rigid (the R6 rig has no elbows); the far peaks show in the sunset wide (the range lies at
 -x; the twilight shots look at the portal, away from it).
