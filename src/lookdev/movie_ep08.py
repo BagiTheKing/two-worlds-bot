@@ -907,9 +907,9 @@ def portal(E, t, past):
     E.power.inputs[2].default_value = 0.42 + 0.9 * math.exp(-max(0.0, t - ig) / 0.6) * (t >= ig)
     full = ss(b("reveal") - 0.1, b("reveal") + 0.8, t)
     shot = which(t)
-    soft = {"two": 0.55, "wide": 0.8, "steve_close": 0.14, "crack": 1.0}.get(shot, 0.6)
+    soft = {"two": 0.55, "wide": 0.8, "steve_close": 0.14, "crack": 0.6}.get(shot, 0.6)
     P.light.data.energy = 900 * k * lerp(0.6, 1.0, full) * soft
-    P.light.data.color = tuple(lerp(x, y, full) for x, y in zip(VIOLET, (0.62, 0.25, 1.0))) if shot == "crack" else \
+    P.light.data.color = tuple(lerp(x, y, full) for x, y in zip(VIOLET, (0.5, 0.28, 1.0))) if shot == "crack" else \
         ((0.25, 0.35, 1.0) if shot == "steve_close" else VIOLET)            # on skin: blue-violet, never pink
     c0 = b("crack") + 0.1
     if t >= c0:                                                             # the fracture rips across
@@ -920,11 +920,11 @@ def portal(E, t, past):
                 continue
             frac = min(1.0, (grow - dist) / max(ln, 1e-3))
             p = PORTAL_AT + Vector((mid.x, -0.06, mid.z))
-            for ob, wk, dy in ((c1, 1.0, -0.02), (c2, 3.2, 0.0)):
+            for ob, wk, dy in ((c1, 1.0, -0.02), (c2, 1.8, 0.0)):
                 ob.location = p + Vector((0, dy, 0))
                 ob.rotation_euler = (0, -ang, 0)
                 ob.scale = (ln * frac * 1.04, 0.03 * wk, w * wk * pulse)
-        E.power.inputs[2].default_value += 1.1 * math.exp(-(t - c0) / 0.35)  # the plasma flinches around it
+        E.power.inputs[2].default_value += 0.3 * math.exp(-(t - c0) / 0.35)  # the plasma flinches around it
         rnd = random.Random(33)
         o = PORTAL_AT + Vector((E.crack_origin.x, -0.08, E.crack_origin.z))
         for i, ob in enumerate(E.csparks):
@@ -961,7 +961,7 @@ def light(E, t, past):
     set_sun(W, 71, el, en, col)
     # the character key: warm golden fill in the sunset, cool in the dusk; on the ignition it gives way to the
     # portal's light behind them (a faint cool fill stays, so their faces never go black)
-    E.key.data.energy = lerp(460, 110, tw) * lerp(1.0, 0.35, ss(ig - 0.1, ig + 0.6, t))
+    E.key.data.energy = lerp(460, 240, tw) * lerp(1.0, 0.5, ss(ig - 0.1, ig + 0.6, t))
     E.key.data.color = tuple(lerp(c, w, tw) for c, w in zip((1.0, 0.84, 0.64), (0.62, 0.7, 1.0)))
 
 
@@ -1135,6 +1135,7 @@ def camera(E, t, shot, layer):
     E.cam.rotation_quaternion = P6.look_quat(look - loc) @ Quaternion((0, 1, 0), math.radians(y1)) \
         @ Quaternion((1, 0, 0), math.radians(p1)) @ Quaternion((0, 0, 1), math.radians(r1))
     E.cam.data.lens = lens
+    E.cam.data.clip_start = {"wide": 0.8, "crack": 0.4}.get(shot, 0.1)   # no grass blade against the lens
     E.cam.data.dof.use_dof = True
     E.cam.data.dof.focus_distance = fd
     E.cam.data.dof.aperture_fstop = fs
