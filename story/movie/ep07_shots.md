@@ -172,3 +172,22 @@ The second playblast (run 50033538677, core shot re-rendered in 50040561732) wen
   the lens and reaches it on the flash (brightness 77→96→112→163→232→241 over
   50.6–51.75 in local stills, no dip); the shockwave ring stays inside the frame;
   Patch stops darting and holds still for the warp.
+
+## v8 third playblast review fixes (2026-12-17)
+
+- "...Where does it go?" (21.3–22.6), restaged again (the reviewer: no lean, no drop, the smile gone before the
+  shot, Steve's hair poking out behind the Noob's head):
+  - He stood on the corner where the replay pad overlaps the arrival pad, so there was no drop in front of him.
+    He now stands at (1.25, 2.02), his toes on the arrival pad's edge (y = 2.3), with nothing beyond it.
+  - The camera is 45 degrees to his right (the s2 side of the line), 3.2 m out over the drop, 1.6 m high, 26 mm:
+    the lean (chest 32 degrees, hips back) reads from the side, and his face is three-quarter with the eyes looking
+    down (the neck takes 27 degrees of the lean back, so the head is about 40 degrees down, not 70).
+  - The core's glow comes up out of the drop in front of his toes (a magenta point light 0.8 m under the grid,
+    2000 W, only while the core is lit), lighting him from below.
+  - The smile holds about 0.4 s into the line, then fades to worried (21.65–22.25).
+  - Steve now stands clear behind him, his face readable, watching.
+  - Pushback kept: not a true high angle, because from above a face looking down is hidden.
+- Breach hold: the glances no longer go to the voids behind them (the backs of their heads for about 2 s); they go
+  to a shard breaking in front instead (B_FRONT), and Steve's body opens a third of the way to the lens while he
+  holds the Noob.
+- Warp: verified in playblast5 (smooth swell, no pumping).
