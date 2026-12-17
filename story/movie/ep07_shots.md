@@ -167,3 +167,8 @@ The second playblast (run 50033538677, core shot re-rendered in 50040561732) wen
   opening flash (`meter_open_hold` -0.25: Ep6 v2 ends without it); the surge junction overlaps 30 ms (no tick).
 - **Not changed:** the meter's 30% after the breach does fade at ~47.7 (the creator's rule: hidden once the number
   stops); the 52-41-52-30 flicker is the creator's "REALITY flickering from 52% to 30%".
+
+- Warp (pb10 follow-up): the sphere now swells steadily from the core to just short of
+  the lens and reaches it on the flash (brightness 77→96→112→163→232→241 over
+  50.6–51.75 in local stills, no dip); the shockwave ring stays inside the frame;
+  Patch stops darting and holds still for the warp.

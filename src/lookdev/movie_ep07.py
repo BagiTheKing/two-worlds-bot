@@ -1366,15 +1366,16 @@ def warp(E, t):
     c = Vector(E.PA.root.location)
     u = ss(t0, t1 + 0.1, t)
     dc = (Vector(E.cam_loc_now) - c).length                       # v8 review: the shell passed the lens and vanished
-    r = min(0.35 + 9.0 * u ** 2.2, 0.85 * dc)                     # (a dark pop before the flash): held short of it
+    r = 0.35 + (0.85 * dc - 0.35) * u ** 1.6                      # (a dark pop): it swells steadily to just short of
+    #                                                               the lens, reaching it on the flash (no pumping)
     sp.location = c
     sp.scale = (r, r, r)
     E.warp6_st[0].default_value = (1.6 + 3.4 * u) * ss(t0, t0 + 0.35, t)   # v8 review: fades in (no flat white disc)
     w = ss(t0 + 0.35, t0 + 1.05, t)
     ring.location = c if 0 < w < 1 else FAR
-    rr = min(0.5 + 12.0 * w, 0.9 * dc)
+    rr = 0.5 + (0.55 * dc - 0.5) * w                              # the shockwave stays well inside the frame
     ring.scale = (rr, rr, rr)
-    E.warp6_st[1].default_value = 0.9 * (1 - w) * (1 - ss(0.6 * dc, 0.9 * dc, 0.5 + 12.0 * w))
+    E.warp6_st[1].default_value = 0.9 * (1 - w)
     lo.location = c
     lo.data.energy = 300.0 + 2600.0 * u ** 2
 
@@ -1529,7 +1530,7 @@ def patch_pos(E, t):
         return P_WEIGHT
     u = ss(b("breach") + 0.2, b("patch_archive"), t)
     # v8 (the creator: "Patch darts/bobs urgently"): quick darts this way and that, settling a little for the warp
-    k = ss(b("breach"), b("breach") + 0.15, t) * (1 - 0.6 * ss(b("warp") - 0.4, b("warp"), t))
+    k = ss(b("breach"), b("breach") + 0.15, t) * (1 - ss(b("warp") - 0.4, b("warp") + 0.05, t))   # still for the warp
     ph = t * 6.0
     seg = math.floor(ph)
     f = ph - seg
