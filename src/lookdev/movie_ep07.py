@@ -2061,6 +2061,9 @@ def _cam(E, t, shot, t0, t1):
             # v8 review ("his face is hidden, the top of his head"): lower and in front of him, out over the drop,
             # 25 degrees off his line, just under his eyes, so we look up into his face as he peers down past us
             loc = N_EDGE + _c(2.35, 2.45, 1.0) + _c(0.12, 0.08, 0.0) * ss(b("noob_where") - 0.1, b("core"), t)
+            # as it tilts down to the core it cranes back up to the first playblast's high spot (from down here the
+            # look passes through a fogged glass pad and the core turns to murk)
+            loc = loc.lerp(N_EDGE + _c(3.45, 1.5, 2.05), ss(b("core") - 0.15, b("core") + 0.9, t))
             lk = (N_EDGE + _c(0.1, 0.3, 1.4)).lerp(CORE + _c(0, 0, 2.0), ss(b("core"), b("core") + 0.9, t) ** 1.4)
             return loc, lk, 35, 30, None, 0.04
         return loc, lk, 24, 30, None, 0.05

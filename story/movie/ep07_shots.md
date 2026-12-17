@@ -112,7 +112,8 @@ hidden in the core, the red kill-brick loop, the varied pullback, Patch's dimmin
 - **"...Where does it go?":** the under-floor angle is gone. After the review of the first playblast (the high angle
   showed only the top of his head), the camera is in front of him, out over the drop, 25 degrees off his line and just
   under his eyes (35 mm): we look up into his face as he peers down (the head less far down, the eyes lowered), his
-  smile fading; it tilts down to the core.
+  smile fading; as it tilts down to the core it cranes back up to the high spot (from down low the look
+  passed through a fogged glass pad and the core turned to murk).
 - **Shot 6:** the recorded trio has its own brighter, crisper hologram material; the crowd darkens behind it and the
   lens focuses on the trio (f/2.8). Cells within 42 m are cleared from the s7 and s9a close-ups.
 - **Arms:** the Noob's arms hang naturally (no A-pose) in "That's... us?" and the look-out.
