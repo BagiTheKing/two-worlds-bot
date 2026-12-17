@@ -183,7 +183,7 @@ The second playblast (run 50033538677, core shot re-rendered in 50040561732) wen
     the lean (chest 32 degrees, hips back) reads from the side, and his face is three-quarter with the eyes looking
     down (the neck takes 27 degrees of the lean back, so the head is about 40 degrees down, not 70).
   - The core's glow comes up out of the drop in front of his toes (a magenta point light 0.8 m under the grid,
-    2000 W, only while the core is lit), lighting him from below.
+    700 W, only while the core is lit), lighting him from below (2000 W turned his green legs orange on CI).
   - The smile holds about 0.4 s into the line, then fades to worried (21.65–22.25).
   - Steve now stands clear behind him, his face readable, watching.
   - Pushback kept: not a true high angle, because from above a face looking down is hidden.

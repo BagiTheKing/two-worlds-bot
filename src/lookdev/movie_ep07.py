@@ -1280,7 +1280,7 @@ def core(E, t):
     E.core_glow.location = CORE if vis else FAR
     ab = ss(b("drop") + 1.0, b("drop") + 2.0, t) * (1 - ss(b("core") + 0.4, b("core") + 1.0, t))
     E.abyss_light.location = (N_TOE + N_FACE * 1.2 + Vector((0, 0, -0.8))) if ab > 0 else FAR
-    E.abyss_light.data.energy = 2000.0 * ab * (0.85 + 0.15 * math.sin(t * 5))
+    E.abyss_light.data.energy = 700.0 * ab * (0.85 + 0.15 * math.sin(t * 5))
     for ob, rad, a0, h, s, w, ph in E.core_blocks:
         if not vis:
             ob.location = FAR
