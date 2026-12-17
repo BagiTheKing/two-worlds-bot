@@ -146,3 +146,24 @@ The first playblast (run 48911291307) went back as FIX FIRST. Fixed:
   with magenta edges (it was fogged to faint outlines); the voids are lifted off the floor with a hot magenta rim
   (they read as black domes); the Noob's pullback turn is partial; his head lowers further in the quiet; s3 is 50 mm
   with his whole head in; Steve catches his breath and looks round at 5-7 s.
+
+### v8 second playblast review fixes (2026-12-17)
+
+The second playblast (run 50033538677, core shot re-rendered in 50040561732) went back as FIX FIRST again. Fixed:
+- **"...Where does it go?":** the low frontal angle lost the creator's "high-angle 3/4 above the glass edge" and the
+  abyss; the high angle before it lost his face. Both can't be fully had (from high above, a face looking down is
+  hidden), so: level with his leaning head (1.75 m), 3.6 m out over the drop, 35 degrees off his line, 28 mm;
+  his body leans out (22 degrees), his head pitched less, his eyes doing the looking down; the glass edge and the
+  depth below are in frame. His arms hang (no flared blocks). The smile fades as he looks and is gone when he asks.
+- **The cut into the breach crossed the line** (the look-out two-shot is from in front of them, the breach wide was
+  from behind: they swapped sides and turned their backs). The breach wide is now on the two-shot's side; the voids
+  are picked for that view (24-52 m, none huge in the foreground), the rim breaks first on that side, Patch hovers in
+  front of them, high (their glances up at him show their faces), and the Noob stands three-quarter to the lens.
+- **One-frame snaps:** at 6.8 (the replay beat inside one shot: Steve's turn to the cubes, his breathing and the
+  Noob's lean now ease over 0.5-0.7 s); Patch's 180-degree turn on the breach (a fast 0.35 s turn, his amber eye
+  partly to us); the warp sphere and its ring vanished as their shells passed the lens (held short of it now).
+- **Patch on Steve's head** in the pullback's first frames: up and aside while the crane rises, back for the 85 mm.
+- **Smaller:** the voids' edges see-through (holes, not black balloons); the REALITY meter no longer pops in on the
+  opening flash (`meter_open_hold` -0.25: Ep6 v2 ends without it); the surge junction overlaps 30 ms (no tick).
+- **Not changed:** the meter's 30% after the breach does fade at ~47.7 (the creator's rule: hidden once the number
+  stops); the 52-41-52-30 flicker is the creator's "REALITY flickering from 52% to 30%".

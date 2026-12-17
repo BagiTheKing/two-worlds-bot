@@ -575,6 +575,7 @@
   ],
   "assemble": {
     "clean": true,
-    "note": "v8 (the creator, 2026-12-11): as Ep5 v2 / Ep6 v2, no watermark, no burned-in captions, no vignette (no dark seam on the flashes), the crisp REALITY bar"
+    "note": "v8 (the creator, 2026-12-11): as Ep5 v2 / Ep6 v2, no watermark, no burned-in captions, no vignette (no dark seam on the flashes), the crisp REALITY bar; meter_open_hold -0.25: the meter stays hidden on the opening flash (Ep6 v2 ends without it; it popped in for 6 frames at the join)",
+    "meter_open_hold": -0.25
   }
 }

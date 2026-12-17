@@ -65,7 +65,7 @@ CELL_P = Vector((-6.5, 8.0, 0.0))        # the recorded past loop
 FISSURE_P = CELL_P + Vector((0.6, 3.2, 0.0))
 CUBE_S = 0.34
 P_WEIGHT = Vector((-0.67, -0.33, 2.35))   # behind them, high: in the two-shot between their heads
-P_BREACH = Vector((0.5, 0.4, 2.6))   # Patch in the breach: in front of them, high, clear of the Noob's arms   # Patch for '...I stopped counting.' (clear of them)
+P_BREACH = Vector((1.1, 3.0, 2.7))   # Patch in the breach: high, in front of them on the breach wide's side (v8 review: glancing up at him shows their faces)
 LOOK_OUT = Vector((10.0, 12.0, 0.5))
 P_ME = Vector((0.15, 1.3, 2.3))           # v8: Patch beside the Noob's head in "Hey, that's me!", never on it   # where the Noob looks out over the ghosts
 
@@ -365,7 +365,7 @@ def _shards(E):
             size = (ln, w - 0.02, 0.18) if d.x else (w - 0.02, ln, 0.18)
             c = e0 + d * ((a_ + b2) / 2) + Vector((0, 0, -0.09))
             ob, wi = _slab(f"mg_shard{n}", size, c, sh_mat, sh_wire)
-            front = out.y < 0
+            front = out.y > 0                                     # the side the breach wide sees first
             delay = (0.0 if front else 0.5) + r.uniform(0.0, 1.6) ** 1.3
             E.shards.append({"obs": (ob, wi), "p0": c.copy(), "out": out.copy(), "axis": d.copy(), "delay": delay,
                              "spin": r.uniform(-0.6, 0.6)})
@@ -419,15 +419,15 @@ def shards(E, t):
 def _voids(E):
     """v8 (the creator: "dissolve 2-3 background memory cells into dark voids"): three cells the breach's wide sees,
     each swallowed by a growing black hole of the void."""
-    cam = Vector((-1.6, -6.6, 2.7))
-    fw = (Vector((0.3, 0.9, 0.6)) - cam).normalized()
+    cam = Vector((2.7, 7.8, 2.85))                                  # the breach wide (s10), mid-move
+    fw = (Vector((0.2, 0.6, 0.7)) - cam).normalized()
     pick = []
     for e in E.cells:
         if e.instance_collection not in E.groups.values():
             continue
         rel = Vector(e.location) + Vector((0, 0, 1.0)) - cam
         dist = rel.length
-        if not 16.0 < dist < 48.0:
+        if not 24.0 < dist < 52.0:                                  # v8 review: none huge in the foreground
             continue
         ang = math.degrees(rel.normalized().angle(fw))
         if ang < 22.0:
@@ -479,8 +479,18 @@ def _void_mat():
     dk = nt.nodes.new("ShaderNodeEmission")
     dk.inputs["Color"].default_value = (0.0, 0.0, 0.0, 1)
     dk.inputs["Strength"].default_value = 0.0
+    # v8 review ("black balloons"): the edge goes see-through (a hole torn in the view, not a solid ball)
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+    fp = nt.nodes.new("ShaderNodeMath")
+    fp.operation = "POWER"
+    nt.links.new(lw.outputs["Facing"], fp.inputs[0])
+    fp.inputs[1].default_value = 1.6
+    hole = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(fp.outputs[0], hole.inputs[0])
+    nt.links.new(dk.outputs[0], hole.inputs[1])
+    nt.links.new(tr.outputs[0], hole.inputs[2])
     ad = nt.nodes.new("ShaderNodeAddShader")
-    nt.links.new(dk.outputs[0], ad.inputs[0])
+    nt.links.new(hole.outputs[0], ad.inputs[0])
     nt.links.new(em.outputs[0], ad.inputs[1])
     out = nt.nodes.new("ShaderNodeOutputMaterial")
     nt.links.new(ad.outputs[0], out.inputs["Surface"])
@@ -499,7 +509,7 @@ def voids(E, t):
         c = Vector(v["cell"].location) + Vector((0, 0, 1.5))   # v8 review: lifted off the floor (not a dome)
         ob.location = c
         wob = 1 + 0.05 * math.sin(t * 17 + v["at"] * 5)
-        ob.scale = (2.6 * k * wob, 2.6 * k / wob, 2.2 * k)
+        ob.scale = (2.3 * k * wob, 2.3 * k / wob, 2.0 * k)
         gone = k > 0.6
         for e in [v["cell"]] + v["pads"]:
             e.hide_render = gone or e.hide_render
@@ -1355,15 +1365,16 @@ def warp(E, t):
         return
     c = Vector(E.PA.root.location)
     u = ss(t0, t1 + 0.1, t)
-    r = 0.35 + 9.0 * u ** 2.2
+    dc = (Vector(E.cam_loc_now) - c).length                       # v8 review: the shell passed the lens and vanished
+    r = min(0.35 + 9.0 * u ** 2.2, 0.85 * dc)                     # (a dark pop before the flash): held short of it
     sp.location = c
     sp.scale = (r, r, r)
     E.warp6_st[0].default_value = (1.6 + 3.4 * u) * ss(t0, t0 + 0.35, t)   # v8 review: fades in (no flat white disc)
     w = ss(t0 + 0.35, t0 + 1.05, t)
     ring.location = c if 0 < w < 1 else FAR
-    rr = 0.5 + 12.0 * w
+    rr = min(0.5 + 12.0 * w, 0.9 * dc)
     ring.scale = (rr, rr, rr)
-    E.warp6_st[1].default_value = 0.9 * (1 - w)
+    E.warp6_st[1].default_value = 0.9 * (1 - w) * (1 - ss(0.6 * dc, 0.9 * dc, 0.5 + 12.0 * w))
     lo.location = c
     lo.data.energy = 300.0 + 2600.0 * u ** 2
 
@@ -1510,7 +1521,10 @@ def patch_pos(E, t):
         return PAD_R + Vector((-1.6, 0.6, 1.6))
     if t < b("weight"):
         u = ss(b("past"), b("past") + 1.5, t)
-        return (PAD_R + Vector((-1.6, 0.6, 1.6))).lerp(P_WEIGHT, u)
+        # v8 review ("Patch sits on Steve's head like a hat" in the pullback's first frames): up and to the side for
+        # the crane, back to his spot for the 85 mm close-up on "weight"
+        aside = ss(b("pull") - 0.8, b("pull") - 0.2, t) * (1 - ss(b("crowd", 1) - 0.4, b("weight") - 0.05, t))
+        return (PAD_R + Vector((-1.6, 0.6, 1.6))).lerp(P_WEIGHT, u) + Vector((0.6, -0.5, 0.55)) * aside
     if t < b("breach"):
         return P_WEIGHT
     u = ss(b("breach") + 0.2, b("patch_archive"), t)
@@ -1539,8 +1553,10 @@ def patch(E, t):
         tgt = CUBES[1] + Vector((0, 0, 0.2)) if t < b("patch_behind") else N_
         if b("residue") <= t < b("drop"):                         # he looks down at the front cube he is talking about (no turn):
             tgt = CUBES[2] + Vector((0, 0, CUBE_S / 2))           # three-quarters off the s4 lens, downcast
-    if b("weight") <= t < b("look") or b("breach") + 0.2 <= t:
+    if b("weight") <= t < b("look"):
         tgt = Vector(E.cam_loc_now)
+    if b("breach") + 0.1 <= t:                                    # v8 review: he snapped 180 degrees in one frame;
+        tgt = tgt.lerp(Vector(E.cam_loc_now), 0.6 * ss(b("breach") + 0.1, b("breach") + 0.45, t))   # a fast turn now
     to = tgt - p
     yaw = _yaw(Vector((to.x, to.y, 0)))
     pitch = -math.degrees(math.atan2(to.z, max(0.3, Vector((to.x, to.y, 0)).length))) * 0.5
@@ -1625,7 +1641,8 @@ def noob(E, t):
         pz["chest_lean"] = -4
     elif t < b("steve_what"):                                     # the replay: delight, he points ("Hey, that's me!")
         yaw = _face_to(N_STAND, GHOST0)                           # the body stays three-quarter to us; the head follows
-        look_at = GHOST0 + Vector((0, 1.6, 1.0))
+        look_at = (GHOST0 + Vector((0, 0.5, 1.0))).lerp(GHOST0 + Vector((0, 1.6, 1.0)), ss(b("replay"), b("replay") + 0.6, t))
+        pz["chest_lean"] = -4 * (1 - ss(b("replay"), b("replay") + 0.5, t))   # v8 review: eased (no pop at 6.8)
         face = dict(NF["awe"])
         if b("noob_me") - 0.45 <= t < b("noob_me", 1) + 0.4:     # v8: his face lights up on the cut, a real smile
             lit = ss(b("noob_me") - 0.45, b("noob_me") - 0.2, t)
@@ -1642,19 +1659,19 @@ def noob(E, t):
     elif t < b("past"):                                           # leans over the pad's edge: "...Where does it go?"
         k = ss(b("drop") + 0.2, b("drop") + 1.4, t)
         p = N_STAND.lerp(N_EDGE, k)
-        yaw = _face_to(p, Vector((N_EDGE.x + 1.0, N_EDGE.y + 3.0, 0)))
+        yaw = _face_to(p, Vector((N_EDGE.x + 1.6, N_EDGE.y + 3.0, 0)))
         if 0.05 < k < 0.95:
             _run(pz, t, b("drop") + 0.2, 1.2, k=0.25, steve=False)
-        look_at = p + Vector((1.0, 3.0, -2.4))                    # v8 review: the head less far down (his face reads),
-        pz["chest_lean"] = 20 * k                                 # the eyes do the rest
-        pz["arm_sl"] = {"fwd": 25, "out": 20, "elbow": 20}
-        pz["arm_sr"] = {"fwd": 25, "out": 20, "elbow": 20}
+        look_at = p + Vector((1.6, 3.0, 0.5))                     # v8 review: the head only ~15 degrees down (the lean adds),
+        pz["chest_lean"] = 22 * k                                 # the body leans out over it; the eyes do the rest
+        pz["arm_sl"] = {"fwd": 10 * k + 4, "out": 6, "elbow": 0}     # v8 review: the arms hang (no flared blocks)
+        pz["arm_sr"] = {"fwd": 10 * k + 4, "out": 6, "elbow": 0}
         face = dict(worried)
-        fade = ss(b("noob_where") - 0.2, b("noob_where", 1) + 0.3, t)                 # v8: curious, the smile fading
+        fade = ss(b("noob_where") - 0.9, b("noob_where") + 0.35, t)   # v8: the smile fades as he looks (gone when he asks)
         face["m_arch"] = lerp(-0.3, 0.3, fade)
         face["both_to"] = lerp(0.0, -0.6, fade)
         face["both_bm"] = 0.2 * (1 - fade)
-        face["both_py"] = -0.55 * k                               # looking down into the drop
+        face["both_py"] = -0.75 * k                               # looking down into the drop
     else:
         p = N_EDGE.lerp(Vector((0.9, 0.9, 0)), ss(b("past") - 0.2, b("past") + 1.2, t))
         yaw = _face_to(p, CELL_P)
@@ -1686,7 +1703,7 @@ def noob(E, t):
             face = {"both_to": -0.62, "both_ti": 0.38, "both_h": 1.6, "both_ps": 0.8, "m_arch": 0.34, "m_o": 0.0}
         if b("breach") <= t:                                      # the floor cracks under him: he stumbles back
             br = b("breach")
-            yaw = _face_to(p, E.crack_origin + Vector((0, -1, 0)))
+            yaw = _face_to(p, E.crack_origin + Vector((0, 2.5, 0)))   # the crack at his side, three-quarter to the wide
             p = _noob_breach_pos(E, t)
             # v8 (the creator: "both stumble back a step, arms swinging for balance, heads whipping down at the floor
             # then up toward Patch"): down at the crack in 0.1 s, up at Patch at +0.6 s
@@ -1803,15 +1820,16 @@ def steve(E, t):
         # v8 review ("Steve nearly motionless 4.25-6.5"): still catching his breath, the weight shifting, a look
         # round the place before the ghost catches his eye
         tt = t - b("settle")
-        pz["chest_lean"] = pz.get("chest_lean", 0) + 3.0 + 2.5 * math.sin(tt * 3.4) * (1 - ss(b("spot"), b("replay"), t) * 0.6)
-        pz["chest_side"] = 2.5 * math.sin(tt * 1.1)
-        pz["arm_sr"] = {"fwd": 10 + 3 * math.sin(tt * 3.4), "out": 13, "elbow": 18}
-        pz["arm_sl"] = {"fwd": 8 + 3 * math.sin(tt * 3.4 + 0.4), "out": 13, "elbow": 18}
+        bk = 1 - ss(b("replay") - 0.6, b("replay"), t)            # v8 review: eased out (no pop at the replay beat)
+        pz["chest_lean"] = pz.get("chest_lean", 0) + (3.0 + 2.5 * math.sin(tt * 3.4) * (1 - ss(b("spot"), b("replay"), t) * 0.6)) * bk
+        pz["chest_side"] = 2.5 * math.sin(tt * 1.1) * bk
+        pz["arm_sr"] = {"fwd": 10 + 3 * math.sin(tt * 3.4) * bk, "out": 12 + bk, "elbow": 15 + 3 * bk}
+        pz["arm_sl"] = {"fwd": 8 + 3 * math.sin(tt * 3.4 + 0.4) * bk, "out": 12 + bk, "elbow": 15 + 3 * bk}
         if t < b("spot"):
             look_at = look_at.lerp(p + Vector((3.0 * math.sin(tt * 0.9) - 1.0, -4.0, 2.4)), 0.6 * ss(b("settle") + 1.3, b("settle") + 1.7, t))
     elif t < b("residue"):                                        # watches; "What are those?": looking DOWN at the cubes
-        yaw = _face_to(p, CUBES[0])
-        look_at = GHOST0 + Vector((0, 2.0, 1.0))
+        yaw = _alerp(_face_to(p, GHOST0 + Vector((0, 1, 0))), _face_to(p, CUBES[0]), ss(b("replay"), b("replay") + 0.7, t))
+        look_at = (GHOST0 + Vector((0, 1.0, 1.0))).lerp(GHOST0 + Vector((0, 2.0, 1.0)), ss(b("replay"), b("replay") + 0.6, t))
         face = dict(SF["worried"])
         if b("replay2") + 1.0 <= t:
             look_at = CUBES[0] + Vector((0, 0, 0.1))
@@ -2058,14 +2076,16 @@ def _cam(E, t, shot, t0, t1):
             # v8 (the creator: the camera clipped through the floor; "a clean high-angle 3/4 above the glass edge,
             # the Noob leaning forward looking down, his smile fading"): high, out over the drop, three-quarter on
             # his face as he peers down; then it tilts down past him to the core far below.
-            # v8 review ("his face is hidden, the top of his head"): lower and in front of him, out over the drop,
-            # 25 degrees off his line, just under his eyes, so we look up into his face as he peers down past us
-            loc = N_EDGE + _c(2.35, 2.45, 1.0) + _c(0.12, 0.08, 0.0) * ss(b("noob_where") - 0.1, b("core"), t)
-            # as it tilts down to the core it cranes back up to the first playblast's high spot (from down here the
-            # look passes through a fogged glass pad and the core turns to murk)
+            # v8 reviews: the first had only the top of his head (too far off his line, his head pitched far down);
+            # the second, low and frontal, lost the "high-angle 3/4 above the glass edge" and the abyss. Now: high
+            # (level with his leaning head, 1.75 m, 3.6 m out over the drop), 35 degrees off his line, 28 mm, so
+            # his face (the body leaning, the head pitched less, the eyes doing the looking down), the glass edge at
+            # his feet and the depth below it are all in frame (from any higher, a face looking down is hidden)
+            loc = N_EDGE + _c(2.9, 2.1, 1.75) + _c(0.12, 0.08, 0.0) * ss(b("noob_where") - 0.1, b("core"), t)
+            # as it tilts down to the core it cranes back to the first playblast's spot (the core stays clear)
             loc = loc.lerp(N_EDGE + _c(3.45, 1.5, 2.05), ss(b("core") - 0.15, b("core") + 0.9, t))
-            lk = (N_EDGE + _c(0.1, 0.3, 1.4)).lerp(CORE + _c(0, 0, 2.0), ss(b("core"), b("core") + 0.9, t) ** 1.4)
-            return loc, lk, 35, 30, None, 0.04
+            lk = (N_EDGE + _c(0.15, 0.4, 1.05)).lerp(CORE + _c(0, 0, 2.0), ss(b("core"), b("core") + 0.9, t) ** 1.4)
+            return loc, lk, 28, 30, None, 0.04
         return loc, lk, 24, 30, None, 0.05
     if shot == "s6":                                              # 45 mm past the recorded trio toward its fissure
         loc = CELL_P + _c(-4.2, -6.4, 1.7).lerp(_c(-3.6, -5.6, 1.7), u)
@@ -2086,7 +2106,9 @@ def _cam(E, t, shot, t0, t1):
     if shot == "s9b":                                             # 50 mm two-shot: the Noob looks out; Steve's glance
         return _c(3.6, 5.2, 1.6), _c(0.1, 0.7, 1.35), 50, 3.5, None, 0.04
     if shot == "s10":                                             # 28 mm wide, low: the breach, the warp
-        return _c(-1.4, -6.0, 2.6).lerp(_c(-1.8, -7.2, 2.9), ss(t0, b("flash"), t)), _c(0.3, 0.9, 0.6), 28, 30, None, 0.12
+        # v8 review: from in front of them, the look-out two-shot's side of the line (from behind, they swapped sides
+        # on the cut and turned their backs to us)
+        return _c(2.5, 7.3, 2.7).lerp(_c(2.9, 8.4, 3.0), ss(t0, b("flash"), t)), _c(0.2, 0.6, 0.7), 28, 30, None, 0.12
     return _c(-1, -8, 2), _c(0, 1, 1), 28, 30, None, 0.1
 
 
