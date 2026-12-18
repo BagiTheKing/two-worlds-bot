@@ -896,6 +896,9 @@ def steve_open(E, t):
         return LAND_S.copy(), yaw, pz, face
     if t < b("vines") - 0.05:
         loc, yaw, pz = E.walk.pose(t)
+        rem = wrap(yaw_to(loc, OPEN_C) - yaw)                         # v4: his eyes stay on the frame while his body
+        pz["head_turn"] = max(-72, min(72, rem * 0.68))               # turns to it (no snap at the turn's start)
+        pz["chest_twist"] = pz.get("chest_twist", 0.0) + max(-32, min(32, rem * 0.32))
         pz["head_nod"] = -4
         face = mixf(STEVE_FLAT, STEVE_GUILT, 0.45)
         face["both_open"] = blink(t, b("walk") + 0.9)
