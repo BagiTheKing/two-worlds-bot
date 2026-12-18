@@ -115,3 +115,31 @@ with it up, `meter_open_hold` 3.0) and the last 12% held over the crack.
 Pushed back (the creator to decide): the Noob's pixel skin stays (every movie chapter and the finale use it; see the note to the creator);
 the Noob's arms stay rigid (the R6 rig has no elbows); the far peaks show in the sunset wide (the range lies at
 -x; the twilight shots look at the portal, away from it).
+
+## v3 (the creator's notes on the v2 playblast, 2026-12-18)
+
+The note: the movements were weird (the fall at the start shows it), the vine removal didn't read as removing
+anything, the whole thing needs revision, Episode 1 (v10) is the reference, some parts of v1 were better
+(the memory), the level to aim for is feature animation; tests at about 360p until the quality is sure.
+
+Opening 0-12.68 re-animated from scratch (`src/lookdev/movie_ep08_open.py`): both fall ballistically from
+~3.5 m out of the warp; Steve lands in a crouch on the beat with his right hand on the grass, absorbs, rises with
+overshoot (head last); the Noob tumbles, belly-flops, bounces, lifts his head, pushes up in 11 frames, dusts
+himself off, wanders. Steve sees the overgrown frame (a guilt flicker) and walks to it on planted feet (the steps
+on the sound's footsteps, the hips dipping on contact, arms swinging against the legs). At the vines his hands are
+placed by IK on the strands: right hand in, tug, sweep the bunch to the right where it stays hooked; then the
+left hand the other way; loose leaves drop. The vines are a darker, bluer green than the frame's moss so the
+curtain reads on its own. The Noob sprints in, skids, points ("You had a"), gathers and flings his arms up on
+"POR-".
+
+Shots: 1A the fall, low and close (Ep1's landing grammar: contact, kick); 1B the Noob's push-up; 1C Steve's face
+as he sees the frame; 1D from behind the frame, the opening framing the whole curtain: he walks up to it and
+sweeps the first bunch aside (one held shot, a slow push); 1E closer through the opening, the second bunch
+clears his face; 1F the Noob from his left, the point going off screen toward the portal; 1G the stare.
+
+Memory: after the flare, back to v1's one held side angle (his profile lower left, the portal at the right, the
+glimpse and the static seen on the swirl), then his face in the violet with the whole head in frame (v2's 55 mm
+choker and the over-the-shoulder with his head filling the frame are gone).
+
+Talk: Steve's close-ups reframed so the whole head is in frame and more of his face is seen (v2 cropped the top
+of his head and showed mostly hair).

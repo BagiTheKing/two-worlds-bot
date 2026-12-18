@@ -43,6 +43,7 @@ import ep10_entrance as EN                                           # noqa: E40
 import ep10_p6_fall as P6                                            # noqa: E402
 import movie_ep00 as M                                               # noqa: E402
 from ep10_entrance import FPS, PORTAL_AT, lerp, ss                   # noqa: E402
+import movie_ep08_open as O                                          # noqa: E402
 
 B = M.B                                    # the timeline's beats: name -> (start, end)
 
@@ -160,23 +161,9 @@ def _vines(E, assets):
     moss = material("e8_moss", os.path.join(BK, "moss_block.png"), rough=0.9)
     rnd = random.Random(8)
     P0 = PORTAL_AT
-    E.clusters = []
-    for k, cx in enumerate(VINE_X):
-        cells = []
-        for i in range(3):                                         # three strands each, ragged lengths, gaps between
-            x = -0.16 + 0.16 * i + rnd.uniform(-0.02, 0.02)
-            n = rnd.randint(14, 20)
-            for j in range(n):
-                cells.append((x + rnd.uniform(-0.02, 0.02), rnd.uniform(-0.04, 0.04), -0.07 - 0.13 * j, rnd.uniform(0.75, 1.1)))
-        root = bpy.data.objects.new(f"vines_{k}", None)
-        col.objects.link(root)
-        ob = _cubes(f"vines_{k}_mesh", cells, 0.11, leaves, col)
-        ob.parent = root
-        root["home"] = (P0.x + cx, VINE_Y, 4.0)
-        root.location = root["home"]
-        root.rotation_mode = "XYZ"
-        E.clusters.append(root)
-    lumps = [(-1.6, 4.85, 0.9), (-0.6, 4.95, 0.7), (0.5, 4.9, 0.8), (1.55, 4.8, 0.95), (-1.85, 3.2, 0.6), (1.85, 1.6, 0.65)]
+    O.build_vines(E, col, leaves)
+    O.build_puffs(E, col, leaves)
+    lumps = [(-1.6, 4.85, 0.9), (-0.6, 4.95, 0.7), (0.5, 4.9, 0.8), (1.55, 4.8, 0.95), (-1.85, 3.2, 0.6), (1.9, 1.5, 0.42)]
     E.moss = []
     for n_, (x, z, r) in enumerate(lumps):
         mc, lc = [], []
@@ -191,7 +178,7 @@ def _vines(E, assets):
                 ob.location = (P0.x + x, P0.y - 0.45, z)
                 E.moss.append(ob)
     for n_, x in enumerate((-1.75, -1.35, 1.3, 1.7)):
-        n = rnd.randint(10, 22)
+        n = rnd.randint(10, 22) if x < 0 else rnd.randint(6, 9)        # the right ones short: clear of the Noob's close-up
         cells = [(rnd.uniform(-0.03, 0.03), 0, -0.14 * j, rnd.uniform(0.8, 1.1)) for j in range(n)]
         ob = _cubes(f"frame_strand_{n_}", cells, 0.17, leaves, col)
         ob.location = (P0.x + x, P0.y - 0.56, 4.9)
@@ -281,7 +268,7 @@ def build(tl, tex_dir, assets, res, samples):
            "keep_clear": [(0, -14, 8), (0, 16, 5), (0, 24, 5), (15, -0.5, 8), (8, 1, 6)] + EN.EXTRA_KEEP,
            "feature_trees": [(-6, 13, "big_oak"), (5, 17, "oak"), (-9, 19, "oak"), (9, 18, "big_oak"), (-4, 22, "birch"),
                              (4, 23, "oak"), (-11, 9, "oak"), (-7, 27, "oak"), (8, 28, "oak")] + EN.EXTRA_FEATURES,
-           "clear_plants": [(0.0, 3.6, 2.4), (16.5, 0.6, 4.0), (10.0, 1.5, 3.0)] + EN.EXTRA_CLEAR,
+           "clear_plants": [(0.0, 3.6, 2.4), (16.5, 0.6, 4.0), (10.0, 1.5, 3.0), (0.6, 0.6, 2.9)] + EN.EXTRA_CLEAR,
            "particle_box": (-9, 9, 9.0, 24, 0.3, 7.0)}
     E.W = W = build_world(sc, assets, cfg)
     add_world_fx(W)
@@ -417,6 +404,7 @@ def prepare(E):
             mm = piv.matrix_world.inverted() @ ch.matrix_world
             zs += [(mm @ Vector(c)).z for c in ch.bound_box]
     E.N.arm_len = -min(zs) * 0.93 if zs else 1.6
+    O.prepare_open(E)
     s_loc = G(E, *STEVE_T)
     steve_pat_pose(E, s_loc, b("pat") + 0.6)
     bpy.context.view_layer.update()
@@ -446,14 +434,15 @@ def prepare(E):
 
 # ------------------------------------------------------------------ shots
 def shots():
-    return [("land", 0.0), ("vines", b("walk")), ("noob_see", b("noob_portal") - 0.4), ("noob_see", b("dissolve")),
-            ("noob_hurt", b("back", 1)), ("steve", b("guilt")), ("noob_smile", b("think")), ("two", b("step")),
+    return O.open_shots() + [("noob_hurt", b("back", 1)), ("steve", b("guilt")), ("noob_smile", b("think")), ("two", b("step")),
             ("wide", b("reveal")), ("steve_close", b("steve_didnt")), ("crack", b("dread"))]
 
 
 def past_shots():
-    return [("place", b("dissolve")), ("flint", b("flint") - 0.1), ("face", b("steve_first")),
-            ("glimpse", b("steve_first") + 1.4), ("face2", b("patch_started", 1) - 0.1)]
+    # v3: after the flare, back to the first preview's one held side angle (his profile, the portal at the right,
+    # the glimpse and the static on it), then his face to land the feeling
+    return [("place", b("dissolve")), ("flint", b("flint") - 0.1), ("side", b("flare") - 0.1),
+            ("face2", b("patch_started", 1) - 0.5)]
 
 
 def which(t, table=None):
@@ -540,6 +529,10 @@ def talking(E, who, t):
 # ------------------------------------------------------------------ the present
 def steve_now(E, t):
     face = dict(STEVE_FLAT)
+    if t < b("dissolve", 1):                                      # v3: the opening (movie_ep08_open)
+        loc, yaw, pz, face = O.steve_open(E, t)
+        E.steve_loc = loc
+        return M.set_steve(E, loc, yaw, pz, face, t)
     land = b("tumble") + 0.45                                     # feet on the grass
     if t < land:                                                  # falling out of the warp, feet first
         u = ss(0.0, land, t)
@@ -657,6 +650,11 @@ def steve_talk(E, t):
 
 
 def noob_now(E, t):
+    if t < b("dissolve", 1):                                      # v3: the opening (movie_ep08_open)
+        loc, yaw, pz, face, rx = O.noob_open(E, t)
+        M.set_noob(E, loc, yaw, pz, face, t)
+        E.N.root.rotation_euler = (math.radians(rx), 0, math.radians(yaw))
+        return
     land = b("tumble") + 0.65
     flop_up = (b("rise") + 0.15, b("rise") + 0.15 + 11 / FPS)   # the push-up stand: 11 frames
     if t < land:                                                  # falling, arms flung
@@ -769,7 +767,19 @@ def patch_now(E, t, hidden=False):
     land = G(E, 0.1, 1.2) + Vector((0, 0, 2.3))
     side = G(E, 3.15, 1.95) + Vector((0, 0, 1.85))                   # beside the Noob's head, in open air
     face_cam = 0.5                                                 # how much of him turns to the front (3/4)
-    if t < b("tumble") + 1.0:                                     # wobbling out of the warp, steadying
+    if t < b("dissolve", 1):                                      # v3: the opening (movie_ep08_open)
+        p, tgt = O.patch_open(E, t)
+        if t < b("tumble") + 0.9:
+            u = ss(0.0, b("tumble") + 0.9, t)
+            wob = 24 * math.exp(-u * 3) * math.sin(t * 14)
+            PA.root.location = p
+            PA.root.rotation_euler = (math.radians(wob), math.radians(-wob * 0.7), math.radians(20 + 260 * (1 - u)))
+        else:
+            PA.root.location = p
+            y1 = yaw_to((p.x, p.y), (tgt.x, tgt.y))
+            dy = ((0.0 - y1 + 180) % 360) - 180
+            PA.root.rotation_euler = (math.radians(-6), 0, math.radians(y1 + dy * 0.35))
+    elif t < b("tumble") + 1.0:                                   # wobbling out of the warp, steadying
         u = ss(0.0, b("tumble") + 1.0, t)
         p = land + Vector((0, 0, 1.4 * (1 - u)))
         wob = 22 * math.exp(-u * 3) * math.sin(t * 14)
@@ -815,39 +825,7 @@ def overgrowth(E, t, past):
         o.hide_render = past or burn >= 0.999
         k = max(1e-3, 1 - ss(0.1 * (i % 4) / 4, 0.75 + 0.25 * (i % 3) / 3, burn))
         o.scale = (k, k, k)
-    v0 = b("vines")
-    holds = {1: (v0 + 0.2, v0 + 1.1, "sr"), 2: (v0 + 1.25, v0 + 2.15, "sl")}
-    for k, root in enumerate(E.clusters):
-        for c in root.children:
-            c.hide_render = past or burn >= 0.999
-        home = Vector(root["home"])
-        L = 2.05                                                  # pivot (lintel) to the grab height
-        sway = math.radians(1.5 * math.sin(t * 1.3 + k))            # a breath of wind
-        x_top, phi, psi, bunch = home.x, sway, 0.0, 1.0
-        if k in holds and not past:
-            g0, g1, side = holds[k]
-            x_top = lerp(home.x, VINE_EDGE[k], ss(g0, g1, t))
-            held = g0 - 0.1 <= t < g1 + 0.05
-            if held:
-                h = E.hands.get(side) if hasattr(E, "hands") else None
-                if h is not None:
-                    dx = max(-0.4, min(0.4, (h.x - x_top) / L))
-                    dy = max(-0.3, min(0.3, (h.y - home.y) / L))
-                    phi = -math.asin(dx) * ss(g0 - 0.1, g0 + 0.05, t)
-                    psi = math.asin(dy) * ss(g0 - 0.1, g0 + 0.05, t)
-            elif t >= g1 + 0.05:                                  # let go: it swings and settles where it hangs
-                tr = t - g1 - 0.05
-                phi = sway + math.radians(-14 if k == 1 else 14) * math.exp(-tr / 0.45) * math.cos(tr * 7)
-            bunch = lerp(1.0, 0.7, ss(g0, g1, t))
-        elif k in (0, 3) and not past:                            # the outer ones get crowded to the columns
-            nb = 1 if k == 0 else 2
-            g0, g1, _ = holds[nb]
-            x_top = lerp(home.x, VINE_EDGE[k], ss(g0 + 0.3, g1, t))
-            bunch = lerp(1.0, 0.75, ss(g0 + 0.3, g1, t))
-        root.location = (x_top, home.y, home.z)
-        root.rotation_euler = (psi, phi, 0)
-        s_ = max(1e-3, 1 - burn)
-        root.scale = (s_ * bunch, s_, s_)
+    O.vines_now(E, t, past, burn)
 
 
 def portal(E, t, past):
@@ -1039,6 +1017,15 @@ def _head(E, who):
     return P6._head(E.S.face, E.S.holder) if who == "steve" else P6._head(E.N.face)
 
 
+def _face_dir(E):
+    """Where Steve's face points (flat): the face mesh's -y, through the head and body."""
+    bpy.context.view_layer.update()
+    m = (E.S.holder.matrix_world @ E.S.face.matrix_world).to_3x3()
+    n = m @ Vector((0, -1, 0))
+    n.z = 0
+    return n.normalized()
+
+
 def _over(E, who, other, dist, side_deg, lens, fstop, dz=-0.05):
     """A close shot on `who`, from the front (the side away from the portal), `side_deg` off his line to `other`."""
     h, o = _head(E, who), _head(E, other)
@@ -1068,6 +1055,17 @@ def camera(E, t, shot, layer):
             loc = G(E, 3.4, 2.6) + Vector((-0.35 * u, -0.25 * u, 1.9 + 0.15 * u))
             look = G(E, -0.1, 4.2) + Vector((0, 0, 1.75 + 0.5 * u))
             lens, fs, fd, sh = 28, 5.0, None, 0.04
+        elif ps == "side":                                       # beside the frame: his profile, the portal at the right
+            u = ss(b("flare") - 0.1, b("patch_started", 1) - 0.5, t)
+            loc = G(E, 3.6, 2.5) + Vector((-0.45 * u, 0.15 * u, 2.1))
+            look = G(E, -0.2, 3.7) + Vector((0, 0, 2.05))
+            lens, fs, fd, sh = 26, 5.0, None, 0.03
+        elif ps == "face2":                                      # his face in the violet, the portal behind the lens
+            h = _head(E, "steve")
+            u = ss(b("patch_started", 1) - 0.5, b("back", 1), t)
+            loc = h + Vector((-0.75, 1.5 - 0.15 * u, 0.0))             # in the opening: the membrane behind the lens
+            look = h + Vector((0, 0, 0.12))                              # (_head is his neck: the whole head in frame)
+            lens, fs, fd, sh = 40, 2.8, None, 0.03
         elif ps in ("face", "face2"):                            # his face in the violet, the portal behind the lens
             h = _head(E, "steve")
             u = ss(b("steve_first"), b("steve_first") + 1.4, t) if ps == "face" else ss(b("patch_started", 1), b("back", 1), t)
@@ -1080,6 +1078,12 @@ def camera(E, t, shot, layer):
             loc = h + Vector((-0.75 + 0.15 * u, -1.8 + 0.35 * u, 0.15))
             look = PORTAL_AT + Vector((0, 0, 2.45))
             lens, fs, fd, sh = 36, 3.5, None, 0.03
+    elif shot in ("arrive", "push", "spot", "walk", "vines", "vines_in", "noob_see", "stare"):
+        if shot in ("noob_see", "push"):
+            E.noob_head = _head(E, "noob")
+        if shot == "spot":
+            E.steve_head = _head(E, "steve")
+        loc, look, lens, fs, fd, sh, kick = O.cam_open(E, t, shot)
     elif shot == "land":                                          # from the open side of the clearing: the far peaks
         u = ss(0.0, b("walk"), t)
         loc = G(E, 7.2, -0.6) + Vector((-0.5 * u, 0.4 * u, 2.6 - 0.3 * u))
@@ -1101,7 +1105,8 @@ def camera(E, t, shot, layer):
         loc = loc + (look - loc).normalized() * 0.25 * u
         sh = 0.05
     elif shot == "steve":                                         # wider round him: the Noob's shoulder out of frame
-        loc, look, lens, fs, fd = _over(E, "steve", "noob", 2.5, 62, 62, 2.2)
+        loc, look, lens, fs, fd = _over(E, "steve", "noob", 2.5, 58, 50, 2.2)
+        look = look + Vector((0, 0, 0.22))                             # v3: his whole head in frame, eyes on the upper third
         u = ss(b("guilt"), b("think"), t)
         loc = loc + (look - loc).normalized() * 0.25 * u               # a slow creep in
         sh = 0.04
@@ -1119,9 +1124,11 @@ def camera(E, t, shot, layer):
     elif shot == "steve_close":                                   # his face in the violet, the portal behind the lens
         h = _head(E, "steve")
         u = ss(b("steve_didnt"), b("dread"), t)
-        loc = h + Vector((-1.55 + 0.15 * u, 1.3 - 0.2 * u, 0.15))
-        look = h + Vector((0, 0, -0.03))
-        lens, fs, fd, sh = 75, 2.2, None, 0.03
+        n = _face_dir(E)
+        n.rotate(Euler((0, 0, math.radians(-28))))                     # v3: in front of his face, a little to his left
+        loc = h + n * (2.0 - 0.2 * u) + Vector((0, 0, 0.08))
+        look = h + Vector((0, 0, 0.02))
+        lens, fs, fd, sh = 50, 2.2, None, 0.03
     else:                                                         # 5D: the finale's first framing: the membrane close
         u = ss(b("dread"), b("crack", 1), t)
         loc = PORTAL_AT + Vector((-1.3 - 0.2 * (1 - u), -1.8 - 0.15 * (1 - u), 2.2))   # past them, the membrane close
@@ -1129,6 +1136,9 @@ def camera(E, t, shot, layer):
         lens, fs, fd, sh = 30, 2.8, None, 0.03 + 0.12 * math.exp(-((t - b("crack") - 0.1) / 0.1) ** 2) * (t > b("crack"))
     fd = fd if fd is not None else (look - loc).length
     y1, p1, r1 = handheld(t, sh)
+    if layer != "past" and shot in ("arrive",):
+        p1 += kick
+        r1 += 0.5 * kick
     from mathutils import Quaternion
     E.cam.location = loc
     E.cam.rotation_mode = "QUATERNION"
@@ -1172,6 +1182,7 @@ def apply(E, t, layer=None):
         overgrowth(E, t, past)
         noob_now(E, t)
         patch_now(E, t)
+        O.puffs_now(E, t, past)
     camera(E, t, "past" if past else shot, layer)
     E.flash = 1 - ss(0.0, b("wash", 1), t)                        # out of Ep7's cyan-white warp
     E.grade = ("past", 0, 0) if past else (("end", 0, 1) if shot == "crack" else
