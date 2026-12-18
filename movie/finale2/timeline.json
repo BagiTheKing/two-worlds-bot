@@ -1,7 +1,7 @@
 {
  "id": "movie_finale2",
  "fps": 24,
- "length": 37.917,
+ "length": 38.967,
  "beats": {
   "p0_surge": [
    0.0,
@@ -109,19 +109,19 @@
   ],
   "p6_scan": [
    32.809,
-   33.559
+   34.009
   ],
   "steve_seen": [
-   33.559,
-   34.743
+   34.009,
+   35.193
   ],
   "steve_delete": [
-   34.893,
-   37.417
+   35.343,
+   37.867
   ],
   "p6_end": [
-   37.417,
-   37.917
+   37.867,
+   38.967
   ]
  },
  "impacts": [],
@@ -152,7 +152,8 @@
    "vo": false,
    "caption": true,
    "start": 13.124,
-   "end": 15.008
+   "end": 15.008,
+   "caption_end": 14.004
   },
   {
    "name": "steve_412",
@@ -197,8 +198,8 @@
    "text": "I've seen enough.",
    "vo": false,
    "caption": true,
-   "start": 33.559,
-   "end": 34.743
+   "start": 34.009,
+   "end": 35.193
   },
   {
    "name": "steve_delete",
@@ -207,8 +208,8 @@
    "vo": false,
    "caption": true,
    "caption_size": 150,
-   "start": 34.893,
-   "end": 37.417
+   "start": 35.343,
+   "end": 37.867
   }
  ],
  "cast": {
@@ -252,14 +253,14 @@
    "type": "watermark",
    "text": "@GLITCHBOUND2469",
    "start": 0.0,
-   "end": 38.317
+   "end": 39.367
   },
   {
    "type": "hud",
    "text": "REALITY: 12%",
    "alert": true,
    "start": 0.0,
-   "end": 38.317
+   "end": 39.367
   }
  ],
  "parts": [
@@ -536,11 +537,11 @@
   {
    "id": "p6",
    "offset": 23.875,
-   "length": 14.042,
+   "length": 15.092,
    "timeline": {
     "id": "p6",
     "fps": 24,
-    "length": 14.042,
+    "length": 15.092,
     "beats": {
      "a": [
       0.0,
@@ -564,11 +565,11 @@
      ],
      "scan": [
       8.934,
-      9.684
+      10.134
      ],
      "end": [
-      13.542,
-      14.042
+      13.992,
+      15.092
      ],
      "noob_wake": [
       0.35,
@@ -579,12 +580,12 @@
       8.834
      ],
      "steve_seen": [
-      9.684,
-      10.868
+      10.134,
+      11.318
      ],
      "steve_delete": [
-      11.018,
-      13.542
+      11.468,
+      13.992
      ]
     },
     "lines": [
@@ -613,8 +614,8 @@
       "text": "I've seen enough.",
       "vo": false,
       "caption": true,
-      "start": 9.684,
-      "end": 10.868
+      "start": 10.134,
+      "end": 11.318
      },
      {
       "name": "steve_delete",
@@ -623,8 +624,8 @@
       "vo": false,
       "caption": true,
       "caption_size": 150,
-      "start": 11.018,
-      "end": 13.542
+      "start": 11.468,
+      "end": 13.992
      }
     ],
     "cast": {
@@ -665,5 +666,14 @@
     }
    }
   }
- ]
+ ],
+ "assemble": {
+  "vignette": [
+   [
+    0.0,
+    39.367,
+    0.0
+   ]
+  ]
+ }
 }
