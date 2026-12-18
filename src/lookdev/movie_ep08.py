@@ -1117,7 +1117,7 @@ def camera(E, t, shot, layer):
             lens, fs, fd, sh = 30, 5.0, None, 0.03
         elif ps == "side":                                       # beside the frame: his profile, the portal at the right
             u = ss(b("flare") + 0.3, b("patch_started", 1) - 0.5, t)        # v3e: cut once he has recoiled
-            loc = G(E, 3.3, 3.75) + Vector((-0.4 * u, 0.1 * u, 2.1))          # v4: forward of his profile: his face reads
+            loc = G(E, 3.6, 2.5) + Vector((-0.45 * u, 0.15 * u, 2.1))         # v5: back to v3f's (the portal whole, the obby glimpse)
             look = G(E, -0.2, 3.7) + Vector((0, 0, 2.05))
             lens, fs, fd, sh = 26, 5.0, None, 0.03
         elif ps == "face2":                                      # his face in the violet, the portal behind the lens

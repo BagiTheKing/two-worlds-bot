@@ -110,56 +110,65 @@
     },
     {
       "kind": "thump",
-      "at": "tumble+1.72",
-      "freq": 80,
-      "gain": 0.2,
-      "note": "v4: the Noob's fist thumps the grass (the push shot)"
+      "at": "tumble+1.79",
+      "freq": 90,
+      "gain": 0.1,
+      "note": "v5: the Noob's head flops back onto the grass (the push shot)"
     },
     {
       "kind": "gstep",
-      "at": "tumble+2.01",
+      "at": "tumble+2.03",
       "gain": 0.18,
-      "note": "v4: both his hands come in and plant"
+      "note": "v5: both his hands come in and plant"
     },
     {
       "kind": "gstep",
-      "at": "tumble+2.32",
+      "at": "tumble+2.45",
       "gain": 0.22,
-      "note": "v4: off screen (Steve's face): the shove up, the feet dragging in"
+      "note": "v5: off screen (Steve's face): the shove up, the feet dragging in"
     },
     {
       "kind": "gstep",
-      "at": "tumble+2.64",
+      "at": "tumble+2.8",
       "heavy": true,
       "gain": 0.36,
-      "note": "v4: off screen: both feet land under him"
+      "note": "v5: off screen: both feet land under him"
     },
     {
       "kind": "gstep",
-      "at": "tumble+3.04",
+      "at": "tumble+3.22",
       "gain": 0.28,
-      "note": "v4: the stumble step (the walk shot)"
+      "note": "v5: the stumble step (the walk shot)"
     },
     {
       "kind": "whoosh",
-      "at": "vines+1.3",
+      "at": "vines+1.26",
       "dur": 0.3,
-      "gain": 0.14,
-      "note": "v4: the yank: the curtain ripped off the lintel"
+      "gain": 0.12,
+      "note": "v5: the yank"
+    },
+    {
+      "kind": "crackle",
+      "at": "vines+1.29",
+      "dur": 0.3,
+      "gain": 0.3,
+      "note": "v5: the curtain tearing off the lintel (leafy tearing, snaps)"
     },
     {
       "kind": "gstep",
-      "at": "vines+1.52",
+      "from": "vines+1.5",
+      "to": "vines+1.84",
+      "count": 4,
       "heavy": true,
-      "gain": 0.2,
-      "note": "v4: the outer strands drop in a heap"
+      "gain": 0.22,
+      "note": "v5: the curtain heaps at his feet"
     },
     {
       "kind": "gstep",
-      "at": "vines+1.98",
+      "at": "vines+2.57",
       "heavy": true,
-      "gain": 0.24,
-      "note": "v4: the two fistfuls land on the grass"
+      "gain": 0.16,
+      "note": "v5: the two fistfuls land on the grass (off screen)"
     },
     {
       "kind": "servo",

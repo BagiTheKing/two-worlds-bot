@@ -241,3 +241,31 @@ Re-staged, not retimed:
   a new angle and size after the reverse (no jump cut).
 - **Sound:** the get-up and vine foley re-timed to the new action; the click at the last cut faded; a peak limiter
   (-1.5 dBFS) so the encoded file never goes over full scale.
+
+### v5 (the v4 review's must-fix list; the creator's v3f note: "the movements weird", "it didn't seem like he was removing them", Ep1 the bar)
+
+- **The push close-up (1.8–3.04)** is now shot from in front of the Noob, low, his head between his two arms
+  (the near arm no longer fills the lens). One beat at a time: face in the grass, the head comes up to the
+  lens (dazed, a blink), holds, flops back down (a soft thump on the contact); a breath; the hands come in
+  and plant; the push, on screen for 0.4 s, the camera rising with his chest. The fist thump is gone (one
+  beat too many for the shot).
+- **The 180-degree line:** the arrival and the push are on the Noob's side of the Steve-Noob line; Steve's
+  close-up (3.04) is now taken along his eyeline to the Noob (12 degrees off it, the Noob behind the lens), a
+  near-neutral angle that carries the cut to the frame's side, where the walk and the vines are.
+- **The walk (3.62–4.6)** leads Steve: the camera backs up ahead of him, a little to his left, his face all
+  the way; the cut to the vines comes 0.3 s earlier (before he crowds the lens).
+- **The Noob getting up** is no longer off screen: he pops up at 3.53 and stumbles in the walk shot. His turn
+  to Steve is one smooth turn (it snapped at 4.2 when his eyes switched targets), his arms one continuous
+  pose (they swapped in a frame), the face no longer jumps from worried to dazed.
+- **The vines:** Steve is square to the curtain (the idle pose's 14-degree twist taken out: he read side-on).
+  The yank sits back, not toward the lens (his head no longer jumps at us). The whole curtain comes off the
+  lintel at once, already falling at the yank's speed: the middle comes down through his fists, the outer
+  strands drop and heap; he swings the two fistfuls out at chest height (above the sill now) and flings them
+  up and out.
+- **The Noob's double take** is a pop back to the lens (head up, eyes wide), not a turn away (his face was
+  the side of his head for three frames).
+- **The dash at 8.0:** two quick steps up beside Steve, eyes on the frame all the way (no spin, no back).
+- **The memory's side angle** back to v3f's (the portal whole, the obby glimpse).
+- **Foley:** the head flop, the plant, the off-screen hop and feet, the stumble step, re-timed to the new
+  beats; the curtain's tear is now leafy tearing and snaps (it was a low rumble), the heap thuds follow the
+  strands reaching the ground, the fistfuls land off screen at 8.17.
