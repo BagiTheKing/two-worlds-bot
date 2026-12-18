@@ -594,7 +594,7 @@ def walk_steps():
 
 
 def open_shots():
-    return [("arrive", 0.0), ("push", t_land_n() + 0.6), ("spot", gu_times()["a0"] + 0.35), ("walk", b("walk") + 0.12),
+    return [("arrive", 0.0), ("push", t_land_n() + 0.6), ("spot", gu_times()["a0"] + 0.35), ("walk", b("walk") + 0.02),
             ("vines", b("vines") - 0.7),
             ("noob_see", b("scramble")), ("stare", b("stare") + 0.2)]
 
@@ -628,10 +628,10 @@ def gu_times():
     # hop and the roll up happen off screen (we hear them), ending as the walk shot finds him on his feet
     g = {"hu": t_land_n() + 0.62, "hd": t_land_n() + 0.98, "fist": t_land_n() + 1.12,
          "a0": t_land_n() + 1.25, "plant": t_land_n() + 1.41, "slam": t_land_n() + 1.72}
-    g["pk"] = g["slam"] + 0.22
-    g["hop1"] = g["pk"] + 0.18
-    g["rs0"] = g["hop1"] + 0.03
-    g["pop1"] = g["rs0"] + 0.25
+    g["pk"] = g["slam"] + 0.17
+    g["hop1"] = g["pk"] + 0.15
+    g["rs0"] = g["hop1"] + 0.02
+    g["pop1"] = g["rs0"] + 0.14
     return g
 
 
@@ -1238,18 +1238,19 @@ def cam_open(E, t, shot):
         return loc, look, 32, 4.0, None, 0.03, 0.0
     if shot == "spot":                                         # v4: his face, from between the Noob and the frame
         h = E.steve_head
-        y = math.radians(142.0)
+        y = math.radians(158.0)                                  # v4: clear of the Noob's hands and head as he gets up
         d = Vector((math.sin(y), -math.cos(y), 0))
         u = ss(gu_times()["a0"] + 0.35, b("walk") + 0.1, t)
-        loc = Vector((LAND_S.x, LAND_S.y, 0)) + d * (1.75 - 0.2 * u) + Vector((0, 0, 1.5))
-        return loc, h + Vector((0, 0, -0.16)), 32, 3.0, None, 0.03, 0.0
+        back = ss(spot_t() + 0.05, b("walk") + 0.1, t)                 # backing away as he sets off toward us
+        loc = Vector((LAND_S.x, LAND_S.y, 0)) + d * (1.65 - 0.12 * u + 0.75 * back) + Vector((0, 0, 1.52))
+        return loc, h + Vector((0, 0, -0.16)), 40, 3.0, None, 0.03, 0.0
     if shot == "walk":
         # v4: from in front of the frame's left column, looking back over the clearing: Steve walks up to it, toward
         # us (his face), the Noob behind him on his feet again, finding his balance, dusting himself off
         u = ss(b("walk"), b("vines"), t)
         loc = Vector((-0.92, 4.3, 1.5)) + Vector((0.0, 0.0, 0.04)) * u
         p = E.walk.body(t)
-        look = Vector((0.3, 2.0, 1.15)).lerp(Vector((p.x, p.y, 1.45)), 0.55 * u)
+        look = Vector((0.5, 2.1, 1.2)).lerp(Vector((p.x, p.y, 1.45)), 0.55 * u)
         return loc, look, 26, 5.6, None, 0.03, 0.0
     if shot == "vines":                                        # behind his right shoulder: the curtain, the grab
         u = ss(b("walk") + 0.12, b("scramble"), t)                 # from behind the frame: the opening frames the curtain;

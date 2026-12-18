@@ -129,14 +129,14 @@
     },
     {
       "kind": "gstep",
-      "at": "tumble+2.72",
+      "at": "tumble+2.64",
       "heavy": true,
       "gain": 0.36,
       "note": "v4: off screen: both feet land under him"
     },
     {
       "kind": "gstep",
-      "at": "tumble+3.25",
+      "at": "tumble+3.04",
       "gain": 0.28,
       "note": "v4: the stumble step (the walk shot)"
     },
