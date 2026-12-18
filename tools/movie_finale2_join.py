@@ -51,11 +51,16 @@ def main(src, out):
                                   "cast": tl.get("cast", {})}})
     for ln in tl["lines"]:
         ln.pop("caption_y", None)
+        if ln["name"] == "noob_running":                   # its caption leaves with the cut to Steve's wince (the
+            ln["caption_end"] = round(ln["start"] + 0.88, 3)   # slowed "running" rings on under him)
     L = tl["length"]
     tl["id"] = "movie_finale2"
     tl["overlays"] = [{"type": "watermark", "text": "@GLITCHBOUND2469", "start": 0.0, "end": round(L + 0.4, 3)},
                       {"type": "hud", "text": "REALITY: 12%", "alert": True, "start": 0.0, "end": round(L + 0.4, 3)}]
     tl["parts"] = info
+    # the creator (2026-12-18): no heavy black vignette anywhere in this chapter (the assembler's vignette off;
+    # the renderer's frames carry none either)
+    tl["assemble"] = {"vignette": [[0.0, round(L + 0.4, 3), 0.0]]}
     json.dump(tl, open(os.path.join(out, "timeline.json"), "w"), indent=1)
     print(f"wrote {out}: {L:.3f} s; parts at", [(p["id"], p["offset"], p["length"]) for p in info])
 
