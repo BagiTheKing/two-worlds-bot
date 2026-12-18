@@ -1281,8 +1281,8 @@ def build_p6(tl, tex, assets, res, samples):
     # where they come down: past the stub's fences, on the grass (the creator: no landing through the posts)
     from island import BRIDGE_Y
     l0, r0 = I.chasm(BRIDGE_Y)
-    E.land_x = {"S": int(math.ceil(r0)) + 3.6, "N": int(math.ceil(r0)) + 4.3}
-    E.land_y = {"S": E.Y0 + 0.05, "N": E.Y0 + 1.75}
+    E.land_x = {"S": int(math.ceil(r0)) + 3.6, "N": int(math.ceil(r0)) + 4.6}
+    E.land_y = {"S": E.Y0 + 0.05, "N": E.Y0 + 2.5}
     E.land_z = {k: float(I.H.get((int(math.floor(E.land_x[k])), int(math.floor(E.land_y[k]))), E.deck)) for k in "SN"}
     print("P6 landing:", E.land_x, E.land_y, E.land_z)
     return E
@@ -1570,7 +1570,7 @@ def _p6_cam(E, t, tau, hs, hn, pa):
     XE, deck, Y0 = E.XE, E.deck, E.Y0
     land = W["land"]
     seen, dl = T["steve_seen"], T["steve_delete"]
-    if tau < land + 0.6:                                     # the leap and the landing: level, from the side, a pan
+    if tau < land - 0.02:                                    # the leap, level, from ahead (cut on the touchdown)
         mx = lerp(XE + 0.5, E.land_x["S"] - 0.5, ss(W["leap"] - 0.1, land + 0.2, tau))
         c = Vector((mx, 0.5 * (E.lane["S"] + E.lane["N"]), deck + 0.7))
         loc = Vector((E.land_x["S"] + 7.0, c.y - 2.2, deck + 2.9))   # ahead of them: they fly at us, side by side
