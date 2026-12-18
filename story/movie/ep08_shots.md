@@ -145,3 +145,34 @@ Talk: Steve's close-ups reframed so the whole head is in frame and more of his f
 of his head and showed mostly hair).
 After the first v3 render: the dusk talk lifted half a stop (it measured ~27/255), easing back for the ignition;
 Steve's guilt close-up from lower (his downcast face seen, not his hair).
+
+### v3c (the independent review of the first v3 render: FIX FIRST)
+
+- The fall: the Noob no longer lies as a rigid plank. Two bounces, the head comes up groggy and flops back, a fist
+  thumps the grass, both legs kick, the head rolls dazed; the anticipation (arms back, chest arched), the hands
+  slam down, a pop up through the air about his hips, landing on his feet, one stumble back, arms windmilling.
+  Steve's landing breathes (heave, a head shake, the planted arm pushing him up).
+- The vines, redesigned as a curtain: four clusters of four strands close the opening down to just above the sill,
+  the seam in the middle. Both hands go in at the seam at chest height (the first rustle), grip, lean back on it
+  (it holds; he shakes with the effort), sink to gather himself, then tear it apart like stage drapes on the
+  second rustle, chest up, his eyes lifting into the frame. The torn halves are dragged along the lintel and left
+  pressed against the columns; loose leaves fall from the seam. One held shot from behind the frame, the push
+  quickening as the curtain opens on his face (the cut to the closer shot is gone). The arm targets were out of
+  his reach before (shoulder 1.37 m, arm 0.6 m: the hands were 15-20 cm off the vines); now they are in reach.
+- The "PORTAL" fling is never a frozen pose: arms shaking, bouncing on his toes.
+- The stare: from behind the empty frame through its opening, both faces (no backs, no blurred shoulder).
+- Memory: the block is in his hand from the memory's first frame and his eyes go from it to its gap; the flint
+  and steel from behind the frame through the opening, low: his face over the sill, both hands, three strikes
+  (the third catches) and the sparks toward us; he stands further from the frame and leans less (his head stays
+  out of the portal); the flare makes him recoil past upright and settle (no snap). The flint-to-side cut is now
+  a real change of angle (no jump cut).
+- The dissolve back to the present already uses the Noob's close-up (no 6-frame profile stutter).
+- Talk: the dusk a further third of a stop brighter and a stronger key; Steve's guilt close-up at eye level,
+  nearer his eyeline; he can't hold the Noob's eyes (looks off, eyes never still), lifts to him on "Your side",
+  dips on "cost".
+- The pat: the hand on the outside of Steve's sleeve, in front of him (the solver's offset had been commented out
+  and its penalty pushed the hand behind his back).
+- The ignition: a new reaction shot from beside the frame with the light behind the lens (their faces as they
+  turn to it); the reveal from the memory's side angle, now with the Noob (profiles, the blaze at the right).
+  The whisper close-up from his other side (no yellow shoulder at the edge).
+- The white outlines on silhouettes against the sky (the mist pass) are cleaned before the haze.
