@@ -1247,7 +1247,7 @@ def cam_open(E, t, shot):
         base = noob_lie_at() + f * 1.45
         up = sss(g["plant"], g["slam"], t)
         u = ss(t_land_n() + 0.6, g["slam"], t)
-        loc = base + f * (1.75 - 0.1 * u) + r * 0.3 + Vector((0, 0, 0.45 + 0.5 * up))
+        loc = base + f * (1.75 - 0.1 * u) + r * 0.55 + Vector((0, 0, 0.45 + 0.5 * up))   # clear of Steve's arm
         look = base + Vector((0, 0, 0.2 + 0.7 * up))
         return loc, look, 27, 4.0, None, 0.03, 0.0
     if shot == "spot":
@@ -1275,7 +1275,7 @@ def cam_open(E, t, shot):
         if loc.y > 4.0:
             loc.y = 4.0 + 0.3 * (1 - math.exp(-(loc.y - 4.0) / 0.3))
         look = p + Vector((0, 0, 1.3))
-        return loc, look, 30, 4.0, None, 0.03, 0.0
+        return loc, look, 34, 8.0, None, 0.03, 0.0
     if shot == "vines":                                        # behind his right shoulder: the curtain, the grab
         u = ss(b("walk") + 0.12, b("scramble"), t)                 # from behind the frame: the opening frames the curtain;
         u = 0.75 * u + 0.25 * ss(E.vt["rip"], E.vt["rel"] + 0.4, t)       # he walks up, grips it, tears it apart; the push
