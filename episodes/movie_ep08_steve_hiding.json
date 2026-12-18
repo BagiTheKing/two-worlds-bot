@@ -123,22 +123,28 @@
     },
     {
       "kind": "gstep",
-      "at": "tumble+2.84",
+      "at": "tumble+2.68",
       "gain": 0.22,
-      "note": "v5b: off screen, then on: the hips up, the toes dragging in"
+      "note": "v5c: off screen (on Steve): the hips up, the toes dragging in"
     },
     {
       "kind": "gstep",
-      "at": "tumble+3.325",
+      "at": "tumble+3.23",
       "heavy": true,
       "gain": 0.36,
-      "note": "v5b: the hop: both feet land under him (the walk shot)"
+      "note": "v5c: the hop: both feet land under him, his weight on them (the walk shot)"
     },
     {
       "kind": "gstep",
-      "at": "tumble+3.8",
+      "at": "tumble+3.42",
+      "gain": 0.1,
+      "note": "v5c: his hands push off the grass as he rolls up"
+    },
+    {
+      "kind": "gstep",
+      "at": "tumble+4.08",
       "gain": 0.28,
-      "note": "v5b: the stumble step (the walk shot)"
+      "note": "v5c: the stumble step (on the vine shot: heard)"
     },
     {
       "kind": "whoosh",

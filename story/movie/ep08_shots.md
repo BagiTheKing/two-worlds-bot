@@ -285,3 +285,15 @@ Re-staged, not retimed:
   to vanish). The vine shot opens on the lintel the curtain hangs from and tilts down as he arrives.
 - **The Noob's double take** brings his hands up as a fistful flies past him.
 - **Steve's close-up:** his eyes down on the Noob on the grass.
+
+### v5c (the v5b review's one must-fix)
+
+- **The get-up's last beats** each have their own time (in v5b he went from the grass to standing in three
+  frames). The pike now comes sooner, off screen on Steve (we hear it); the walk shot opens on the hop (his
+  feet swing in under him, 3.54-3.80); they land with his weight on them (a deeper squash) and he holds the
+  crouch a beat (3.80-3.98: a breath, his head comes up, a blink); then he rolls up evenly over 0.42 s, upright
+  on the cut to the vines (4.40), his near arm kept in (it swung at the lens). The stumble step is heard on the
+  vine shot (4.68). The walk shot can't hold longer: Steve walks into the lens.
+- He backs off to watch a second later (he is up later); nothing else changed.
+- **Foley:** the pike 3.28/3.44 (off screen), the hop's landing 3.83, the hands pushing off 4.02, the stumble
+  step 4.68.

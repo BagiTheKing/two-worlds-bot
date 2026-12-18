@@ -642,11 +642,16 @@ def gu_times():
          "a0": t_land_n() + 1.3, "plant": t_land_n() + 1.44, "slam": t_land_n() + 1.86}
     # v5: he holds the push-up (catching his breath) while we are on Steve; the pike, the hop and the roll up
     # come in the walk shot, where we see him get to his feet behind Steve
-    g["pk0"] = g["slam"] + 0.36
+    # v5c: the hop, the landing and the roll up each get their own beat (the reviewer: in v5b he went from the
+    # grass to standing in three frames): the pike now comes sooner (off screen, on Steve: we hear it), the walk
+    # shot opens on the hop, the feet land under him with his weight on them, a held crouch (his head comes up, a
+    # breath), then the roll up past upright, the stumble step on the cut (the shot can't hold longer: Steve walks
+    # into the lens)
+    g["pk0"] = g["slam"] + 0.2
     g["pk"] = g["pk0"] + 0.28
-    g["hop1"] = g["pk"] + 0.2                     # v5b: on screen now: a little slower (it smeared)
-    g["rs0"] = g["hop1"] + 0.02
-    g["pop1"] = g["rs0"] + 0.2
+    g["hop1"] = g["pk"] + 0.26
+    g["rs0"] = g["hop1"] + 0.18
+    g["pop1"] = g["rs0"] + 0.42
     return g
 
 
@@ -1096,18 +1101,24 @@ def noob_open(E, t):
         # the feet land (a squash), then he rolls up over them, hands leaving the grass, arms flung out for balance,
         # past upright (leaning back) into the stumble
         P1 = (E.gu["F1"], L)
-        sq = 0.06 * pulse(t, hop1 + 0.025, 0.04)
-        u = sss(rs0, pop1, t)
+        # v5c: the landing takes his weight (a deeper squash that settles), then a held crouch: a breath, his head
+        # comes up to look (his face to us), before he rolls up
+        hold = ss(hop1 + 0.04, hop1 + 0.12, t) * (1 - ss(rs0 - 0.02, rs0 + 0.12, t))
+        sq = 0.09 * pulse(t, hop1 + 0.03, 0.06) + 0.012 * math.sin((t - hop1) * 2 * math.pi * 2.4) * hold
+        u = ss(rs0, pop1, t)                                              # v5c: an even rise (no burst in the middle)
         th = lerp(E.gu["th1"], -10, u)
         S = (P1[0] + T * math.sin(math.radians(th)), P1[1] - sq + T * math.cos(math.radians(th)))
-        hand = 1 - sss(rs0, rs0 + 0.12, t)
+        hand = 1 - sss(rs0, rs0 + 0.2, t)
         ah = _ang(S, (D, 0.0)) + th
         fl = math.sin(math.pi * ss(rs0 + 0.05, pop1, t))
-        arms = {"sl": {"fwd": lerp(lerp(60, 35, u), ah, hand), "out": lerp(7, 50, 1 - hand) + 22 * fl},
-                "sr": {"fwd": lerp(lerp(-5, -15, u), ah, hand), "out": lerp(7, 34, 1 - hand) + 18 * fl}}
+        arms = {"sl": {"fwd": lerp(lerp(30, 12, u), ah, hand), "out": lerp(7, 14, 1 - hand) + 6 * fl},    # v5c: the near
+                "sr": {"fwd": lerp(lerp(-5, -15, u), ah, hand), "out": lerp(7, 34, 1 - hand) + 18 * fl}}  # arm in, off the lens
         loc, pz = place((P1[0], P1[1] - sq), th, (P1[0], 0.0), None, arms)
-        pz["head_nod"] = lerp(-min(75.0, max(0.0, E.gu["th1"] - 5) * 0.8), 8, u)
-        face = mixf(NOOB_WORRIED, NOOB_SHOCK, 0.5 * u)
+        pz["head_nod"] = lerp(-min(75.0, max(0.0, E.gu["th1"] - 5) * 0.8), 8, u) - 22 * hold
+        pz["head_turn"] = -8 * hold
+        face = mixf(mixf(NOOB_WORRIED, NOOB_HURT, 0.5 * hold), NOOB_SHOCK, 0.5 * u)
+        face["both_open"] = blink(t, hop1 + 0.14)
+        face["m_o"] = 0.2 + 0.15 * hold
         E.n_seat = -sq
         return loc, yf, pz, face, th
     E.n_seat = None
@@ -1131,7 +1142,8 @@ def noob_open(E, t):
     # v3e: up: a head shake; he turns round to Steve, dusting himself off, and backs off a few steps to watch him
     # (in the clear through the opening, his face to the vine camera); puzzled head tilts while Steve wrestles the
     # curtain; the second bunch torn aside: a double take; he crouches, then sprints to the frame and skids to a stop
-    wander0, wander1 = up + 0.15, b("walk") + 1.65                   # v5: once he is up (later now)
+    wander0 = up + 0.15                                              # v5: once he is up (later now)
+    wander1 = max(b("walk") + 1.65, wander0 + 1.0)                   # v5c: he is up later: a second to back off
     away = NOOB_WATCH
     run0, run1 = b("scramble"), b("scramble") + 0.5
     face = dict(NOOB_WORRIED)
