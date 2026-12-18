@@ -297,3 +297,7 @@ Re-staged, not retimed:
 - He backs off to watch a second later (he is up later); nothing else changed.
 - **Foley:** the pike 3.28/3.44 (off screen), the hop's landing 3.83, the hands pushing off 4.02, the stumble
   step 4.68.
+- **v5c review fix:** Steve's hand passed over the Noob's head as he walked by (the head was 0.7 m from
+  Steve's straight path, at the same depth). Steve now curves round his friend (the path bows 0.4 m away, the
+  feet and the facing follow the curve), swings his arms short and glances down at him as he passes; the walk
+  camera sits a little further right and higher, so the Noob (nearer the lens) stays clear of Steve's arm.

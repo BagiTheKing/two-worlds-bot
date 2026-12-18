@@ -141,11 +141,12 @@ class StevePath:
     """A walk from p0 to p1: the feet land on the given times (the sound's steps) and stay put while planted; the
     body rides between them (eased out of the start, into the stop); the last step closes the stance."""
 
-    def __init__(self, p0, p1, steps, lead="sr", start=None, y0=None, y1=None, width=0.19):
+    def __init__(self, p0, p1, steps, lead="sr", start=None, y0=None, y1=None, width=0.19, bow=0.0):
         self.p0, self.p1, self.steps = Vector(p0), Vector(p1), list(steps)
         self.d = (self.p1 - self.p0)
         self.D = self.d.length
         self.u = self.d.normalized()
+        self.bow = bow                               # v5c: a sideways curve (metres, + = to his left), 0 at both ends
         self.yaw = yaw_to(self.p0, self.p1)
         self.y0 = self.yaw if y0 is None else y0
         self.y1 = self.yaw if y1 is None else y1
@@ -170,7 +171,7 @@ class StevePath:
             if r1 is not None and k >= n - 2:
                 pt = self.p1 + (-r1 if foot == "sr" else r1) * 0.19
             else:
-                pt = self.p0 + self.u * s_ + side * lat
+                pt = self.p0 + self.u * s_ + side * (lat + self.bend(s_))
             self.marks[foot].append((ts, pt))
             foot = "sl" if foot == "sr" else "sr"
 
@@ -194,8 +195,21 @@ class StevePath:
     def moving(self, t):
         return ss(self.t0 - 0.05, self.t0 + 0.25, t) * (1 - ss(self.t1 - 0.2, self.t1 + 0.1, t))
 
+    def bend(self, s_):
+        return self.bow * math.sin(math.pi * max(0.0, min(1.0, s_ / self.D)))
+
     def body(self, t):
-        return self.p0 + self.u * self.s(t)
+        s_ = self.s(t)
+        return self.p0 + self.u * s_ + Vector((-self.u.y, self.u.x, 0)) * self.bend(s_)
+
+    def bend_yaw(self, t):
+        """The yaw change from following the curve (0 without a bow)."""
+        if not self.bow:
+            return 0.0
+        s_ = max(0.0, min(self.D, self.s(t)))
+        sl = self.bow * math.pi / self.D * math.cos(math.pi * s_ / self.D)
+        tg = self.u + Vector((-self.u.y, self.u.x, 0)) * sl
+        return wrap(math.degrees(math.atan2(tg.x, -tg.y)) - self.yaw)
 
     def feet(self, t):
         out, lifted = {}, {}
@@ -220,6 +234,7 @@ class StevePath:
         loc = self.body(t)
         k = self.moving(t)
         yaw = lerp(self.y0, self.yaw, ss(self.t0 - 0.2, self.t0 + 0.3, t))
+        yaw = yaw + self.bend_yaw(t) * k
         yaw = lerp(yaw, self.y1, ss(self.t1 - 0.45, self.t1 + 0.1, t))
         fw, lifted = self.feet(t)
         f, _ = body_axes(yaw)
@@ -777,7 +792,9 @@ def prepare_open(E):
             "set": r2 - 0.18, "rip": r2 - 0.02, "down": r2 + 0.2, "fling": r2 + 0.4, "rel": r2 + 0.56}
     T = E.vt
     E.pulls = {2: (T["grip"], T["down"], T["rel"], "sl"), 1: (T["grip"], T["down"], T["rel"], "sr")}
-    E.walk = StevePath(LAND_S, VS, walk_steps(), lead="sr", start=b("walk") - 0.32, y0=steve_turn_yaw(), y1=180.0)
+    # v5c: he curves round the Noob crouched beside his path (his hand passed over the Noob's head)
+    E.walk = StevePath(LAND_S, VS, walk_steps(), lead="sr", start=b("walk") - 0.32, y0=steve_turn_yaw(), y1=180.0,
+                       bow=0.4)
     fw, _ = E.walk.feet(b("vines") + 0.2)
     E.vine_feet = fw
     # the landing: the right hand to the grass beside his foot
@@ -924,12 +941,24 @@ def steve_open(E, t):
         return LAND_S.copy(), yaw, pz, face
     if t < b("vines") - 0.05:
         loc, yaw, pz = E.walk.pose(t)
+        # v5c: passing the Noob crouched beside his path he swings his arms short and glances down at him
+        g_ = gu_times()
+        tight = ss(g_["hop1"] - 0.15, g_["hop1"] - 0.02, t) * (1 - ss(g_["rs0"] + 0.2, g_["rs0"] + 0.35, t))
+        glance = ss(g_["hop1"] - 0.1, g_["hop1"] + 0.05, t) * (1 - ss(g_["rs0"] + 0.05, g_["rs0"] + 0.25, t))
+        for sd in ("arm_sl", "arm_sr"):
+            if sd in pz:
+                pz[sd] = dict(pz[sd])
+                pz[sd]["fwd"] = pz[sd].get("fwd", 0.0) * (1 - 0.7 * tight)
+                pz[sd]["out"] = pz[sd].get("out", 0.0) * (1 - 0.5 * tight)
         rem = wrap(yaw_to(loc, OPEN_C) - yaw)                         # v4: his eyes stay on the frame while his body
         pz["head_turn"] = max(-72, min(72, rem * 0.68))               # turns to it (no snap at the turn's start)
+        rn = wrap(yaw_to(loc, LAND_N) - yaw)
+        pz["head_turn"] = lerp(pz["head_turn"], max(-60, min(60, rn * 0.6)), 0.45 * glance)
         pz["chest_twist"] = pz.get("chest_twist", 0.0) + max(-32, min(32, rem * 0.32))
-        pz["head_nod"] = -4
+        pz["head_nod"] = -4 + 6 * glance
         face = mixf(STEVE_FLAT, STEVE_GUILT, 0.45)
         face["both_open"] = blink(t, b("walk") + 0.9)
+        face["both_py"] = face.get("both_py", 0.0) - 0.4 * glance
         return loc, yaw, pz, face
     loc, yaw, pz = steve_vine_body(E, t)
     for side in ("sl", "sr"):
@@ -1304,7 +1333,9 @@ def cam_open(E, t, shot):
         # purpose; the camera drifts left with Steve and settles on him as the Noob turns to watch
         p = E.walk.body(t)
         u = ss(b("walk"), b("vines") - 1.2, t)
-        loc = Vector((-0.35, 4.32, 2.0)) + Vector((-0.12, 0.0, -0.2)) * u
+        # v5c: further right and higher (parallax), and Steve curves round him: the Noob, nearer the lens, no longer
+        # lines up over Steve's swinging hand as Steve passes him (it read as Steve's hand brushing his head)
+        loc = Vector((-0.85, 4.32, 2.2)) + Vector((-0.12, 0.0, -0.2)) * u
         mid = Vector((p.x, p.y, 1.25)) * 0.4 + (LAND_N + Vector((0, 0, 1.0))) * 0.6
         look = mid
         return loc, look, 20, 8.0, None, 0.03, 0.0
