@@ -1189,8 +1189,8 @@ def camera(E, t, shot, layer):
     elif shot == "steve_close":                                   # his face in the violet, the portal behind the lens
         h = _head(E, "steve")
         u = ss(b("steve_didnt"), b("dread"), t)
-        n = _face_dir(E)
-        n.rotate(Euler((0, 0, math.radians(-28))))                     # in front of his face, a little to his left
+        a = math.radians(166 + 28)                                      # v3e: from his facing (yaw 166), on his left:
+        n = Vector((math.sin(a), -math.cos(a), 0))                        # never across the Noob (he steps in on his right)
         loc = h + n * (1.95 - 0.15 * u) + Vector((0, 0, 0.08))         # (further would be inside the frame)
         rt = (h - loc).cross(Vector((0, 0, 1))).normalized()          # v3c: panned off the Noob (screen left), longer lens:
         look = h + Vector((0, 0, 0.02)) + rt * 0.12                    # no yellow shoulder at the edge
