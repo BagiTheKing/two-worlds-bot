@@ -378,7 +378,7 @@
   },
   {
    "beat": "s8",
-   "dur": 3.5
+   "dur": 2.8
   },
   {
    "beat": "s9",
@@ -407,7 +407,7 @@
    "direction_text": "[bitter, broken, upset, dying, every word clear] You weren't supposed to survive.",
    "solo_only": true,
    "solo_text": "You weren't supposed to survive.",
-   "slot": 6.6,
+   "slot": 5.3,
    "hall": {
     "decay": 3.5,
     "wet": 0.3,
