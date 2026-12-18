@@ -917,6 +917,10 @@ def light(E, t, past):
     from world import set_sky, set_sun
     W = E.W
     W.clouds.hide_render = True
+    # v3: the dusk talk was too dark on a phone (brightness ~27/255): a half stop up as the light falls, eased in
+    # after the memory, easing back for the ignition (the blaze carries the light then)
+    bpy.context.scene.view_settings.exposure = -0.1 + (0.0 if past else
+        0.55 * ss(b("back", 1), b("back", 1) + 4.0, t) * (1 - 0.7 * ss(b("ignite"), b("reveal", 1), t)))
     if past:
         set_sky(W, MEMORY)
         set_sun(W, 71, 9, 2.2, (0.72, 0.8, 1.0))
@@ -1105,7 +1109,7 @@ def camera(E, t, shot, layer):
         loc = loc + (look - loc).normalized() * 0.25 * u
         sh = 0.05
     elif shot == "steve":                                         # wider round him: the Noob's shoulder out of frame
-        loc, look, lens, fs, fd = _over(E, "steve", "noob", 2.5, 58, 50, 2.2)
+        loc, look, lens, fs, fd = _over(E, "steve", "noob", 2.5, 58, 50, 2.2, dz=-0.32)
         look = look + Vector((0, 0, 0.22))                             # v3: his whole head in frame, eyes on the upper third
         u = ss(b("guilt"), b("think"), t)
         loc = loc + (look - loc).normalized() * 0.25 * u               # a slow creep in

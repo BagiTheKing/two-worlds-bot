@@ -143,3 +143,5 @@ choker and the over-the-shoulder with his head filling the frame are gone).
 
 Talk: Steve's close-ups reframed so the whole head is in frame and more of his face is seen (v2 cropped the top
 of his head and showed mostly hair).
+After the first v3 render: the dusk talk lifted half a stop (it measured ~27/255), easing back for the ignition;
+Steve's guilt close-up from lower (his downcast face seen, not his hair).
