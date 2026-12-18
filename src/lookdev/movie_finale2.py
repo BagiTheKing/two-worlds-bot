@@ -102,6 +102,13 @@ def look_fixes(E, island=True):
         b.inputs["Specular IOR Level"].default_value = 0.25
         if "Coat Weight" in b.inputs:
             b.inputs["Coat Weight"].default_value = 0.0
+    # the Noob's face plate reads an 8x8 pixel-skin image (noob.py): flat yellow (sRGB bytes, as noob.py writes it)
+    img = bpy.data.images.get("noob_skin")
+    if img is not None and not img.get("flat"):
+        import noob as NB
+        img.pixels = [*(v / 255 for v in NB.YELLOW), 1.0] * (img.size[0] * img.size[1])
+        img.update()
+        img["flat"] = 1
     # Steve's face under the violet twilight came out crimson (the creator: "harsh salmon-red"); lights barely
     # change it (his tan skin under pink-violet light): a hue shift toward tan and less saturation on his face
     # plate (the body texture also holds his shirt: left alone)
@@ -133,6 +140,22 @@ def look_fixes(E, island=True):
             e = cr.elements.new(0.35)
             e.color = lin((128, 60, 176))
             cr.elements[-1].color = lin((150, 60, 190))
+            nt = vm.node_tree
+            if not nt.nodes.get("fade_mix"):                 # and it fades out to nothing before its edge
+                outn = next(n_ for n_ in nt.nodes if n_.type == "OUTPUT_MATERIAL")
+                bs = nt.nodes["Principled BSDF"]
+                gr = next(n_ for n_ in nt.nodes if n_.type == "TEX_GRADIENT")
+                tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+                mx_ = nt.nodes.new("ShaderNodeMixShader")
+                mx_.name = "fade_mix"
+                sm = nt.nodes.new("ShaderNodeMapRange")
+                sm.interpolation_type = "SMOOTHERSTEP"
+                sm.inputs["From Min"].default_value, sm.inputs["From Max"].default_value = 0.0, 0.55
+                nt.links.new(gr.outputs["Fac"], sm.inputs["Value"])
+                nt.links.new(sm.outputs["Result"], mx_.inputs[0])
+                nt.links.new(tr.outputs[0], mx_.inputs[1])
+                nt.links.new(bs.outputs[0], mx_.inputs[2])
+                nt.links.new(mx_.outputs[0], outn.inputs["Surface"])
 
 
 def grade_finish(path, mist, haze, grade):
@@ -636,7 +659,7 @@ def apply_p0(E, t):
         pose_noob(N, {"root_yaw": yaw, "chest_lean": lerp(22, 6, a), "head_nod": -6,
                       "arm_sl": {"fwd": lerp(30, 100, a), "out": 6}, "arm_sr": {"fwd": lerp(30, -30, a), "out": lerp(6, 35, a)},
                       "leg_sl": {"fwd": lerp(30, 22, a)}, "leg_sr": {"fwd": lerp(-30, -16, a)}})
-        N.root.rotation_euler = (0, 0, 0)
+        N.root.rotation_euler = (0, 0, math.radians(yaw))
         noob_face(E, NF["shout"] if t < P0_T["snap"] + 0.2 else NF["shock"])
     # the obby: three tiles and a post, snapped in under him, across the chasm toward Steve's side
     base = Vector((rip_x(nl.y) - w - 0.2, nl.y, -0.3))
@@ -773,6 +796,8 @@ def apply_p4(E, t):
         P4.apply(E, t)
     finally:
         T["b"] = b_saved
+    if t < T["c"]:                                           # the tool's beams cut across his chest and face: off
+        P4._beams(E, [])                                     # in the close running shots (the gizmos stay)
     # the parts he drags come from beside the tool, off his face (screen-left of him from the camera's side)
     if E.tool_head is not None:
         nb, nd, _ = P4.noob_at(E, t)
@@ -984,7 +1009,7 @@ def apply_p5(E, t):
         guilt = hands_down                                    # eyes open again, down; brows up in the middle
         face = {"both_open": lerp(1.0, 0.18, sq), "both_to": lerp(0.1, -0.22, guilt), "both_tm": -0.15 * guilt,
                 "both_py": -0.5 * guilt, "both_ps": lerp(1.0, 0.85, guilt),
-                "bb_squeeze": 1.3 * sq + 0.3 * guilt, "bb_tilt": lerp(-0.5, 0.4, sq) - 1.35 * guilt,
+                "bb_squeeze": 1.3 * sq * (1 - guilt), "bb_tilt": lerp(-0.5, 0.4, sq) * (1 - guilt) - 0.75 * guilt,
                 "bb_raise": -0.3 * sq + 0.35 * guilt, "m_o": 0.12 * sq, "m_w": 2.1, "m_arch": 0.18 + 0.06 * guilt}
         steve_face(E, face, E.mouth.get("steve", {}).get(int(round(t * FPS))) if t >= T["steve_412"] else None)
         look["wince"] = 1.0
@@ -1065,7 +1090,7 @@ def _flash(E, k, u):
         steve_face(E, {"both_to": 0.4, "both_tm": 0.45, "both_ti": 0.35, "both_ps": 0.6, "bb_tilt": -0.9, "bb_raise": 0.5,
                        "m_o": 0.7, "m_w": 2.0, "m_up": 0.9})
         z = deck - 1.9 - 1.6 * u ** 1.5
-        pose_noob(N, {"root_yaw": 180, "chest_lean": -10, "head_nod": 25, "arm_sl": {"fwd": 170, "out": 6},
+        pose_noob(N, {"root_yaw": 0, "chest_lean": -10, "head_nod": 25, "arm_sl": {"fwd": 170, "out": 6},
                       "arm_sr": {"fwd": 150, "out": 25}, "leg_sl": {"fwd": 20}, "leg_sr": {"fwd": -10}})
         N.root.location = (x - 0.2, ey - 1.3, z)
         noob_face(E, NF["scared"])
@@ -1176,6 +1201,13 @@ def build_p6(tl, tex, assets, res, samples):
             ob.data.transform(Matrix.Translation(-c))
             n_fix += 1
     print("P6 blocks re-centred:", n_fix)
+    rng_ = random.Random(17)
+    xs_ = sorted({pc.x for pc in E.pieces if pc.kind == "plank"})
+    for pc in E.pieces:
+        if pc.kind == "plank" and pc.x <= xs_[1]:            # the two far columns, behind the Noob
+            t_r = P6.T["noob_wake"] + 1.3 + 0.35 * (pc.x - xs_[0]) + rng_.uniform(0, 0.12)
+            pc.release(t_r, Vector((pc.x + 1.0, pc.c0.y, E.deck)), (0, -1, 0), math.radians(rng_.uniform(20, 45)),
+                       spin=(rng_.uniform(-1.5, 1.5), rng_.uniform(-0.8, 0.8), rng_.uniform(-1.2, 1.2)), shudder=0.35)
     I = E.I
     void_dressing(E, E.sc, Vector((0, -10, I.bridge_z - 30)), (-80, 80, -80, 60, -12, 6), mist=False)
     # the scan: a grid of cyan lines sweeping down over Null (the cutaway)
@@ -1212,15 +1244,15 @@ def build_p6(tl, tex, assets, res, samples):
     lw.inputs["Blend"].default_value = 0.4
     fac = nt.nodes.new("ShaderNodeMath")
     fac.operation = "MULTIPLY_ADD"
-    fac.inputs[1].default_value = 0.55
-    fac.inputs[2].default_value = 0.12
+    fac.inputs[1].default_value = 0.45
+    fac.inputs[2].default_value = 0.05
     nt.links.new(lw.outputs["Facing"], fac.inputs[0])
     mx = nt.nodes.new("ShaderNodeMixShader")
     nt.links.new(fac.outputs[0], mx.inputs[0])
     nt.links.new(tr.outputs[0], mx.inputs[1])
     nt.links.new(em.outputs[0], mx.inputs[2])
     nt.links.new(mx.outputs[0], out.inputs["Surface"])
-    bpy.ops.mesh.primitive_cylinder_add(radius=1.0, depth=1.0, vertices=16)
+    bpy.ops.mesh.primitive_cylinder_add(radius=1.0, depth=1.0, vertices=16, end_fill_type="NOTHING")
     bm_ = bpy.context.active_object
     bm_.name = "scan_beam_long"
     bm_.data.materials.append(bmat)
@@ -1245,7 +1277,7 @@ def build_p6(tl, tex, assets, res, samples):
     from island import BRIDGE_Y
     l0, r0 = I.chasm(BRIDGE_Y)
     E.land_x = {"S": int(math.ceil(r0)) + 3.6, "N": int(math.ceil(r0)) + 4.3}
-    E.land_y = {"S": E.Y0 + 0.05, "N": E.Y0 + 1.2}
+    E.land_y = {"S": E.Y0 + 0.05, "N": E.Y0 + 1.75}
     E.land_z = {k: float(I.H.get((int(math.floor(E.land_x[k])), int(math.floor(E.land_y[k]))), E.deck)) for k in "SN"}
     print("P6 landing:", E.land_x, E.land_y, E.land_z)
     return E
@@ -1289,10 +1321,11 @@ def apply_p6(E, t):
         sw = math.sin(ph)
         runw = ss(T["run"] + 0.04, T["run"] + 0.3, tau)
         dive = ss(P6.W["leap_N"] - 0.3, P6.W["leap_N"], tau)
-        pose_noob(N, {"root_yaw": 90, "chest_lean": lerp(28 * runw, 40, dive), "head_nod": lerp(-8, -20, dive),
-                      "arm_sl": {"fwd": lerp(40 - 55 * sw * runw, 150, dive), "out": lerp(8, 18, dive)},
-                      "arm_sr": {"fwd": lerp(40 + 55 * sw * runw, 140, dive), "out": lerp(8, 22, dive)},
+        pose_noob(N, {"root_yaw": 90, "chest_lean": lerp(22 * runw, 30, dive), "head_nod": lerp(-8, -16, dive),
+                      "arm_sl": {"fwd": lerp(40 - 55 * sw * runw, 100, dive), "out": lerp(4, 10, dive)},
+                      "arm_sr": {"fwd": lerp(40 + 55 * sw * runw, 92, dive), "out": lerp(4, 12, dive)},
                       "leg_sl": {"fwd": lerp(50 * sw * runw, 65, dive)}, "leg_sr": {"fwd": lerp(-50 * sw * runw, -35, dive)}})
+        N.root.rotation_euler = (math.radians(-(14 * runw + 16 * dive)), 0, math.radians(90))
     # ---- the landing: past the stub's fences, on the grass; Steve gets up and stands
     if tau >= P6.W.get("leap_S", 1e9) - 0.001:
         _p6_land(E, t, tau)
@@ -1399,7 +1432,7 @@ def _p6_land(E, t, tau):
         pose(S.arm, unflat(sp))
         turn = ss(0.3, 1.0, s_)
         S.holder.location = p
-        S.holder.rotation_quaternion = Quaternion((0, 0, 1), math.radians(lerp(90, 270, turn)))
+        S.holder.rotation_quaternion = Quaternion((0, 0, 1), math.radians(lerp(90, -90, turn)))
         steve_face(E, SF["scared"])
     else:
         roll = ss(0.0, 0.18, s_)
@@ -1422,14 +1455,14 @@ def _p6_land(E, t, tau):
                   "arm_sr": {"fwd": 8, "out": 14, "elbow": 22 + 8 * build},
                   "arm_sl": {"fwd": 8, "out": 14, "elbow": 22 + 8 * build},
                   "foot_sl": {"y": 0.18, "z": 0.0}, "foot_sr": {"y": -0.12, "z": 0.0}}
-            # "I've seen enough.": the left arm shoves Patch's beam aside (out to his left), then drops
+            # "I've seen enough.": the right arm shoves Patch's beam aside (out to his right, away from the Noob)
             shv = ss(seen + 0.05, seen + 0.3, t) * (1 - ss(seen + 0.7, seen + 1.1, t))
             if shv > 0:
-                pz["arm_sl"] = {"fwd": lerp(8, 60, shv), "out": lerp(14, 70, shv), "elbow": lerp(22, 8, shv)}
-            # "...DELETE US.": the right arm flings out at Null, across the void
+                pz["arm_sr"] = {"fwd": lerp(8, 55, shv), "out": lerp(14, 65, shv), "elbow": lerp(22, 8, shv)}
+            # "...DELETE US.": the left arm flings out at Null, across the void (forward, clear of the Noob)
             fl_ = ss(dl + 0.9, dl + 1.2, t) * (1 - ss(dl + 2.0, dl + 2.5, t))
             if fl_ > 0:
-                pz["arm_sr"] = {"fwd": lerp(8, 85, fl_), "out": lerp(14, 20, fl_), "elbow": lerp(30, 6, fl_)}
+                pz["arm_sl"] = {"fwd": lerp(8, 68, fl_), "out": lerp(14, 38, fl_), "elbow": lerp(30, 6, fl_)}
         for kk, v in flat(pz).items():
             sp[kk] = v
         pose(S.arm, unflat(sp))
@@ -1450,10 +1483,10 @@ def _p6_land(E, t, tau):
     # ---------------- the Noob
     st, p, s_ = out["N"]
     if st == "air":                                           # a panicked dive: leaning in, arms reaching, knees bent
-        pose_noob(N, {"root_yaw": 90, "chest_lean": 35, "head_nod": -18, "arm_sl": {"fwd": 150, "out": 18},
-                      "arm_sr": {"fwd": 135, "out": 22}, "leg_sl": {"fwd": 65}, "leg_sr": {"fwd": -30}})
+        pose_noob(N, {"root_yaw": 90, "chest_lean": 30, "head_nod": -16, "arm_sl": {"fwd": 100, "out": 10},
+                      "arm_sr": {"fwd": 92, "out": 12}, "leg_sl": {"fwd": 65}, "leg_sr": {"fwd": -30}})
         N.root.location = p
-        N.root.rotation_euler = (math.radians(-20 * s_), 0, 0)
+        N.root.rotation_euler = (math.radians(-(30 + 15 * s_)), 0, math.radians(90))   # diving: tipped forward
         noob_face(E, NF["scared"])
     else:
         up = ss(0.15, 0.7, s_)                                # belly-down -> on his knees
@@ -1467,7 +1500,8 @@ def _p6_land(E, t, tau):
                       "arm_sr": {"fwd": lerp(lerp(80, 25, up), 12, stand), "out": 14},
                       "leg_sl": {"fwd": lerp(lerp(-10, 90, up), 4, stand)}, "leg_sr": {"fwd": lerp(lerp(-10, 90, up), -4, stand)}})
         N.root.location = p + Vector((0, 0, lerp(lerp(0.0, -0.75, up), 0.0, stand)))
-        N.root.rotation_euler = (math.radians(lerp(-60, 0, up)), 0, 0)
+        nyaw = lerp(-90 * up + 90 * (1 - up), -90, stand)     # (keep his facing: pose_noob's root yaw)
+        N.root.rotation_euler = (math.radians(lerp(-60, 0, up)), 0, math.radians(nyaw))
         blink = math.exp(-((t - (seen + 1.4)) / 0.05) ** 2) + math.exp(-((t - (dl + 2.3)) / 0.05) ** 2)
         nf = dict(NF["worried"]) if t >= seen - 0.3 else dict(NF["scared"])
         if blink > 0.3:
@@ -1482,7 +1516,7 @@ def _p6_patch(E, t, tau):
     T = P6.T
     Pt = E.Pt
     u = ss(T["hang"] - 0.15, T["hang"] + 0.7, tau)
-    home = Vector((E.land_x["S"] - 2.3, E.land_y["N"] + 1.6, E.land_z["S"] + 1.9))
+    home = Vector((E.land_x["S"] - 2.3, E.land_y["S"] - 1.8, E.land_z["S"] + 1.9))    # on Steve's right
     loc = home + Vector((0, 0, -4.0 * (1 - u)))
     loc.z += 0.05 * math.sin(tau * 4.0)
     Pt.root.location = loc
@@ -1506,7 +1540,7 @@ def _p6_patch(E, t, tau):
         E.long_beam.rotation_mode = "QUATERNION"
         q = d_.to_track_quat("Z", "Y")
         E.long_beam.rotation_quaternion = q
-        w_ = 0.05 * (1 - ss(seen + 0.1, seen + 0.2, t))
+        w_ = 0.028 * (1 - ss(seen + 0.1, seen + 0.2, t))
         E.long_beam.scale = (w_, w_, d_.length)
         for k, ob in enumerate(E.pulses):                    # pulses running from Patch into Null
             f_ = ((t * 0.9) + k / len(E.pulses)) % 1.0
@@ -1557,12 +1591,13 @@ def _p6_cam(E, t, tau, hs, hn, pa):
     # in as he stands, through "I've seen enough" and "DELETE US" to a close hold on the smirk
     stand_h = Vector((E.land_x["S"], E.land_y["S"], E.land_z["S"] + 1.62))       # his head, standing
     u = ss(seen - 0.15, T["end"] + 0.8, t)
-    d = lerp(3.4, 1.35, u ** 0.8)
-    loc = stand_h + Vector((-d * 0.99, d * 0.12, lerp(-1.1, -0.18, u)))   # between the stub fences: no rail
-    look = hs.lerp(stand_h, 0.3) + Vector((0, 0, -0.05))
+    d = lerp(4.6, 1.7, u ** 0.8)
+    loc = stand_h + Vector((-d * 0.99, d * 0.04, lerp(-1.1, -0.15, u)))   # between the stub fences: no rail
+    two = 1 - ss(dl - 0.2, dl + 0.9, t)                      # a two-shot (the Noob's reaction) until "DELETE US"
+    look = hs.lerp(stand_h, 0.3).lerp(0.5 * (hs + hn), 0.45 * two) + Vector((0, 0, -0.1))
     sh = 0.18 + 0.9 * math.exp(-((t - (dl + 1.1)) / 0.18) ** 2)
     y1, p1, r1 = handheld(t, sh)
-    set_cam(E, loc, look, lerp(26, 44, u), 2.6, None, yaw=y1, pitch=p1)
+    set_cam(E, loc, look, lerp(24, 38, u), 2.6, (hs - loc).length, yaw=y1, pitch=p1)
     E.key.location = loc + Vector((0.4, -0.6, 1.4))
     E.key.rotation_euler = (hs - E.key.location).to_track_quat("-Z", "Y").to_euler()
 
