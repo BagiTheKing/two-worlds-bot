@@ -90,9 +90,10 @@ def look_fixes(E, island=True):
     for ob in bpy.data.objects:
         if "_trail_" in ob.name:
             ob.hide_render = True
-    for nm in ("noob_yellow", "noob_blue", "noob_green"):
-        m = bpy.data.materials.get(nm)
-        if not (m and m.node_tree and "Principled BSDF" in m.node_tree.nodes):
+    for m in list(bpy.data.materials):
+        if not m.name.startswith(("noob_yellow", "noob_blue", "noob_green")):
+            continue
+        if not (m.node_tree and "Principled BSDF" in m.node_tree.nodes):
             continue
         b = m.node_tree.nodes["Principled BSDF"]
         for ln in list(b.inputs["Base Color"].links):
@@ -101,6 +102,26 @@ def look_fixes(E, island=True):
         b.inputs["Specular IOR Level"].default_value = 0.25
         if "Coat Weight" in b.inputs:
             b.inputs["Coat Weight"].default_value = 0.0
+    # Steve's face under the violet twilight came out crimson (the creator: "harsh salmon-red"); lights barely
+    # change it (his tan skin under pink-violet light): a hue shift toward tan and less saturation on his face
+    # plate (the body texture also holds his shirt: left alone)
+    for m in list(bpy.data.materials):
+        if not (m.node_tree and m.get("skin_fixed") is None):
+            continue
+        face = m.name.startswith("steve_faceplate")
+        nt = m.node_tree
+        if face:                                             # the face: its base colour, toward tan
+            b = nt.nodes.get("Principled BSDF")
+            src = b.inputs["Base Color"].links[0].from_socket if b and b.inputs["Base Color"].links else None
+            if src is None:
+                continue
+            hs_ = nt.nodes.new("ShaderNodeHueSaturation")
+            hs_.inputs["Hue"].default_value, hs_.inputs["Saturation"].default_value = 0.52, 0.78
+            hs_.inputs["Value"].default_value = 1.05
+            nt.links.new(src, hs_.inputs["Color"])
+            nt.links.new(hs_.outputs["Color"], b.inputs["Base Color"])
+            m["skin_fixed"] = 1
+            continue
     if island:
         vm = bpy.data.materials.get("void_floor")
         if vm:
@@ -1537,7 +1558,7 @@ def _p6_cam(E, t, tau, hs, hn, pa):
     stand_h = Vector((E.land_x["S"], E.land_y["S"], E.land_z["S"] + 1.62))       # his head, standing
     u = ss(seen - 0.15, T["end"] + 0.8, t)
     d = lerp(3.4, 1.35, u ** 0.8)
-    loc = stand_h + Vector((-d * 0.97, -d * 0.24, lerp(-1.1, -0.18, u)))
+    loc = stand_h + Vector((-d * 0.99, d * 0.12, lerp(-1.1, -0.18, u)))   # between the stub fences: no rail
     look = hs.lerp(stand_h, 0.3) + Vector((0, 0, -0.05))
     sh = 0.18 + 0.9 * math.exp(-((t - (dl + 1.1)) / 0.18) ** 2)
     y1, p1, r1 = handheld(t, sh)
