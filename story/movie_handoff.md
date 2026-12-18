@@ -945,7 +945,7 @@ decision keeps them in every chapter; this round's note asked to remove them: pu
 re-render). The big find: `ep10_p6_fall.block()` rendered every bridge block at twice its position (this Blender's
 `transform_apply` bakes the location in): the planks under them never rendered (the published P6 hid it under the
 violet reach part); `build_p6` re-centres them. Test stills passed the part-reviewer in 7 rounds (540p/12 samples), sent
-as the quick preview; the 720p preview is run 50391834093 -> `preview-movie_finale2_v2`. Lessons: a pose call that sets
+as the quick preview; the 720p preview: run 50391834093 (all frames, `preview-movie_finale2_v2`) + run 50407032514 (ranges 10.55-11.65, 26.85-28.1, 33.3-34.4 after the reviewer's pass on the video: the spin to run through the cameras' side, no smear or motion blur at the leap cut, the cut back while Steve rises, Patch's close-up darker) -> `preview-movie_finale2_v2b`, PASS, sent 2026-12-18. For the 1080p final: `reuse_run_id` cannot carry a 720p run's frames; render all at 1080p/64 on approval. Lessons: a pose call that sets
 `root_yaw` is undone by a later `root.rotation_euler = (x, 0, 0)` (keep z); turn a character while upright, then lie
 him down (a yaw on a lying body sweeps his head through whoever is beside him); Steve's face reads crimson under this
 island's violet light whatever the lights do (his face plate's colour is corrected toward tan in this chapter only);
