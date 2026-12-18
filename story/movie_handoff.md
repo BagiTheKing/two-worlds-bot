@@ -47,10 +47,10 @@
 >    episode.mp4, `tools/rebuild_published_voices.py`, the bed cross-correlated and the lag padded), one chapter
 >    build (`episodes/movie_finale4.json`, beats prefixed per part), dialogue balanced to the published loudness.
 >    A re-worded line is a `new_take` (the voices-only CI run records it). Patch speaks through `fx: patch`.
-> 4. **The seam with 3/5 (decide it first, write it in the shot list).** 3/5 ends (52.0 s) on the trio standing at
->    the splintered edge of the bridge's stub (3/5's `POS`: Steve upright, the Noob on Steve's own LEFT = screen right
->    as they face the abyss, Patch beside them), then Null's head sinking into purple-black mist, the last 1.5 s
->    pure mist; the `abyss` drone runs open into 4/5; twilight light; REALITY 12% (meter hidden). The published P10
+> 4. **The seam with 3/5 (decide it first, write it in the shot list).** 3/5 v5 ends (50.0 s) on the trio standing
+>    on the bridge stub's planks at the splintered edge (3/5's `EDGE`: Steve (3.55, -27.4, 11), the Noob on Steve's
+>    RIGHT (3.55, -25.88, 11), 0.3 m apart, looking down; Patch at Steve's left over the chasm, 3/4 to it), then
+>    Null's head sinking into purple-black mist, the last 0.7 s pure mist; the `abyss` drone runs open into 4/5; twilight light; REALITY 12% (meter hidden). The published P10
 >    opens with both HANGING one-handed from the stub's face. So 4/5 must put them over the edge on screen first: my
 >    recommendation, a short opening beat where the blast's last tremor reaches the bridge, the splintered edge gives
 >    way under them, they drop and catch the lip (Steve one-handed, the Noob beside him), Patch diving after them;
@@ -61,8 +61,9 @@
 >    request word for word; fix until PASS; send with its summary.
 >
 > **Open notes carried from 3/5** (the creator may answer them in their 3/5 notes; they can change 4/5's opening):
-> the Noob's side (Steve's left as built, the lock said "Steve's right"); the twilight light vs 2/5's red; the
-> silence at the end of 2/5's seam file. **Time:** a full 52 s chapter at 720p/20 samples took ~2.5 h on CI; a
+> 3/5 v5 settled the Noob's side (Steve's right, from 2/5 v2's ending) and dropped the 2/5 seam file; 3/5 v5 has no
+> watermark and no captions (the creator's 2026-12-18 note) while 2/5 v2 kept them (the 12-04 decision): align
+> 4/5 with whatever the creator answers. **Time:** a full 52 s chapter at 720p/20 samples took ~2.5 h on CI; a
 > background wait needs `timeout=7200000` and may still need a re-check after it.
 
 > ## START HERE (a new chat, 2026-11-30): the next job is the movie's FINALE 3/5 (FINALE 2/5's preview is with the creator)
