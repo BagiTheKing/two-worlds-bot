@@ -654,12 +654,12 @@ def steve_talk(E, t):
         ig = b("ignite")
         k1 = ss(ig + 0.45, ig + 1.2, t)
         k2 = ss(ig + 0.8, ig + 1.8, t)
-        k3 = ss(ig + 1.15, ig + 2.4, t)
+        k3 = ss(ig + 1.2, ig + 1.75, t)                           # the body whips round after the cut, the head first
         fl = math.exp(-((t - (ig + 0.12)) / 0.1) ** 2)
         yaw = lerp(PAT_STEVE_YAW, 166, k3)
         pant = (1.6 * math.sin(t * 9) + 2) * ss(ig + 1.6, b("reveal"), t)
         pz = merge(RELAX, {"chest_lean": breath(t) - 5 * fl + pant, "hips_drop": 0.03 * (1 - k3),
-                           "head_turn": lerp(26, 60, k1) * (1 - k3), "chest_twist": 25 * k2 * (1 - k3),
+                           "head_turn": lerp(26, 58, k1) * (1 - k3), "chest_twist": 25 * k2 * (1 - k3),
                            "head_nod": -6 * fl - 4 * k1 * (1 - k3) - 3 * k3, "head_tilt": -4 * (1 - k1),
                            "arm_sl": {"out": 5 + 4 * k3 + 6 * fl}, "arm_sr": {"out": 5 + 4 * k3 + 6 * fl}})
         face = mixf(mixf(STEVE_HALF, STEVE_WARM, 1.0), STEVE_DREAD, ss(ig + 0.1, ig + 0.5, t))
@@ -752,10 +752,10 @@ def noob_now(E, t):
         if t >= b("ignite"):                                     # v3e: a flinch, frozen, then turning to the light
             ig = b("ignite")
             k1 = ss(ig + 0.5, ig + 1.2, t)
-            k3 = ss(ig + 1.15, ig + 2.4, t)
+            k3 = ss(ig + 1.2, ig + 1.75, t)
             fl = math.exp(-((t - (ig + 0.12)) / 0.1) ** 2)
             yaw = lerp(PAT_NOOB_YAW, -150, k3) + lerp(0, -22, ss(b("reveal"), b("reveal") + 0.6, t))
-            pz = merge(NOOB_REST, {"head_turn": -45 * k1 * (1 - k3), "chest_twist": -20 * k1 * (1 - k3),
+            pz = merge(NOOB_REST, {"head_turn": -68 * k1 * (1 - k3), "chest_twist": -24 * k1 * (1 - k3),
                                    "chest_lean": -6 * fl + 1.2 * math.sin(t * 8) * ss(ig + 1.6, b("reveal"), t),
                                    "head_nod": -5 * fl, "arm_sl": {"out": 4 + 10 * fl}, "arm_sr": {"out": 4 + 10 * fl}})
             face = mixf(NOOB_GRIN, NOOB_SHOCK, ss(ig + 0.1, ig + 0.45, t))
