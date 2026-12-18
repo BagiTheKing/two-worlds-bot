@@ -88,7 +88,7 @@ PAST_S = (2.15, 3.9)                      # past-Steve setting the last block (t
 PAST_FLINT = (0.3, 3.88)                  # leaning over the sill with the flint and steel (v3c: back off the frame)
 STRIKES = (0.78, 1.06, 1.36)               # the flint's strikes after b("flint"); the third catches (the flare)
 PAST_BACK = (0.35, 2.75)
-LAST_BLOCK = 12                           # P.blocks index: right column, middle (x 1.5, z 2.5)
+LAST_BLOCK = 11                           # v4: P.blocks index: right column, low (x 1.5, z 1.5): at his chest, in reach
 VINE_X = (-0.75, -0.27, 0.25, 0.73)       # four clusters hanging in the opening
 VINE_EDGE = (-0.78, -0.6, 0.6, 0.78)      # where they end up (the middle two pulled aside)
 VINE_Y = 4.62
@@ -872,7 +872,7 @@ def portal(E, t, past):
     if past:
         blk = P.blocks[LAST_BLOCK]
         p0 = b("place")
-        snap = p0 + 0.68                                                   # v3e: the block leaves his hand
+        snap = p0 + 0.58                                                   # v4: the block leaves his hand
         seat = p0 + 0.9                                                    # ...and seats (the sound's thunk)
         hand = getattr(E, "hand_now", None)
         home = Vector(blk["home"])
@@ -990,7 +990,7 @@ def past_steve(E, t):
     if t < fl0 - 0.45:
         y = yaw_to(PAST_S, (face_pt.x, face_pt.y))
         lift = 0.55 + 0.45 * ss(p0 + 0.05, p0 + 0.45, t)            # v3c: in his hand from the first frame, brought up
-        reach = ss(p0 + 0.45, p0 + 0.85, t) * (1 - ss(p0 + 1.0, p0 + 1.4, t))
+        reach = ss(p0 + 0.3, p0 + 0.62, t) * (1 - ss(p0 + 1.0, p0 + 1.4, t))
         look = ss(p0 + 0.2, p0 + 0.6, t)                            # his eyes go from the block in his hand to its gap
         pz = merge(RELAX, {"arm_sr": {"fwd": lerp(lerp(10, 55, lift), 78, reach), "out": 4, "elbow": lerp(70, 10, reach) * lift},
                            "chest_lean": 6 * reach + breath(t), "head_nod": lerp(12, -10, look) + 3 * reach,
@@ -1018,7 +1018,7 @@ def past_steve(E, t):
         y_pl = yaw_to(PAST_S, (face_pt.x, face_pt.y))                 # v3e: from facing the block he set...
         y = y_pl + O.wrap(y - y_pl) * ss(fl0 - 0.45, fl0 - 0.3, t)
         y = y + O.wrap(180 - y) * ss(fl0 + 0.05, fl0 + 0.4, t)       # ...the short way round (never his back)
-        reach = ss(p0 + 0.45, p0 + 0.85, t) * (1 - ss(p0 + 1.0, p0 + 1.4, t))   # the placing arm, still coming down
+        reach = ss(p0 + 0.3, p0 + 0.62, t) * (1 - ss(p0 + 1.0, p0 + 1.4, t))   # the placing arm, still coming down
         ca = 1 - ss(fl0 - 0.45, fl0 - 0.1, t)
         pz["arm_sr"]["fwd"] = lerp(pz["arm_sr"]["fwd"], lerp(55, 78, reach), ca)
         pz["arm_sr"]["elbow"] = lerp(pz["arm_sr"]["elbow"], lerp(70, 10, reach), ca)
@@ -1104,9 +1104,11 @@ def camera(E, t, shot, layer):
         if ps == "place":                                        # from beside the frame: his face, the block popping in
             u = ss(b("dissolve"), b("flint"), t)
             g0 = G(E, *PAST_S)                                        # beside the frame, behind its plane
-            loc = g0 + Vector((-2.4 + 0.2 * u, -0.45 + 0.1 * u, 1.75))      # his left: his face, the column behind
-            look = g0 + Vector((0.0, 0.25, 1.55))
-            lens, fs, fd, sh = 30, 6.0, None, 0.04                     # v3e: less blur: the block seats in focus
+            # v4: from inside the (still empty) opening: his face over the block, the gap in the column's side
+            # beside him, the block pushed into it in one readable move
+            loc = G(E, 0.35, 5.05) + Vector((0.12 * u, -0.1 * u, 1.62))
+            look = g0 + Vector((-0.42, 0.45, 1.45))
+            lens, fs, fd, sh = 30, 6.0, None, 0.04
         elif ps == "flint":                                      # in profile: the strike, the sparks, the flare
             u = ss(b("flint") - 0.1, b("flare"), t)                       # v3c: from behind the frame, through the
             loc = G(E, 0.55, 7.6) + Vector((-0.2 * u, -0.45 * u, 1.3))       # opening, low: his face over the sill,
@@ -1114,7 +1116,7 @@ def camera(E, t, shot, layer):
             lens, fs, fd, sh = 30, 5.0, None, 0.03
         elif ps == "side":                                       # beside the frame: his profile, the portal at the right
             u = ss(b("flare") + 0.3, b("patch_started", 1) - 0.5, t)        # v3e: cut once he has recoiled
-            loc = G(E, 3.6, 2.5) + Vector((-0.45 * u, 0.15 * u, 2.1))
+            loc = G(E, 3.3, 3.75) + Vector((-0.4 * u, 0.1 * u, 2.1))          # v4: forward of his profile: his face reads
             look = G(E, -0.2, 3.7) + Vector((0, 0, 2.05))
             lens, fs, fd, sh = 26, 5.0, None, 0.03
         elif ps == "face2":                                      # his face in the violet, the portal behind the lens
@@ -1176,15 +1178,17 @@ def camera(E, t, shot, layer):
         look = G(E, -0.05, 2.4) + Vector((0, 0, 1.75 + 0.6 * v))                     # their faces lit from behind
         lens, fs, fd, sh = lerp(34, 30, v), 4.5, None, 0.035 + 0.35 * math.exp(-((t - b("ignite")) / 0.12) ** 2)
     elif shot == "blaze":                                         # v3c: beside the frame, the light behind the lens:
-        u = ss(b("ignite") + 1.2, b("reveal"), t)                    # v3e: the reverse, cut on their turn: from just in
-        loc = G(E, -0.25, 4.35) + Vector((0.05 * u, -0.25 * u, 1.55))     # front of the membrane, looking out at their
-        look = G(E, -0.2, 2.5) + Vector((0, 0, 1.6))                     # faces in its light (they turned round to it)
-        lens, fs, fd, sh = 28, 4.0, None, 0.035
-    elif shot == "wide":                                          # v3c: the reveal from the side: their faces in
-        u = ss(b("reveal"), b("steve_didnt"), t)                     # v3e: the Noob drawn toward it: his face, close,
-        h = _head(E, "noob") + Vector((0, 0, 0.12))                     # from the membrane's side (the same side as the
-        loc = h + Vector((0.32, 1.75 - 0.15 * u, 0.05))                 # reverse), Steve soft behind his shoulder
-        look = h + Vector((-0.2, 0, -0.18))
+        u = ss(b("ignite") + 1.2, b("reveal"), t)                    # v4: the reverse, cut on their turn, from in front of
+        hn, hs = _head(E, "noob"), _head(E, "steve")                  # the membrane's right half: both faces in its light,
+        mid = hn.lerp(hs, 0.45)                                       # held between them as the Noob steps in (never
+        loc = G(E, 0.7, 4.32) + Vector((-0.1 * u, -0.05 * u, 1.5))    # the corner, never under the meter)
+        look = Vector((mid.x, mid.y, mid.z + 0.05))
+        lens, fs, fd, sh = 24, 4.0, None, 0.035
+    elif shot == "wide":                                          # v4: the Noob drawn toward it: his face, close, from
+        u = ss(b("reveal"), b("steve_didnt"), t)                     # his left front (a new angle and size after the
+        h = _head(E, "noob") + Vector((0, 0, 0.12))                     # reverse: no jump cut), the same side of the line
+        loc = h + Vector((1.25 - 0.1 * u, 1.25 - 0.1 * u, 0.02))
+        look = h + Vector((0.0, 0.0, -0.16))
         lens, fs, fd, sh = 45, 2.8, (h - loc).length, 0.03
     elif shot == "steve_close":                                   # his face in the violet, the portal behind the lens
         h = _head(E, "steve")

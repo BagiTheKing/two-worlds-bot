@@ -95,9 +95,9 @@ def mixf(a, c, u):
 
 # ------------------------------------------------------------------ places (metres; the ground is flat at z 0 here)
 LAND_S = Vector((-0.75, 1.55, 0))         # Steve lands (his feet)
-LAND_N = Vector((1.45, 2.55, 0))          # the Noob's feet where he belly-flops (his body falls toward -x)
+LAND_N = Vector((0.95, 2.65, 0))           # v4: the Noob's feet once he is up (he lies in profile to the low camera, head toward Steve)
 NOOB_YAW_FALL = 75.0                      # his facing as he falls: the body lands across the low camera
-NOOB_WATCH = Vector((0.6, 1.6, 0))    # v3e: where he backs off to and watches Steve (in the clear through the opening)
+NOOB_WATCH = Vector((1.25, 1.8, 0))   # v4: where he backs off to and watches Steve: clear of him, through the opening
 NOOB_AWAY = Vector((1.7, -0.9, 0))      # v3c: where he wanders off to: fully behind the right column from the vine shot
 VS = Vector((0.0, 3.86, 0))               # Steve before the opening (its front face y 4.5; vines at y 4.62)
 VS_R, VS_L = Vector((0.38, 3.9, 0)), Vector((-0.38, 3.9, 0))
@@ -411,7 +411,29 @@ def vine_state(E, t):
     return st
 
 
+V_G = 9.81
+V_GROUND = 0.065                                    # a leaf cell's centre lying on the grass
+
+
+def _pile(p, d, over, ph):
+    """A cell that would be under the grass: laid along the ground from where the chain meets it (a heap)."""
+    w = 0.07 * math.sin(over * 6.0 + ph)
+    side = Vector((-d.y, d.x, 0))
+    q = Vector((p.x, p.y, V_GROUND)) + d * (over * 0.55) + side * w
+    q.z = V_GROUND + 0.09 * abs(math.sin(over * 2.2 + ph))
+    return q
+
+
+def _detach_t(E, S):
+    """v4: the curtain rips off the lintel from his fists outward (a zipper), on the big yank."""
+    return E.vt["rip"] + 0.03 + 0.09 * abs(S["x"])
+
+
 def vines_now(E, t, past, burn):
+    """v4: the curtain is ripped DOWN: he grips it at its seam and tugs (it holds: the strands stretch toward him,
+    then spring back), regrips higher, and yanks it down with his whole body: the strands tear off the lintel
+    from the seam outward; the middle ones come down in his fists, the outer ones drop in a heap at the frame's
+    foot; he flings the two fistfuls aside onto the grass. Nothing of it hangs in the opening after."""
     if past or burn >= 0.999:
         for C in E.vclusters:
             C["ob"].hide_render = True
@@ -419,73 +441,82 @@ def vines_now(E, t, past, burn):
             o.location = (0, 0, -300)
         return
     hands = getattr(E, "hands", {})
-    state = vine_state(E, t)
+    T = E.vt
     for k, C in enumerate(E.vclusters):
         ob = C["ob"]
         ob.hide_render = False
         me = ob.data
         cos = [0.0] * (len(me.vertices) * 3)
         s_ = max(1e-3, 1 - burn)
-        # v3e: the tear follows his hands, never ahead of them: each half moves as far as the fist holding it has
-        # gone, and the outer cluster is gathered into that fist as it reaches it (both bunches end in his hands)
-        T = E.vt
         sd = 1.0 if k >= 2 else -1.0
-        kin = 2 if k >= 2 else 1                                       # the inner cluster on this side
-        side_h = E.pulls[kin][3]
-        hx = sd * hands[side_h].x if side_h in hands else 0.0
-        if t >= E.pulls[kin][2]:
-            hx = 0.9
-        w_in = ss(0.28, 0.8, hx) if t >= E.pulls[kin][0] else 0.0
-        w_out = ss(0.4, 0.64, hx) if t >= E.pulls[kin][0] else 0.0
+        side = "sl" if k >= 2 else "sr"
+        inner = k in (1, 2)
+        H = hands.get(side)
+        if t >= T["rel"]:                                              # flung: the fistful flies on, lands, slides
+            dt = t - T["rel"]
+            H0 = Vector(E.rel_hand[side])
+            v = Vector((sd * 1.5, -0.35, 0.9))
+            tl_ = (v.z + math.sqrt(v.z * v.z + 2 * V_G * max(0.0, H0.z - 0.3))) / V_G
+            tt = min(dt, tl_)
+            H = H0 + v * tt + Vector((0, 0, -0.5 * V_G * tt * tt))
+            if dt > tl_:
+                H = H + Vector((v.x, v.y, 0)) * 0.25 * (1 - math.exp(-(dt - tl_) / 0.12))
         for si, S in enumerate(C["strands"]):
             so = S.get("so", si - (NSTR - 1) / 2)
+            ph = S["ph"]
             A = Vector((S["x"], S["y"], VTOP))
-            if k in (0, 3):                                            # the outer clusters gathered to the columns
-                A.x = lerp(S["x"], sd * (0.86 + 0.03 * so * sd), w_out)
-            else:                                                      # the torn ones dragged along the lintel
-                A.x = lerp(S["x"], sd * (0.5 + 0.04 * so * sd), 0.75 * w_in)
-            info = state.get(k)
-            if k in (0, 3) and w_out > 0:                              # swept up with the inner bunch, in the same fist
-                gi_ = state.get(kin)
-                if gi_ is not None:
-                    info = (gi_[0], gi_[1], w_out if gi_[0] == "held" else 1.0)
-            H = None
-            if info is not None:
-                mode, side, hold = info
-                kk = k if k in E.pulls else kin
-                g0, g1, rel, _ = E.pulls[kk]
-                xo = 0.07 * sd if k in (0, 3) else 0.0                     # the outer bunch on the far side of the fist
-                if mode == "held":
-                    H = hands.get(side)
-                    if H is not None:
-                        H = H + Vector((0.035 * so + xo, 0.02 * so, -0.025 * so))
-                else:                                                  # let go: the bunch settles against the column
-                    hk = Vector(E.hook_hand[kk]).lerp(Vector(E.hook_at[kk]), sss(rel, rel + 0.3, t))
-                    H = hk + Vector((0.03 * so + xo, 0.025 * so, -0.035 * so))
-            gi = max(3, min(S["n"] - 1, round((VTOP - GRAB_Z) / S["step"])))      # the cell at the fist
-            Lg = gi * S["step"]
-            sway = Vector((0.025 * math.sin(t * 1.3 + S["ph"]), 0.02 * math.sin(t * 0.9 + S["ph"] * 2), 0))
+            td = _detach_t(E, S)
+            gi = max(3, min(S["n"] - 1, round((VTOP - 1.62) / S["step"])))      # the cell in his fist
+            dpile = Vector((0.25 * sd * (1 if inner else 0.4) + 0.1 * math.sin(ph), -1.0, 0)).normalized()
+            hold = 0.0
+            if inner and H is not None and t >= T["grip"]:
+                hold = sss(T["grip"], T["grip"] + 0.12, t)
+            sway = Vector((0.025 * math.sin(t * 1.3 + ph), 0.02 * math.sin(t * 0.9 + ph * 2), 0))
+            Hs = None
+            if H is not None and hold > 0:
+                Hs = H + Vector((0.03 * so, 0.02 * so + 0.03, -0.02 * so))
             for j in range(S["n"]):
                 jx, jy, sc = S["jit"][j]
-                if H is None or (info and info[0] == "held" and info[2] <= 0):
-                    p = A + Vector((jx, jy, -0.0 - S["step"] * j)) + sway * (j / S["n"]) ** 1.5
-                    hp = hands.values()
-                    for h in hp:                                       # a hand pushing into hanging strands
-                        d = p - h
-                        if d.length < 0.17:
-                            p = p + d.normalized() * (0.17 - d.length) * 0.9
+                jit = Vector((jx, jy, 0))
+                if t < td:
+                    free = A + jit + Vector((0, 0, -S["step"] * j)) + sway * (j / S["n"]) ** 1.5
+                    if Hs is None:
+                        p = free
+                        for h in hands.values():                       # a hand pushing into hanging strands
+                            d = p - h
+                            if d.length < 0.17:
+                                p = p + d.normalized() * (0.17 - d.length) * 0.9
+                    else:                                              # held at the lintel and in his fist: stretched
+                        dd = (Hs - A).length
+                        Lg = gi * S["step"]
+                        sag = max(0.0, Lg - dd) * 0.5
+                        Cc = (A + Hs) / 2 + Vector((0, 0, -sag))
+                        if j <= gi:
+                            p = _bez(A, Cc, Hs, j / gi) + jit * 0.6
+                        else:
+                            p = Hs + jit + Vector((0, 0, -S["step"] * (j - gi)))
+                        p = free.lerp(p, hold)
                 else:
-                    hold = info[2] if info[0] == "held" else 1.0
-                    free = A + Vector((jx, jy, -S["step"] * j))
-                    dd = (H - A).length
-                    sag = max(0.0, Lg - dd) * 0.55
-                    Cc = (A + H) / 2 + Vector((0, 0, -sag))
-                    if j <= gi:
-                        p = _bez(A, Cc, H, j / gi) + Vector((jx, jy, 0)) * 0.6
+                    dt = t - td
+                    if Hs is not None:                                 # torn off: hanging from his fist both ways
+                        Pa, ga = Hs, gi
+                    else:                                              # torn off: the free strand drops
+                        Pa = A + jit + Vector((0, 0, -0.5 * V_G * dt * dt))
+                        ga = 0
+                    ztop = VTOP - 0.5 * V_G * dt * dt
+                    wob = Vector((0.05 * math.sin(dt * 9 + ph), 0.03 * math.sin(dt * 7 + ph), 0)) * math.exp(-dt / 0.5)
+                    if j >= ga:
+                        d = (j - ga) * S["step"]
+                        p = Pa + jit + Vector((0, 0, -d)) + wob * min(1.0, d)
                     else:
-                        wob = math.sin(t * 6 + j * 0.4 + S["ph"]) * 0.04 * math.exp(-max(0.0, t - E.pulls[kk][1]) / 0.6)
-                        p = H + Vector((jx + wob, jy, -S["step"] * (j - gi)))
-                    p = free.lerp(p, hold)
+                        d = (ga - j) * S["step"]
+                        hup = max(0.0, min(ga * S["step"], ztop - Pa.z))
+                        if d <= hup:
+                            p = Pa + jit * 0.6 + Vector((0, 0, d))
+                        else:
+                            p = Pa + jit + Vector((0.07 * sd, 0.05, hup - (d - hup))) + wob * min(1.0, d)
+                    if p.z < V_GROUND:
+                        p = _pile(p, dpile, V_GROUND - p.z, ph + j * 0.1)
                 i0 = S["first"] + j
                 c0 = C["cent"][i0]
                 for v in range(8):
@@ -494,20 +525,16 @@ def vines_now(E, t, past, burn):
                     cos[(i0 * 8 + v) * 3:(i0 * 8 + v) * 3 + 3] = (q.x, q.y, q.z)
         me.vertices.foreach_set("co", cos)
         me.update()
-    # leaves knocked loose by each sweep
+    # leaves knocked loose as it tears off the lintel
     rnd = random.Random(31)
     for i, o in enumerate(E.vleaves):
-        k = 2 if i % 2 == 0 else 1
-        if k not in E.pulls:
-            continue
-        g0, g1, rel, _ = E.pulls[k]
-        t0 = E.vt["mid"] + 0.03 * (i // 2)
+        sd = 1.0 if i % 2 == 0 else -1.0
+        t0 = T["rip"] + 0.04 + 0.02 * (i // 2)
         dt = t - t0
-        sd = 1.0 if k == 2 else -1.0                                  # torn off the seam as it opens, above his head
-        x0 = Vector((sd * rnd.uniform(0.1, 0.5), VINE_Y + 0.05, rnd.uniform(2.1, 3.6)))
-        if 0 <= dt < 2.2 and burn < 0.5:
-            v = Vector((sd * rnd.uniform(0.0, 0.3), rnd.uniform(0.05, 0.3), 0))   # into the frame, away from his face
-            fall = 0.9 * dt                                            # leaves flutter down
+        x0 = Vector((sd * rnd.uniform(0.05, 0.85), VINE_Y + 0.05, rnd.uniform(3.6, 4.5)))
+        if 0 <= dt < 2.4 and burn < 0.5:
+            v = Vector((sd * rnd.uniform(0.0, 0.3), rnd.uniform(0.05, 0.35), 0))
+            fall = 1.0 * dt
             p = x0 + v * dt + Vector((0.08 * math.sin(dt * 7 + i), 0, -fall))
             if p.z < 0.02:
                 p.z = 0.02
@@ -567,7 +594,8 @@ def walk_steps():
 
 
 def open_shots():
-    return [("arrive", 0.0), ("push", b("rise")), ("spot", spot_t()), ("vines", b("walk") + 0.12),
+    return [("arrive", 0.0), ("push", t_land_n() + 0.6), ("spot", gu_times()["a0"] + 0.35), ("walk", b("walk") + 0.12),
+            ("vines", b("vines") - 0.7),
             ("noob_see", b("scramble")), ("stare", b("stare") + 0.2)]
 
 
@@ -579,7 +607,9 @@ def steve_yaw_land():
 
 
 def noob_yaw_fall():
-    return yaw_to(LAND_N, CAM1) + 8.0
+    """v4: he lies (and gets up) in profile to the arrival camera, head toward Steve, turned a little to the lens:
+    the sprawl and the push read in silhouette (head-on, both arms ahead of him read as a T)."""
+    return yaw_to(LAND_N, LAND_N + Vector((-1.0, -0.38, 0)))
 
 
 LIE_BACK = 0.85                                    # v3e: replaced by the get-up's measured hop (prepare_open)
@@ -594,12 +624,14 @@ def noob_lie_at():
 def gu_times():
     """v3e: the get-up's beats: the heave (chest up, arms sweeping round), the slam (hands down), the pike (hips
     up), the frog hop (feet in under him), the roll up onto his feet (pop1: upright, into the stumble)."""
-    r = b("rise")
-    g = {"a0": r - 0.2, "slam": r + 0.02}
-    g["pk"] = g["slam"] + 0.26
-    g["hop1"] = g["pk"] + 0.2
-    g["rs0"] = g["hop1"] + 0.05
-    g["pop1"] = g["rs0"] + 0.3
+    # v4: slower and on screen only up to the push (the cut to Steve at "spot" is on the push); the pike, the
+    # hop and the roll up happen off screen (we hear them), ending as the walk shot finds him on his feet
+    g = {"hu": t_land_n() + 0.62, "hd": t_land_n() + 0.98, "fist": t_land_n() + 1.12,
+         "a0": t_land_n() + 1.25, "plant": t_land_n() + 1.41, "slam": t_land_n() + 1.72}
+    g["pk"] = g["slam"] + 0.22
+    g["hop1"] = g["pk"] + 0.18
+    g["rs0"] = g["hop1"] + 0.03
+    g["pop1"] = g["rs0"] + 0.25
     return g
 
 
@@ -636,36 +668,39 @@ def steve_turn_yaw():
 
 # ------------------------------------------------------------------ Steve
 def steve_vine_body(E, t):
-    """Before the opening, his feet planted where the walk left them: he reaches in, grips the curtain at its seam,
-    leans back on it (it holds, he shakes with the effort), sinks to gather himself, then tears it open with both arms,
-    chest up, eyes lifting into the cleared frame."""
+    """v4: before the opening, his feet planted where the walk left them: he reaches up and grips the curtain at its
+    seam; tugs back (it holds; he leans back on it, shaking); lets it give, rises onto his toes and regrips higher;
+    then yanks it down with his whole body (a crunch, the knees giving), flings the two fistfuls aside, straightens,
+    and looks up into the cleared frame."""
     T = E.vt
-    reach = ss(T["lift"], T["inn"], t) * (1 - ss(T["rel"], T["rel"] + 0.4, t))
-    tug = ss(T["grip"], T["tug"], t) * (1 - ss(T["set"] - 0.12, T["set"] + 0.05, t))
-    load = ss(T["set"] - 0.18, T["set"], t) * (1 - ss(T["mid"] - 0.08, T["mid"] + 0.04, t))
-    rip = ss(T["mid"] - 0.1, T["end"], t) * (1 - ss(T["rel"] + 0.2, T["rel"] + 0.9, t))
-    shake = math.sin(t * 2 * math.pi * 7.0) * tug * (1 - load)
-    loc = VS + Vector((0.012 * shake, -0.06 * tug - 0.02 * load + 0.03 * rip, 0))
-    pz = {"chest_lean": 8 * reach - 9 * tug + 7 * load - 8 * rip + 1.5 * shake,
+    reach = ss(T["lift"], T["inn"], t) * (1 - ss(T["rip"], T["rip"] + 0.08, t))
+    tug = ss(T["grip"] + 0.05, T["tug"], t) * (1 - ss(T["tug"] + 0.05, T["give"], t))
+    up = ss(T["give"], T["set"], t) * (1 - ss(T["rip"], T["rip"] + 0.06, t))
+    rip = ss(T["rip"], T["down"], t) * (1 - ss(T["rel"], T["rel"] + 0.45, t))
+    fl = ss(T["down"], T["rel"], t) * (1 - ss(T["rel"] + 0.1, T["rel"] + 0.5, t))
+    after = ss(T["rel"] + 0.2, T["rel"] + 0.7, t)
+    shake = math.sin(t * 2 * math.pi * 7.0) * tug
+    loc = VS + Vector((0.012 * shake, -0.07 * tug + 0.02 * up + 0.04 * rip, 0))
+    pz = {"chest_lean": 6 * reach - 12 * tug + 4 * up + 22 * rip - 6 * fl + 1.5 * shake,
           "chest_side": 2.0 * shake, "chest_twist": 0.0, "head_turn": 3 * shake,
-          "head_nod": -13 * reach * (1 - rip) - 3 * tug + 4 * load + 14 * rip,
-          "hips_drop": 0.04 + 0.03 * reach + 0.07 * load - 0.02 * rip}
+          "head_nod": -12 * reach - 4 * tug - 10 * up + 16 * rip - 8 * after,
+          "hips_drop": 0.03 + 0.04 * tug - 0.03 * up + 0.2 * rip}
     pz.update(feet_pose(loc, 180.0, E.vine_feet))
     return loc, 180.0, pz
 
 
 def steve_arm_keys(E):
-    """Both hands at once, as targets: in at the curtain's seam, the grip, the tug back, the set, the tear apart to
-    the columns, the hold there, then the arms down. None keys take the relaxed arm."""
+    """v4: both hands at once, as targets: in at the curtain's seam, the grip, the tug back (it holds), the give,
+    the regrip high, the yank down, the fling out to the sides, the release, then the arms down. None keys take
+    the relaxed arm."""
     T = E.vt
-    z = GRAB_Z
     keys = {}
-    for side, sx, lag in (("sl", 1.0, 0.0), ("sr", -1.0, 0.05)):
+    for side, sx, lag in (("sl", 1.0, 0.0), ("sr", -1.0, 0.03)):
         V = lambda x, y, zz: Vector((sx * x, y, zz))
-        keys[side] = [(T["lift"] + lag, None), (T["inn"] + lag, V(0.24, 4.33, z + 0.04)), (T["grip"], V(0.25, 4.28, z)),
-                      (T["tug"], V(0.28, 4.12, z - 0.05)), (T["set"], V(0.26, 4.2, z - 0.1)),
-                      (T["mid"], V(0.55, 4.15, z + 0.05)), (T["end"], V(0.82, 4.12, z + 0.08)),
-                      (T["rel"], V(0.83, 4.1, z + 0.03)), (T["rel"] + 0.5 + lag, None)]
+        keys[side] = [(T["lift"] + lag, None), (T["inn"] + lag, V(0.16, 4.33, 1.5)), (T["grip"], V(0.17, 4.33, 1.48)),
+                      (T["tug"], V(0.2, 4.06, 1.36)), (T["give"], V(0.19, 4.2, 1.44)), (T["set"], V(0.16, 4.28, 1.74)),
+                      (T["rip"], V(0.18, 4.26, 1.66)), (T["down"], V(0.26, 4.04, 1.02)), (T["fling"], V(0.48, 3.96, 0.88)),
+                      (T["rel"], V(0.6, 3.92, 0.98)), (T["rel"] + 0.55 + lag, None)]
     return keys
 
 
@@ -699,8 +734,8 @@ def prepare_open(E):
     A = (P6._noob_hand(E.N, "sl") - piv).length / 0.93
     T = piv.z - E.N.leg_len
     L = E.N.leg_len
-    D = 1.38                                                        # the hands planted this far ahead of the feet
-    gu = {"T": T, "A": A, "D": D, "drag": 0.15, "g_pk": 52.0}
+    D = 1.75                                                        # v4: the hands planted this far ahead of the feet
+    gu = {"T": T, "A": A, "D": D, "drag": 0.35, "g_pk": 52.0}
     S = _circ((L, 0.0), T, (D, 0.0), A)
     gu["th_c"] = _ang_up((L, 0.0), S)
     P_pk = (gu["drag"] + L * math.cos(math.radians(gu["g_pk"])), L * math.sin(math.radians(gu["g_pk"])))
@@ -715,10 +750,11 @@ def prepare_open(E):
           "L", round(L, 3), "|Ppk-H|", round(math.hypot(D - P_pk[0], P_pk[1]), 3), "max", round(T + A, 3))
     v0 = b("vines")
     r1, r2 = b("vines") + 0.25, b("vines") + 1.3                     # the two rustles in the sound
-    E.vt = {"lift": v0 - 0.04, "inn": r1 - 0.06, "grip": r1 + 0.12, "tug": r1 + 0.45, "set": r2 - 0.16,
-            "mid": r2 + 0.06, "end": r2 + 0.26, "rel": r2 + 0.5}
-    T = E.vt                                                             # the hands in on the first rustle, torn open on the second
-    E.pulls = {2: (T["inn"], T["end"], T["rel"], "sl"), 1: (T["inn"] + 0.05, T["end"], T["rel"], "sr")}
+    # v4: the grip and the tug on the first rustle (it holds); the regrip; the rip on the second
+    E.vt = {"lift": v0 - 0.04, "inn": r1 - 0.06, "grip": r1 + 0.1, "tug": r1 + 0.45, "give": r1 + 0.62,
+            "set": r2 - 0.18, "rip": r2 - 0.02, "down": r2 + 0.12, "fling": r2 + 0.24, "rel": r2 + 0.34}
+    T = E.vt
+    E.pulls = {2: (T["grip"], T["down"], T["rel"], "sl"), 1: (T["grip"], T["down"], T["rel"], "sr")}
     E.walk = StevePath(LAND_S, VS, walk_steps(), lead="sr", start=b("walk") - 0.32, y0=steve_turn_yaw(), y1=180.0)
     fw, _ = E.walk.feet(b("vines") + 0.2)
     E.vine_feet = fw
@@ -742,17 +778,14 @@ def prepare_open(E):
             out.append((tk, x))
             print(f"ik {side} t={tk:.2f} err={err:.3f} x={[round(v, 1) for v in x]}", flush=True)
         E.arm_ik[side] = out
-    # where each bunch is left: the hand at its release
-    E.hook_at = {}
-    for k in (2, 1):
-        rel = E.pulls[k][2]
-        loc, yaw, pz = steve_vine_body(E, rel)
-        side = E.pulls[k][3]
-        pz["arm_" + side] = arm_from_keys(E, side, rel) or RELAX_ARM
-        _pose_steve_only(E, loc, yaw, pz)
-        E.hook_hand = getattr(E, "hook_hand", {})
-        E.hook_hand[k] = tuple(P6._steve_hand(E.S, side))
-        E.hook_at[k] = (0.97 if k == 2 else -0.97, 4.44, GRAB_Z + 0.02)   # left pressed against the column's edge
+    # v4: where each fist lets go of its fistful (the fling)
+    E.rel_hand = {}
+    loc, yaw, pz = steve_vine_body(E, E.vt["rel"])
+    for side in ("sl", "sr"):
+        pz["arm_" + side] = arm_from_keys(E, side, E.vt["rel"]) or RELAX_ARM
+    _pose_steve_only(E, loc, yaw, pz)
+    for side in ("sl", "sr"):
+        E.rel_hand[side] = tuple(P6._steve_hand(E.S, side))
     # the landing crouch: the right hand on the grass
     f, r = body_axes(steve_yaw_land())
     loc = LAND_S.copy()
@@ -843,7 +876,9 @@ def steve_open(E, t):
         # the look round (head first, then the chest), the spotting, the turn
         t1, t2 = tl + 1.15, spot_t()
         yp = wrap(yaw_to(LAND_S, OPEN_C) - yl)                        # the frame, over his left shoulder
-        look = kf(t, [(t1, 0.0), (t1 + 0.3, 18.0), (t1 + 0.75, 12.0), (t2 - 0.25, -20.0), (t2, yp), (t2 + 0.5, yp)])
+        # v4: he looks round, then back at the Noob struggling up (a wince), then past him: the frame
+        ln = wrap(yaw_to(LAND_S, noob_lie_at() + body_axes(noob_yaw_fall())[0] * 1.4) - yl)   # the Noob's head
+        look = kf(t, [(t1, 0.0), (t1 + 0.35, ln), (t2 - 0.2, ln), (t2 + 0.05, yp), (t2 + 0.5, yp)])
         yaw = yl
         lookc = look
         pz["head_turn"] = max(-72, min(72, lookc * 0.68))
@@ -853,6 +888,8 @@ def steve_open(E, t):
         pz["chest_lean"] += -3 * spot
         pz.update(feet_pose(LAND_S, yaw, land_feet()))
         face = mixf(STEVE_FLAT, STEVE_AWE, 0.4 * (1 - ss(tl + 1.1, tl + 1.4, t)))
+        wince = ss(t1 + 0.55, t1 + 0.75, t) * (1 - ss(t2 - 0.2, t2, t))
+        face = mixf(face, {"both_to": 0.1, "both_tm": -0.1, "bb_raise": 0.2, "bb_tilt": 0.3, "m_arch": 0.2, "m_tilt": -0.1}, 0.8 * wince)
         g = ss(t2 + 0.15, t2 + 0.4, t)                                 # the frame: recognition, then guilt
         face = mixf(face, STEVE_GUILT, 0.65 * g)
         face["both_open"] = blink(t, tl + 1.3) * blink(t, t2 + 0.32, 0.08)
@@ -891,7 +928,7 @@ def steve_open(E, t):
 # ------------------------------------------------------------------ the Noob
 def noob_open(E, t):
     """The Noob from the warp to the dissolve: (loc, yaw, pose, face, rx) - rx the body's pitch about his feet."""
-    from movie_ep08 import NOOB_SHOCK, NOOB_DAZED, NOOB_WORRIED
+    from movie_ep08 import NOOB_SHOCK, NOOB_DAZED, NOOB_WORRIED, NOOB_HURT
     tl = t_land_n()
     yf = noob_yaw_fall()
     E.n_seat = None
@@ -911,7 +948,7 @@ def noob_open(E, t):
     r = b("rise")
     g = gu_times()
     a0, slam, pk, hop1, rs0, pop1 = g["a0"], g["slam"], g["pk"], g["hop1"], g["rs0"], g["pop1"]
-    up = pop1 + 0.64
+    up = pop1 + 0.42
     f, rgt = body_axes(yf)
     lie = noob_lie_at()
     L, T, A, D = E.N.leg_len, E.gu["T"], E.gu["A"], E.gu["D"]
@@ -935,52 +972,65 @@ def noob_open(E, t):
         return loc, pz
 
     tlie = t - tl
+    hu, hd, fist, plant = g["hu"], g["hd"], g["fist"], g["plant"]
+    H0 = L + T + A                                               # the superman sprawl: hands flat on the grass ahead
+    breath = math.sin(tlie * 2 * math.pi * 0.85) * ss(tl + 0.4, tl + 0.7, t)
     if t < a0:
-        # the flop: two bounces, the limbs slapping down into a sprawl (one arm flung past his head, the other by his
-        # side, the legs apart: never a T); a groggy head lift that flops back; a fist thump; a kick; breathing
+        # v4: the belly-flop, both arms flat out ahead of him past his head (a "superman" sprawl, in profile to us);
+        # two bounces; the feet flutter; a beat; the head comes up, dazed, his face to us (a blink, a groan); it
+        # drops back onto the grass; the near fist comes up and thumps the grass once (fed up)
         bn = math.exp(-tlie / 0.14) * abs(math.sin(math.pi * tlie / 0.17))
-        breath = math.sin(tlie * 2 * math.pi * 0.9) * ss(tl + 0.4, tl + 0.7, t)
-        slap = sss(tl, tl + 0.07, t)
-        hl = math.sin(math.pi * ss(tl + 0.35, tl + 0.62, t)) if t < tl + 0.62 else -0.35 * pulse(t, tl + 0.66, 0.05)
-        thump = math.sin(math.pi * ss(tl + 0.74, tl + 0.9, t)) if t < tl + 0.9 else 0.0     # up, then down hard
-        kick = pulse(t, tl + 0.98, 0.08)
-        roll = math.sin(tlie * 5.5) * ss(tl + 0.6, tl + 0.8, t)
-        gather = ss(a0 - 0.22, a0, t)                                 # he drags the side arm in, gets his breath
-        th = 90 + 6 * math.exp(-tlie / 0.1) * math.cos(tlie * 30) - 2.5 * breath - 3 * gather
-        arms = {"sl": {"fwd": lerp(20, 172, slap) + 34 * thump + 8 * bn, "out": lerp(125, 24, slap) + 10 * bn},
-                "sr": {"fwd": lerp(15, -4, slap) - 18 * bn - 22 * gather, "out": lerp(120, 16, slap) + 6 * bn + 14 * gather}}
+        slap = sss(tl, tl + 0.08, t)
+        kick = pulse(t, tl + 0.3, 0.07) + 0.7 * pulse(t, tl + 0.42, 0.06)
+        lift = sss(hu, hu + 0.22, t) * (1 - sss(hd, hd + 0.07, t))   # the head up, then it drops back
+        flop = pulse(t, hd + 0.09, 0.05)
+        fr = ss(fist - 0.16, fist - 0.04, t) * (1 - ss(fist - 0.02, fist + 0.03, t))   # the fist up, then down hard
+        th = 90 + 6 * math.exp(-tlie / 0.1) * math.cos(tlie * 30) - 2.0 * breath - 3 * lift
+        arms = {"sl": {"fwd": lerp(25, 178, slap) + 6 * bn, "out": lerp(125, 14, slap) + 8 * bn},
+                "sr": {"fwd": lerp(20, 176, slap) - 55 * fr + 6 * bn + 4 * pulse(t, fist + 0.02, 0.04),
+                       "out": lerp(120, 22, slap) + 6 * bn + 6 * fr}}
         loc, pz = place((L, 0.0), th, (0.0, 0.0), None, arms)
-        pz["leg_sl"]["fwd"] += -22 * bn - 24 * kick
-        pz["leg_sr"]["fwd"] += -16 * bn - 18 * kick - 14 * pulse(t, tl + 0.6, 0.06)
-        pz["leg_sl"]["out"] = 9.0
-        pz["leg_sr"]["out"] = 5.0
-        pz["head_nod"] = 14 * sss(tl, tl + 0.08, t) * (1 - sss(tl + 0.3, tl + 0.4, t)) - 30 * hl - 16 * gather
-        pz["head_turn"] = 4 * breath + 16 * roll * (1 - gather)
+        pz["leg_sl"]["fwd"] += -20 * bn - 26 * kick
+        pz["leg_sr"]["fwd"] += -14 * bn + 22 * kick
+        pz["leg_sl"]["out"] = 8.0
+        pz["leg_sr"]["out"] = 4.0
+        pz["head_nod"] = 14 * sss(tl, tl + 0.08, t) * (1 - sss(tl + 0.3, tl + 0.4, t)) - 34 * lift + 6 * flop
+        pz["head_turn"] = 40 * lift + 3 * breath
+        pz["head_tilt"] = 8 * lift * math.sin((t - hu) * 7)
         face = dict(NOOB_DAZED)
-        face["both_open"] = 0.3 if t < tl + 0.4 else lerp(0.5, 0.9, ss(tl + 0.4, a0, t))
-        face["m_o"] = 0.15 + 0.25 * breath + 0.4 * thump
+        face["both_open"] = (0.25 if t < hu else lerp(0.45, 0.85, ss(hu, hu + 0.2, t)) * blink(t, hu + 0.3, 0.09)) * (1 - 0.6 * ss(hd, hd + 0.05, t))
+        face["m_o"] = 0.12 + 0.2 * breath * (t < hu) + 0.35 * pulse(t, hu + 0.15, 0.12)
+        if t > hd:
+            face = mixf(face, NOOB_HURT, ss(hd, fist, t))
+            face["both_open"] = 0.35
         E.n_seat = 0.16 * bn
         return loc, yf, pz, face, th
     if t < slam:
-        # the heave: his chest comes up off the grass (back arched, head up), both arms sweep round wide and
-        # SLAM down flat-handed, the hands planted ahead of his shoulders
-        u = sss(a0, slam, t)
-        th = lerp(87, E.gu["th_c"], u)
-        S = (L + T * math.sin(math.radians(th)), T * math.cos(math.radians(th)))
-        sweep = sss(a0, slam - 0.03, t)
-        ac = _ang(S, (D, 0.0)) + th                                   # the planted angle (reached at the slam)
-        arms = {"sl": {"fwd": kf(t, [(a0, 168.0), (a0 + 0.07, 200.0), (slam, ac)]),
-                       "out": 24 + 24 * math.sin(math.pi * sweep) - 17 * sweep},
-                "sr": {"fwd": kf(t, [(a0, -26.0), (a0 + 0.06, -40.0), (slam, ac)]),
-                       "out": 30 + 60 * math.sin(math.pi * sweep) - 23 * sweep}}
-        loc, pz = place((L, 0.0), th, (0.0, 0.0), None, arms)
-        pz["head_nod"] = -16 - 28 * u
-        face = mixf(NOOB_DAZED, NOOB_WORRIED, u)
-        face["m_o"] = 0.35 * u
+        # v4: the push: his hands come in a little and plant, then he shoves his chest up off the grass, arms
+        # straight and trembling with it, his face to us, straining (the cut to Steve is on this move)
+        rp = sss(a0, plant, t)
+        hx = lerp(H0, 1.88, rp)
+        hz = 0.07 * math.sin(math.pi * rp)
+        pu = sss(plant + 0.02, slam, t)
+        hx = lerp(hx, E.gu["D"], pu)
+        strain = ss(plant, plant + 0.1, t)
+        S = _circ((L, 0.0), T, (hx, hz), A)
+        th = _ang_up((L, 0.0), S)
+        loc, pz = place((L, 0.0), th, (0.0, 0.0), (hx, hz), None)
+        trem = math.sin(t * 2 * math.pi * 11) * strain
+        for sd in ("sl", "sr"):
+            pz["arm_" + sd]["fwd"] += 1.5 * trem
+            pz["arm_" + sd]["out"] = 10.0
+        pz["head_nod"] = -min(60.0, 10 + max(0.0, th - 5) * 0.55) + 2 * trem
+        pz["head_turn"] = 30 * (1 - 0.3 * pu)
+        face = mixf(NOOB_HURT, {"both_to": 0.15, "both_tm": -0.3, "m_arch": 0.35, "m_w": 0.8}, strain)
+        face["both_open"] = lerp(0.4, 0.22, strain)
+        face["m_o"] = 0.08
+        E.n_seat = -0.02 * pulse(t, plant, 0.04)
         return loc, yf, pz, face, th
     if t < pk:
         # the push: hands planted, he shoves his hips up and back into a pike, toes dragging in under him
-        u = sss(slam + 0.02, pk, t)
+        u = sss(slam, pk, t)
         gam = E.gu["g_pk"] * u
         Fs = E.gu["drag"] * sss(slam + 0.08, pk, t)
         P = (Fs + L * math.cos(math.radians(gam)), L * math.sin(math.radians(gam)))
@@ -1173,35 +1223,37 @@ def cam_open(E, t, shot):
         u = ss(0.0, b("rise"), t)
         loc = CAM1 + Vector((0.0, 0.3 * u, 0.0))
         fall = 1 - ss(0.35, t_land_s() + 0.1, t)
-        look = Vector((-0.05, 2.2, 1.05 + 1.1 * fall))
+        look = Vector((0.15, 2.2, 1.05 + 1.1 * fall))
         return loc, look, 26, 8.0, None, 0.04, kick
     if shot == "push":
+        # v4: low, beside his head on his near side, a little ahead of him: his face on the grass, the head lift,
+        # the fist, the push (rising with his chest)
         f, r = body_axes(noob_yaw_fall())
-        h = E.noob_head
-        rise = sss(b("rise") + 0.3, b("rise") + 0.8, t)                 # rising with his pop-up
-        rise = sss(gu_times()["hop1"], gu_times()["pop1"] + 0.1, t)     # v3e: up with him as he rolls up
-        base = noob_lie_at() + f * 0.9
-        loc = base + f * 3.4 - r * 1.3 + Vector((0, 0, 0.6 + 0.55 * rise))
-        look = Vector((lerp(h.x, base.x, 0.45), lerp(h.y, base.y, 0.45), max(0.35, h.z - 0.3)))
-        return loc, look, 27, 5.0, None, 0.035, 0.0
-    if shot == "spot":                                         # his face: he sees it (his eyes just past the lens)
+        g = gu_times()
+        base = noob_lie_at() + f * 1.45
+        up = sss(g["plant"], g["slam"], t)
+        u = ss(t_land_n() + 0.6, g["slam"], t)
+        loc = base + f * (1.25 - 0.1 * u) - r * (1.75 - 0.15 * u) + Vector((0, 0, 1.0 + 0.1 * up))
+        look = base - f * 0.25 + Vector((0, 0, 0.18 + 0.3 * up))
+        return loc, look, 32, 4.0, None, 0.03, 0.0
+    if shot == "spot":                                         # v4: his face, from between the Noob and the frame
         h = E.steve_head
-        d = (OPEN_C - LAND_S)
-        d.z = 0
-        d.normalize()
-        d.rotate(Euler((0, 0, math.radians(-24))))
-        u = ss(spot_t() - 0.2, b("walk") + 0.1, t)
-        loc = Vector((LAND_S.x, LAND_S.y, 0)) + d * (2.2 - 0.25 * u) + Vector((0, 0, 1.52))
-        return loc, h + Vector((0, 0, -0.18)), 32, 3.0, None, 0.03, 0.0
-    if shot == "walk":                       # from beside the frame: he walks up to it, toward us; the curtain enters right
-        p = E.walk.body(t)
+        y = math.radians(142.0)
+        d = Vector((math.sin(y), -math.cos(y), 0))
+        u = ss(gu_times()["a0"] + 0.35, b("walk") + 0.1, t)
+        loc = Vector((LAND_S.x, LAND_S.y, 0)) + d * (1.75 - 0.2 * u) + Vector((0, 0, 1.5))
+        return loc, h + Vector((0, 0, -0.16)), 32, 3.0, None, 0.03, 0.0
+    if shot == "walk":
+        # v4: from in front of the frame's left column, looking back over the clearing: Steve walks up to it, toward
+        # us (his face), the Noob behind him on his feet again, finding his balance, dusting himself off
         u = ss(b("walk"), b("vines"), t)
-        loc = Vector((-1.3, -0.2, 1.7)) + Vector((0.25, 0.35, 0.05)) * u      # behind him: he goes to the overgrown frame
-        look = p.lerp(Vector((0.0, 4.4, 0.0)), 0.45) + Vector((0, 0, 1.9))
-        return loc, look, 26, 6.0, None, 0.03, 0.0
+        loc = Vector((-0.92, 4.3, 1.5)) + Vector((0.0, 0.0, 0.04)) * u
+        p = E.walk.body(t)
+        look = Vector((0.3, 2.0, 1.15)).lerp(Vector((p.x, p.y, 1.45)), 0.55 * u)
+        return loc, look, 26, 5.6, None, 0.03, 0.0
     if shot == "vines":                                        # behind his right shoulder: the curtain, the grab
         u = ss(b("walk") + 0.12, b("scramble"), t)                 # from behind the frame: the opening frames the curtain;
-        u = 0.75 * u + 0.25 * ss(E.vt["mid"], E.vt["rel"] + 0.4, t)       # he walks up, grips it, tears it apart; the push
+        u = 0.75 * u + 0.25 * ss(E.vt["rip"], E.vt["rel"] + 0.4, t)       # he walks up, grips it, tears it apart; the push
         loc = Vector((0.2, 7.6, 2.0)) + Vector((-0.08, -1.05, -0.17)) * u   # quickens as the curtain opens on his face
         look = Vector((0.1, 3.9, 1.9)) + Vector((-0.06, 0, -0.17)) * u
         return loc, look, 26, 6.0, None, 0.025, 0.0
