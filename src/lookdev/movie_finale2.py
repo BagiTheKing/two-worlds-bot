@@ -830,6 +830,10 @@ def apply_p4(E, t):
     elif t < T["e"]:                                         # D: over his shoulder, wider
         loc = loc + (loc - look).normalized() * 1.0
         lens *= 0.7
+    E.sc.view_settings.exposure = getattr(E, "expo0", None) if hasattr(E, "expo0") else E.sc.view_settings.exposure
+    if not hasattr(E, "expo0"):
+        E.expo0 = E.sc.view_settings.exposure
+    E.sc.view_settings.exposure = E.expo0 - (0.75 if t >= T["e"] else 0.0)   # E: not a bright flash between shots
     E.I.void.hide_render = t >= T["e"]                       # E: no void floor (no edge behind Patch), no mist cards
     for ob, _, _ in getattr(E, "void_cards", []):
         ob.hide_render = t >= T["e"]
@@ -1319,6 +1323,12 @@ def apply_p6(E, t):
         if gap < want:
             N.root.location = (nl.x - (want - gap), nl.y, nl.z)
         S.holder.rotation_euler = (0, 0, S.holder.rotation_euler.z)
+    # ---- Steve spins round to run through the cameras' side (+y), not away from them (the back of his head)
+    t_turn = T["run"]
+    if t_turn <= tau < P6.W.get("leap_S", 1e9):
+        tu = ss(t_turn, t_turn + 0.26, tau)
+        S.holder.rotation_mode = "XYZ"
+        S.holder.rotation_euler = (0, 0, math.radians(-90 - 180 * tu))
     # ---- the Noob's run and dive: leaning into it, arms pumping, then reaching ahead, knees bent (no statue)
     if T["run"] + 0.04 <= tau < P6.W.get("leap_N", 1e9):
         from noob import pose_noob
@@ -1344,7 +1354,7 @@ def apply_p6(E, t):
     pa = Vector(Pt.root.location)
     from ep10_p2_omg import handheld
     lens_k = 0.7
-    if T["patch_omg_end"] - 0.4 <= t < T["steve_seen"] - 0.15:          # the cutaway: what Patch scanned (held
+    if T["patch_omg_end"] - 0.4 <= t < T["steve_seen"] - 0.4:           # the cutaway: what Patch scanned (held
         u = ss(T["patch_omg_end"] - 0.4, T["steve_seen"], t)                 # longer: the core reads)
         c = E.null_c + Vector((0, 0, 8.0))
         _scan(E, u)
@@ -1365,7 +1375,7 @@ def apply_p6(E, t):
         elif name == "S4":                                   # 3/4 from the side, ahead of them: the lean reads
             mid = 0.5 * (hs + hn)
             loc = Vector((XE + 2.2, yc + 4.4, deck + 2.1))      # the Noob's side, a little high: both read
-            lk = mid + Vector((0.0, 0.0, -0.45))
+            lk = Vector((XE - 1.2, yc, deck + 0.7))            # a fixed aim (tracking them smeared the frame)
             lens, focus = 24, (mid - loc).length
         else:
             lens *= lens_k
@@ -1601,7 +1611,7 @@ def _p6_cam(E, t, tau, hs, hn, pa):
     # Steve rising into the hero: one continuous shot, low from the void side looking up (sky behind him), dollying
     # in as he stands, through "I've seen enough" and "DELETE US" to a close hold on the smirk
     stand_h = Vector((E.land_x["S"], E.land_y["S"], E.land_z["S"] + 1.62))       # his head, standing
-    u = ss(seen - 0.15, T["end"] + 0.8, t)
+    u = ss(seen - 0.4, T["end"] + 0.8, t)
     d = lerp(4.6, 1.7, u ** 0.8)
     loc = stand_h + Vector((-d * 0.99, d * 0.04, lerp(-1.1, -0.15, u)))   # between the stub fences: no rail
     two = 1 - ss(dl - 0.2, dl + 0.9, t)                      # a two-shot (the Noob's reaction) until "DELETE US"
@@ -1704,8 +1714,12 @@ class Driver:
         if self.cur == "p6":
             T = P6.T
             c += [OFF["p6"] + v for _, v in P6.shots()[:5]]
+            t_ = T["run"]                                     # the cut into the leap camera (world clock -> t)
+            while t_ < T["catch"] and P6.clock(t_) < P6.W.get("leap_S", 1e9) - 0.001:
+                t_ += 1.0 / 96
+            c += [OFF["p6"] + t_, OFF["p6"] + t_ - 1.0 / FPS]
             c += [OFF["p6"] + v for v in (T["patch_omg"] - 0.05, T["patch_omg"] + 1.3, T["patch_omg_end"] - 0.4,
-                                          T["steve_seen"] - 0.15)]
+                                          T["steve_seen"] - 0.4)]
         return c
 
     def finish(self, path, mist, look=None):
@@ -1757,8 +1771,13 @@ def main():
         D.ensure(part_of(t), out)
         sc = D.E.sc
         sc.frame_set(f)
+        cams = []
+        for dt in (-0.5 / FPS, 0.5 / FPS):                   # where the camera is half a frame either side
+            D.apply(t + dt)
+            cams.append((Vector(sc.camera.location), sc.camera.matrix_world.to_quaternion()))
         look = dict(D.apply(t))                              # the frame itself (not a sub-frame) sets the look
-        sc.render.use_motion_blur = not any(abs(t - c) < 0.7 / FPS for c in D.cuts())
+        jump = (cams[0][0] - cams[1][0]).length > 0.4 or cams[0][1].rotation_difference(cams[1][1]).angle > math.radians(8)
+        sc.render.use_motion_blur = not jump and not any(abs(t - c) < 0.7 / FPS for c in D.cuts())
         sc.render.filepath = dst
         bpy.ops.render.render(write_still=True)
         cand = sorted((os.path.join(D.mist_dir, x) for x in os.listdir(D.mist_dir)), key=os.path.getmtime)
