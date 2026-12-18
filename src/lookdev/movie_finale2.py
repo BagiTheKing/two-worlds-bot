@@ -1445,7 +1445,7 @@ def _p6_land(E, t, tau):
         S.holder.rotation_quaternion = Quaternion((0, 0, 1), math.radians(lerp(90, 0, turn)))
         steve_face(E, SF["scared"])
     else:
-        roll = ss(0.22, 0.42, s_)                              # he turns first (upright), then goes down on his back
+        roll = ss(0.22, 0.58, s_)                              # he turns first (upright), then goes down on his back
         prop = ss(T["hang"] + 0.3, T["hang"] + 0.9, tau)
         r = ss(seen - 0.8, seen + 0.2, t)                      # getting up (during the end of the cutaway)
         if r <= 0:
