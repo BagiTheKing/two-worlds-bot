@@ -437,7 +437,7 @@ def prepare(E):
 # ------------------------------------------------------------------ shots
 def shots():
     return O.open_shots() + [("noob_hurt", b("back")), ("steve", b("guilt")), ("noob_smile", b("think")), ("two", b("step")),
-            ("blaze", b("ignite") + 0.8), ("wide", b("reveal")), ("steve_close", b("steve_didnt")), ("crack", b("dread"))]
+            ("blaze", b("ignite") + 0.45), ("wide", b("reveal")), ("steve_close", b("steve_didnt")), ("crack", b("dread"))]
 
 
 def past_shots():
@@ -1143,15 +1143,15 @@ def camera(E, t, shot, layer):
         look = G(E, -0.05, 2.4) + Vector((0, 0, 1.75 + 0.35 * v))
         lens, fs, fd, sh = 34, 4.5, None, 0.035 + 0.35 * math.exp(-((t - b("ignite")) / 0.12) ** 2)
     elif shot == "blaze":                                         # v3c: beside the frame, the light behind the lens:
-        u = ss(b("ignite") + 0.8, b("reveal"), t)                    # their faces as they turn to it (no backs):
+        u = ss(b("ignite") + 0.45, b("reveal"), t)                   # their faces as they turn to it (no backs):
         loc = G(E, -0.6, 4.3) + Vector((0.05 * u, -0.2 * u, 1.62))       # from in front of the membrane, looking out
         look = G(E, -0.1, 2.6) + Vector((0, 0, 1.62))
         lens, fs, fd, sh = 28, 4.0, None, 0.035
-    elif shot == "wide":                                          # v3c: the memory's side angle again, now with
-        u = ss(b("reveal"), b("steve_didnt"), t)                     # the Noob: their profiles, the blaze at the right
-        loc = G(E, 3.5, 2.3) + Vector((-0.4 * u, 0.15 * u, 1.95))
-        look = G(E, -0.4, 3.5) + Vector((0, 0, 2.0))
-        lens, fs, fd, sh = 26, 6.0, None, 0.03
+    elif shot == "wide":                                          # v3c: the reveal from the side: their faces in
+        u = ss(b("reveal"), b("steve_didnt"), t)                     # profile, lit by the blaze
+        loc = G(E, -3.2, 3.9) + Vector((0.3 * u, -0.1 * u, 1.8))       # from the left, near the frame's plane: their
+        look = G(E, 0.3, 3.0) + Vector((0, 0, 2.0))                     # profiles turned to it, the blaze at the left
+        lens, fs, fd, sh = 22, 6.0, None, 0.03
     elif shot == "steve_close":                                   # his face in the violet, the portal behind the lens
         h = _head(E, "steve")
         u = ss(b("steve_didnt"), b("dread"), t)

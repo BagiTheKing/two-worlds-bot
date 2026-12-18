@@ -173,6 +173,7 @@ Steve's guilt close-up from lower (his downcast face seen, not his hair).
 - The pat: the hand on the outside of Steve's sleeve, in front of him (the solver's offset had been commented out
   and its penalty pushed the hand behind his back).
 - The ignition: a new reaction shot from beside the frame with the light behind the lens (their faces as they
-  turn to it); the reveal from the memory's side angle, now with the Noob (profiles, the blaze at the right).
+  turn to it, cut in as the heads start to turn); the reveal from the left near the frame's plane (both
+  faces in profile lit by the blaze; the side angles behind them showed only the backs of their heads).
   The whisper close-up from his other side (no yellow shoulder at the edge).
 - The white outlines on silhouettes against the sky (the mist pass) are cleaned before the haze.
