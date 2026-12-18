@@ -1445,7 +1445,7 @@ def _p6_land(E, t, tau):
         S.holder.rotation_quaternion = Quaternion((0, 0, 1), math.radians(lerp(90, 0, turn)))
         steve_face(E, SF["scared"])
     else:
-        roll = ss(0.0, 0.18, s_)
+        roll = ss(0.22, 0.42, s_)                              # he turns first (upright), then goes down on his back
         prop = ss(T["hang"] + 0.3, T["hang"] + 0.9, tau)
         r = ss(seen - 0.8, seen + 0.2, t)                      # getting up (during the end of the cutaway)
         if r <= 0:
@@ -1476,7 +1476,7 @@ def _p6_land(E, t, tau):
         for kk, v in flat(pz).items():
             sp[kk] = v
         pose(S.arm, unflat(sp))
-        yaw = Quaternion((0, 0, 1), math.radians(lerp(0, -90, ss(0.0, 0.3, s_))))   # on to facing the void, Null
+        yaw = Quaternion((0, 0, 1), math.radians(lerp(0, -90, ss(0.0, 0.24, s_))))  # on to facing the void, Null
         S.holder.rotation_quaternion = yaw @ Quaternion((1, 0, 0), math.radians(-back))
         S.holder.location = p + Vector((0, 0, 0.24 * math.sin(math.radians(back))))
         hard = ss(seen - 0.3, seen + 0.4, t)
@@ -1500,7 +1500,7 @@ def _p6_land(E, t, tau):
         N.root.rotation_euler = (math.radians(-(30 + 15 * s_)), 0, math.radians(ny))   # diving: tipped forward
         noob_face(E, NF["scared"])
     else:
-        up = ss(0.15, 0.7, s_)                                # belly-down -> on his knees
+        up = ss(0.3, 0.9, s_)                                 # the crouch held, then on his knees
         stand = ss(seen - 0.3, seen + 0.6, t)                 # up on his feet as Steve stands
         look_s = ss(seen - 0.2, seen + 0.3, t) * (1 - ss(dl + 0.8, dl + 1.2, t))   # to Steve, then back at Null
         bob = 0.5 * math.sin(2 * math.pi * 0.5 * t + 1.0)
