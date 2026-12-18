@@ -426,7 +426,7 @@ def _pile(p, d, over, ph):
 
 def _detach_t(E, S):
     """v4: the curtain rips off the lintel from his fists outward (a zipper), on the big yank."""
-    return E.vt["rip"] + 0.03 + 0.09 * abs(S["x"])
+    return E.vt["rip"] + 0.03 + 0.12 * abs(S["x"])
 
 
 def vines_now(E, t, past, burn):
@@ -501,9 +501,9 @@ def vines_now(E, t, past, burn):
                     if Hs is not None:                                 # torn off: hanging from his fist both ways
                         Pa, ga = Hs, gi
                     else:                                              # torn off: the free strand drops
-                        Pa = A + jit + Vector((0, 0, -0.5 * V_G * dt * dt))
+                        Pa = A + jit + Vector((0, 0, -2.6 * dt - 0.5 * V_G * dt * dt))   # yanked: already moving
                         ga = 0
-                    ztop = VTOP - 0.5 * V_G * dt * dt
+                    ztop = VTOP - 3.2 * dt - 0.5 * V_G * dt * dt
                     wob = Vector((0.05 * math.sin(dt * 9 + ph), 0.03 * math.sin(dt * 7 + ph), 0)) * math.exp(-dt / 0.5)
                     if j >= ga:
                         d = (j - ga) * S["step"]

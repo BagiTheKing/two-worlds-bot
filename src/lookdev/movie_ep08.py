@@ -996,8 +996,8 @@ def past_steve(E, t):
                            "chest_lean": 6 * reach + breath(t), "head_nod": lerp(12, -10, look) + 3 * reach,
                            "head_turn": lerp(-10, 0, look),
                            "foot_sr": {"y": 0.22 * reach}})
-        face = mixf(STEVE_FLAT, STEVE_AWE, 0.55)                    # alert: the last block
-        face.update({"both_py": lerp(-0.3, 0.15, look), "both_px": lerp(-0.2, 0.1, look), "both_to": 0.15, "both_tm": 0.1})
+        face = dict(STEVE_AWE)                                      # v4: alert, the eyes open: the last block
+        face.update({"both_py": lerp(-0.12, 0.15, look), "both_px": lerp(-0.2, 0.1, look), "both_to": 0.3, "both_tm": 0.25})
         face["both_open"] = blink(t, p0 + 1.25, 0.07)
         M.set_steve(E, G(E, *PAST_S), y, pz, face, t)
         bpy.context.view_layer.update()
@@ -1104,11 +1104,12 @@ def camera(E, t, shot, layer):
         if ps == "place":                                        # from beside the frame: his face, the block popping in
             u = ss(b("dissolve"), b("flint"), t)
             g0 = G(E, *PAST_S)                                        # beside the frame, behind its plane
-            # v4: from inside the (still empty) opening: his face over the block, the gap in the column's side
-            # beside him, the block pushed into it in one readable move
-            loc = G(E, 0.35, 5.05) + Vector((0.12 * u, -0.1 * u, 1.62))
-            look = g0 + Vector((-0.42, 0.45, 1.45))
-            lens, fs, fd, sh = 30, 6.0, None, 0.04
+            # v4: from the column's face beside the gap: his face over the block, the block pushed into the
+            # gap in one readable move
+            loc = G(E, -0.45, 2.55) + Vector((0.1 * u, 0.12 * u, 2.05))      # front left of the frame: the column whole,
+            look = G(E, 1.6, 4.35) + Vector((0, 0, 1.75))                 # the gap in it at his chest, his face over it
+            lens = 30
+            lens, fs, fd, sh = lens, 6.0, None, 0.04
         elif ps == "flint":                                      # in profile: the strike, the sparks, the flare
             u = ss(b("flint") - 0.1, b("flare"), t)                       # v3c: from behind the frame, through the
             loc = G(E, 0.55, 7.6) + Vector((-0.2 * u, -0.45 * u, 1.3))       # opening, low: his face over the sill,

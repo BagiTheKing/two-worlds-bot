@@ -211,3 +211,33 @@ Steve's guilt close-up from lower (his downcast face seen, not his hair).
   with the turn, never across a cut without it); the reveal is the Noob's face, close, drawn toward it; Steve's
   whisper from the same side. The portal light on them lowered (the Noob's head had blown out white). The mist
   cleanup widened (the treetops' dotted fringe).
+
+### v4 (the creator: "the movements are weird... the plants removal didn't read... Episode 1 is the reference")
+
+Re-staged, not retimed:
+
+- **The fall (0–1.8 s):** the Noob belly-flops in profile to the low camera, head toward Steve, both arms flat out
+  ahead of him (a superman sprawl: head-on it read as a T). Two bounces, a flutter of the feet.
+- **The push shot (1.8–2.8 s, new framing):** high and in front of his near side: his cheek on the grass, dazed,
+  his face to us; the head comes up, blinks, drops back; the near fist rises and thumps the grass (fed up); his
+  hands come in and plant; he shoves his chest up, arms trembling, eyes squeezed shut.
+- **The cut on the action (2.8 s) to Steve:** he looks at the Noob struggling (a wince), then past him: the frame.
+  The Noob's pike, hop and roll up happen off screen (we hear them: the shove, the feet dragging in, both feet
+  landing). His limbs are single blocks (no elbows, no knees): every on-screen version of that part read as a snap.
+- **The walk shot (3.72–4.9 s, new):** from in front of the frame's left column: Steve walks up to it, his face to
+  us; behind him the Noob, on his feet, stumbles a step, finds his balance, dusts himself off and backs off to
+  watch (NOOB_WATCH moved clear of Steve: visible through the opening in the vine shot).
+- **The vines (4.9–8.0 s): ripped DOWN, not parted.** He grips the curtain at its seam; tugs back (it holds, the
+  strands stretch toward him, he shakes with it); lets it give, rises onto his toes and regrips higher; yanks it
+  down with his whole body: the strands tear off the lintel from the seam outward (a zipper), the middle ones come
+  down in his fists, the outer ones drop in a heap at the frame's foot; he flings the two fistfuls aside onto the
+  grass and straightens, the frame empty. Foley: the yank, three tears, the heap, the two fistfuls landing.
+- **The memory's last block:** now the right column's low block (at his chest, in reach, not over his head);
+  the shot from the front left of the frame: the whole column with its gap, his face over the block, the block
+  pushed into the gap (it seats on the thunk). His eyes open (they read as closed).
+- **The side angle (16–21.5 s):** moved forward: his face reads, not the back of his head.
+- **The blaze reverse (50.9–52.3 s):** from in front of the membrane's right half, aimed between their heads: both
+  faces in its light, never in the corner or under the meter. **The Noob close-up (52.3 s):** from his left front:
+  a new angle and size after the reverse (no jump cut).
+- **Sound:** the get-up and vine foley re-timed to the new action; the click at the last cut faded; a peak limiter
+  (-1.5 dBFS) so the encoded file never goes over full scale.
