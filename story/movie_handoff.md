@@ -870,3 +870,18 @@ for `keep_under`). Sfx `brass_hit`, `riser`, `rip`, `deep_scan`, `flash` (`src/a
 - A per-frame "look" (which grade a frame gets) must come from the frame's own `apply`, not the last motion-blur
   sub-frame (the handler runs for sub-frames too).
 - The island's ground: `I.H[(x, y)]` is a column's top; guard cameras above it.
+
+**FINALE 2/5 v2 (2026-12-18, the creator's notes on the v1 preview).** Every note and its fix: the last table of
+`story/movie/finale2_shots.md`. Sound: the core cutaway +0.45 s and the final hold +0.6 s (38.97 s; local build, no new
+takes); the timeline's `assemble` block turns the assembler's vignette off; `caption_end` cuts "I AM RUNNING!" at the
+wince. `src/movie_assemble.py` now has `lookdev-steve`'s per-chapter `assemble` block (vignette by time, gain_db) plus
+`caption_end` per line and opt-in `"captions": false` / `"watermark": false` (default on: the creator's 2026-12-04
+decision keeps them in every chapter; this round's note asked to remove them: pushed back, switchable without a
+re-render). The big find: `ep10_p6_fall.block()` rendered every bridge block at twice its position (this Blender's
+`transform_apply` bakes the location in): the planks under them never rendered (the published P6 hid it under the
+violet reach part); `build_p6` re-centres them. Test stills passed the part-reviewer in 7 rounds (540p/12 samples), sent
+as the quick preview; the 720p preview is run 50391834093 -> `preview-movie_finale2_v2`. Lessons: a pose call that sets
+`root_yaw` is undone by a later `root.rotation_euler = (x, 0, 0)` (keep z); turn a character while upright, then lie
+him down (a yaw on a lying body sweeps his head through whoever is beside him); Steve's face reads crimson under this
+island's violet light whatever the lights do (his face plate's colour is corrected toward tan in this chapter only);
+the Noob's matte skin here vs 1/5's pixel skin must be matched.
