@@ -1440,9 +1440,9 @@ def _p6_land(E, t, tau):
         for kk, v in flat(pz).items():
             sp[kk] = v
         pose(S.arm, unflat(sp))
-        turn = ss(0.6, 1.0, s_)                               # he faces where he flies, then twists to land on his back
+        turn = ss(0.5, 1.0, s_)                               # he faces where he flies, turning toward the cameras' side
         S.holder.location = p
-        S.holder.rotation_quaternion = Quaternion((0, 0, 1), math.radians(lerp(90, -90, turn)))
+        S.holder.rotation_quaternion = Quaternion((0, 0, 1), math.radians(lerp(90, 0, turn)))
         steve_face(E, SF["scared"])
     else:
         roll = ss(0.0, 0.18, s_)
@@ -1476,7 +1476,7 @@ def _p6_land(E, t, tau):
         for kk, v in flat(pz).items():
             sp[kk] = v
         pose(S.arm, unflat(sp))
-        yaw = Quaternion((0, 0, 1), math.radians(-90))         # facing -x: the void, Null
+        yaw = Quaternion((0, 0, 1), math.radians(lerp(0, -90, ss(0.0, 0.3, s_))))   # on to facing the void, Null
         S.holder.rotation_quaternion = yaw @ Quaternion((1, 0, 0), math.radians(-back))
         S.holder.location = p + Vector((0, 0, 0.24 * math.sin(math.radians(back))))
         hard = ss(seen - 0.3, seen + 0.4, t)
@@ -1493,25 +1493,26 @@ def _p6_land(E, t, tau):
     # ---------------- the Noob
     st, p, s_ = out["N"]
     if st == "air":                                           # a panicked dive: leaning in, arms reaching, knees bent
-        pose_noob(N, {"root_yaw": 90, "chest_lean": 30, "head_nod": -16, "arm_sl": {"fwd": 100, "out": 10},
+        pose_noob(N, {"root_yaw": lerp(90, 0, ss(0.5, 1.0, s_)), "chest_lean": 30, "head_nod": -16, "arm_sl": {"fwd": 100, "out": 10},
                       "arm_sr": {"fwd": 92, "out": 12}, "leg_sl": {"fwd": 65}, "leg_sr": {"fwd": -30}})
+        ny = lerp(90, 0, ss(0.5, 1.0, s_))
         N.root.location = p
-        N.root.rotation_euler = (math.radians(-(30 + 15 * s_)), 0, math.radians(90))   # diving: tipped forward
+        N.root.rotation_euler = (math.radians(-(30 + 15 * s_)), 0, math.radians(ny))   # diving: tipped forward
         noob_face(E, NF["scared"])
     else:
         up = ss(0.15, 0.7, s_)                                # belly-down -> on his knees
         stand = ss(seen - 0.3, seen + 0.6, t)                 # up on his feet as Steve stands
         look_s = ss(seen - 0.2, seen + 0.3, t) * (1 - ss(dl + 0.8, dl + 1.2, t))   # to Steve, then back at Null
         bob = 0.5 * math.sin(2 * math.pi * 0.5 * t + 1.0)
-        pose_noob(N, {"root_yaw": lerp(-90 * up + 90 * (1 - up), -90, stand),
-                      "chest_lean": lerp(lerp(60, 8, up), 4, stand) + bob, "head_nod": lerp(lerp(-30, 4, up), -2, stand),
+        nyaw = lerp(lerp(0, -90, up), -90, stand)             # from the cameras' side round to the void and us
+        pose_noob(N, {"root_yaw": nyaw,
+                      "chest_lean": lerp(lerp(45, 8, up), 4, stand) + bob, "head_nod": lerp(lerp(-15, 4, up), -2, stand),
                       "head_turn": 35 * look_s,
-                      "arm_sl": {"fwd": lerp(lerp(80, 30, up), 18, stand), "out": 12},
-                      "arm_sr": {"fwd": lerp(lerp(80, 25, up), 12, stand), "out": 14},
-                      "leg_sl": {"fwd": lerp(lerp(-10, 90, up), 4, stand)}, "leg_sr": {"fwd": lerp(lerp(-10, 90, up), -4, stand)}})
-        N.root.location = p + Vector((0, 0, lerp(lerp(0.0, -0.75, up), 0.0, stand)))
-        nyaw = lerp(-90 * up + 90 * (1 - up), -90, stand)     # (keep his facing: pose_noob's root yaw)
-        N.root.rotation_euler = (math.radians(lerp(-60, 0, up)), 0, math.radians(nyaw))
+                      "arm_sl": {"fwd": lerp(lerp(45, 30, up), 18, stand), "out": 10},
+                      "arm_sr": {"fwd": lerp(lerp(40, 25, up), 12, stand), "out": 12},
+                      "leg_sl": {"fwd": lerp(lerp(70, 90, up), 4, stand)}, "leg_sr": {"fwd": lerp(lerp(60, 90, up), -4, stand)}})
+        N.root.location = p + Vector((0, 0, lerp(lerp(-0.45, -0.75, up), 0.0, stand)))
+        N.root.rotation_euler = (math.radians(lerp(-20, 0, up)), 0, math.radians(nyaw))
         blink = math.exp(-((t - (seen + 1.4)) / 0.05) ** 2) + math.exp(-((t - (dl + 2.3)) / 0.05) ** 2)
         nf = dict(NF["worried"]) if t >= seen - 0.3 else dict(NF["scared"])
         if blink > 0.3:
