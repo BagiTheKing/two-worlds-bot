@@ -177,3 +177,37 @@ Steve's guilt close-up from lower (his downcast face seen, not his hair).
   faces in profile lit by the blaze; the side angles behind them showed only the backs of their heads).
   The whisper close-up from his other side (no yellow shoulder at the edge).
 - The white outlines on silhouettes against the sky (the mist pass) are cleaned before the haze.
+
+### v3e (the v3d review's must-fix list)
+
+- The Noob's get-up is rebuilt as a physical sequence on rigid limbs, measured from the rig (hip 0.77 m,
+  shoulder 1.37 m, arm 0.6 m) and solved as a chain, with his lowest point held on the grass every frame (no
+  float, no sinking): a sprawl after the bounces (one arm past his head, one by his side: never a T), a groggy
+  head lift, a fist that comes up and thumps the grass, a kick; the heave (chest up, arms sweeping round) and
+  the slam (both hands planted ahead of his shoulders); the push (hips up into a pike, toes dragging in); a frog
+  hop that brings both feet in under him with the hands still planted; the roll up over his feet, past upright,
+  into the stumble. His face stays up to the camera through the push. The push shot is wider and rises with him.
+  Sound: the fist thump, the hands' slam, both feet landing, the stumble step (mixed into `audio.flac`, listed in
+  the episode's `sfx`).
+- Steve, while the Noob is down: he gets his breath, shakes out the hand that hit the grass with a glance at it,
+  rolls the shoulder, his weight shifting.
+- The curtain: a front row of four strands and a back row of three in their gaps, bigger leaf cells: nothing
+  behind it shows through the leaves' holes (his face had read as glasses and a hat). The tear follows his hands:
+  each half moves as far as the fist holding it, and the outer cluster is gathered into the same fist as it
+  reaches it, so both halves end in his hands, pressed to the columns.
+- The Noob in the vine shot: he turns round to Steve, dusting himself off, backs off a few steps and watches him
+  in the clear (his face to the camera): puzzled head tilts, a scratch of the head, then the double take at the
+  tear and the sprint.
+- Memory: the last block is pushed from his hand into its gap (it grows as it goes, a small bump as it seats on
+  the sound's thunk); less depth blur in the place shot. He sets off for the sill before the flint cut (no empty
+  frames) and turns the short way round (never his back). The side angle cuts in after the flare's recoil (his
+  head never in the plasma).
+- The talk: Steve three-quarter to the camera in the two-shot (his face was edge-on), eyes on the Noob; alive
+  (weight drifting, a breath out as the hand lands, a small shrug on "That's not the same"); a real smile and a
+  nod on "Kinda is."
+- The ignition, one geography: the front two-shot holds through the ignition and pulls back and up so the whole
+  blazing frame is behind them, their faces lit from behind (a flinch, a freeze); as they turn round to it, the
+  cut to the reverse from the membrane's side (their faces in its light: they turned round, so their sides swap
+  with the turn, never across a cut without it); the reveal is the Noob's face, close, drawn toward it; Steve's
+  whisper from the same side. The portal light on them lowered (the Noob's head had blown out white). The mist
+  cleanup widened (the treetops' dotted fringe).

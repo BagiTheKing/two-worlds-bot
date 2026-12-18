@@ -93,7 +93,8 @@ VINE_X = (-0.75, -0.27, 0.25, 0.73)       # four clusters hanging in the opening
 VINE_EDGE = (-0.78, -0.6, 0.6, 0.78)      # where they end up (the middle two pulled aside)
 VINE_Y = 4.62
 NOOB_FWD = (0.45, 3.2)
-PAT_STEVE_YAW = 55.0                      # 3/4 between the camera and the Noob
+PAT_STEVE_YAW = 28.0                      # v3e: 3/4 to the camera (55 put his face edge-on), his head to the Noob
+STEVE_WARM = {"both_bm": 0.22, "m_arch": -0.34, "m_tilt": 0.16, "bb_raise": 0.12, "both_to": 0.06}   # "Kinda is"
 PAT_NOOB_YAW = -48.0
 
 
@@ -437,13 +438,13 @@ def prepare(E):
 # ------------------------------------------------------------------ shots
 def shots():
     return O.open_shots() + [("noob_hurt", b("back")), ("steve", b("guilt")), ("noob_smile", b("think")), ("two", b("step")),
-            ("blaze", b("ignite") + 0.45), ("wide", b("reveal")), ("steve_close", b("steve_didnt")), ("crack", b("dread"))]
+            ("blaze", b("ignite") + 1.2), ("wide", b("reveal")), ("steve_close", b("steve_didnt")), ("crack", b("dread"))]
 
 
 def past_shots():
     # v3: after the flare, back to the first preview's one held side angle (his profile, the portal at the right,
     # the glimpse and the static on it), then his face to land the feeling
-    return [("place", b("dissolve")), ("flint", b("flint") - 0.1), ("side", b("flare") - 0.1),
+    return [("place", b("dissolve")), ("flint", b("flint") + 0.12), ("side", b("flare") + 0.3),
             ("face2", b("patch_started", 1) - 0.5)]
 
 
@@ -583,13 +584,22 @@ def steve_pat_pose(E, loc, t, yaw=PAT_STEVE_YAW):
     """Steve through the step and the pat: upright, three-quarter between the camera and the Noob, his head to
     the Noob, a reluctant half-smile."""
     sm = ss(b("steve_same") - 0.3, b("steve_same") + 0.4, t)
+    warm = ss(b("noob_kinda") + 0.35, b("noob_kinda") + 0.95, t)             # v3e: "Kinda is." lands: a real smile
     turn = ss(b("step"), b("step") + 1.0, t)
     look_hand = ss(b("pat") + 0.2, b("pat") + 0.5, t) * (1 - ss(b("pat", 1) - 0.4, b("pat", 1), t))
-    pz = merge(RELAX, {"chest_lean": breath(t), "head_turn": 22 * turn + 8 * look_hand, "head_nod": 5 * look_hand,
-                       "head_tilt": -4 * sm, "hips_drop": 0.03})
-    face = mixf(STEVE_FLAT, STEVE_HALF, sm)
-    face["both_py"] = -0.05
-    face["both_px"] = 0.25 * turn                                            # eyes on the Noob
+    # v3e: alive: the weight drifting foot to foot, a breath out as the hand lands on his sleeve, a small shrug of
+    # the head on "That's not the same", the nod and the smile on "Kinda is"
+    sway = math.sin(t * 0.85) * (1 - 0.5 * look_hand)
+    sigh = math.exp(-((t - (b("pat") + 0.5)) / 0.35) ** 2)
+    shrug = math.exp(-((t - (b("steve_same") + 0.45)) / 0.22) ** 2)
+    nod = math.exp(-((t - (b("noob_kinda") + 0.8)) / 0.18) ** 2)
+    pz = merge(RELAX, {"chest_lean": breath(t) + 3 * sigh - 2 * shrug, "chest_side": 2.2 * sway,
+                       "head_turn": 26 * turn + 8 * look_hand - 6 * shrug, "head_nod": 5 * look_hand + 4 * sigh + 7 * nod,
+                       "head_tilt": -4 * sm + 6 * shrug - 5 * warm + 1.5 * sway, "hips_drop": 0.03,
+                       "arm_sl": {"out": 5 + 6 * shrug}, "arm_sr": {"out": 5 + 6 * shrug}})
+    face = mixf(mixf(STEVE_FLAT, STEVE_HALF, sm), STEVE_WARM, warm)
+    face["both_py"] = -0.05 - 0.1 * sigh
+    face["both_px"] = 0.35 * turn                                            # eyes on the Noob
     if blink(t, 3.6, 1.1) > 0.3:
         face["both_open"] = max(0.05, 1 - blink(t, 3.6, 1.1))
     return M.set_steve(E, loc, yaw, pz, face, t)
@@ -639,20 +649,21 @@ def steve_talk(E, t):
         if t < b("ignite"):
             steve_pat_pose(E, G(E, *STEVE_T), t, lerp(yaw, PAT_STEVE_YAW, ss(b("step"), b("step") + 1.0, t)))
             return
-        # the glow behind them: a freeze, then the head, the shoulders, half the body round to the portal
-        k1 = ss(b("ignite") + 0.45, b("ignite") + 1.2, t)
-        k2 = ss(b("ignite") + 0.8, b("ignite") + 1.8, t)
-        k3 = ss(b("ignite") + 1.2, b("ignite") + 2.4, t)
-        yaw = lerp(PAT_STEVE_YAW, 150, k3)
-        pz.update({"head_turn": lerp(22, 50, k1) * (1 - 0.7 * k3), "chest_twist": 25 * k2 * (1 - 0.6 * k3),
-                   "head_nod": -4 * k1})
-        face = mixf(STEVE_HALF, STEVE_DREAD, ss(b("ignite") + 0.1, b("ignite") + 0.5, t))
+        # v3e: the glow behind them: a flinch, a freeze; the head, the shoulders, then the whole body round to the
+        # portal (cut to the reverse on the turn); facing it, breathing hard and shallow. One continuous motion.
+        ig = b("ignite")
+        k1 = ss(ig + 0.45, ig + 1.2, t)
+        k2 = ss(ig + 0.8, ig + 1.8, t)
+        k3 = ss(ig + 1.15, ig + 2.4, t)
+        fl = math.exp(-((t - (ig + 0.12)) / 0.1) ** 2)
+        yaw = lerp(PAT_STEVE_YAW, 166, k3)
+        pant = (1.6 * math.sin(t * 9) + 2) * ss(ig + 1.6, b("reveal"), t)
+        pz = merge(RELAX, {"chest_lean": breath(t) - 5 * fl + pant, "hips_drop": 0.03 * (1 - k3),
+                           "head_turn": lerp(26, 60, k1) * (1 - k3), "chest_twist": 25 * k2 * (1 - k3),
+                           "head_nod": -6 * fl - 4 * k1 * (1 - k3) - 3 * k3, "head_tilt": -4 * (1 - k1),
+                           "arm_sl": {"out": 5 + 4 * k3 + 6 * fl}, "arm_sr": {"out": 5 + 4 * k3 + 6 * fl}})
+        face = mixf(mixf(STEVE_HALF, STEVE_WARM, 1.0), STEVE_DREAD, ss(ig + 0.1, ig + 0.5, t))
         face["both_open"] = 1.0
-        if t >= b("reveal"):                                      # facing it, breathing hard and shallow
-            yaw = 168
-            pz = merge(RELAX, {"chest_lean": 1.6 * math.sin(t * 9) + 2, "head_nod": -3, "head_turn": 0,
-                               "arm_sl": {"out": 9}, "arm_sr": {"out": 9}})
-            face = dict(STEVE_DREAD)
     M.set_steve(E, G(E, *STEVE_T), yaw, pz, face, t)
 
 
@@ -661,6 +672,10 @@ def noob_now(E, t):
         loc, yaw, pz, face, rx = O.noob_open(E, t)
         M.set_noob(E, loc, yaw, pz, face, t)
         E.N.root.rotation_euler = (math.radians(rx), 0, math.radians(yaw))
+        if getattr(E, "n_seat", None) is not None:                # v3e: lying and getting up, his lowest point on the grass
+            bpy.context.view_layer.update()
+            mz = min((ob.matrix_world @ Vector(c)).z for ob in E.n_meshes if not ob.hide_render for c in ob.bound_box)
+            E.N.root.location.z += E.n_seat - mz
         return
     land = b("tumble") + 0.65
     flop_up = (b("rise") + 0.15, b("rise") + 0.15 + 11 / FPS)   # the push-up stand: 11 frames
@@ -734,19 +749,21 @@ def noob_now(E, t):
             pz["arm_" + side] = {"fwd": fwd * a + tap * a + 4 * (1 - a), "out": out * a + 4 * (1 - a)}
         if t >= b("noob_kinda") - 0.2:
             face = mixf(NOOB_CROOKED, NOOB_GRIN, ss(b("noob_kinda") - 0.2, b("noob_kinda") + 0.2, t))
-        if t >= b("ignite"):                                     # frozen, then turning to the light
-            k1 = ss(b("ignite") + 0.5, b("ignite") + 1.25, t)
-            k3 = ss(b("ignite") + 1.3, b("ignite") + 2.4, t)
-            yaw = lerp(PAT_NOOB_YAW, -150, k3)
-            pz = merge(NOOB_REST, {"head_turn": -45 * k1 * (1 - 0.6 * k3), "chest_twist": -20 * k1 * (1 - 0.6 * k3)})
-            face = mixf(NOOB_GRIN, NOOB_SHOCK, ss(b("ignite") + 0.1, b("ignite") + 0.45, t))
+        if t >= b("ignite"):                                     # v3e: a flinch, frozen, then turning to the light
+            ig = b("ignite")
+            k1 = ss(ig + 0.5, ig + 1.2, t)
+            k3 = ss(ig + 1.15, ig + 2.4, t)
+            fl = math.exp(-((t - (ig + 0.12)) / 0.1) ** 2)
+            yaw = lerp(PAT_NOOB_YAW, -150, k3) + lerp(0, -22, ss(b("reveal"), b("reveal") + 0.6, t))
+            pz = merge(NOOB_REST, {"head_turn": -45 * k1 * (1 - k3), "chest_twist": -20 * k1 * (1 - k3),
+                                   "chest_lean": -6 * fl + 1.2 * math.sin(t * 8) * ss(ig + 1.6, b("reveal"), t),
+                                   "head_nod": -5 * fl, "arm_sl": {"out": 4 + 10 * fl}, "arm_sr": {"out": 4 + 10 * fl}})
+            face = mixf(NOOB_GRIN, NOOB_SHOCK, ss(ig + 0.1, ig + 0.45, t))
+            face["both_open"] = 1.0
             # drawn a slow step toward it (the one who touches weird blocks), out of Steve's close-up
-            p, _, ph, kw = move(E, at, NOOB_FWD, b("ignite") + 1.4, b("reveal") + 0.3, t, speed=1.6)
+            p, _, ph, kw = move(E, at, NOOB_FWD, ig + 1.4, b("reveal") + 0.3, t, speed=1.6)
             loc = p
             pz = merge(pz, walk(ph, kw * 0.5, steve=False))
-            if t >= b("reveal"):
-                yaw = lerp(-150, -172, ss(b("reveal"), b("reveal") + 0.6, t))
-                pz = merge(NOOB_REST, walk(ph, kw * 0.5, steve=False), {"chest_lean": 1.2 * math.sin(t * 8)})
     if t < b("ignite") and blink(t, 3.0, 0.4) > 0.3:
         face = dict(face)
         face["both_open"] = max(0.05, 1 - blink(t, 3.0, 0.4))
@@ -855,15 +872,24 @@ def portal(E, t, past):
     if past:
         blk = P.blocks[LAST_BLOCK]
         p0 = b("place")
-        snap = p0 + 0.85                                                   # the block leaves his hand
+        snap = p0 + 0.68                                                   # v3e: the block leaves his hand
+        seat = p0 + 0.9                                                    # ...and seats (the sound's thunk)
         hand = getattr(E, "hand_now", None)
+        home = Vector(blk["home"])
         if t < snap and hand is not None:                                  # held: small, as items are held
             blk.location = P.root.matrix_world.inverted() @ hand
             blk.scale = (0.32,) * 3
             blk.hide_render = False
-        elif t < snap + 0.12:                                              # pop! into its place
-            u = ss(snap, snap + 0.12, t)
-            blk.scale = (lerp(0.32, 1.0, u) * (1 + 0.06 * math.sin(math.pi * u)),) * 3
+        elif t < seat + 0.12 and hand is not None:                         # pushed from his hand into the gap,
+            u = O.sss(snap, seat, t)                                       # growing as it goes; a little bump
+            hl = P.root.matrix_world.inverted() @ hand
+            blk.location = hl.lerp(home, u)
+            bump = 0.07 * math.sin(math.pi * ss(seat, seat + 0.12, t))
+            blk.scale = (lerp(0.32, 1.0, u) * (1 + bump),) * 3
+            blk.hide_render = False
+        else:
+            blk.location = home
+            blk.scale = (1.0,) * 3
         fl = b("flare")
         k = ss(fl, fl + 0.25, t)
         mem.hide_render = k <= 0
@@ -892,10 +918,10 @@ def portal(E, t, past):
     E.power.inputs[2].default_value = 0.42 + 0.9 * math.exp(-max(0.0, t - ig) / 0.6) * (t >= ig)
     full = ss(b("reveal") - 0.1, b("reveal") + 0.8, t)
     shot = which(t)
-    soft = {"two": 0.55, "blaze": 0.5, "wide": 0.8, "steve_close": 0.14, "crack": 0.6}.get(shot, 0.6)
+    soft = {"two": 0.55, "blaze": 0.34, "wide": 0.2, "steve_close": 0.14, "crack": 0.6}.get(shot, 0.6)
     P.light.data.energy = 900 * k * lerp(0.6, 1.0, full) * soft
     P.light.data.color = tuple(lerp(x, y, full) for x, y in zip(VIOLET, (0.5, 0.28, 1.0))) if shot == "crack" else \
-        ((0.25, 0.35, 1.0) if shot == "steve_close" else (0.36, 0.34, 1.0) if shot == "blaze" else VIOLET)   # never pink
+        ((0.25, 0.35, 1.0) if shot == "steve_close" else (0.36, 0.34, 1.0) if shot in ("blaze", "wide") else VIOLET)   # never pink
     c0 = b("crack") + 0.1
     if t >= c0:                                                             # the fracture rips across
         grow = 1.6 * ss(c0, c0 + 0.4, t) ** 0.7 * 1.4
@@ -961,7 +987,7 @@ def past_steve(E, t):
     blk_home = E.P.root.matrix_world @ Vector(E.P.blocks[LAST_BLOCK]["home"])
     face_pt = blk_home + Vector((0, -0.5, 0))                       # the block's front face
     E.flint.location = (0, 0, -400)
-    if t < fl0:
+    if t < fl0 - 0.45:
         y = yaw_to(PAST_S, (face_pt.x, face_pt.y))
         lift = 0.55 + 0.45 * ss(p0 + 0.05, p0 + 0.45, t)            # v3c: in his hand from the first frame, brought up
         reach = ss(p0 + 0.45, p0 + 0.85, t) * (1 - ss(p0 + 1.0, p0 + 1.4, t))
@@ -978,7 +1004,7 @@ def past_steve(E, t):
         E.hand_now = P6._steve_hand(E.S, "sr")
         return
     if t < fa + 0.05:                                             # to the opening's foot; leaning over the sill
-        p, y, ph, k = move(E, PAST_S, PAST_FLINT, fl0 - 0.05, fl0 + 0.5, t, speed=2.2)
+        p, y, ph, k = move(E, PAST_S, PAST_FLINT, fl0 - 0.45, fl0 + 0.3, t, speed=2.2)   # v3e: on his way at the cut
         lean = ss(fl0 + 0.4, fl0 + 0.7, t)
         wind = strike = 0.0
         for st in STRIKES:                                          # wind up, the strike down across the steel
@@ -989,7 +1015,14 @@ def past_steve(E, t):
                                         "arm_sr": {"fwd": 56 * lean + 16 * wind - 12 * strike, "out": 2 - 6 * strike,
                                                    "elbow": 28 * lean + 14 * wind},
                                         "arm_sl": {"fwd": 50 * lean, "out": -6 * lean, "elbow": 30 * lean}})
-        y = lerp(y, 180, ss(fl0 + 0.3, fl0 + 0.55, t))
+        y_pl = yaw_to(PAST_S, (face_pt.x, face_pt.y))                 # v3e: from facing the block he set...
+        y = y_pl + O.wrap(y - y_pl) * ss(fl0 - 0.45, fl0 - 0.3, t)
+        y = y + O.wrap(180 - y) * ss(fl0 + 0.05, fl0 + 0.4, t)       # ...the short way round (never his back)
+        reach = ss(p0 + 0.45, p0 + 0.85, t) * (1 - ss(p0 + 1.0, p0 + 1.4, t))   # the placing arm, still coming down
+        ca = 1 - ss(fl0 - 0.45, fl0 - 0.1, t)
+        pz["arm_sr"]["fwd"] = lerp(pz["arm_sr"]["fwd"], lerp(55, 78, reach), ca)
+        pz["arm_sr"]["elbow"] = lerp(pz["arm_sr"]["elbow"], lerp(70, 10, reach), ca)
+        pz["head_nod"] = lerp(pz["head_nod"], -10 + 3 * reach, ca)
         face = mixf(STEVE_FLAT, {"both_to": 0.05, "both_tm": -0.2, "m_w": 0.9, "m_arch": 0.12}, 0.7 * lean)
         face["both_py"] = -0.3 * lean
         face["both_open"] = 1 - 0.5 * max(math.exp(-((t - (fl0 + st)) / 0.05) ** 2) for st in STRIKES)
@@ -1073,14 +1106,14 @@ def camera(E, t, shot, layer):
             g0 = G(E, *PAST_S)                                        # beside the frame, behind its plane
             loc = g0 + Vector((-2.4 + 0.2 * u, -0.45 + 0.1 * u, 1.75))      # his left: his face, the column behind
             look = g0 + Vector((0.0, 0.25, 1.55))
-            lens, fs, fd, sh = 30, 4.0, None, 0.04
+            lens, fs, fd, sh = 30, 6.0, None, 0.04                     # v3e: less blur: the block seats in focus
         elif ps == "flint":                                      # in profile: the strike, the sparks, the flare
             u = ss(b("flint") - 0.1, b("flare"), t)                       # v3c: from behind the frame, through the
             loc = G(E, 0.55, 7.6) + Vector((-0.2 * u, -0.45 * u, 1.3))       # opening, low: his face over the sill,
             look = G(E, 0.3, 3.9) + Vector((0, 0, 1.25 + 0.08 * u))         # both hands, the sparks toward us
             lens, fs, fd, sh = 30, 5.0, None, 0.03
         elif ps == "side":                                       # beside the frame: his profile, the portal at the right
-            u = ss(b("flare") - 0.1, b("patch_started", 1) - 0.5, t)
+            u = ss(b("flare") + 0.3, b("patch_started", 1) - 0.5, t)        # v3e: cut once he has recoiled
             loc = G(E, 3.6, 2.5) + Vector((-0.45 * u, 0.15 * u, 2.1))
             look = G(E, -0.2, 3.7) + Vector((0, 0, 2.05))
             lens, fs, fd, sh = 26, 5.0, None, 0.03
@@ -1138,20 +1171,21 @@ def camera(E, t, shot, layer):
         sh = 0.04
     elif shot == "two":                                           # one front two-shot: the pat, then the glow behind
         u = ss(b("step"), b("ignite"), t)
-        v = ss(b("ignite"), b("reveal"), t)
-        loc = G(E, -0.05, -1.6) + Vector((0.0, 0.55 * u - 0.5 * v, 1.65 + 0.25 * v))
-        look = G(E, -0.05, 2.4) + Vector((0, 0, 1.75 + 0.35 * v))
-        lens, fs, fd, sh = 34, 4.5, None, 0.035 + 0.35 * math.exp(-((t - b("ignite")) / 0.12) ** 2)
+        v = ss(b("ignite") + 0.05, b("ignite") + 1.2, t)              # v3e: pulled back and up as it ignites: the whole
+        loc = G(E, -0.05, -1.6) + Vector((0.0, 0.55 * u - 1.3 * v, 1.65 + 0.45 * v))   # blazing frame behind them,
+        look = G(E, -0.05, 2.4) + Vector((0, 0, 1.75 + 0.6 * v))                     # their faces lit from behind
+        lens, fs, fd, sh = lerp(34, 30, v), 4.5, None, 0.035 + 0.35 * math.exp(-((t - b("ignite")) / 0.12) ** 2)
     elif shot == "blaze":                                         # v3c: beside the frame, the light behind the lens:
-        u = ss(b("ignite") + 0.45, b("reveal"), t)                   # their faces as they turn to it (no backs):
-        loc = G(E, -0.6, 4.3) + Vector((0.05 * u, -0.2 * u, 1.62))       # from in front of the membrane, looking out
-        look = G(E, -0.1, 2.6) + Vector((0, 0, 1.62))
+        u = ss(b("ignite") + 1.2, b("reveal"), t)                    # v3e: the reverse, cut on their turn: from just in
+        loc = G(E, -0.25, 4.35) + Vector((0.05 * u, -0.25 * u, 1.55))     # front of the membrane, looking out at their
+        look = G(E, -0.2, 2.5) + Vector((0, 0, 1.6))                     # faces in its light (they turned round to it)
         lens, fs, fd, sh = 28, 4.0, None, 0.035
     elif shot == "wide":                                          # v3c: the reveal from the side: their faces in
-        u = ss(b("reveal"), b("steve_didnt"), t)                     # profile, lit by the blaze
-        loc = G(E, -3.2, 3.9) + Vector((0.3 * u, -0.1 * u, 1.8))       # from the left, near the frame's plane: their
-        look = G(E, 0.3, 3.0) + Vector((0, 0, 2.0))                     # profiles turned to it, the blaze at the left
-        lens, fs, fd, sh = 22, 6.0, None, 0.03
+        u = ss(b("reveal"), b("steve_didnt"), t)                     # v3e: the Noob drawn toward it: his face, close,
+        h = _head(E, "noob") + Vector((0, 0, 0.12))                     # from the membrane's side (the same side as the
+        loc = h + Vector((0.32, 1.75 - 0.15 * u, 0.05))                 # reverse), Steve soft behind his shoulder
+        look = h + Vector((-0.2, 0, -0.18))
+        lens, fs, fd, sh = 45, 2.8, (h - loc).length, 0.03
     elif shot == "steve_close":                                   # his face in the violet, the portal behind the lens
         h = _head(E, "steve")
         u = ss(b("steve_didnt"), b("dread"), t)
@@ -1235,9 +1269,9 @@ def _clean_mist(mist_path, dst):
         d = d[..., 0]
     top = 65535.0 if d.max() > 255 else 255.0
     x = d.astype(np.float32)
-    p = np.pad(x, 1, mode="edge")
+    p = np.pad(x, 2, mode="edge")                                 # v3e: 5x5 (the treetops' dotted fringe was wider)
     h, w = x.shape
-    m = np.min(np.stack([p[i:i + h, j:j + w] for i in range(3) for j in range(3)]), axis=0)
+    m = np.min(np.stack([p[i:i + h, j:j + w] for i in range(5) for j in range(5)]), axis=0)
     sky = x > 0.995 * top
     out = np.where(sky, x, m)
     Image.fromarray(out.astype(np.uint16) if top > 255 else out.astype(np.uint8)).save(dst)

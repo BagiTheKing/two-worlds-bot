@@ -109,6 +109,40 @@
       "note": "the Noob rolls onto his back"
     },
     {
+      "kind": "thump",
+      "at": "tumble+1.5",
+      "freq": 80,
+      "gain": 0.16,
+      "note": "v3e: the Noob's fist thumps the grass"
+    },
+    {
+      "kind": "thump",
+      "at": "rise+0.02",
+      "freq": 95,
+      "gain": 0.3,
+      "note": "v3e: both his hands slam down (the get-up)"
+    },
+    {
+      "kind": "gstep",
+      "at": "rise+0.025",
+      "heavy": true,
+      "gain": 0.3,
+      "note": "v3e: the slam's grass"
+    },
+    {
+      "kind": "gstep",
+      "at": "rise+0.48",
+      "heavy": true,
+      "gain": 0.42,
+      "note": "v3e: the frog hop: both feet land under him"
+    },
+    {
+      "kind": "gstep",
+      "at": "rise+1.13",
+      "gain": 0.3,
+      "note": "v3e: the stumble step back"
+    },
+    {
       "kind": "servo",
       "at": "tumble+0.9",
       "dur": 0.5,
