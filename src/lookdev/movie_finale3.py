@@ -52,7 +52,7 @@ POS = {"S": Vector((7.6, -26.95, 11.0)), "N": Vector((8.6, -24.5, 11.0)), "P": V
 OLD_S = Vector((3.75, -26.7, 11.0))      # the v1-v4 Steve: the locked shots' cameras (3, 9) stay where they were
 # the splintered edge (shot 12): both on the stub's planks (x 3-4, y -28..-25, its fence posts at y -28.1 / -24.9),
 # a clean 0.3 m between them, the Noob on Steve's right
-EDGE = {"S": Vector((3.55, -26.95, 11.0)), "N": Vector((3.65, -25.8, 11.0))}
+EDGE = {"S": Vector((3.55, -27.4, 11.0)), "N": Vector((3.55, -25.88, 11.0))}   # 0.3 m clear between them
 S1_CAM = Vector((1.2, -26.0, 12.7))      # shot 1: out over the chasm in front of them (Null behind the lens)
 PATCH_S1 = Vector((6.0, -28.4, 12.85))   # shot 1: at Steve's left, the frame's right third, clear of the Noob
 NULL_ROOT = Vector((-14.0, -27.6, 5.0))
@@ -457,7 +457,7 @@ def _scan(E):
     tr = nt.nodes.new("ShaderNodeBsdfTransparent")
     em = nt.nodes.new("ShaderNodeEmission")
     em.inputs["Color"].default_value = hexc("#5CEBFF")
-    em.inputs["Strength"].default_value = 2.2
+    em.inputs["Strength"].default_value = 3.0
     uv = nt.nodes.new("ShaderNodeTexCoord")
     vm = nt.nodes.new("ShaderNodeVectorMath")
     vm.operation = "DISTANCE"
@@ -466,7 +466,7 @@ def _scan(E):
     rim = nt.nodes.new("ShaderNodeMapRange")              # 0 in the middle -> a soft swell near r 0.38 -> 0 at 0.5
     rim.interpolation_type = "SMOOTHSTEP"
     rim.inputs["From Min"].default_value, rim.inputs["From Max"].default_value = 0.05, 0.4
-    rim.inputs["To Min"].default_value, rim.inputs["To Max"].default_value = 0.05, 0.2
+    rim.inputs["To Min"].default_value, rim.inputs["To Max"].default_value = 0.14, 0.42   # (0.05-0.2: unseen)
     nt.links.new(vm.outputs["Value"], rim.inputs["Value"])
     out_fade = nt.nodes.new("ShaderNodeMapRange")
     out_fade.interpolation_type = "SMOOTHSTEP"
@@ -794,8 +794,8 @@ def steve_pose(E, t, shot):
         pz["head_nod"] = lerp(4, 34, look_down)
         pz["chest_lean"] = lerp(4, 16, look_down)
         pz["head_turn"] = 0.0
-        pz["arm_sl"] = {"fwd": 10 - 22 * stp, "out": 12, "elbow": 15}
-        pz["arm_sr"] = {"fwd": 10 + 22 * stp, "out": 12, "elbow": 15}
+        pz["arm_sl"] = {"fwd": 10 - 22 * stp, "out": 12 - 8 * look_down, "elbow": 15}     # (in at his sides at the
+        pz["arm_sr"] = {"fwd": 10 + 22 * stp, "out": 12 - 8 * look_down, "elbow": 15}     # edge: the gap reads)
         pz["leg_sl"] = {"fwd": 26 * stp}
         pz["leg_sr"] = {"fwd": -26 * stp}
     for k, v in flat(pz).items():
@@ -829,6 +829,8 @@ def steve_face_at(E, t):
         sq = ss(T["s10"] + 0.3, T["s10"] + 0.6, t)
         f = P6._mixf(f, {"both_open": 0.42, "both_to": 0.35, "bb_tilt": 0.7, "bb_squeeze": 0.5, "m_arch": 0.25,
                          "m_w": 1.6, "m_o": 0.1}, sq)                 # a squint, pupils showing (no white slits)
+        if FLASH - 0.35 <= t < FLASH + 0.7:                  # the flash at its whitest washed his squint into white
+            f["both_open"] = 0.0                             # slits again: squeezed fully shut (the lid lines)
     # blinks: a 3-frame blink in shot 2, and a few more
     for tb in (T["s2"] + 0.7, T["s4"] + 0.95, 6.6, T["s8"] + 1.5, T["s12"] + 1.1):
         if 0 <= t - tb < 3 / FPS:
@@ -882,8 +884,8 @@ def cast(E, t, shot):
     pose_noob(N, {"root_yaw": yaw, "hips_drop": 0.0,
                   "chest_lean": 4 + 2 * br - 14 * shield + 14 * edge, "head_nod": -2 + nod + 24 * edge + 14 * shield,
                   "head_turn": turn - 25 * shield,
-                  "arm_sl": {"fwd": lerp(18 + 3 * br - 24 * stp, 112, shield), "out": lerp(10, -32, shield)},
-                  "arm_sr": {"fwd": lerp(12 + 3 * br + 24 * stp, 104, shield), "out": lerp(12, -26, shield)},
+                  "arm_sl": {"fwd": lerp(18 + 3 * br - 24 * stp, 112, shield), "out": lerp(10, -32, shield) - 10 * edge},
+                  "arm_sr": {"fwd": lerp(12 + 3 * br + 24 * stp, 104, shield), "out": lerp(12, -26, shield) - 7 * edge},
                   "leg_sl": {"fwd": 4 + 28 * stp + 8 * shield}, "leg_sr": {"fwd": -4 - 28 * stp}})
     N.root.location = p + Vector((0, 0, 0.03 * abs(math.sin(math.pi * d / 1.1)) * w))
     if shot == "S5" or (shot == "S4" and t > T["s4"] + 1.2):
@@ -946,9 +948,12 @@ def cast(E, t, shot):
         Pt.fins[side].rotation_euler = (math.radians(14 * math.sin(t * 12.0)), 0, 0)
     E.patch_at = loc
     if getattr(E, "eye_gain", None) is not None:          # the mirror only for the eye dive and its way back out
-        mirror = 1.0 if shot in ("S4", "S5") else 0.0
+        # (the creator: the mirror only 11.3 -> the dive, and the 19.3 way out; dark glossy eyes everywhere else)
+        mirror = 0.0
+        if shot == "S5":
+            mirror = ss(T["s5"] + 0.45, T["s5"] + 0.8, t)
         if shot == "S7":
-            mirror = 1.0 - ss(T["s7"] + 0.5, T["s7"] + 1.1, t)
+            mirror = 1.0 - ss(T["back"] + 1.55, T["back"] + 2.0, t)
         E.eye_gain.inputs[1].default_value = lerp(0.26, 1.0, mirror)
         E.eye_glossy.inputs["Color"].default_value = (*(lerp(0.2, 0.42, mirror),) * 2, lerp(0.24, 0.46, mirror), 1)
 
@@ -1372,6 +1377,12 @@ def camera(E, t, shot):
     S, N = E.S, E.N
     for o in getattr(E, "s3_hide", ()):                    # (hidden for shot 3 only)
         o.hide_render = shot == "S3"
+    if not hasattr(E, "far_isle"):                         # the obby island across the chasm, as built
+        E.far_isle = [(o, o.location.copy()) for o in bpy.context.scene.objects
+                      if o.name.startswith("rbx_") and o.name != "rbx_bridge_reach" and o.parent is None
+                      and (o.matrix_world @ (sum((Vector(b) for b in o.bound_box), Vector()) / 8)).x < -5.0]
+    for o, l0 in E.far_isle:                               # (the creator: in shot 12 it sat "1 m in front of their
+        o.location = l0 + Vector((-7.0, 0, 0)) if shot == "S12" else l0      # noses": back to the chasm's width)
     hs = P6._head(S.face, S.holder)
     hn = P6._head(N.face)
     pa = E.patch_at
@@ -1499,8 +1510,8 @@ def camera(E, t, shot):
     if shot == "S12":                                      # 35 mm rear 3/4 over them at the edge
         mid = hs.lerp(hn, 0.5)
         base = EDGE["S"].lerp(EDGE["N"], 0.5) + Vector((0.0, 0.0, 1.3))
-        loc = base + Vector((3.3, 0.9, 1.5)) + Vector((-0.5 * u, 0.0, 0.2 * u))
-        look = base + Vector((-6.0, -0.6, -3.6))
+        loc = base + Vector((3.3, 0.0, 1.6)) + Vector((-0.5 * u, 0.0, 0.2 * u))    # square behind: the gap reads
+        look = base + Vector((-6.0, -0.3, -5.2))            # down into the chasm (the far side at the frame's top)
         E.s12_cam = loc.copy()
         set_cam(E, loc, look, 28, 8.0, (base - loc).length, yaw=handheld(t, 0.12)[0])
         return look_
@@ -1588,7 +1599,10 @@ def finish(E, path, mist_path, look, t):
         im.save(path)
     else:                                                  # 2/5 v2's island finish: haze and grade, no vignette (the
         from movie_finale2 import grade_finish, ISLAND_HAZE, ISLAND_GRADE    # creator, 2026-12-18), saturation 1.0
-        grade_finish(path, mist_path, ISLAND_HAZE, ISLAND_GRADE)             # (no salmon-red wash on Steve)
+        hz = ISLAND_HAZE                                                     # (no salmon-red wash on Steve)
+        if shot == "S12":                                  # the far cliff across the chasm: violet air between, so
+            hz = {"L": 22, "start": 7, "max": 0.6, "haze_storm": True}      # it reads far, not "1 m in front"
+        grade_finish(path, mist_path, hz, ISLAND_GRADE)
     im = Image.open(path).convert("RGB")
     a = np.asarray(im, np.float32) / 255.0
     if shot == "S5T":                                      # the tunnel: dark glossy walls rushing past, light ahead
