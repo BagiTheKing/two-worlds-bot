@@ -117,28 +117,28 @@
     },
     {
       "kind": "gstep",
-      "at": "tumble+2.03",
+      "at": "tumble+1.93",
       "gain": 0.18,
-      "note": "v5: both his hands come in and plant"
+      "note": "v5b: his hands scuff in as he pushes up"
     },
     {
       "kind": "gstep",
-      "at": "tumble+2.45",
+      "at": "tumble+2.84",
       "gain": 0.22,
-      "note": "v5: off screen (Steve's face): the shove up, the feet dragging in"
+      "note": "v5b: off screen, then on: the hips up, the toes dragging in"
     },
     {
       "kind": "gstep",
-      "at": "tumble+2.8",
+      "at": "tumble+3.325",
       "heavy": true,
       "gain": 0.36,
-      "note": "v5: off screen: both feet land under him"
+      "note": "v5b: the hop: both feet land under him (the walk shot)"
     },
     {
       "kind": "gstep",
-      "at": "tumble+3.22",
+      "at": "tumble+3.8",
       "gain": 0.28,
-      "note": "v5: the stumble step (the walk shot)"
+      "note": "v5b: the stumble step (the walk shot)"
     },
     {
       "kind": "whoosh",

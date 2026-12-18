@@ -269,3 +269,19 @@ Re-staged, not retimed:
 - **Foley:** the head flop, the plant, the off-screen hop and feet, the stumble step, re-timed to the new
   beats; the curtain's tear is now leafy tearing and snaps (it was a low rumble), the heap thuds follow the
   strands reaching the ground, the fistfuls land off screen at 8.17.
+
+### v5b (the v5 review's must-fix list)
+
+- **The push-up** is driven by the chest's angle (rigid arms: sliding the hands in had lifted the chest in three
+  frames): the chest comes up steadily over 0.56 s, slow at first, the hands sliding in under it. His arms lie
+  parallel ahead of him (no T from the front); the head-lift face is hurt and groggy (it read as a smirk), the
+  push face a squinting grimace; the camera rises with him.
+- **We see him get up:** he holds the push-up while we are on Steve, then the pike, the hop and the roll up
+  come in the walk shot, now a two-shot from the frame's face (wide, a little high): Steve walking toward us,
+  the Noob getting to his feet beside him, both framed on purpose. The hop and the roll up are a little slower
+  (they smeared). The foley follows (the hop's landing 3.93, the stumble step 4.40).
+- **The vines:** he grabs a fistful at the seam; the rest of each cluster is drawn toward his fist more slowly
+  (bowing), all of it in his fists by the yank (it was all snatched in three frames, half the curtain seemed
+  to vanish). The vine shot opens on the lintel the curtain hangs from and tilts down as he arrives.
+- **The Noob's double take** brings his hands up as a fistful flies past him.
+- **Steve's close-up:** his eyes down on the Noob on the grass.
