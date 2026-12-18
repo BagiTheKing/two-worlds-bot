@@ -659,7 +659,7 @@ def apply_p0(E, t):
         pose_noob(N, {"root_yaw": yaw, "chest_lean": lerp(22, 6, a), "head_nod": -6,
                       "arm_sl": {"fwd": lerp(30, 100, a), "out": 6}, "arm_sr": {"fwd": lerp(30, -30, a), "out": lerp(6, 35, a)},
                       "leg_sl": {"fwd": lerp(30, 22, a)}, "leg_sr": {"fwd": lerp(-30, -16, a)}})
-        N.root.rotation_euler = (0, 0, math.radians(yaw))
+        N.root.rotation_euler = (0, 0, 0)                    # (as in v1: the creator praised this shot as it was)
         noob_face(E, NF["shout"] if t < P0_T["snap"] + 0.2 else NF["shock"])
     # the obby: three tiles and a post, snapped in under him, across the chasm toward Steve's side
     base = Vector((rip_x(nl.y) - w - 0.2, nl.y, -0.3))
@@ -830,6 +830,9 @@ def apply_p4(E, t):
     elif t < T["e"]:                                         # D: over his shoulder, wider
         loc = loc + (loc - look).normalized() * 1.0
         lens *= 0.7
+    E.I.void.hide_render = t >= T["e"]                       # E: no void floor (no edge behind Patch)
+    if t < T["e"]:
+        pass
     else:                                                    # E: Patch close, 3/4 from above: the islands below him
         PA = P4.PATCH_AT + Vector((0, 0, 0.1 * math.sin(t * 3)))
         isl = Vector((0.0, -12.0, 10.0))
@@ -1357,6 +1360,11 @@ def apply_p6(E, t):
             lens, focus = 30, (hn - loc).length
         elif name == "S2":
             lens *= 0.75
+        elif name == "S4":                                   # 3/4 from the side, ahead of them: the lean reads
+            mid = 0.5 * (hs + hn)
+            loc = Vector((XE + 2.0, yc - 4.6, deck + 1.0))
+            lk = mid + Vector((0.0, 0.0, -0.35))
+            lens, focus = 24, (mid - loc).length
         else:
             lens *= lens_k
         y1, p1, r1 = handheld(t, sh)
@@ -1430,7 +1438,7 @@ def _p6_land(E, t, tau):
         for kk, v in flat(pz).items():
             sp[kk] = v
         pose(S.arm, unflat(sp))
-        turn = ss(0.3, 1.0, s_)
+        turn = ss(0.6, 1.0, s_)                               # he faces where he flies, then twists to land on his back
         S.holder.location = p
         S.holder.rotation_quaternion = Quaternion((0, 0, 1), math.radians(lerp(90, -90, turn)))
         steve_face(E, SF["scared"])
@@ -1563,11 +1571,11 @@ def _p6_cam(E, t, tau, hs, hn, pa):
     if tau < land + 0.6:                                     # the leap and the landing: level, from the side, a pan
         mx = lerp(XE + 0.5, E.land_x["S"] - 0.5, ss(W["leap"] - 0.1, land + 0.2, tau))
         c = Vector((mx, 0.5 * (E.lane["S"] + E.lane["N"]), deck + 0.7))
-        loc = Vector((c.x - 1.6, c.y - 8.0, deck + 3.4))      # high enough to look over the tall grass
+        loc = Vector((E.land_x["S"] + 2.5, c.y - 6.5, deck + 3.2))   # ahead and to the side, over the tall grass
         c = c + Vector((0, 0, -0.3))
         jolt = math.exp(-((tau - land) / 0.06) ** 2) if tau > land - 0.1 else 0.0
         y1, p1, r1 = handheld(t, 0.3 + 1.4 * jolt)
-        set_cam(E, loc, c, 22, 8.0, None, yaw=y1, pitch=p1)            # no roll: the horizon stays level
+        set_cam(E, loc, c, 30, 8.0, None, yaw=y1, pitch=p1)            # no roll: the horizon stays level
         return
     if t < T["patch_omg"] - 0.05:                            # Steve on his back, props himself up; the void beyond
         u = ss(land, T["patch_omg"], tau)
