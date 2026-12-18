@@ -830,7 +830,9 @@ def apply_p4(E, t):
     elif t < T["e"]:                                         # D: over his shoulder, wider
         loc = loc + (loc - look).normalized() * 1.0
         lens *= 0.7
-    E.I.void.hide_render = t >= T["e"]                       # E: no void floor (no edge behind Patch)
+    E.I.void.hide_render = t >= T["e"]                       # E: no void floor (no edge behind Patch), no mist cards
+    for ob, _, _ in getattr(E, "void_cards", []):
+        ob.hide_render = t >= T["e"]
     if t < T["e"]:
         pass
     else:                                                    # E: Patch close, 3/4 from above: the islands below him
@@ -1362,8 +1364,8 @@ def apply_p6(E, t):
             lens *= 0.75
         elif name == "S4":                                   # 3/4 from the side, ahead of them: the lean reads
             mid = 0.5 * (hs + hn)
-            loc = Vector((XE + 2.0, yc - 4.6, deck + 1.0))
-            lk = mid + Vector((0.0, 0.0, -0.35))
+            loc = Vector((XE + 2.2, yc + 4.4, deck + 2.1))      # the Noob's side, a little high: both read
+            lk = mid + Vector((0.0, 0.0, -0.45))
             lens, focus = 24, (mid - loc).length
         else:
             lens *= lens_k
@@ -1571,7 +1573,7 @@ def _p6_cam(E, t, tau, hs, hn, pa):
     if tau < land + 0.6:                                     # the leap and the landing: level, from the side, a pan
         mx = lerp(XE + 0.5, E.land_x["S"] - 0.5, ss(W["leap"] - 0.1, land + 0.2, tau))
         c = Vector((mx, 0.5 * (E.lane["S"] + E.lane["N"]), deck + 0.7))
-        loc = Vector((E.land_x["S"] + 2.5, c.y - 6.5, deck + 3.2))   # ahead and to the side, over the tall grass
+        loc = Vector((E.land_x["S"] + 7.0, c.y - 2.2, deck + 2.9))   # ahead of them: they fly at us, side by side
         c = c + Vector((0, 0, -0.3))
         jolt = math.exp(-((tau - land) / 0.06) ** 2) if tau > land - 0.1 else 0.0
         y1, p1, r1 = handheld(t, 0.3 + 1.4 * jolt)
