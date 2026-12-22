@@ -1531,7 +1531,9 @@ def camera(E, t, shot):
     hm = E.X.head.matrix_world
     look = hm @ (sum((Vector(c) for c in E.X.head.bound_box), Vector()) / 8)
     set_cam(E, loc, look, 40, 16.0, None, yaw=handheld(t, 0.05)[0])
-    look_["sink"] = ss(T["null_survive_end"] + 0.2, T["end"] - 0.7, t)       # gone, then a 0.7 s hold (the creator)
+    # gone, then a 0.7 s hold (the creator). The mist swallows him at sink ~0.75, so the ramp runs to end-0.35: he
+    # vanishes ~0.7 s before the end (v5's first render ramped to end-0.7 and left 1.2 s of empty purple)
+    look_["sink"] = ss(T["null_survive_end"] + 0.2, T["end"] - 0.35, t)
     E.cam.data.clip_end = 5000
     return look_
 
