@@ -774,7 +774,8 @@ rebuilt: `VOICES_FROM=movie/finale1_published/p3 VOICE_ENGINE=gemini VOICE_STEM=
 `episodes/movie_finale1_p3.json`, then `tools/movie_finale1_join.py`). Lessons: Null's many pink lights (key, rim,
 head glow, portal) all hit a face in front of him: lower them together for a close shot; `noob_face`/`NF["scared"]`
 hold the mouth open (m_o 0.6), so `talk()` never moves it: lower m_o first. **2/5's P0 calls this chapter's
-`apply()`**: after this pass it must be re-checked once 2/5 merges `claude/movie-finale1`.
+`apply()`**: after this pass it must be re-checked once 2/5 merges `claude/movie-finale1`. Preview v3 (360p): run 51221108908
+(`preview-movie_finale1`), all frames; sent 2026-12-23.
 
 **What FINALE 2/5 picks up:** see the end of `story/movie/finale1_shots.md` (Steve on the left path, the Noob on the
 right with Patch, Null banking after the Noob; war drums and Null's drone hard-ended at 27.12 s).
