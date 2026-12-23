@@ -1,4 +1,4 @@
-DUALFORGE STUDIO 3.2
+DUALFORGE STUDIO 3.3
 Gemini does the heavy work, Claude does the thinking. You say what you want, once.
 
 START
@@ -60,6 +60,7 @@ ON YOUR PHONE
   At home it uses your Wi-Fi. Away from home: install the free app Tailscale on both, sign in, link the phone again.
   A phone can start and accept jobs, talk, and make pictures and video. It can't change keys, limits, test commands
   or which folders are used. "Unlink" shuts a lost phone out at once.
+  Without your computer: put the Studio on a small server of your own. The guide is dualforge/server/README.md on GitHub.
   At home the page is not encrypted on the Wi-Fi: use it on a network you trust.
 
 HOW IT SAVES CREDITS
