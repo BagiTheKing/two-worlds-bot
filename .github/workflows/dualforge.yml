@@ -17,7 +17,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: dualforge-${{ github.ref }}
+  group: dualforge-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:

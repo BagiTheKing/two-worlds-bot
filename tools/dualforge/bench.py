@@ -157,6 +157,57 @@ def measures(E, F):
         up = cam.matrix_world.to_3x3() @ Vector((0, 1, 0))
         out[who] = {"in_frame": 0 <= x <= 1 and 0 <= y <= 1, "x": round(x, 3), "y": round(y, 3), "distance": round((p - cl).length, 2),
                     "height": round(abs(screen(p + up * rad)[1] - screen(p - up * rad)[1]), 3)}
+    if E.st["steve"].get("loc") is not None:
+        out["bodies"] = {"in_frame": True, "overlaps": overlaps(E, dg)}
+    return out
+
+
+def overlaps(E, dg):
+    """Bodies inside bodies: {"steve in noob_torso": depth in m, ...}, from points all over each surface."""
+    import numpy as np
+    cache = E.__dict__.setdefault("_surf", {})
+
+    def points(ob, m):
+        ev = ob.evaluated_get(dg)
+        me = ev.to_mesh()
+        co = np.empty(len(me.vertices) * 3, np.float32)
+        me.vertices.foreach_get("co", co)
+        co = co.reshape(-1, 3)
+        if ob.name not in cache:                              # corners, plus points spread over every face
+            tri = np.array([t.vertices[:] for t in me.loop_triangles] or np.zeros((0, 3)), int)
+            a, b, c = co[tri[:, 0]], co[tri[:, 1]], co[tri[:, 2]]
+            big = np.linalg.norm(np.cross(b - a, c - a), axis=1) > 0.003
+            cache[ob.name] = tri[big]
+        tri = cache[ob.name]
+        w = [(i / 5, j / 5, 1 - i / 5 - j / 5) for i in range(6) for j in range(6 - i)]
+        pts = [co] + [co[tri[:, 0]] * x + co[tri[:, 1]] * y + co[tri[:, 2]] * z for x, y, z in w]
+        ev.to_mesh_clear()
+        P = np.concatenate(pts)
+        M = np.array(m)
+        return P @ M[:3, :3].T + M[:3, 3]
+
+    def inside(P, ob, m):
+        bb = np.array([c[:] for c in ob.bound_box])
+        lo, hi = bb.min(0), bb.max(0)
+        Mi = np.array(m.inverted())
+        L = P @ Mi[:3, :3].T + Mi[:3, 3]
+        d = np.minimum(L - lo, hi - L).min(1)
+        return float(d.max()) * m.to_scale().x if len(d) else 0.0
+    out = {}
+    S, N = E.S, E.N
+    noob = [o for o in N.root.children_recursive if o.type == "MESH" and o.name.endswith("_mesh")]
+    sm = [o for o in S.arm.children_recursive if o.type == "MESH" and not o.hide_render and "face" not in o.name]
+    if (N.root.matrix_world.translation - S.holder.matrix_world.translation).length < 3.5:
+        P = np.concatenate([points(o, S.holder.matrix_world @ o.matrix_world) for o in sm])
+        for o in noob:
+            d = inside(P, o, o.matrix_world)
+            if d > 0.015:
+                out[f"steve in {o.name}"] = round(d, 3)
+    if (N.root.matrix_world.translation - E.cell.location).length < 4:
+        for o in noob:
+            d = inside(points(o, o.matrix_world), E.cell, E.cell.matrix_world)
+            if d > 0.015:
+                out[f"{o.name} in the cube"] = round(d, 3)
     return out
 
 

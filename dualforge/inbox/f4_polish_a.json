@@ -1,0 +1,383 @@
+{
+ "kind": "build",
+ "title": "Finale 4/5: polish of the block-outs, S1-S4",
+ "chapter": "finale4",
+ "rounds": 4,
+ "parallel": 2,
+ "samples": 12,
+ "references": [
+  {
+   "media": "preview:preview-ep00_v8_r5c",
+   "at": [
+    29.5,
+    50.0
+   ]
+  },
+  {
+   "media": "preview:preview-movie_finale1",
+   "at": [
+    8.0
+   ]
+  }
+ ],
+ "shots": [
+  {
+   "id": "S1",
+   "times": [
+    0.4,
+    1.6,
+    2.8,
+    4.0,
+    5.0,
+    5.9
+   ],
+   "brief": "Today's card is the director's rough block-out: its camera sides and its idea are right. Keep them. Your work is the acting, the timing, the light, the framing and every fault listed. The last cell, a wire cube with the Noob's old, sad head in it, rises out of the purple mist; behind it, up on the broken bridge, the three friends watch it come. First the cube alone in the mist (0 to 1.5), then the friends are discovered above it (from 2.5), and at the end all of them share the picture: the cube large in the lower left third, the friends clear in the upper right third, all faces readable.\nFAULTS: the head in the cube is dull and dark for something that glows: light it (a small warm lamp near the cube, and cube glow). The friends stand stiffly: Steve should flinch back a little when he recognises the face (about 3.2), the Noob should slowly lean closer to it (3.5 to 5), Patch should tilt. The magenta static hides the friends at times: lower cube static. Camera: rising slowly with the cube, z never above 9.8, x between -4.6 and -3.",
+   "goals": [
+    {
+     "who": "cube",
+     "what": "in_frame",
+     "at": [
+      1.6,
+      2.8,
+      4.0,
+      5.0,
+      5.9
+     ]
+    },
+    {
+     "who": "cube",
+     "what": "height",
+     "min": 0.2,
+     "max": 0.42,
+     "at": [
+      1.6,
+      4.0,
+      5.9
+     ]
+    },
+    {
+     "who": "cube_head",
+     "what": "turned_away_deg",
+     "max": 35,
+     "at": [
+      1.6,
+      4.0,
+      5.9
+     ]
+    },
+    {
+     "who": "cube_head",
+     "what": "face_seen",
+     "min": 0.9,
+     "at": [
+      1.6,
+      4.0,
+      5.9
+     ]
+    },
+    {
+     "who": "steve",
+     "what": "face_seen",
+     "min": 0.65,
+     "at": [
+      4.0,
+      5.0,
+      5.9
+     ]
+    },
+    {
+     "who": "noob",
+     "what": "face_seen",
+     "min": 0.8,
+     "at": [
+      4.0,
+      5.0,
+      5.9
+     ]
+    },
+    {
+     "who": "patch",
+     "what": "in_frame",
+     "at": [
+      5.0,
+      5.9
+     ]
+    },
+    {
+     "who": "noob",
+     "what": "face_height",
+     "min": 0.08,
+     "at": [
+      5.0,
+      5.9
+     ]
+    }
+   ],
+   "questions": [
+    "Is the head in the cube lit and its sad face readable?",
+    "Are all three friends in the picture at the end, clear of the cube and of each other?",
+    "Do the friends react (their poses change between frames)?",
+    "Does the picture have foreground, middle and background?"
+   ],
+   "start": "dualforge/start/finale4/s1.py"
+  },
+  {
+   "id": "S2",
+   "times": [
+    6.1,
+    7.0,
+    7.7,
+    8.6,
+    10.4,
+    12.2
+   ],
+   "brief": "Today's card is the director's rough block-out: its camera sides and its idea are right. Keep them. Your work is the acting, the timing, the light, the framing and every fault listed. The Noob understands what the cube is asking of him, and says goodbye without saying it: \"Steve, remember... (8.0 to 9.4) I am a Roblox player.\" (9.8 to 11.5). 6.0 to 7.3: he looks down at the cube, sad, thinking. 7.3 to 8.0: eyes, then head, turn to Steve; the face warms into a brave smile. He speaks to Steve. After 11.8 he looks back down at the abyss, and the smile fades to resolve.\nSteve, close in the left third, listens; he understands one beat too late: at about 11.6 his brows rise and his head draws back.\nFAULTS: at 6.1 to 7.2 Steve's head is half cut by the left edge of the picture: either have him clearly in, or only his shoulder. Steve's left arm is inside the Noob's right arm at the start. The Noob's sad look down hides his eyes: less head_nod, more eyes (both_py). The light is flat: let the cell's warm light come from below on the abyss side, the other side cooler and darker.",
+   "goals": [
+    {
+     "who": "noob",
+     "what": "face_seen",
+     "min": 0.7,
+     "at": [
+      7.0,
+      8.6,
+      10.4
+     ]
+    },
+    {
+     "who": "noob",
+     "what": "turned_away_deg",
+     "max": 45,
+     "at": [
+      7.0,
+      8.6,
+      10.4
+     ]
+    },
+    {
+     "who": "noob",
+     "what": "face_height",
+     "min": 0.3,
+     "max": 0.6,
+     "at": [
+      7.0,
+      8.6,
+      10.4
+     ]
+    },
+    {
+     "who": "noob",
+     "what": "head_roll_deg",
+     "max": 20,
+     "at": [
+      7.0,
+      8.6,
+      10.4
+     ]
+    },
+    {
+     "who": "steve",
+     "what": "face_seen",
+     "min": 0.6,
+     "at": [
+      8.6,
+      10.4
+     ]
+    },
+    {
+     "who": "noob",
+     "what": "x",
+     "min": 0.45,
+     "max": 0.72,
+     "at": [
+      7.0,
+      8.6,
+      10.4
+     ]
+    }
+   ],
+   "questions": [
+    "At 7.0, does the Noob look sad and thoughtful?",
+    "At 8.6 and 10.4, does he look warmly at Steve?",
+    "Is Steve's reaction readable at 10.4 and 12.2?",
+    "Is the light on the Noob's face shaped, one side warm and the other darker?",
+    "Are both heads fully inside the picture whenever they matter?"
+   ],
+   "start": "dualforge/start/finale4/s2.py"
+  },
+  {
+   "id": "S3",
+   "times": [
+    12.6,
+    13.1,
+    13.8,
+    14.6,
+    15.4,
+    16.3
+   ],
+   "brief": "Today's card is the director's rough block-out: its camera sides and its idea are right. Keep them. Your work is the acting, the timing, the light, the framing and every fault listed. Steve's panic: \"DON'T- We can find another way!\" (12.9 to 15.37). See Steve's desperate face, and his LEFT hand taking hold of the Noob's near upper arm (the Noob's RIGHT arm, arm_sl), touching its surface, not inside it. The first word is a jolt; \"another way\" is pleading. The Noob turns his head to him, listens, and at 15.6 looks away again to the abyss: his mind is made up.\nFAULTS: Steve's left arm goes through the Noob's right arm (measured 0.17 m deep) and folds in front of Steve's own chest instead of reaching out: aim it at the Noob's upper arm and stop at its surface, or let the Noob's arm swing back a little under the grip. The Noob shows only the back of his head from 13.8 to 15.4: turn him less, so that we keep a quarter of his face. The background is busy: lower fstop and a darker background help Steve stand out.",
+   "goals": [
+    {
+     "who": "steve",
+     "what": "face_seen",
+     "min": 0.7,
+     "at": [
+      13.1,
+      13.8,
+      14.6,
+      15.4
+     ]
+    },
+    {
+     "who": "steve",
+     "what": "turned_away_deg",
+     "max": 45,
+     "at": [
+      13.1,
+      13.8,
+      14.6,
+      15.4
+     ]
+    },
+    {
+     "who": "steve",
+     "what": "face_height",
+     "min": 0.28,
+     "max": 0.55,
+     "at": [
+      13.1,
+      13.8,
+      14.6,
+      15.4
+     ]
+    },
+    {
+     "who": "steve",
+     "what": "head_roll_deg",
+     "max": 20,
+     "at": [
+      13.1,
+      13.8,
+      14.6,
+      15.4
+     ]
+    },
+    {
+     "who": "patch",
+     "what": "height",
+     "max": 0.26,
+     "at": [
+      13.8,
+      14.6
+     ]
+    }
+   ],
+   "questions": [
+    "Does Steve's face show fear and pleading?",
+    "Does Steve's hand touch the Noob's arm without passing through it?",
+    "Do we see at least part of the Noob's face at 13.8 to 15.4?",
+    "Do Steve's poses differ clearly between 13.1, 14.6 and 15.4?",
+    "Is Steve the brightest, clearest thing in the picture?"
+   ],
+   "start": "dualforge/start/finale4/s3.py"
+  },
+  {
+   "id": "S4",
+   "times": [
+    16.6,
+    17.0,
+    17.35,
+    17.65,
+    17.9,
+    18.4,
+    19.2,
+    20.3
+   ],
+   "brief": "Today's card is the director's rough block-out: its camera sides and its idea are right. Keep them. Your work is the acting, the timing, the light, the framing and every fault listed. The goodbye and the leap. 16.5 to 17.42 (first camera): one last look and a small, clear nod to Steve. CUT at 17.42 (keep it). 17.5 to 17.75 he crouches, 17.75 he pushes off, then he sails out over the abyss toward us, arms opening like wings, brave; Steve, left behind on the edge, snatches at the air a moment too late.\nFAULTS: at the crouch he only leans: bend him (hips_drop up to 1.1 with both legs fwd about 30, arms far back) in the last 6 frames before the push, and stretch him long on the push. At 18.4 Steve is hidden behind the Noob's legs: move the camera or Steve's step so both read as separate shapes. The end pose at 20.3 must fall and open, not repeat 19.2: the body tips further toward the drop, the face to the cell below. h.path(t) is his real trajectory: his feet and body stay on it.",
+   "goals": [
+    {
+     "who": "noob",
+     "what": "face_seen",
+     "min": 0.7,
+     "at": [
+      16.6,
+      17.0
+     ]
+    },
+    {
+     "who": "noob",
+     "what": "turned_away_deg",
+     "max": 50,
+     "at": [
+      16.6,
+      17.0
+     ]
+    },
+    {
+     "who": "noob",
+     "what": "face_height",
+     "min": 0.3,
+     "max": 0.6,
+     "at": [
+      16.6,
+      17.0
+     ]
+    },
+    {
+     "who": "noob",
+     "what": "head_roll_deg",
+     "max": 20,
+     "at": [
+      16.6,
+      17.0
+     ]
+    },
+    {
+     "who": "noob",
+     "what": "face_seen",
+     "min": 0.8,
+     "at": [
+      18.4,
+      19.2,
+      20.3
+     ]
+    },
+    {
+     "who": "noob",
+     "what": "turned_away_deg",
+     "max": 50,
+     "at": [
+      18.4,
+      19.2,
+      20.3
+     ]
+    },
+    {
+     "who": "noob",
+     "what": "face_height",
+     "min": 0.11,
+     "at": [
+      18.4,
+      19.2,
+      20.3
+     ]
+    },
+    {
+     "who": "steve",
+     "what": "in_frame",
+     "at": [
+      18.4,
+      19.2
+     ]
+    }
+   ],
+   "questions": [
+    "Does he nod: is the head lower at 17.0 than at 16.6 and 17.35?",
+    "Is there a real crouch at 17.65?",
+    "Does the leap look powerful and brave?",
+    "Is Steve visible and reaching at 18.4 or 19.2?",
+    "Do 18.4, 19.2 and 20.3 show three different body poses?"
+   ],
+   "start": "dualforge/start/finale4/s4.py"
+  }
+ ]
+}

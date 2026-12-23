@@ -42,6 +42,11 @@ def missed(goals, measures):
                 out.append(f"{who}: {v}, must be at least {g['min']}" + (f" (covered by {cov})" if cov else ""))
             if g.get("max") is not None and abs(v) > g["max"]:
                 out.append(f"{who}: {v}, must be at most {g['max']}")
+    for t, m in measures.items():                                  # and always: no body inside another
+        n += 1
+        o = m.get("bodies", {}).get("overlaps")
+        if o:
+            out.append(f"at {t} s bodies pass through each other (depth in m): {o}")
     return out, n
 
 
@@ -92,6 +97,21 @@ class Shot:
             parts = parts + [f"YOUR LAST FILE:\n{code}\nIT FAILED: {err}\nReturn the corrected complete file."]
         return None
 
+    def weigh(self, n, plan, code, sheet, measures):
+        """The machine's goals and the judge's eyes, as one mark out of 10."""
+        sh = self.sh
+        miss, total = missed(sh.get("goals", []), measures)
+        v = self.g.ask(["REFERENCE FRAMES (a 9):"] + self.refs + [
+            f"WHAT THE SHOT MUST DO:\n{sh['brief']}", "THE QUESTIONS:\n" + "\n".join("- " + q for q in sh.get("questions", [])),
+            f"THE TEST FRAMES (left to right, top to bottom; times {sh['times']}):", {"image": sheet}, "Judge them."],
+            JUDGE, prompt("judge"), label=f"{sh['id']} r{n} judge", temperature=0.1)
+        yes = sum(q["yes"] for q in v["goals"]) / max(1, len(v["goals"]))
+        a = {"round": n, "mark": round(4 * (1 - len(miss) / max(1, total)) + 3 * yes + 0.3 * v["score"], 2), "missed": miss, "score": v["score"],
+             "judge": v, "plan": plan, "sheet": os.path.relpath(sheet, os.path.dirname(self.dir)), "code": code}
+        self.log.append(a)
+        print(f"[build] {sh['id']} round {n}: mark {a['mark']}, {len(miss)}/{total} goals missed, judge {v['score']}", flush=True)
+        return a
+
     def run(self):
         sh, g = self.sh, self.g
         start = sh.get("start")
@@ -112,23 +132,18 @@ class Shot:
         if code0:
             ask0.append("TODAY'S CARD (keep what works):\n" + code0)
         parts = list(ask0) + ["Write the card."]
+        if code0:                                                  # the start card is the one to beat
+            b = self.best = self.weigh(0, "the start card", code0, now["sheet"], now["measures"])
+            parts = list(ask0) + ["MACHINE GOALS TODAY'S CARD MISSES:\n" + ("\n".join("- " + m for m in b["missed"]) or "none"),
+                                  "THE JUDGE SAYS:\n" + json.dumps({k: b["judge"][k] for k in ("goals", "faults", "score")}, indent=1),
+                                  "Write a better card: fix the worst problem first, keep what works."]
         for n in range(1, self.job.get("rounds", 4) + 1):
             got = self.write(parts, f"{sh['id']} r{n}")
             if got is None:
                 break
             plan, code, r = got
-            miss, total = missed(sh.get("goals", []), r["measures"])
-            r2 = self.stage(code, f"r{n}")
-            verdict = g.ask(["REFERENCE FRAMES (a 9):"] + self.refs + [
-                f"WHAT THE SHOT MUST DO:\n{sh['brief']}", "THE QUESTIONS:\n" + "\n".join("- " + q for q in sh.get("questions", [])),
-                f"THE TEST FRAMES (left to right, top to bottom; times {sh['times']}):", {"image": r2["sheet"]}, "Judge them."],
-                JUDGE, prompt("judge"), label=f"{sh['id']} r{n} judge", temperature=0.1)
-            yes = sum(q["yes"] for q in verdict["goals"]) / max(1, len(verdict["goals"]))
-            mark = 4 * (1 - len(miss) / max(1, total)) + 3 * yes + 0.3 * verdict["score"]      # out of 10
-            a = {"round": n, "mark": round(mark, 2), "missed": miss, "score": verdict["score"], "judge": verdict, "plan": plan,
-                 "sheet": os.path.relpath(r2["sheet"], os.path.dirname(self.dir)), "code": code}
-            self.log.append(a)
-            print(f"[build] {sh['id']} round {n}: mark {mark:.1f}, {len(miss)}/{total} goals missed, judge {verdict['score']}", flush=True)
+            a = self.weigh(n, plan, code, self.stage(code, f"r{n}")["sheet"], r["measures"])
+            miss, verdict, mark = a["missed"], a["judge"], a["mark"]
             if self.best is None or mark > self.best["mark"]:
                 self.best = a
             if not miss and verdict["score"] >= 8:

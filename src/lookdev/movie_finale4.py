@@ -276,7 +276,7 @@ def _head_fix(E):
             done.add(m.name)
             nt = m.node_tree
             for n in nt.nodes:
-                if n.type == "TEX_IMAGE" and n.image is not None and n.image.name.startswith("noob_skin"):
+                if n.type == "TEX_IMAGE" and n.image is not None and "_skin" in n.image.name:   # (the live Noob's and the cell head's)
                     n.image = img
                 if n.type == "BSDF_GLOSSY":                  # the pupils' mirror: dim, a touch soft
                     n.inputs["Color"].default_value = (0.13, 0.125, 0.15, 1)
