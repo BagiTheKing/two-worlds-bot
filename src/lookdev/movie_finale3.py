@@ -34,6 +34,7 @@ from mathutils import Matrix, Quaternion, Vector
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, ".."))
+import prims                                                    # noqa: E402
 from ep10_entrance import FPS, lerp, ss                          # noqa: E402
 
 # the chapter's clock (the creator's blueprint); align() reads the timeline's beats
@@ -564,8 +565,7 @@ def _debris(E):
     E.debris = []
     for i in range(180):
         big = i < 60
-        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0, 0, -900))
-        ob = bpy.context.active_object
+        ob = prims.cube(1.0, (0, 0, -900))
         ob.name = f"blast_{'chunk' if big else 'ember'}_{i}"
         ob.data.materials.append(dark if (big or i % 3 == 0) else glow)
         ob.hide_render = True

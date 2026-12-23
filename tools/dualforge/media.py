@@ -1,5 +1,7 @@
 """Media for DualForge: fetch a preview, a small copy with the time burned in (so a model can cite it), frames, sheets."""
 import os
+import re
+import shutil
 import subprocess
 
 import requests
@@ -8,6 +10,16 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 FONT = os.path.join(ROOT, "fonts", "FreeMonoBold.ttf")
 REPO = os.environ.get("GITHUB_REPOSITORY", "BagiTheKing/two-worlds-bot")
+
+
+def _ffmpeg():
+    if shutil.which("ffmpeg"):
+        return "ffmpeg"
+    import imageio_ffmpeg                                    # (a pip package: no waiting on a system mirror)
+    return imageio_ffmpeg.get_ffmpeg_exe()
+
+
+FF = _ffmpeg()
 
 
 def sh(*a):
@@ -35,7 +47,9 @@ def fetch(src, folder):
 
 
 def duration(path):
-    return float(sh("ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path))
+    r = subprocess.run([FF, "-i", path], capture_output=True, text=True).stderr          # (no ffprobe needed)
+    h, m, s = re.search(r"Duration: (\d+):(\d+):([\d.]+)", r).groups()
+    return int(h) * 3600 + int(m) * 60 + float(s)
 
 
 def proxy(path, height=720):
@@ -44,14 +58,14 @@ def proxy(path, height=720):
     if not os.path.exists(dst):
         vf = (f"scale=-2:{height},pad=iw:ih+44:0:44:black,drawtext=fontfile={FONT}:text='TIME %{{pts\\:flt}}':"
               "x=16:y=8:fontsize=30:fontcolor=white")
-        sh("ffmpeg", "-v", "error", "-y", "-i", path, "-vf", vf, "-c:v", "libx264", "-preset", "veryfast", "-crf", "25",
+        sh(FF, "-v", "error", "-y", "-i", path, "-vf", vf, "-c:v", "libx264", "-preset", "veryfast", "-crf", "25",
            "-c:a", "aac", "-b:a", "96k", dst + ".tmp.mp4")
         os.replace(dst + ".tmp.mp4", dst)
     return dst
 
 
 def frame(path, t, dst, width=1280):
-    sh("ffmpeg", "-v", "error", "-y", "-ss", f"{max(0, t):.3f}", "-i", path, "-frames:v", "1", "-vf", f"scale={width}:-2",
+    sh(FF, "-v", "error", "-y", "-ss", f"{max(0, t):.3f}", "-i", path, "-frames:v", "1", "-vf", f"scale={width}:-2",
        "-q:v", "3", dst)
     return dst
 

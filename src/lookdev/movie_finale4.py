@@ -35,6 +35,7 @@ from mathutils import Quaternion, Vector
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, ".."))
+import prims                                                    # noqa: E402
 from ep10_entrance import FPS, lerp, ss                          # noqa: E402
 
 G = 9.81
@@ -316,8 +317,7 @@ def _motes(E):
     rng = random.Random(9)
     E.motes = []
     for i in range(70):
-        bpy.ops.mesh.primitive_plane_add(size=1.0, location=(0, 0, -900))
-        ob = bpy.context.active_object
+        ob = prims.plane(1.0, (0, 0, -900))
         ob.name = f"fall_mote_{i}"
         ob.data.materials.append(m)
         ob.visible_shadow = False
@@ -340,8 +340,7 @@ def _static(E):
     rng = random.Random(4)
     E.static = []
     for i in range(22):
-        bpy.ops.mesh.primitive_plane_add(size=1.0, location=(0, 0, -900))
-        ob = bpy.context.active_object
+        ob = prims.plane(1.0, (0, 0, -900))
         ob.name = f"cell_static_{i}"
         ob.data.materials.append(m)
         ob.visible_shadow = False
@@ -490,6 +489,10 @@ def _void_fx(W):
 
 
 def void_fx_set(W, R, Wd, cx, cy):
+    now = (float(R), float(Wd), float(cx), float(cy))
+    if getattr(W, "vfx_now", None) == now:                   # unchanged: the big world is not rebuilt every frame
+        return
+    W.vfx_now = now
     for ob, md, veg in W.vfx:
         ins = md.properties.inputs if hasattr(md, "properties") else None
         for k, v in (("R", R), ("Wd", Wd), ("Cx", cx), ("Cy", cy), ("veg", veg)):
@@ -517,8 +520,7 @@ def _petals(E):
     rng = random.Random(21)
     E.petals = []
     for i in range(150):
-        bpy.ops.mesh.primitive_plane_add(size=0.09, location=(0, 0, -900))
-        ob = bpy.context.active_object
+        ob = prims.plane(0.09, (0, 0, -900))
         ob.name = f"petal_{i}"
         ob.data.materials.append(m)
         ob.visible_shadow = False
@@ -544,12 +546,23 @@ def apply(E, t, shot=None):
         dens = lerp(0.058, 0.012, ss(0.0, 3.5, t))
     if shot == "S7":
         dens = lerp(0.012, 0.03, ss(T["s7"], T["s8"], t))
-    E.fog_mat.inputs["Density"].default_value = dens
     E.sc.cycles.blur_glossy = 0.0
     cast(E, t, shot)
+    fx = E.st["fx"]
+    E.fog_mat.inputs["Density"].default_value = dens if fx["fog"] is None else fx["fog"]
     cell(E, t, shot)
     restore(E, t, shot)
     look = camera(E, t, shot)
+    c = card(shot)
+    if c is not None and hasattr(c, "camera"):               # the card's own camera, on the measured stage
+        from movie_finale2 import set_cam
+        set_cam(E, **c.camera(E.st, t, helper(E)))
+        E.sc.render.motion_blur_shutter = E.st["fx"]["shutter"]
+        bpy.context.view_layer.update()
+    look.update(E.st["look"])
+    white_xy(E, look)
+    lamps(E, E.st["lamps"])
+    debris(E, t, fx["debris"])
     motes(E, t, shot)
     bpy.context.view_layer.update()
     if not world:                                           # the key rides with the camera (as parts 7-9 did)
@@ -557,15 +570,160 @@ def apply(E, t, shot=None):
         fwd = E.cam.matrix_world.to_3x3() @ Vector((0, 0, -1))
         E.key.location = cl + Vector((0.4, 0.0, 1.2))
         E.key.rotation_euler = (cl + fwd * 5.0 - E.key.location).to_track_quat("-Z", "Y").to_euler()
+        if not hasattr(E, "key_w"):
+            E.key_w = E.key.data.energy
+        E.key.data.energy = E.key_w * fx["key"]
     return look
 
 
+def white_xy(E, look):
+    """Where the cube is in the picture (the white-out grows from it)."""
+    if "glow" in look:
+        from bpy_extras.object_utils import world_to_camera_view
+        bpy.context.view_layer.update()
+        sp = world_to_camera_view(E.sc, E.cam, E.cell.location)
+        look["glow_xy"] = (float(sp.x), float(sp.y))
+
+
+# ---- the shot cards (src/lookdev/f4cards/s1.py ... s8.py): one small file per shot, see f4cards/README.md
+CARDS = {}
+CARD_DIR = os.environ.get("F4_CARDS", os.path.join(HERE, "f4cards"))
+
+
+def card(shot):
+    if shot not in CARDS:
+        p = os.path.join(CARD_DIR, shot.lower() + ".py")
+        CARDS[shot] = None
+        if os.path.exists(p):
+            import importlib.util
+            sp = importlib.util.spec_from_file_location("f4card_" + shot, p)
+            m = importlib.util.module_from_spec(sp)
+            sp.loader.exec_module(m)
+            CARDS[shot] = m
+    return CARDS[shot]
+
+
+class helper:
+    """What a card may ask about the stage: the clock (T), easing, and measured world points."""
+    T, POS, FPS, SLOW = T, POS, FPS, SLOW
+    ss, lerp = staticmethod(ss), staticmethod(lerp)
+    tau, on_back = staticmethod(tau), staticmethod(lambda: ON_BACK.copy())
+
+    def __init__(self, E):
+        self.E = E
+
+    def head(self, who):
+        """The middle of a face, in the world: 'noob', 'steve', or 'cube' (the head in the cell)."""
+        import ep10_p6_fall as P6
+        if who == "cube":
+            return self.E.cell.location.copy()
+        return P6._head(self.E.N.face) if who == "noob" else P6._head(self.E.S.face, self.E.S.holder)
+
+    def face_dir(self, who):
+        """The way a face looks (unit vector, world)."""
+        o = self.E.N.face if who == "noob" else self.E.S.face
+        m = o.matrix_world if who == "noob" else self.E.S.holder.matrix_world @ o.matrix_world
+        q = (self.E.N.neck.matrix_world if who == "noob" else m).to_quaternion()
+        return (q @ Vector((0, -1, 0))).normalized()
+
+    def chest(self, up=1.15):
+        """A point on the Noob's torso axis."""
+        return self.E.N.torso.matrix_world @ Vector((0, 0, up))
+
+    def path(self, t):
+        """The Noob's root on his leap at chapter time t."""
+        return noob_path(self.E, tau(t))
+
+    @staticmethod
+    def lie(head, front):
+        """The turn that points the top of his head along `head` and his face and chest along `front` (world directions)."""
+        from mathutils import Matrix
+        z = Vector(head).normalized()
+        f = Vector(front)
+        f = (f - z * f.dot(z)).normalized()
+        return Matrix(((-f).cross(z), -f, z)).transposed().to_quaternion()
+
+    @staticmethod
+    def feet_for(centre, quat, up=1.15):
+        """Where his feet (loc) must be so that the point `up` metres above them on his axis sits at `centre`."""
+        return Vector(centre) - quat @ Vector((0, 0, up))
+
+    @staticmethod
+    def handheld(t, amp):
+        from ep10_p2_omg import handheld
+        return handheld(t, amp)
+
+    @property
+    def cube(self):
+        return self.E.cell.location.copy()
+
+    @property
+    def patch(self):
+        return self.E.patch_at.copy()
+
+    @property
+    def clear_pt(self):
+        return self.E.clear_pt.copy()
+
+
+def lamps(E, wanted):
+    """A card's extra lights: [{'loc', 'to', 'energy', 'color' (hex), 'size'}] (soft area lights), at most 5."""
+    if not hasattr(E, "card_lamps"):
+        E.card_lamps = []
+        for i in range(5):
+            L = bpy.data.lights.new(f"card_lamp_{i}", "AREA")
+            ob = bpy.data.objects.new(L.name, L)
+            E.sc.collection.objects.link(ob)
+            ob.visible_camera = ob.visible_glossy = False
+            E.card_lamps.append(ob)
+    for i, ob in enumerate(E.card_lamps):
+        ob.hide_render = i >= len(wanted)
+        if ob.hide_render:
+            continue
+        w = wanted[i]
+        ob.location = Vector(w["loc"])
+        ob.rotation_euler = (Vector(w["to"]) - ob.location).to_track_quat("-Z", "Y").to_euler()
+        ob.data.energy, ob.data.size = w["energy"], w.get("size", 1.0)
+        ob.data.color = hexc(w.get("color", "#FFFFFF"))[:3]
+
+
+def fall_blocks(E):
+    """The debris (made once, before the first frame)."""
+    mats = []
+    for c in ("#5B4636", "#3E3A4A", "#4F7A35", "#6B5236"):
+        m = bpy.data.materials.new("fall_block")
+        m.use_nodes = True
+        b = m.node_tree.nodes["Principled BSDF"]
+        b.inputs["Base Color"].default_value = hexc(c)
+        b.inputs["Roughness"].default_value = 0.85
+        mats.append(m)
+    rng = random.Random(31)
+    E.fall_blocks = []
+    for i in range(60):
+        ob = prims.cube(1.0, (0, 0, -900))
+        ob.name = f"fall_block_{i}"
+        ob.data.materials.append(mats[i % 4])
+        ob.hide_render = True
+        a, r = rng.uniform(0, 2 * math.pi), rng.uniform(3.0, 16.0)
+        E.fall_blocks.append((ob, a, r, rng.uniform(0, 1), rng.uniform(0.12, 0.55), rng.uniform(0.6, 1.4)))
+
+
+def debris(E, t, amount):
+    """Broken blocks of the island streaming up past him, near to far (the fall has depth); amount 0..1."""
+    c = E.N.torso.matrix_world.translation
+    for i, (ob, a, r, ph, sz, sp_) in enumerate(E.fall_blocks):
+        ob.hide_render = i >= amount * len(E.fall_blocks)
+        if ob.hide_render:
+            continue
+        k = (ph + t * 0.16 * sp_) % 1.0
+        ob.location = c + Vector((math.cos(a) * r, math.sin(a) * r, -14.0 + 28.0 * k))
+        ob.scale = (sz * min(1.0, 8 * k, 8 * (1 - k)),) * 3
+        ob.rotation_euler = (t * 0.7 * sp_ + a, t * 0.5 + ph * 6, a * 2)
+
+
 # ---- Steve
-def steve_pose(E, t, shot):
-    from pose import pose
-    from ep09_new import flat, unflat
-    S = E.S
-    sp = flat(E.lib["idle (Benly 2.2)"])
+def steve_state(E, t):
+    """Where Steve is and what he does at t, before the shot's card has its say."""
     br = math.sin(2 * math.pi * t / 3.6)
     nz = 0.02 * (math.sin(t * 1.7) + 0.6 * math.sin(t * 2.9 + 1.1))
     yaw = -90.0
@@ -604,12 +762,21 @@ def steve_pose(E, t, shot):
         yaw = -90.0
         # shoulders at the splintered edge (x 3.0), the chest on the planks, the head and right arm over the drop
         p = POS["S"] + Vector((lerp(0.0, 1.38, d), -0.12 * d, 0.16 * d))
-    for k, v in flat(pz).items():
-        sp[k] = v
+    return {"loc": p + Vector((0, nz, 0)), "yaw": yaw, "lean": lean, "roll": 0.0, "pose": pz, "face": steve_face_at(E, t)}
+
+
+def put_steve(E, s):
+    from pose import pose
+    from ep09_new import flat, unflat
+    S = E.S
+    sp = flat(E.lib["idle (Benly 2.2)"])
+    sp.update(flat(s["pose"]))
     pose(S.arm, unflat(sp))
     S.holder.rotation_mode = "QUATERNION"
-    S.holder.rotation_quaternion = Quaternion((0, 0, 1), math.radians(yaw)) @ Quaternion((1, 0, 0), math.radians(lean))
-    S.holder.location = p + Vector((0, nz, 0))
+    S.holder.rotation_quaternion = s.get("quat") or (
+        Quaternion((0, 0, 1), math.radians(s["yaw"])) @ Quaternion((1, 0, 0), math.radians(s["lean"]))
+        @ Quaternion((0, 1, 0), math.radians(s.get("roll", 0.0))))
+    S.holder.location = Vector(s["loc"])
 
 
 def steve_face_at(E, t):
@@ -748,69 +915,94 @@ def cast(E, t, shot):
     S, N, Pt = E.S, E.N, E.Pt
     f_render = int(round(t * FPS))
     world = shot in ("S8", "S9")
+    st = E.st = staging(E, t, shot)
     # ---- Steve
     if world:
         steve_world(E, t)
     else:
-        steve_pose(E, t, shot)
-    steve_face(E, steve_face_at(E, t), E.mouth.get("steve", {}).get(f_render))
+        put_steve(E, st["steve"])
+    steve_face(E, st["steve"]["face"], E.mouth.get("steve", {}).get(f_render))
     # ---- the Noob
+    n = st["noob"]
     if world:
         N.root.location = Vector((5, 0, -500))
     else:
-        loc, q, pz, hold, yaw = noob_state(E, t)
-        pz["root_yaw"] = yaw
-        pose_noob(N, pz)
-        if q is not None:
+        pose_noob(N, {**n["pose"], "root_yaw": n["yaw"]})
+        if n["quat"] is not None:
             N.root.rotation_mode = "QUATERNION"
-            N.root.rotation_quaternion = q
+            N.root.rotation_quaternion = n["quat"]
         else:
             N.root.rotation_mode = "XYZ"
-        N.root.location = loc
-        face = noob_face_at(E, t)
-        for kk in ("both_bo", "both_bm", "both_bi"):         # clean ovals (no lower-lid V)
-            face[kk] = 0.0
-        ts = ss(T["s2"] + 1.4, T["s2"] + 2.0, t) * (1 - ss(T["noob_player_end"] + 0.4, T["s3"] + 0.4, t))
-        if T["s4"] <= t < T["push"]:
-            ts = ss(T["s4"], T["s4"] + 0.35, t) * (1 - ss(T["s4"] + 0.75, T["s4"] + 1.0, t))
-        if ts > 0:                                           # his eyes go to Steve first (then the head follows)
-            face["both_px"] = -1.3 * ts                     # (+ is the face image's right: his left)
-        noob_face(E, face, E.mouth.get("noob", {}).get(f_render))
+        N.root.location = Vector(n["loc"])
+        noob_face(E, n["face"], E.mouth.get("noob", {}).get(f_render))
+    bpy.context.view_layer.update()                          # (measured where he is now, not a frame ago)
     # ---- Patch: beside Steve's shoulder until the light; zips down by his face on the dive; with him after
-    vals = dict(PD)
-    vals.update({"open": 1.0, "sad": 0.25, "squint": 0.0, "wide": 0.0, "smile": 0.0, "scan": 0.0})
     hs = P6._head(S.face, S.holder)
+    pt = st["patch"]
     if world:
-        loc = hs + Vector((-0.2, 0.75, 0.25)) + Vector((0, 0, 0.04 * math.sin(t * 2.6)))
-        vals.update({"open": 0.5, "sad": 0.65})
-        yaw_p = math.radians(-60)
-    else:
-        loc = POS["S"] + Vector((-0.45, 0.95, 1.55)) + Vector((0, 0, 0.05 * math.sin(t * 3.0)))
-        if t >= T["s3"]:
-            vals.update({"wide": ss(T["s3"] + 0.1, T["s3"] + 0.4, t)})
-        if T["push"] - 0.2 <= t < T["s5"]:                   # silent disbelief: the eye flickers
-            vals["open"] = 0.55 + 0.45 * (math.sin(t * 31.0) > -0.3)
-            vals["wide"] = 1.0
-        d = Vector((-1.0, -0.15, -0.35 if t >= T["s4"] else -0.2))
-        if t >= T["s5"]:                                     # down beside his face, eye flickering wildly
-            z = ss(T["s5"] + 0.1, T["s5"] + 0.55, t)
-            loc = loc.lerp(hs + Vector((0.1, 0.62, 0.3)), z)
-            fl = math.sin(t * 47.0) + 0.6 * math.sin(t * 29.0 + 1.3)
-            vals["open"] = 0.35 + 0.65 * (fl > -0.3)
-            vals["wide"] = 1.0
-            cl, _ = s5_cam(t)
-            d = d.lerp((cl - loc).normalized(), z)              # his eye turned up to the lens (it reads)
-        yaw_p = math.atan2(d.x, -d.y)
-    Pt.root.location = loc
-    Pt.root.rotation_euler = (math.radians(-6), 0, yaw_p)
+        pt["loc"] = hs + Vector((-0.2, 0.75, 0.25)) + Vector((0, 0, 0.04 * math.sin(t * 2.6)))
+    elif shot == "S5" and pt.get("by_face", 0) > 0:          # down beside his face, his eye turned up to the lens
+        z = pt["by_face"]
+        pt["loc"] = Vector(pt["loc"]).lerp(hs + Vector((0.1, 0.62, 0.3)), z)
+        d = Vector((-1.0, -0.15, -0.35)).lerp((s5_cam(t)[0] - pt["loc"]).normalized(), z)
+        pt["yaw"] = math.degrees(math.atan2(d.x, -d.y))
+    Pt.root.location = Vector(pt["loc"])
+    Pt.root.rotation_euler = (math.radians(pt["pitch"]), math.radians(pt["roll"]), math.radians(pt["yaw"]))
     for o in Pt.col.objects:
-        o.hide_render = shot in ("S6", "S7")                 # far above the fall (not a stray cyan light in frame)
+        o.hide_render = pt["hide"]
+    set_patch(Pt, {**PD, **pt["eye"]})
     Pt.beam.hide_render = True
-    set_patch(Pt, vals)
     patch_dim(E, 0.3 if world else 1.0)                      # his eye dimmed in the restored world
     for side in ("l", "r"):
         Pt.fins[side].rotation_euler = (math.radians(14 * math.sin(t * 12.0)), 0, 0)
-    E.patch_at = loc
+    E.patch_at = Vector(pt["loc"])
+
+
+def staging(E, t, shot):
+    """The whole stage at t as plain data: the chapter's own staging, then the shot's card (src/lookdev/f4cards) edits it.
+    A card only ever runs inside its own shot, so it cannot move another one."""
+    world = shot in ("S8", "S9")
+    loc, q, pz, hold, yaw = noob_state(E, t)
+    face = noob_face_at(E, t)
+    for kk in ("both_bo", "both_bm", "both_bi"):             # clean ovals (no lower-lid V)
+        face[kk] = 0.0
+    ts = ss(T["s2"] + 1.4, T["s2"] + 2.0, t) * (1 - ss(T["noob_player_end"] + 0.4, T["s3"] + 0.4, t))
+    if T["s4"] <= t < T["push"]:
+        ts = ss(T["s4"], T["s4"] + 0.35, t) * (1 - ss(T["s4"] + 0.75, T["s4"] + 1.0, t))
+    if ts > 0:                                               # his eyes go to Steve first (then the head follows)
+        face["both_px"] = -1.3 * ts                          # (+ is the face image's right: his left)
+    eye = {"open": 1.0, "sad": 0.25, "squint": 0.0, "wide": 0.0, "smile": 0.0, "scan": 0.0}
+    pt = {"loc": POS["S"] + Vector((-0.45, 0.95, 1.55)) + Vector((0, 0, 0.05 * math.sin(t * 3.0))), "pitch": -6.0,
+          "roll": 0.0, "eye": eye, "hide": shot in ("S6", "S7")}   # (hidden: far above the fall)
+    d = Vector((-1.0, -0.15, -0.35 if t >= T["s4"] else -0.2))
+    pt["yaw"] = math.degrees(math.atan2(d.x, -d.y))
+    if world:
+        eye.update({"open": 0.5, "sad": 0.65})
+        pt["yaw"] = -60.0
+    else:
+        if t >= T["s3"]:
+            eye["wide"] = ss(T["s3"] + 0.1, T["s3"] + 0.4, t)
+        if T["push"] - 0.2 <= t < T["s5"]:                   # silent disbelief: the eye flickers
+            eye["open"] = 0.55 + 0.45 * (math.sin(t * 31.0) > -0.3)
+            eye["wide"] = 1.0
+        if t >= T["s5"]:                                     # his eye flickering wildly
+            pt["by_face"] = ss(T["s5"] + 0.1, T["s5"] + 0.55, t)
+            fl = math.sin(t * 47.0) + 0.6 * math.sin(t * 29.0 + 1.3)
+            eye["open"] = 0.35 + 0.65 * (fl > -0.3)
+            eye["wide"] = 1.0
+    st = {"steve": steve_state(E, t) if not world else {"face": steve_face_at(E, t)},
+          "noob": {"loc": loc, "quat": q, "yaw": yaw, "pose": pz, "face": face},
+          "patch": pt,
+          "cube": {"loc": cube_center(E, t), "quat": None, "held": ss(T["catch"] - 2 / FPS, T["catch"], t),
+                   "front": CUBE_IN_FRONT, "up": 1.15, "side": 0.0, "turn": None, "shut": ss(T["catch"] + 0.4, T["catch"] + 1.4, t),
+                   "head_quat": None, "glow": 1.0, "static": 1 - ss(T["s4"], T["push"], t)},
+          "fx": {"fog": None, "motes": shot == "S7" or (shot == "S6" and t > T["catch"]), "debris": 0.0, "key": 1.0,
+                 "shutter": 0.3},
+          "lamps": [], "world": {}, "look": {}}
+    c = card(shot)
+    if c is not None and hasattr(c, "stage"):
+        c.stage(st, t, helper(E))
+    return st
 
 
 def patch_dim(E, k):
@@ -889,20 +1081,23 @@ def cell(E, t, shot):
     tq = N.torso.matrix_world.to_quaternion()
     chest = N.torso.matrix_world @ Vector((0, 0, 1.15))
     front = tq @ Vector((0, -1, 0))
-    held = chest + front * CUBE_IN_FRONT
-    att = ss(T["catch"] - 2 / FPS, T["catch"], t)            # the Child Of: 0 -> 1 on the catch frame
-    p = cube_center(E, t).lerp(held, att) if att > 0 else cube_center(E, t)
+    cu = E.st["cube"]
+    chest = N.torso.matrix_world @ Vector((cu["side"], 0, cu["up"]))
+    held = chest + front * cu["front"]
+    att = cu["held"]                                         # the Child Of: 0 -> 1 on the catch frame
+    p = Vector(cu["loc"]).lerp(held, att)
     E.cell.location = p
     spin = Quaternion((0, 0, 1), 0.35 * math.sin(t * 0.5)) @ Quaternion((1, 0, 0), 0.12 * math.sin(t * 0.8))
-    q = spin.slerp(tq, att) if att > 0 else spin
+    q = spin if cu["quat"] is None else Quaternion(cu["quat"])
+    q = q.slerp(tq @ Quaternion(cu["turn"]) if cu["turn"] is not None else tq, att) if att > 0 else q
     E.cell.rotation_quaternion = q
     E.cell_head.location = p
-    hy = q                                                   # the head inside faces out (its face is seen)
+    hy = q if cu["head_quat"] is None else Quaternion(cu["head_quat"])    # the head inside faces out (its face is seen)
     E.cell_head.rotation_quaternion = hy
     # the head's face: softly sad; it closes its eyes on the embrace
     from faceplate import NOOB_EYES, NOOB_EYE_DEFAULTS, NOOB_MOUTH
     f = E.cell_face
-    shut = ss(T["catch"] + 0.4, T["catch"] + 1.4, t)
+    shut = cu["shut"]
     for e in NOOB_EYES:
         for k, v in NOOB_EYE_DEFAULTS.items():
             f[f"{e}_{k}"] = v
@@ -925,12 +1120,12 @@ def cell(E, t, shot):
     energy = 6.0 + 22.0 * beat
     if t >= w0:                                              # 5 W -> 80 W -> 2,500 W, exponential
         energy = max(energy * (1 - wo), 5.0 * (500.0 ** wo))
-    E.cell_glow.data.energy = energy
+    E.cell_glow.data.energy = energy * cu["glow"]
     E.cell_glow.location = p
     E.cell_em.inputs["Strength"].default_value = 3.2 + 5.0 * beat + 40 * wo ** 3
     E.star.hide_render = True                                # (v1's growing sphere read as a flat white disc)
     # the magenta static: only while it hovers alone (shots 1-3)
-    on = 1 - ss(T["s4"], T["push"], t)
+    on = cu["static"]
     for ob, ph, ox, oy, sz, sp_ in E.static:
         k = ((t * sp_ * 0.5 + ph) % 1.0)
         vis = on > 0.02 and (math.sin(t * 23 + ph * 40) > -0.2)
@@ -944,8 +1139,7 @@ def cell(E, t, shot):
 
 def motes(E, t, shot):
     """Dim lilac motes streaming up past him as he falls (the fall reads as falling), facing the lens."""
-    on = shot == "S7" or (shot == "S6" and t > T["catch"])
-    if not on:
+    if not E.st["fx"]["motes"]:
         for ob, *_ in E.motes:
             ob.hide_render = True
         return
@@ -970,8 +1164,11 @@ def restore(E, t, shot):
     R = 7.0 + 300.0 * u ** 1.6 if u < 1 else 1e5
     if not world:
         R = 0.0
-    void_fx_set(W, R, 4.0 + 0.1 * min(R, 400), WORLD_AT.x + CLEAR.x, WORLD_AT.y + CLEAR.y)
-    E.wave_ring.hide_render = not world or u >= 1
+    wd = E.st["world"]
+    R = wd.get("R", R)
+    done = wd.get("done", u >= 1)
+    void_fx_set(W, R, wd.get("band", 4.0 + 0.1 * min(R, 400)), WORLD_AT.x + CLEAR.x, WORLD_AT.y + CLEAR.y)
+    E.wave_ring.hide_render = not world or done
     if not E.wave_ring.hide_render:
         E.wave_ring.scale = (R, R, 1.0)
         E.wave_ring.location = E.clear_pt + Vector((0, 0, 1.2))
@@ -1086,10 +1283,6 @@ def camera(E, t, shot):
         look_["white"] = ss(T["s8"] - 10 / FPS, T["s8"], t)
         look_["bloom"] = E.wo
         look_["glow"] = ss(T["s8"] - 1.9, T["s8"], t)
-        bpy.context.view_layer.update()
-        from bpy_extras.object_utils import world_to_camera_view
-        sp = world_to_camera_view(E.sc, E.cam, E.cell.location)
-        look_["glow_xy"] = (float(sp.x), float(sp.y))
         return look_
     if shot == "S8":                                         # 24 mm aerial pull-back over the ring
         c = E.clear_pt
@@ -1207,7 +1400,7 @@ def prepare(E):
     import ep10_p6_fall as P6
     if not hasattr(E, "lib"):
         E.lib = json.load(open(os.path.join(HERE, "poses_lib.json")))
-    steve_pose(E, T["s5"] + 1.5, "S5")                       # his head when down on the planks (shot 5's camera)
+    put_steve(E, steve_state(E, T["s5"] + 1.5))                       # his head when down on the planks (shot 5's camera)
     bpy.context.view_layer.update()
     S5_HEAD[0] = P6._head(E.S.face, E.S.holder).copy()
     print("PREPARE s5 head", tuple(round(v, 2) for v in S5_HEAD[0]), flush=True)
@@ -1220,6 +1413,8 @@ def prepare(E):
     bpy.context.view_layer.update()
     tq = N.torso.matrix_world.to_quaternion()
     E.meet_chest = N.torso.matrix_world @ Vector((0, 0, 1.15)) + (tq @ Vector((0, -1, 0))) * CUBE_IN_FRONT
+    fall_blocks(E)
+    lamps(E, [])
     # the clearing's ground (the world whole)
     void_fx_set(E.W, 1e5, 4.0, WORLD_AT.x + CLEAR.x, WORLD_AT.y + CLEAR.y)
     bpy.context.view_layer.update()
@@ -1254,6 +1449,54 @@ def prepare(E):
     print("PREPARE meet", tuple(round(v, 2) for v in E.meet_chest), "ground", round(gz, 2), flush=True)
 
 
+def open_scene(tl, a):
+    E = build(tl, a.tex_dir, a.assets, a.res, a.samples)
+    E.null_c = Vector((-14.0, -27.6, 14.0))
+    E.patch_at = POS["S"]
+    E.wo = 0.0
+    E.mouth = {}
+    if os.path.exists(a.voice):
+        from ep09_new import _lipsync
+        E.mouth = _lipsync(tl, a.voice)
+    prepare(E)
+    return E
+
+
+def render_frames(E, out, frames, skip_done=False):
+    sc = E.sc
+    out = os.path.abspath(out)
+    mist_dir = os.path.join(out, "_mist")
+    os.makedirs(mist_dir, exist_ok=True)
+    of = sc.compositing_node_group.nodes[sc["mist_node"]]
+    of.directory = mist_dir + os.sep
+    of.file_name = "m"
+    clock = {"t": 0.0}
+
+    def handler(scene, depsgraph=None):
+        ts = (scene.frame_current + scene.frame_subframe - 1) / FPS
+        if which(ts)[0] != which(clock["t"])[0]:             # the shutter never reaches across a cut
+            ts = clock["t"]
+        apply(E, ts)
+
+    bpy.app.handlers.frame_change_pre.clear()
+    bpy.app.handlers.frame_change_pre.append(handler)
+    for f in frames:
+        dst = os.path.join(out, f"{f:04d}.png")
+        if skip_done and os.path.exists(dst):
+            continue
+        clock["t"] = t = (f - 1) / FPS
+        sc.frame_set(f)
+        look = dict(apply(E, t))                              # the frame's own look (not a motion-blur sub-frame's)
+        sc.render.filepath = dst
+        bpy.ops.render.render(write_still=True)
+        cand = sorted((os.path.join(mist_dir, x) for x in os.listdir(mist_dir)), key=os.path.getmtime)
+        finish(E, dst, cand[-1] if cand else "", look, t)
+        for x in cand:
+            if os.path.exists(x):
+                os.remove(x)
+        print("FRAME", f, which(t)[0], flush=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("timeline")
@@ -1273,30 +1516,6 @@ def main():
     if a.list:
         print(json.dumps({"frames": list(range(1, n_frames + 1)), "count": n_frames}))
         return
-    E = build(tl, a.tex_dir, a.assets, a.res, a.samples)
-    E.null_c = Vector((-14.0, -27.6, 14.0))
-    E.patch_at = POS["S"]
-    E.wo = 0.0
-    E.mouth = {}
-    if os.path.exists(a.voice):
-        from ep09_new import _lipsync
-        E.mouth = _lipsync(tl, a.voice)
-    prepare(E)
-    sc = E.sc
-    out = os.path.abspath(a.out_dir)
-    os.makedirs(out, exist_ok=True)
-    mist_dir = os.path.join(out, "_mist")
-    os.makedirs(mist_dir, exist_ok=True)
-    of = sc.compositing_node_group.nodes[sc["mist_node"]]
-    of.directory = mist_dir + os.sep
-    of.file_name = "m"
-    state = {"look": {}}
-
-    def handler(scene, depsgraph=None):
-        apply(E, (scene.frame_current + scene.frame_subframe - 1) / FPS)
-
-    bpy.app.handlers.frame_change_pre.clear()
-    bpy.app.handlers.frame_change_pre.append(handler)
     if a.times:
         frames = [int(round(float(x) * FPS)) + 1 for x in a.times.split(",")]
     else:
@@ -1305,21 +1524,7 @@ def main():
         per = (len(frames) + n - 1) // n
         frames = frames[k * per:(k + 1) * per]
     print("rendering", len(frames), "frames")
-    for f in frames:
-        dst = os.path.join(out, f"{f:04d}.png")
-        if os.path.exists(dst) and not a.times:
-            continue
-        t = (f - 1) / FPS
-        sc.frame_set(f)
-        look = dict(apply(E, t))                              # the frame's own look (not a motion-blur sub-frame's)
-        sc.render.filepath = dst
-        bpy.ops.render.render(write_still=True)
-        cand = sorted((os.path.join(mist_dir, x) for x in os.listdir(mist_dir)), key=os.path.getmtime)
-        finish(E, dst, cand[-1] if cand else "", look, t)
-        for x in cand:
-            if os.path.exists(x):
-                os.remove(x)
-        print("FRAME", f, which(t)[0], flush=True)
+    render_frames(open_scene(tl, a), a.out_dir, frames, skip_done=not a.times)
 
 
 if __name__ == "__main__":

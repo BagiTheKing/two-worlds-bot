@@ -37,6 +37,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, ".."))
 import ep10_p4_build as P4                                           # noqa: E402
+import prims                                                         # noqa: E402
 from ep10_entrance import FPS, lerp, ss, back_out                    # noqa: E402
 
 G = 9.81
@@ -239,11 +240,10 @@ def build(tl, tex_dir, assets, res, samples):
     E.blocks = {}
 
     def block(name, c, size, mat, bevel=0.012):
-        bpy.ops.mesh.primitive_cube_add(size=1, location=c)
-        ob = bpy.context.active_object
-        ob.name = name
-        ob.scale = size
-        bpy.ops.object.transform_apply(scale=True)
+        ob = prims.cube(1)
+        ob.name = name                                       # (its place and size baked into the mesh: the UVs count on it)
+        ob.data.transform(Matrix.Translation(c) @ Matrix.Diagonal((*size, 1.0)))
+        ob.data.update()
         if bevel:
             mod = ob.modifiers.new("bevel", "BEVEL")
             mod.width = bevel

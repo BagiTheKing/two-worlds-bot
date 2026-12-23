@@ -30,6 +30,7 @@ from mathutils import Matrix, Quaternion, Vector
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, ".."))
+import prims                                                         # noqa: E402
 import ep10_p7_reveal as P7                                          # noqa: E402
 import ep10_p4_build as P4                                           # noqa: E402
 from ep10_entrance import FPS, lerp, ss, back_out                    # noqa: E402
@@ -90,8 +91,7 @@ def build(tl, tex_dir, assets, res, samples):
     b.inputs["Roughness"].default_value = 0.15
     b.inputs["Specular IOR Level"].default_value = 0.9
     for k in range(60):
-        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0, 0, -900))
-        ob = bpy.context.active_object
+        ob = prims.cube(1.0, (0, 0, -900))
         ob.name = f"null_tear_{k}"
         ob.data.materials.append(m)
         ob.hide_render = True
@@ -161,8 +161,7 @@ def _cell_tears(E, rng):
             p = face.matrix_world @ me.vertices[bi].co
             n = (face.matrix_world.to_3x3() @ me.vertices[bi].normal).normalized()
             for j in range(3):
-                bpy.ops.mesh.primitive_cube_add(size=1.0, location=p)
-                ob = bpy.context.active_object
+                ob = prims.cube(1.0, p)
                 ob.name = f"cell_tear_{st_col.name}_{e}_{j}"
                 ob.data.materials.append(m)
                 for c_ in ob.users_collection:

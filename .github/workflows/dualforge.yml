@@ -37,9 +37,7 @@ jobs:
           if [ -n "${{ inputs.job }}" ]; then F="${{ inputs.job }}"; else
             F=$(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- 'dualforge/inbox/*.json' | tr '\n' ' '); fi
           echo "files=$F" >> $GITHUB_OUTPUT; echo "jobs: $F"
-      - run: |
-          pip install -q requests Pillow numpy
-          command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg)
+      - run: pip install -q requests Pillow numpy imageio-ffmpeg
       - name: Blender and the block textures (only for jobs that render)
         if: steps.which.outputs.files != ''
         run: |

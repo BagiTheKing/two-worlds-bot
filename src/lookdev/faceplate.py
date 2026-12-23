@@ -358,6 +358,7 @@ def set_face(ob, values):
                 ob[f"{e}_{k[5:]}"] = v
         else:
             ob[k] = v
+    ob.update_tag()                                      # (a renderer that keeps its data sees the change)
 
 
 def flatten_face(head, arm, bone="Head", plane=-0.4005, name="flatten_face"):
