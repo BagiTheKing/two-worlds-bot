@@ -1127,6 +1127,7 @@ def cell(E, t, shot):
     f["m_o"] = 0.0
     f["m_w"] = 1.5
     f["m_arch"] = lerp(0.12, -0.35, shut)
+    f.update_tag()                                           # (a renderer that keeps its data sees the change)
     # its light: a crystal heartbeat pulse; the white-out over the last 36 frames of shot 7
     beat = 0.0
     for tb in (0.6, 2.2, 3.8, 5.4, T["s2"] + 1.2, T["catch"]):
