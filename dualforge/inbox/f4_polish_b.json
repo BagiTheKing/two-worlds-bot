@@ -32,7 +32,7 @@
     23.0,
     23.8
    ],
-   "brief": "Today's card is the director's rough block-out: its camera sides and its idea are right. Keep them. Your work is the acting, the timing, the light, the framing and every fault listed. Steve throws himself to the edge and screams \"NOOB!\" (21.0 to 22.68). Three camera set-ups: CUTS = [20.95, 22.75], keep them. A) the dive toward us. B) from below the edge, falling away from him: his screaming face, hair, shoulders over the edge, one arm stretched down past the lens at the side of the picture. C) what he sees: the Noob falling, small, toward the glowing cell.\nFAULTS: in B the planks hide his chest and his arms rest ON the planks: he should hang over the edge, his right arm (arm_sl) reaching down and forward toward the lens, big in the picture but beside his face, never over it. The mouth is only a frown shape: raise m_o to about 0.8, m_w 1.6, with eyes wide, during the scream. In C the picture is flat violet with a small Noob: put Steve's reaching arm or the plank edge soft in the near foreground, make the Noob larger (longer lens), the cell brighter below him, and let the debris fall with him (fx.debris).",
+   "brief": "Today's card is the director's rough block-out: its camera sides and its idea are right. Keep them. Your work is the acting, the timing, the light, the framing and every fault listed. Steve throws himself to the edge and screams \"NOOB!\" (21.0 to 22.68). Three camera set-ups: CUTS = [20.95, 22.75], keep them. A) the dive toward us. B) from below the edge, falling away from him: his screaming face, hair, shoulders over the edge, one arm stretched down past the lens at the side of the picture. C) what he sees: the Noob falling, small, toward the glowing cell.\nFAULTS: in A the dive is only a lean: make it a real throw, body low and long, the face nearer to us. In B the scream and the angle are good now, keep them (m_o, m_w and m_cy as they are); the far arm should reach down at us more, big at the side of the picture, never over the face; let the eyes follow the falling Noob, and the body slide a little further out as he screams. In C the picture is flat violet with a small, dark Noob seen from behind: use a longer lens (about 50) so he is twice as large, light him with a lamp near the cell below him, put Steve's reaching arm or the plank edge soft in the near foreground, and let debris fall with him (fx.debris).",
    "goals": [
     {
      "who": "steve",
@@ -315,5 +315,6 @@
    ],
    "start": "dualforge/start/finale4/s8.py"
   }
- ]
+ ],
+ "take": 2
 }
