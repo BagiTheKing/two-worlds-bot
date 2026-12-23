@@ -62,3 +62,6 @@ runs them as a user without keys, tokens or write access to the repo. Keys live 
 - Never start a full render to look at a pose: ask the bench.
 - Render only the seconds that changed (`new_range`) and reuse the rest (`reuse_run_id`).
 - Let Gemini run the retries. Claude writes the brief once and reads one report.
+- One render at a time. A queued render can ignore `cancel`: check that its status is `completed`, else use
+  `force-cancel`. A forgotten queued run blocks every later one (it cost us 30 minutes).
+- Free Gemini keys are slow under load (a full critique took 50 minutes): run it while you do something else.
