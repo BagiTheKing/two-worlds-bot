@@ -1194,6 +1194,7 @@ def motes(E, t, shot):
         along = d.dot(look)
         if along < near and (d - look * along).length < 1.1 * along / near:
             f = 0.0
+        f *= min(1.0, max(0.0, (along - 1.4) / 0.6))         # gone before it reaches the lens (one filled a sixth of the picture)
         ob.scale = (sz * f, sz * f * 26.0, 1.0)
 
 
