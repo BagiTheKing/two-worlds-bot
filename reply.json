@@ -1,0 +1,962 @@
+{
+ "job": {
+  "kind": "build",
+  "title": "Finale 4/5: polish of the block-outs, S1-S4",
+  "chapter": "finale4",
+  "rounds": 4,
+  "parallel": 2,
+  "samples": 12,
+  "references": [
+   {
+    "media": "preview:preview-ep00_v8_r5c",
+    "at": [
+     29.5,
+     50.0
+    ]
+   },
+   {
+    "media": "preview:preview-movie_finale1",
+    "at": [
+     8.0
+    ]
+   }
+  ],
+  "shots": [
+   {
+    "id": "S1",
+    "times": [
+     0.4,
+     1.6,
+     2.8,
+     4.0,
+     5.0,
+     5.9
+    ],
+    "brief": "Today's card is the director's rough block-out: its camera sides and its idea are right. Keep them. Your work is the acting, the timing, the light, the framing and every fault listed. The last cell, a wire cube with the Noob's old, sad head in it, rises out of the purple mist; behind it, up on the broken bridge, the three friends watch it come. First the cube alone in the mist (0 to 1.5), then the friends are discovered above it (from 2.5), and at the end all of them share the picture: the cube large in the lower left third, the friends clear in the upper right third, all faces readable.\nFAULTS: the head in the cube is dull and dark for something that glows: light it (a small warm lamp near the cube, and cube glow). The friends stand stiffly: Steve should flinch back a little when he recognises the face (about 3.2), the Noob should slowly lean closer to it (3.5 to 5), Patch should tilt. The magenta static hides the friends at times: lower cube static. Camera: rising slowly with the cube, z never above 9.8, x between -4.6 and -3.",
+    "goals": [
+     {
+      "who": "cube",
+      "what": "in_frame",
+      "at": [
+       1.6,
+       2.8,
+       4.0,
+       5.0,
+       5.9
+      ]
+     },
+     {
+      "who": "cube",
+      "what": "height",
+      "min": 0.2,
+      "max": 0.42,
+      "at": [
+       1.6,
+       4.0,
+       5.9
+      ]
+     },
+     {
+      "who": "cube_head",
+      "what": "turned_away_deg",
+      "max": 35,
+      "at": [
+       1.6,
+       4.0,
+       5.9
+      ]
+     },
+     {
+      "who": "cube_head",
+      "what": "face_seen",
+      "min": 0.9,
+      "at": [
+       1.6,
+       4.0,
+       5.9
+      ]
+     },
+     {
+      "who": "steve",
+      "what": "face_seen",
+      "min": 0.65,
+      "at": [
+       4.0,
+       5.0,
+       5.9
+      ]
+     },
+     {
+      "who": "noob",
+      "what": "face_seen",
+      "min": 0.8,
+      "at": [
+       4.0,
+       5.0,
+       5.9
+      ]
+     },
+     {
+      "who": "patch",
+      "what": "in_frame",
+      "at": [
+       5.0,
+       5.9
+      ]
+     },
+     {
+      "who": "noob",
+      "what": "face_height",
+      "min": 0.08,
+      "at": [
+       5.0,
+       5.9
+      ]
+     }
+    ],
+    "questions": [
+     "Is the head in the cube lit and its sad face readable?",
+     "Are all three friends in the picture at the end, clear of the cube and of each other?",
+     "Do the friends react (their poses change between frames)?",
+     "Does the picture have foreground, middle and background?"
+    ],
+    "start": "dualforge/start/finale4/s1.py"
+   },
+   {
+    "id": "S2",
+    "times": [
+     6.1,
+     7.0,
+     7.7,
+     8.6,
+     10.4,
+     12.2
+    ],
+    "brief": "Today's card is the director's rough block-out: its camera sides and its idea are right. Keep them. Your work is the acting, the timing, the light, the framing and every fault listed. The Noob understands what the cube is asking of him, and says goodbye without saying it: \"Steve, remember... (8.0 to 9.4) I am a Roblox player.\" (9.8 to 11.5). 6.0 to 7.3: he looks down at the cube, sad, thinking. 7.3 to 8.0: eyes, then head, turn to Steve; the face warms into a brave smile. He speaks to Steve. After 11.8 he looks back down at the abyss, and the smile fades to resolve.\nSteve, close in the left third, listens; he understands one beat too late: at about 11.6 his brows rise and his head draws back.\nFAULTS: at 6.1 to 7.2 Steve's head is half cut by the left edge of the picture: either have him clearly in, or only his shoulder. Steve's left arm is inside the Noob's right arm at the start. The Noob's sad look down hides his eyes: less head_nod, more eyes (both_py). The light is flat: let the cell's warm light come from below on the abyss side, the other side cooler and darker.",
+    "goals": [
+     {
+      "who": "noob",
+      "what": "face_seen",
+      "min": 0.7,
+      "at": [
+       7.0,
+       8.6,
+       10.4
+      ]
+     },
+     {
+      "who": "noob",
+      "what": "turned_away_deg",
+      "max": 45,
+      "at": [
+       7.0,
+       8.6,
+       10.4
+      ]
+     },
+     {
+      "who": "noob",
+      "what": "face_height",
+      "min": 0.3,
+      "max": 0.6,
+      "at": [
+       7.0,
+       8.6,
+       10.4
+      ]
+     },
+     {
+      "who": "noob",
+      "what": "head_roll_deg",
+      "max": 20,
+      "at": [
+       7.0,
+       8.6,
+       10.4
+      ]
+     },
+     {
+      "who": "steve",
+      "what": "face_seen",
+      "min": 0.6,
+      "at": [
+       8.6,
+       10.4
+      ]
+     },
+     {
+      "who": "noob",
+      "what": "x",
+      "min": 0.45,
+      "max": 0.72,
+      "at": [
+       7.0,
+       8.6,
+       10.4
+      ]
+     }
+    ],
+    "questions": [
+     "At 7.0, does the Noob look sad and thoughtful?",
+     "At 8.6 and 10.4, does he look warmly at Steve?",
+     "Is Steve's reaction readable at 10.4 and 12.2?",
+     "Is the light on the Noob's face shaped, one side warm and the other darker?",
+     "Are both heads fully inside the picture whenever they matter?"
+    ],
+    "start": "dualforge/start/finale4/s2.py"
+   },
+   {
+    "id": "S3",
+    "times": [
+     12.6,
+     13.1,
+     13.8,
+     14.6,
+     15.4,
+     16.3
+    ],
+    "brief": "Today's card is the director's rough block-out: its camera sides and its idea are right. Keep them. Your work is the acting, the timing, the light, the framing and every fault listed. Steve's panic: \"DON'T- We can find another way!\" (12.9 to 15.37). See Steve's desperate face, and his LEFT hand taking hold of the Noob's near upper arm (the Noob's RIGHT arm, arm_sl), touching its surface, not inside it. The first word is a jolt; \"another way\" is pleading. The Noob turns his head to him, listens, and at 15.6 looks away again to the abyss: his mind is made up.\nFAULTS: Steve's left arm goes through the Noob's right arm (measured 0.17 m deep) and folds in front of Steve's own chest instead of reaching out: aim it at the Noob's upper arm and stop at its surface, or let the Noob's arm swing back a little under the grip. The Noob shows only the back of his head from 13.8 to 15.4: turn him less, so that we keep a quarter of his face. The background is busy: lower fstop and a darker background help Steve stand out.",
+    "goals": [
+     {
+      "who": "steve",
+      "what": "face_seen",
+      "min": 0.7,
+      "at": [
+       13.1,
+       13.8,
+       14.6,
+       15.4
+      ]
+     },
+     {
+      "who": "steve",
+      "what": "turned_away_deg",
+      "max": 45,
+      "at": [
+       13.1,
+       13.8,
+       14.6,
+       15.4
+      ]
+     },
+     {
+      "who": "steve",
+      "what": "face_height",
+      "min": 0.28,
+      "max": 0.55,
+      "at": [
+       13.1,
+       13.8,
+       14.6,
+       15.4
+      ]
+     },
+     {
+      "who": "steve",
+      "what": "head_roll_deg",
+      "max": 20,
+      "at": [
+       13.1,
+       13.8,
+       14.6,
+       15.4
+      ]
+     },
+     {
+      "who": "patch",
+      "what": "height",
+      "max": 0.26,
+      "at": [
+       13.8,
+       14.6
+      ]
+     }
+    ],
+    "questions": [
+     "Does Steve's face show fear and pleading?",
+     "Does Steve's hand touch the Noob's arm without passing through it?",
+     "Do we see at least part of the Noob's face at 13.8 to 15.4?",
+     "Do Steve's poses differ clearly between 13.1, 14.6 and 15.4?",
+     "Is Steve the brightest, clearest thing in the picture?"
+    ],
+    "start": "dualforge/start/finale4/s3.py"
+   },
+   {
+    "id": "S4",
+    "times": [
+     16.6,
+     17.0,
+     17.35,
+     17.65,
+     17.9,
+     18.4,
+     19.2,
+     20.3
+    ],
+    "brief": "Today's card is the director's rough block-out: its camera sides and its idea are right. Keep them. Your work is the acting, the timing, the light, the framing and every fault listed. The goodbye and the leap. 16.5 to 17.42 (first camera): one last look and a small, clear nod to Steve. CUT at 17.42 (keep it). 17.5 to 17.75 he crouches, 17.75 he pushes off, then he sails out over the abyss toward us, arms opening like wings, brave; Steve, left behind on the edge, snatches at the air a moment too late.\nFAULTS: at the crouch he only leans: bend him (hips_drop up to 1.1 with both legs fwd about 30, arms far back) in the last 6 frames before the push, and stretch him long on the push. At 18.4 Steve is hidden behind the Noob's legs: move the camera or Steve's step so both read as separate shapes. The end pose at 20.3 must fall and open, not repeat 19.2: the body tips further toward the drop, the face to the cell below. h.path(t) is his real trajectory: his feet and body stay on it.",
+    "goals": [
+     {
+      "who": "noob",
+      "what": "face_seen",
+      "min": 0.7,
+      "at": [
+       16.6,
+       17.0
+      ]
+     },
+     {
+      "who": "noob",
+      "what": "turned_away_deg",
+      "max": 50,
+      "at": [
+       16.6,
+       17.0
+      ]
+     },
+     {
+      "who": "noob",
+      "what": "face_height",
+      "min": 0.3,
+      "max": 0.6,
+      "at": [
+       16.6,
+       17.0
+      ]
+     },
+     {
+      "who": "noob",
+      "what": "head_roll_deg",
+      "max": 20,
+      "at": [
+       16.6,
+       17.0
+      ]
+     },
+     {
+      "who": "noob",
+      "what": "face_seen",
+      "min": 0.8,
+      "at": [
+       18.4,
+       19.2,
+       20.3
+      ]
+     },
+     {
+      "who": "noob",
+      "what": "turned_away_deg",
+      "max": 50,
+      "at": [
+       18.4,
+       19.2,
+       20.3
+      ]
+     },
+     {
+      "who": "noob",
+      "what": "face_height",
+      "min": 0.11,
+      "at": [
+       18.4,
+       19.2,
+       20.3
+      ]
+     },
+     {
+      "who": "steve",
+      "what": "in_frame",
+      "at": [
+       18.4,
+       19.2
+      ]
+     }
+    ],
+    "questions": [
+     "Does he nod: is the head lower at 17.0 than at 16.6 and 17.35?",
+     "Is there a real crouch at 17.65?",
+     "Does the leap look powerful and brave?",
+     "Is Steve visible and reaching at 18.4 or 19.2?",
+     "Do 18.4, 19.2 and 20.3 show three different body poses?"
+    ],
+    "start": "dualforge/start/finale4/s4.py"
+   }
+  ],
+  "take": 3
+ },
+ "shots": {
+  "S1": {
+   "best": {
+    "round": 3,
+    "mark": 9.4,
+    "missed": [],
+    "score": 8,
+    "judge": {
+     "frames": [
+      {
+       "t": 0.42,
+       "what_a_stranger_sees": "A luminous wireframe cube containing a yellow head emerges from a thick purple fog in darkness."
+      },
+      {
+       "t": 1.58,
+       "what_a_stranger_sees": "The purple fog has cleared; the wireframe cube with the sad yellow head floats upward in front of a dirt cliff and wooden structure."
+      },
+      {
+       "t": 2.79,
+       "what_a_stranger_sees": "The camera cranes up to reveal three characters\u2014Patch, Steve, and Noob\u2014standing atop a wooden bridge platform, looking down toward the rising cube."
+      },
+      {
+       "t": 4.0,
+       "what_a_stranger_sees": "The cube continues its ascent in the lower left. Steve raises his hand in startle while Patch tilts and Noob looks down."
+      },
+      {
+       "t": 5.0,
+       "what_a_stranger_sees": "Steve flinches back defensively, Patch floats nearby, and Noob leans slightly forward over the ledge to examine the rising cube."
+      },
+      {
+       "t": 5.92,
+       "what_a_stranger_sees": "Final tableau: the glowing cube with the mournful face rests in the lower-left third, while the three friends watch with varied concerned postures in the upper-right third against lush green trees."
+      }
+     ],
+     "goals": [
+      {
+       "question": "Is the head in the cube lit and its sad face readable?",
+       "yes": true,
+       "why": "The head inside the wireframe cube is clearly illuminated with a warm internal glow, showing the sad facial features cleanly across all frames."
+      },
+      {
+       "question": "Are all three friends in the picture at the end, clear of the cube and of each other?",
+       "yes": true,
+       "why": "Patch, Steve, and Noob are distinct, arranged with clear silhouettes on the ledge in the upper right without overlapping each other or the cube."
+      },
+      {
+       "question": "Do the friends react (their poses change between frames)?",
+       "yes": true,
+       "why": "Between frames 2.79 and 5.92, Steve flinches back and raises his arm, Patch tilts dynamically, and Noob leans forward toward the cube."
+      },
+      {
+       "question": "Does the picture have foreground, middle and background?",
+       "yes": true,
+       "why": "The floating cube occupies the foreground, the wooden ledge with the three friends forms the middle ground, and the blocky forest and violet sky form the background."
+      }
+     ],
+     "faults": [
+      {
+       "t": 0.42,
+       "what": "The white fog bloom over the cube is slightly washed out, making the face difficult to distinguish at the very start.",
+       "fix": "Tighten the glow radius so the face inside the cube reads more crisply through the mist."
+      },
+      {
+       "t": 5.92,
+       "what": "The top wooden logs of the bridge platform receive a very strong rim/glow wash that partially blows out the wood texture.",
+       "fix": "Slightly pull back the intensity of the warm bridge fill light."
+      }
+     ],
+     "score": 8
+    },
+    "plan": "Address both faults raised by the judge:\n1. Over-bright bloom washing out the head's features at t >= 4.0s: reduce cu['glow'] from 4.2 to 2.8 at start and smoothly ease down to 1.8 by 4.5s; similarly decrease bloom and glow post-processing from 0.28 down to 0.12 once the fog clears. Soften the local cube lamps so the yellow head's sorrowful mouth and teary eyes retain strong contrast and rich shading.\n2. Static final second between 5.0s and 5.9s: extend the upward rise curve across 0.0 to 6.2s so both the cube and the camera continue drifting upward smoothly right through 5.92s (staying safely under the z <= 9.8 limit). Add follow-through settle and secondary reaction on Steve (right arm lowers out of defensive posture, left arm reaches out towards Noob, shoulders settle, head turns further toward Noob), Noob (leans further toward the chasm edge hypnotically), and Patch (tilts further with inquisitive concern).",
+    "sheet": "s1/r3/sheet.jpg"
+   },
+   "log": [
+    {
+     "round": 0,
+     "mark": 5.82,
+     "missed": [
+      "at 2.79 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.025}"
+     ],
+     "score": 4,
+     "plan": "the start card",
+     "sheet": "s1/today/sheet.jpg"
+    },
+    {
+     "round": 1,
+     "mark": 7.65,
+     "missed": [
+      "at 4.00 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.067}",
+      "at 5.00 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.049}",
+      "at 5.92 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.049}"
+     ],
+     "score": 6,
+     "plan": "1. Fix the cube-vs-friends staging and reveal timing: keep the camera pitch level at 0.4-1.6 s (z=7.72..8.03, pitch=0.5 deg, top edge at bridge z=10.62 < 11.0) so the glowing cube plays alone in thinner purple mist (fog 0.022 -> 0.014 -> 0.009) with no cropped legs. Tilt up smoothly from 1.55 to 4.1 s and keep gently rising through 5.9 s (x in [-4.25, -3.45], z max 9.72 <= 9.8). At 5.9 s, lens=32 puts the cube (dist 3.02 m, height 0.29, max diag ~0.37) at screen (0.26, 0.69) in the lower left third, and Patch (0.49, 0.34), Steve (0.60, 0.32), Noob (0.73, 0.30, face_height 0.10) cleanly separated in the upper right third with a ~10% horizontal gap clear of the cube. 2. Fix collision and fence post overlap: place Steve at (3.30, -26.38, 11.0) and Noob at (3.58, -27.58, 11.0) (dy=1.20 m, Noob shifted +0.17 m inward off the right fence post), keep Steve's left arm_sr out<=3 and Noob's right arm_sl out=1 to eliminate the 0.025 m overlap. 3. Light the cube head and set dusk mood: lower fx.key to 0.28, raise cube.glow to 3.8+, lower cube.static from 0.32 to 0.16 so magenta bars never crowd Patch, point cube head_quat directly toward the camera (turned_away_deg ~0-8 deg), and use 5 soft lamps: warm amber key right in front of the cube head (55-70 W), soft magenta-pink cube bounce onto the bridge (120-180 W), warm peach-pink key on the friends motivated by the rising cube (60-170 W), strong indigo rim behind them (280 W), and purple-magenta dusk chasm accent (90 W), plus gentle bloom/glow (0.35). 4. Clear acting: Steve recoils back +0.22 m at 3.05-3.4 s with chest_lean dropping from +16 to -6 deg, arms raised defensively (fwd 46-52, elbow 85), small pupils, raised scared brows, gasp m_o 0.45, then slight settle. Noob leans forward slowly from 3.2 to 5.2 s (chest_lean 10 -> 28 deg, hips_drop 0.15 -> 0.43, head_nod dip, head_tilt +8, counter-balanced legs, straight arms swinging forward toward the cube without hitting Steve). Patch drops slightly, turns toward the cube, and gives a clear curious roll tilt up to 24 deg with widening eyes. 5. Depth: fstop 4.5, pulling focus smoothly from the cube (3.0 m) to 5.4 m once the friends arrive.",
+     "sheet": "s1/r1/sheet.jpg"
+    },
+    {
+     "round": 2,
+     "mark": 9.1,
+     "missed": [],
+     "score": 7,
+     "plan": "Fix collision between Steve and Noob's right arm by increasing their spacing (Steve at y = -26.10, Noob at y = -27.65) and tucking Noob's right arm (arm_sl) inwards against his flank while extending his left arm toward the cube. Make the sad face in the cube readable at 0.4s by thinning the initial fog (to 0.014) and increasing the dedicated cube lamp to 85 W. Tilt the camera upward earlier (ss(1.3, 2.7, t)) so the friends' heads enter frame cleanly by 2.5s-2.8s without clipping. Finally, enrich the acting across 4.0s-5.9s: Steve flinches back at 3.2s, then reacts with urgent concern toward Noob from 4.8s to 5.9s by twisting toward him with furrowed brows and reaching out a warning hand, while Patch tilts and dips dynamically.",
+     "sheet": "s1/r2/sheet.jpg"
+    },
+    {
+     "round": 3,
+     "mark": 9.4,
+     "missed": [],
+     "score": 8,
+     "plan": "Address both faults raised by the judge:\n1. Over-bright bloom washing out the head's features at t >= 4.0s: reduce cu['glow'] from 4.2 to 2.8 at start and smoothly ease down to 1.8 by 4.5s; similarly decrease bloom and glow post-processing from 0.28 down to 0.12 once the fog clears. Soften the local cube lamps so the yellow head's sorrowful mouth and teary eyes retain strong contrast and rich shading.\n2. Static final second between 5.0s and 5.9s: extend the upward rise curve across 0.0 to 6.2s so both the cube and the camera continue drifting upward smoothly right through 5.92s (staying safely under the z <= 9.8 limit). Add follow-through settle and secondary reaction on Steve (right arm lowers out of defensive posture, left arm reaches out towards Noob, shoulders settle, head turns further toward Noob), Noob (leans further toward the chasm edge hypnotically), and Patch (tilts further with inquisitive concern).",
+     "sheet": "s1/r3/sheet.jpg"
+    }
+   ]
+  },
+  "S2": {
+   "best": {
+    "round": 3,
+    "mark": 7.8,
+    "missed": [
+     "noob x at 7.0 s: 0.739, must be at most 0.72",
+     "at 6.08 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.016}",
+     "at 7.00 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.044}",
+     "at 12.21 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.054}"
+    ],
+    "score": 7,
+    "judge": {
+     "frames": [
+      {
+       "t": 6.08,
+       "what_a_stranger_sees": "Steve and the Noob stand side by side against a forest background. Steve looks worriedly forward-right, while the Noob looks down with a sad, pensive expression."
+      },
+      {
+       "t": 7.0,
+       "what_a_stranger_sees": "Steve remains in place looking concerned. The Noob tilts his head down and gazes downward sadly with visible eyes and a downturned mouth."
+      },
+      {
+       "t": 7.71,
+       "what_a_stranger_sees": "The Noob begins to turn his face upward and toward Steve, transitioning from sorrow toward a calmer expression."
+      },
+      {
+       "t": 8.58,
+       "what_a_stranger_sees": "Steve turns his head to look at the Noob. The Noob smiles warmly at Steve as he begins to speak."
+      },
+      {
+       "t": 10.42,
+       "what_a_stranger_sees": "The Noob speaks with an open-mouthed, cheerful smile directed at Steve. Steve listens attentively with a quiet, solemn expression."
+      },
+      {
+       "t": 12.21,
+       "what_a_stranger_sees": "Steve pulls back in shock and sudden realization, eyebrows raised and mouth agape. The Noob looks back down toward the abyss with a solemn, resolute frown."
+      }
+     ],
+     "goals": [
+      {
+       "question": "At 7.0, does the Noob look sad and thoughtful?",
+       "yes": true,
+       "why": "The Noob's head is tilted down with a clear frown, and his eyes look downward thoughtfully without being obscured."
+      },
+      {
+       "question": "At 8.6 and 10.4, does he look warmly at Steve?",
+       "yes": true,
+       "why": "At 8.58 he offers a gentle, affectionate smile toward Steve, and at 10.42 his expression is bright and warm as he delivers his line."
+      },
+      {
+       "question": "Is Steve's reaction readable at 10.4 and 12.2?",
+       "yes": true,
+       "why": "Steve listens attentively at 10.42, and by 12.21 his sudden realization is clear through his raised brows, pulled-back head, and parted mouth."
+      },
+      {
+       "question": "Is the light on the Noob's face shaped, one side warm and the other darker?",
+       "yes": false,
+       "why": "The lighting remains overhead and relatively even across the characters; there is no strong warm underlight from the abyss contrasting with a darker, cooler side."
+      },
+      {
+       "question": "Are both heads fully inside the picture whenever they matter?",
+       "yes": true,
+       "why": "Both Steve and the Noob are cleanly framed within the shot throughout all frames, with neither character cut off by the frame edge."
+      }
+     ],
+     "faults": [
+      {
+       "t": 7.0,
+       "what": "The lighting setup fails to introduce the warm upward glow from the abyss, leaving the Noob's head lit mostly from above by ambient sky light.",
+       "fix": "Add a warm key light from below on the abyss side and deepen shadows with cool fill on the opposite side."
+      },
+      {
+       "t": 8.58,
+       "what": "Steve's left shoulder and sleeve crowd extremely close against the Noob's right arm, creating visual tangency.",
+       "fix": "Shift Steve slightly left or rotate his torso slightly outward to give breathing room between the two characters' silhouettes."
+      }
+     ],
+     "score": 7
+    },
+    "plan": "Fix camera framing so Steve's head is cleanly inside the left portion of the frame (adjust camera look and position so Steve is framed properly without being bisected). Move Steve slightly in y to -26.55 and tuck his left arm to completely eliminate mesh collisions with the Noob's right arm. Soften Steve's extreme head_nod pull-back at 12.2 s by combining gentle chest recoil with moderate head tilt/nod so his head stays seated cleanly on his neck block.",
+    "sheet": "s2/r3/sheet.jpg"
+   },
+   "log": [
+    {
+     "round": 0,
+     "mark": 6.05,
+     "missed": [
+      "at 6.08 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.072}",
+      "at 7.00 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.072}"
+     ],
+     "score": 4,
+     "plan": "the start card",
+     "sheet": "s2/today/sheet.jpg"
+    },
+    {
+     "round": 1,
+     "mark": 7.38,
+     "missed": [
+      "at 6.08 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.016}",
+      "at 7.00 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.024}",
+      "at 12.21 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.037}"
+     ],
+     "score": 5,
+     "plan": "1. Framing & Coverage: Today's card clipped Steve's head in every frame because the camera aimed too far toward the Noob and the lens was slightly too tight. By widening the focal length to 52mm and shifting the look target to y = -27.40, Steve's entire head sits comfortably in the left third (screen x ~ 0.18-0.28) while keeping the Noob perfectly framed at screen x ~ 0.62-0.65, fulfilling both face_seen and framing goals.\n2. Arm Collision & Artifacts: The Noob's arm_sl previously collided with Steve by 7.2cm due to out: 8. Tucking Noob's arm_sl to out: -2 and Steve's arm_sr to out: -2, while keeping Steve cleanly placed at y = -26.75, provides over 15cm of clearance. Setting Noob's left arm (arm_sr) to fwd: 0 eliminates the awkward yellow hand corner poking past the torso front.\n3. Acting & Timing: At 6.1-7.3s, keep head_nod moderate (12-14 deg) and use eye depression (both_py: -0.55) so the Noob's eyes remain visible while looking down at the cube; add subtle breathing drift so he feels alive. At 8.0-11.5s, give him a warm, brave smile (narrower m_w: 1.45, m_arch: -0.32) rather than an overly wide grin. At 11.6-12.2s, execute the realization and resolve beats: Steve's brows shoot up (bb_raise: 1.25, bb_tilt: -0.9), mouth opens in shock, and head draws back, while the Noob turns his head and eyes back toward the abyss with quiet resolve (m_arch flattening to 0).\n4. Lighting: Drop fx.key to 0.25 to kill the flat fill. Place a strong warm key lamp from below on the abyss side (#FFA244, 95W) to shape the Noob's face from underneath, balanced by a cooler, dimmer backlight/rim from high inland (#7588FF, 110W) so the opposite side falls into moody shadow.",
+     "sheet": "s2/r1/sheet.jpg"
+    },
+    {
+     "round": 2,
+     "mark": 7.68,
+     "missed": [
+      "at 6.08 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.024}",
+      "at 7.00 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.052}",
+      "at 12.21 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.074}"
+     ],
+     "score": 6,
+     "plan": "1. Separation and Arm Collision Fix: Set Steve's feet to (3.3, -26.64, 11.0) and tuck Steve's left arm inwards/forward (out: -6, elbow: 18) while posing Noob's right arm safely forward across his chest (out: -7). This provides over 15 cm of clean clearance and eliminates body clipping entirely.\n2. Framing: Shift the camera look center slightly inland to y = -27.34 with a 52 mm lens so Steve has comfortable margin away from the left border while keeping Noob framed at x ~ 0.68 (within the 0.45-0.72 target range).\n3. Acting & Alive Holds: Give Noob a subtle downward gaze/head drift from 6.1 to 7.0 that naturally shifts into the breath of realization at 7.1. At 11.6+, animate Steve's delayed shock cleanly with chest/head recoil and dropped jaw, while Noob turns back to the abyss with firm downward gaze, lowered brows, and tight mouth tension for quiet resolve.\n4. Lighting: Drop camera fill (fx.key = 0.12) and introduce a strong warm amber underlight (140 W) from low on the abyss side, balanced by a cooler, darker rim from behind, providing dramatic shaped lighting across Noob's face.",
+     "sheet": "s2/r2/sheet.jpg"
+    },
+    {
+     "round": 3,
+     "mark": 7.8,
+     "missed": [
+      "noob x at 7.0 s: 0.739, must be at most 0.72",
+      "at 6.08 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.016}",
+      "at 7.00 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.044}",
+      "at 12.21 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.054}"
+     ],
+     "score": 7,
+     "plan": "Fix camera framing so Steve's head is cleanly inside the left portion of the frame (adjust camera look and position so Steve is framed properly without being bisected). Move Steve slightly in y to -26.55 and tuck his left arm to completely eliminate mesh collisions with the Noob's right arm. Soften Steve's extreme head_nod pull-back at 12.2 s by combining gentle chest recoil with moderate head tilt/nod so his head stays seated cleanly on his neck block.",
+     "sheet": "s2/r3/sheet.jpg"
+    },
+    {
+     "round": 4,
+     "mark": 7.45,
+     "missed": [],
+     "score": 5.5,
+     "plan": "1. Framing & Machine Goals: Adjust camera look target to y = -27.30 and directional offset to d_y = 0.20. This shifts the frame slightly towards the Noob, bringing Noob's screen x at 7.0 s from 0.739 down to ~0.66 (well within the required [0.45, 0.72]), while keeping Steve's head cleanly in the left third (~0.17).\n2. Collision & Tangency: Move Steve slightly to y = -26.38 (an extra 0.17 m separation from the Noob), tuck Steve's left arm (arm_sr out: -4), and tuck the Noob's right arm (arm_sl out: -4). This completely eliminates the body/arm penetration (steve in noob_arm_sl_mesh) and resolves visual tangency.\n3. Dramatic Light Shaping: Lower fx.key to 0.08 to kill flat camera fill. Add a focused warm amber underlight (220 W, #FF8C24, size 0.35) from below on the abyss side (-x, z 11.2) hitting the undersides of their faces and jaws, complemented by a cool blue rim light (160 W, #506BFF) from behind and above (+x, +z) on the opposite side to give strong contrast and dimensional shaping.",
+     "sheet": "s2/r4/sheet.jpg"
+    }
+   ]
+  },
+  "S3": {
+   "best": {
+    "round": 2,
+    "mark": 6.67,
+    "missed": [
+     "at 13.08 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.04}",
+     "at 16.29 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.06}"
+    ],
+    "score": 4,
+    "judge": {
+     "frames": [
+      {
+       "t": 12.58,
+       "what_a_stranger_sees": "Steve stands next to Noob, looking at him with a worried and concerned expression. Noob is turned toward Steve."
+      },
+      {
+       "t": 13.08,
+       "what_a_stranger_sees": "Steve opens his mouth in panicked shock, extending his right arm outward while his left arm hangs down beside Noob."
+      },
+      {
+       "t": 13.79,
+       "what_a_stranger_sees": "Steve maintains the exact same body posture with wide panicked eyes and a slight frown."
+      },
+      {
+       "t": 14.58,
+       "what_a_stranger_sees": "Steve opens his mouth wide as if pleading or shouting, while his body pose remains frozen."
+      },
+      {
+       "t": 15.42,
+       "what_a_stranger_sees": "Steve closes his mouth into a sad frown, holding the same gesture."
+      },
+      {
+       "t": 16.29,
+       "what_a_stranger_sees": "Steve looks on with wide, anxious eyes in an unchanged pose."
+      }
+     ],
+     "goals": [
+      {
+       "question": "Does Steve's face show fear and pleading?",
+       "yes": true,
+       "why": "Steve's wide eyes, slanted eyebrows, and expressive mouth shapes effectively convey panic and desperation."
+      },
+      {
+       "question": "Does Steve's hand touch the Noob's arm without passing through it?",
+       "yes": false,
+       "why": "Steve's hand remains down at his side and never makes contact with or grabs Noob's upper arm."
+      },
+      {
+       "question": "Do we see at least part of the Noob's face at 13.8 to 15.4?",
+       "yes": true,
+       "why": "Noob is turned far enough toward Steve that his eyes and face remain clearly visible."
+      },
+      {
+       "question": "Do Steve's poses differ clearly between 13.1, 14.6 and 15.4?",
+       "yes": false,
+       "why": "Steve's body position and arm pose remain completely frozen across all three frames."
+      },
+      {
+       "question": "Is Steve the brightest, clearest thing in the picture?",
+       "yes": true,
+       "why": "Steve is well illuminated in the focal center against a softly blurred background."
+      }
+     ],
+     "faults": [
+      {
+       "t": 13.08,
+       "what": "Steve does not grab Noob's upper arm as required by the action beat.",
+       "fix": "Animate Steve's left arm reaching out to physically hold Noob's right upper arm."
+      },
+      {
+       "t": 14.58,
+       "what": "Steve's body pose is completely static across time while speaking dramatic lines.",
+       "fix": "Add body movement and pose variation to reflect the shift from a jolt of shock to desperate pleading."
+      }
+     ],
+     "score": 4
+    },
+    "plan": "Fix mesh penetration by adjusting Steve's position slightly back and reducing his left arm (arm_sr) out-angle so it rests cleanly on Noob's upper arm surface without intersecting his arm or torso. Provide clear pose progression across 13.1s (initial high-panic jolt), 14.6s (desperate pleading pull-back), and 15.4s (drooping realization/despair). Increase background fog to 0.038 and set fstop to 1.5 with focused key lighting on Steve to isolate him clearly from the background.",
+    "sheet": "s3/r2/sheet.jpg"
+   },
+   "log": [
+    {
+     "round": 0,
+     "mark": 4.95,
+     "missed": [
+      "at 12.58 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.057}",
+      "at 13.08 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.192}",
+      "at 13.79 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.171}",
+      "at 14.58 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.167}",
+      "at 15.42 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.178}",
+      "at 16.29 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.192}"
+     ],
+     "score": 4.5,
+     "plan": "the start card",
+     "sheet": "s3/today/sheet.jpg"
+    },
+    {
+     "round": 1,
+     "mark": 5.4,
+     "missed": [
+      "at 12.58 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.044}",
+      "at 13.08 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.191, 'steve in noob_torso_mesh': 0.041}",
+      "at 13.79 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.164, 'steve in noob_torso_mesh': 0.036}",
+      "at 14.58 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.164, 'steve in noob_torso_mesh': 0.045}",
+      "at 15.42 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.166, 'steve in noob_torso_mesh': 0.036}",
+      "at 16.29 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.192}"
+     ],
+     "score": 4,
+     "plan": "1. Root Cause Analysis: Steve's left arm was intersecting Noob's right arm (arm_sl) throughout the shot (up to 0.19m deep) because Steve was shifted too close in -y, Noob's right arm was flared outward, and Steve's arm was folded across his chest into Noob. Furthermore, Noob turned his head by -48\u00b0 plus body twist, hiding his face entirely from the camera. Steve's poses also lacked progression between dialogue beats, and the background competed with the foreground.\n2. Staging & Body Contact: Keep Steve's stance slightly further along +y (y = -26.56 to -26.62) with zero flare at rest. On the grab, Steve's left arm (arm_sr) extends outward (+out: 22-25\u00b0, fwd: 20-26\u00b0, elbow: 35-40\u00b0) to make contact with the outer surface of Noob's upper arm without penetrating. In response, Noob's right arm swings back slightly (fwd: -6\u00b0 to -8\u00b0) under the grip.\n3. Distinct Acting Beats: Beat 1 (13.1s 'DON'T-') features high chest lean (11.5\u00b0), wide terrified eyes, and an open shocked mouth. Beat 2 (14.6s 'another way') transitions to desperate pleading with a sad head tilt (-7\u00b0), squeezed brows, and a reaching right hand. Beat 3 (15.4s) shows sinking despair with dropping head nod (+9\u00b0) and drooping arms.\n4. Noob Acting: Reduce Noob's head turn from -48\u00b0 to -22\u00b0 (and twist to -3\u00b0) so his 3/4 profile and left eye remain clearly visible to the camera between 13.8s and 15.4s before he turns back to the abyss at 15.6s.\n5. Cinematography & Lighting: Lower camera fstop to 1.8 for rich depth-of-field blur on background foliage. Lower ambient key light to 0.35 and focus a dedicated warm key light and cool rim light on Steve to make him the brightest, most striking element in the frame.",
+     "sheet": "s3/r1/sheet.jpg"
+    },
+    {
+     "round": 2,
+     "mark": 6.67,
+     "missed": [
+      "at 13.08 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.04}",
+      "at 16.29 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.06}"
+     ],
+     "score": 4,
+     "plan": "Fix mesh penetration by adjusting Steve's position slightly back and reducing his left arm (arm_sr) out-angle so it rests cleanly on Noob's upper arm surface without intersecting his arm or torso. Provide clear pose progression across 13.1s (initial high-panic jolt), 14.6s (desperate pleading pull-back), and 15.4s (drooping realization/despair). Increase background fog to 0.038 and set fstop to 1.5 with focused key lighting on Steve to isolate him clearly from the background.",
+     "sheet": "s3/r2/sheet.jpg"
+    },
+    {
+     "round": 3,
+     "mark": 6.63,
+     "missed": [
+      "at 12.58 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.023}",
+      "at 13.08 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.049}",
+      "at 15.42 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.021}",
+      "at 16.29 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.052}"
+     ],
+     "score": 5,
+     "plan": "Fix Steve's hand grab pose so his left arm (arm_sr) visibly reaches out to hold the Noob's upper right arm (arm_sl) without mesh penetration, and create distinct acting pose contrasts across the 13.1s (jolt), 14.6s (plead), and 15.4s (despair) frames.",
+     "sheet": "s3/r3/sheet.jpg"
+    },
+    {
+     "round": 4,
+     "mark": 6.0,
+     "missed": [
+      "at 12.58 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.043}",
+      "at 13.08 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.134}",
+      "at 13.79 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.081}",
+      "at 14.58 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.056}",
+      "at 15.42 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.089}",
+      "at 16.29 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.152}"
+     ],
+     "score": 4,
+     "plan": "Fix Steve's arm collision with Noob and animate his left arm reaching out to hold Noob's right upper arm surface. Create distinct acting poses across 13.1s (shock/jolt), 14.6s (desperate pleading), and 15.4s (resigned despair). Keep Noob's head turn to a 3/4 profile so his face remains visible while listening, then turning back to the abyss at 15.6s. Lower fstop and adjust background fog/lighting to keep Steve softly isolated from the background.",
+     "sheet": "s3/r4/sheet.jpg"
+    }
+   ]
+  },
+  "S4": {
+   "best": {
+    "round": 1,
+    "mark": 8.51,
+    "missed": [
+     "noob turned_away_deg at 19.2 s: 51, must be at most 50",
+     "noob turned_away_deg at 20.3 s: 57, must be at most 50",
+     "at 16.58 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.121}",
+     "at 17.00 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.023}",
+     "at 17.33 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.03}",
+     "at 17.67 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.191}"
+    ],
+    "score": 8,
+    "judge": {
+     "frames": [
+      {
+       "t": 16.58,
+       "what_a_stranger_sees": "Close-up of Steve looking worriedly at Noob, who stands smiling beside him."
+      },
+      {
+       "t": 17.0,
+       "what_a_stranger_sees": "Noob dips his head downward with eyes closed in a subtle nod while Steve watches anxiously."
+      },
+      {
+       "t": 17.33,
+       "what_a_stranger_sees": "Noob raises his head back up, smiling gently at Steve before the shot cuts."
+      },
+      {
+       "t": 17.67,
+       "what_a_stranger_sees": "Wide shot where Noob crouches on the wooden ledge preparing to jump while Steve reaches toward him."
+      },
+      {
+       "t": 17.92,
+       "what_a_stranger_sees": "Noob launches into the air with arms spread out, partially obscuring Steve behind his legs."
+      },
+      {
+       "t": 18.42,
+       "what_a_stranger_sees": "Noob sails out over the drop with open arms while Steve is seen standing on the platform behind him reaching out."
+      },
+      {
+       "t": 19.21,
+       "what_a_stranger_sees": "Noob continues flying forward through space in a wide open stance while Steve watches from the ledge."
+      },
+      {
+       "t": 20.29,
+       "what_a_stranger_sees": "Noob swoops lower in the foreground as Steve remains visible on the wooden structure in the background."
+      }
+     ],
+     "goals": [
+      {
+       "question": "Does he nod: is the head lower at 17.0 than at 16.6 and 17.35?",
+       "yes": true,
+       "why": "At 17.00s Noob clearly tilts his head down and closes his eyes lower than in frames 16.58s and 17.33s."
+      },
+      {
+       "question": "Is there a real crouch at 17.65?",
+       "yes": true,
+       "why": "At 17.67s Noob lowers his hips and bends his knees on the wooden platform to prepare for the push-off."
+      },
+      {
+       "question": "Does the leap look powerful and brave?",
+       "yes": true,
+       "why": "Noob opens his arms wide and smiles fearlessly as he sails outward toward the camera."
+      },
+      {
+       "question": "Is Steve visible and reaching at 18.4 or 19.2?",
+       "yes": true,
+       "why": "Steve is clearly visible standing on the edge reaching out his arms at both 18.42s and 19.21s."
+      },
+      {
+       "question": "Do 18.4, 19.2 and 20.3 show three different body poses?",
+       "yes": true,
+       "why": "Each frame shifts Noob's limbs and body tilt, progressing from an upright push to angled mid-air flight and downward trajectory."
+      }
+     ],
+     "faults": [
+      {
+       "t": 17.67,
+       "what": "The crouch is somewhat shallow and mostly leans forward.",
+       "fix": "Drop the hips lower and swing the arms further back before pushing off to create maximum leap energy."
+      },
+      {
+       "t": 17.92,
+       "what": "Noob's yellow legs overlap and obscure Steve's upper body in the background.",
+       "fix": "Adjust camera angle slightly or adjust Steve's position to keep both character silhouettes distinct."
+      }
+     ],
+     "score": 8
+    },
+    "plan": "Fix the crouch depth at 17.65s by increasing hips_drop to 1.03 with both legs bent forward and arms pulled straight back, keeping Noob's right arm tucked (out: -4) to clear Steve. Fix turned_away_deg at 17.0s by moderating Noob's head turn (-25 deg) while sharpening his nod (nod peak 24 deg at 17.0s). Transition the end pose (20.3s) into a distinct downward dive pose with q2 tipped down toward the abyss, head nod at 28 deg gazing at the cell below, and arms/legs spreading into a clear falling trajectory distinct from 18.4s and 19.2s.",
+    "sheet": "s4/r1/sheet.jpg"
+   },
+   "log": [
+    {
+     "round": 0,
+     "mark": 7.61,
+     "missed": [
+      "noob turned_away_deg at 17.0 s: 53, must be at most 50",
+      "at 16.58 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.114}",
+      "at 17.67 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.192}"
+     ],
+     "score": 7.5,
+     "plan": "the start card",
+     "sheet": "s4/today/sheet.jpg"
+    },
+    {
+     "round": 1,
+     "mark": 8.51,
+     "missed": [
+      "noob turned_away_deg at 19.2 s: 51, must be at most 50",
+      "noob turned_away_deg at 20.3 s: 57, must be at most 50",
+      "at 16.58 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.121}",
+      "at 17.00 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.023}",
+      "at 17.33 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.03}",
+      "at 17.67 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.191}"
+     ],
+     "score": 8,
+     "plan": "Fix the crouch depth at 17.65s by increasing hips_drop to 1.03 with both legs bent forward and arms pulled straight back, keeping Noob's right arm tucked (out: -4) to clear Steve. Fix turned_away_deg at 17.0s by moderating Noob's head turn (-25 deg) while sharpening his nod (nod peak 24 deg at 17.0s). Transition the end pose (20.3s) into a distinct downward dive pose with q2 tipped down toward the abyss, head nod at 28 deg gazing at the cell below, and arms/legs spreading into a clear falling trajectory distinct from 18.4s and 19.2s.",
+     "sheet": "s4/r1/sheet.jpg"
+    },
+    {
+     "round": 2,
+     "mark": 7.45,
+     "missed": [
+      "at 17.67 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.112}"
+     ],
+     "score": 6,
+     "plan": "Fix collision by tucking Noob's right arm across his chest (negative out on arm_sl) before the push. Deepen the crouch to hips_drop 1.1 with arms swinging back to -75 deg. Rotate Noob's body vector (front) in q1 and q2 more toward -y so turned_away_deg stays well under 50 deg at 19.2s and 20.3s. Shift Steve slightly in stage and refine camera look/loc to keep Steve's reaching silhouette distinct behind Noob's legs.",
+     "sheet": "s4/r2/sheet.jpg"
+    },
+    {
+     "round": 3,
+     "mark": 6.4,
+     "missed": [
+      "at 16.58 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.104}",
+      "at 17.67 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.191}"
+     ],
+     "score": 5,
+     "plan": "Fix face angle at 19.2s and 20.3s by aligning the body quat front vector towards the camera direction (-x, -y), avoiding turned_away_deg exceeding 50 deg. Eliminate collision between Steve and Noob's arm before push by bringing Steve's arm closer in (out: 4). Deepen the crouch before leap with hips_drop 1.05, chest_lean 32, and arms swinging back (fwd -60). Shift Steve slightly along +y during the leap to cleanly separate his silhouette from Noob's legs.",
+     "sheet": "s4/r3/sheet.jpg"
+    },
+    {
+     "round": "S4 r4",
+     "error": "S4: syntax error on line 69: '{' was never closed"
+    },
+    {
+     "round": 4,
+     "mark": 7.16,
+     "missed": [
+      "noob face_seen at 18.4 s: 0.0, must be at least 0.8 (covered by {'rbx_obby_765': 1.0})",
+      "at 16.58 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.104}",
+      "at 17.67 s bodies pass through each other (depth in m): {'steve in noob_arm_sl_mesh': 0.191}"
+     ],
+     "score": 4,
+     "plan": "Fix syntax truncation from previous round, keep head looking up toward camera in mid-air (head_nod lerp(-6, -2)) to keep turned_away_deg under 50 deg at 19.2s and 20.3s, adjust Noob's arm_sl out/fwd and Steve's position offset to avoid mesh intersection and prevent leg overlap obscuring Steve.",
+     "sheet": "s4/r4/sheet.jpg"
+    }
+   ]
+  }
+ },
+ "failed": [],
+ "status": "ok",
+ "minutes": 80.0,
+ "gemini": {
+  "calls": 35,
+  "in": 460572,
+  "out": 62995,
+  "thinking": 167043
+ }
+}

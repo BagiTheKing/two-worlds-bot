@@ -1,0 +1,97 @@
+from mathutils import Vector
+import math
+
+CUTS = [17.42]
+
+def body(t, h):
+    ss = h.ss
+    a = ss(h.T["push"], h.T["push"] + 0.45, t)
+    b = ss(h.T["push"] + 0.45, h.T["s5"], t)
+    q0 = h.lie((-0.2, 0.0, 0.98), (-0.98, 0.0, -0.2))
+    q1 = h.lie((-0.55, -0.05, 0.83), (-0.83, -0.2, -0.5))
+    q2 = h.lie((-0.75, -0.1, 0.65), (-0.65, -0.35, -0.66))
+    return q0.slerp(q1, a).slerp(q2, b)
+
+def stage(st, t, h):
+    T, ss, lerp = h.T, h.ss, h.lerp
+    n, p = st["noob"], st["noob"]["pose"]
+    to = ss(T["s4"] + 0.02, T["s4"] + 0.3, t) * (1 - ss(T["s4"] + 0.82, T["s4"] + 1.02, t))
+    if t < T["push"]:
+        nod = math.sin(math.pi * ss(T["s4"] + 0.25, T["s4"] + 0.7, t))
+        c = ss(T["push"] - 0.24, T["push"] - 0.04, t)
+        go = ss(T["push"] - 0.05, T["push"], t)
+        n["yaw"] = -90 - 10 * to
+        p.clear()
+        p.update({
+            "head_turn": -25 * to,
+            "head_nod": 4 + 22 * nod - 8 * c,
+            "chest_lean": 4 + 24 * c,
+            "hips_drop": 0.08 + 1.05 * c * (1 - go),
+            "arm_sl": {"fwd": 5 - 65 * c, "out": 4},
+            "arm_sr": {"fwd": 5 - 65 * c, "out": 12},
+            "leg_sl": {"fwd": 4 + 30 * c},
+            "leg_sr": {"fwd": -2 + 28 * c}
+        })
+        n["face"].update({"both_px": -0.8 * to * (1 - ss(T["s4"] + 0.3, T["s4"] + 0.5, t)), "m_arch": -0.38, "both_to": -0.12 * to})
+    else:
+        tt = t - T["push"]
+        q = body(t, h)
+        feet = h.path(t)
+        c0 = feet + Vector((0.0, 0, 1.0))
+        n["quat"] = q
+        n["loc"] = h.feet_for(c0, q, 1.0).lerp(feet, 1 - ss(0, 0.35, tt))
+        up = ss(0, 0.28, tt)
+        op = ss(0.35, 1.3, tt)
+        fl = math.sin(t * 2.3)
+        p.clear()
+        p.update({
+            "head_nod": lerp(-6, -2, op),
+            "chest_lean": lerp(16, -10, up) + 12 * op,
+            "arm_sl": {"fwd": lerp(lerp(-55, 128, up), 45, op) + 5 * fl, "out": lerp(12, 65, op)},
+            "arm_sr": {"fwd": lerp(lerp(-55, 118, up), 35, op) - 5 * fl, "out": lerp(14, 70, op)},
+            "leg_sl": {"fwd": lerp(lerp(32, -28, up), 40, op) + 4 * fl, "out": 8},
+            "leg_sr": {"fwd": lerp(lerp(28, -8, up), -30, op) - 4 * fl, "out": 8}
+        })
+        n["face"].update({"m_arch": -0.36, "both_ps": 0.9, "both_h": 1.75})
+    s, sp = st["steve"], st["steve"]["pose"]
+    see = ss(T["push"] + 0.12, T["push"] + 0.5, t)
+    s["yaw"] = -90 + 8 * (1 - see) - 4 * see
+    s["loc"] = h.POS["S"] + Vector((-0.2 * see, 0.22 * see, 0))
+    sp.clear()
+    sp.update({
+        "root_yaw": 0,
+        "hips_drop": 0.08,
+        "chest_lean": 6 + 16 * see + math.sin(t * 6),
+        "chest_twist": 4 * (1 - see),
+        "head_turn": 46 * (1 - see) + 4 * see,
+        "head_nod": 4 * see,
+        "arm_sr": {"fwd": lerp(12, 105, see), "out": lerp(2, 20, see), "elbow": lerp(20, 5, see)},
+        "arm_sl": {"fwd": lerp(20, 65, see), "out": 18, "elbow": 40},
+        "foot_sl": {"x": -0.1, "y": 0.14},
+        "foot_sr": {"x": 0.12, "y": -0.14, "yaw": 10}
+    })
+    s["face"].update({"bb_raise": 1.2, "bb_tilt": -1.0, "both_ps": 0.4, "m_o": 0.25 + 0.4 * see, "m_arch": 0.4})
+    pt = st["patch"]
+    pt["loc"] = Vector((3.9, -25.5, 12.7 + 0.05 * math.sin(t * 3)))
+    st["fx"]["key"] = 0.45
+    c_light = Vector((3.4, -27.4, 12.6)).lerp(h.path(t) + Vector((0, 0, 1.4)), ss(T["push"], T["push"] + 0.6, t))
+    st["lamps"] = [
+        {"loc": c_light + Vector((-1.9, -1.1, -1.2)), "to": c_light, "energy": 95, "color": "#FFD9A0", "size": 1.0},
+        {"loc": c_light + Vector((1.6, 1.4, 1.9)), "to": c_light, "energy": 230, "color": "#8FA8FF", "size": 1.2}
+    ]
+
+def camera(st, t, h):
+    T, ss, lerp = h.T, h.ss, h.lerp
+    n = h.head("noob")
+    if t < CUTS[0]:
+        u = ss(T["s4"], CUTS[0], t)
+        loc = Vector((0.55, -27.0, 12.85)) + Vector((0.12, 0.0, 0)) * u
+        y, p, r = h.handheld(t, 0.07)
+        return {"loc": loc, "look": n + Vector((0.0, 0.28, -0.12)), "lens": 58, "fstop": 2.0, "focus": (n - loc).length, "yaw": y, "pitch": p}
+    go = ss(T["push"] - 0.12, T["push"] + 0.75, t)
+    dr = ss(T["push"] + 0.6, T["s5"], t)
+    loc = Vector((-0.6, -30.6, 11.9)).lerp(Vector((-3.1, -31.4, 11.3)), go) + Vector((0.0, 0.2, -2.3)) * dr
+    both = n.lerp(Vector((3.05, -26.9, 12.65)), 0.42) + Vector((0, 0, -0.12))
+    tgt = both.lerp(h.chest(1.3).lerp(Vector((3.1, -26.9, 12.0)), 0.12), go)
+    y, p, r = h.handheld(t, 0.08)
+    return {"loc": loc, "look": tgt, "lens": lerp(34, 28, go), "fstop": lerp(2.8, 4.5, go), "focus": (n - loc).length, "yaw": y, "pitch": p}

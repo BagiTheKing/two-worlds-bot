@@ -1,0 +1,282 @@
+[
+ {
+  "label": "S1 r0 judge",
+  "key": 2,
+  "seconds": 99.5,
+  "in": 5561,
+  "out": 2076,
+  "thinking": 6549
+ },
+ {
+  "label": "S2 r0 judge",
+  "key": 2,
+  "seconds": 138.5,
+  "in": 5640,
+  "out": 1896,
+  "thinking": 4984
+ },
+ {
+  "label": "S1 r1 write",
+  "key": 3,
+  "seconds": 228.1,
+  "in": 18470,
+  "out": 4210,
+  "thinking": 26379
+ },
+ {
+  "label": "S1 r1 judge",
+  "key": 1,
+  "seconds": 23.0,
+  "in": 5561,
+  "out": 1114,
+  "thinking": 3870
+ },
+ {
+  "label": "S2 r1 write",
+  "key": 1,
+  "seconds": 165.9,
+  "in": 18725,
+  "out": 2348,
+  "thinking": 13793
+ },
+ {
+  "label": "S2 r1 judge",
+  "key": 2,
+  "seconds": 21.6,
+  "in": 5640,
+  "out": 1047,
+  "thinking": 3136
+ },
+ {
+  "label": "S1 r2 write",
+  "key": 1,
+  "seconds": 229.9,
+  "in": 22342,
+  "out": 3915,
+  "thinking": 9273
+ },
+ {
+  "label": "S1 r2 judge",
+  "key": 3,
+  "seconds": 11.9,
+  "in": 5561,
+  "out": 921,
+  "thinking": 1612
+ },
+ {
+  "label": "S2 r2 write",
+  "key": 1,
+  "seconds": 46.6,
+  "in": 21152,
+  "out": 2252,
+  "thinking": 6986
+ },
+ {
+  "label": "S1 r3 write",
+  "key": 1,
+  "seconds": 131.6,
+  "in": 22218,
+  "out": 4107,
+  "thinking": 6351
+ },
+ {
+  "label": "S2 r2 judge",
+  "key": 1,
+  "seconds": 81.5,
+  "in": 5119,
+  "out": 883,
+  "thinking": 842
+ },
+ {
+  "label": "S1 r3 judge",
+  "key": 1,
+  "seconds": 107.5,
+  "in": 5040,
+  "out": 694,
+  "thinking": 710
+ },
+ {
+  "label": "S2 r3 write",
+  "key": 2,
+  "seconds": 86.7,
+  "in": 21159,
+  "out": 2093,
+  "thinking": 3572
+ },
+ {
+  "label": "S3 r0 judge",
+  "key": 3,
+  "seconds": 145.7,
+  "in": 5108,
+  "out": 684,
+  "thinking": 705
+ },
+ {
+  "label": "S2 r3 judge",
+  "key": 2,
+  "seconds": 226.9,
+  "in": 5119,
+  "out": 903,
+  "thinking": 1824
+ },
+ {
+  "label": "S2 r4 write",
+  "key": 3,
+  "seconds": 204.1,
+  "in": 21160,
+  "out": 2435,
+  "thinking": 9682
+ },
+ {
+  "label": "S3 r1 write",
+  "key": 3,
+  "seconds": 396.0,
+  "in": 19321,
+  "out": 3034,
+  "thinking": 20698
+ },
+ {
+  "label": "S3 r1 judge",
+  "key": 1,
+  "seconds": 45.9,
+  "in": 5108,
+  "out": 856,
+  "thinking": 1507
+ },
+ {
+  "label": "S2 r4 judge",
+  "key": 1,
+  "seconds": 19.4,
+  "in": 5119,
+  "out": 503,
+  "thinking": 1310
+ },
+ {
+  "label": "S4 r0 judge",
+  "key": 1,
+  "seconds": 18.9,
+  "in": 5134,
+  "out": 924,
+  "thinking": 1460
+ },
+ {
+  "label": "S4 r1 write",
+  "key": 1,
+  "seconds": 29.9,
+  "in": 22418,
+  "out": 2632,
+  "thinking": 4034
+ },
+ {
+  "label": "S3 r2 write",
+  "key": 1,
+  "seconds": 261.9,
+  "in": 22943,
+  "out": 2647,
+  "thinking": 2388
+ },
+ {
+  "label": "S3 r2 judge",
+  "key": 1,
+  "seconds": 24.7,
+  "in": 5108,
+  "out": 768,
+  "thinking": 1590
+ },
+ {
+  "label": "S4 r1 judge",
+  "key": 1,
+  "seconds": 142.1,
+  "in": 5134,
+  "out": 926,
+  "thinking": 1292
+ },
+ {
+  "label": "S4 r2 write",
+  "key": 2,
+  "seconds": 29.9,
+  "in": 25957,
+  "out": 2593,
+  "thinking": 3089
+ },
+ {
+  "label": "S4 r2 judge",
+  "key": 2,
+  "seconds": 18.8,
+  "in": 5134,
+  "out": 895,
+  "thinking": 1031
+ },
+ {
+  "label": "S3 r3 write",
+  "key": 1,
+  "seconds": 221.8,
+  "in": 22602,
+  "out": 2522,
+  "thinking": 3713
+ },
+ {
+  "label": "S4 r3 write",
+  "key": 2,
+  "seconds": 55.8,
+  "in": 26046,
+  "out": 2587,
+  "thinking": 5733
+ },
+ {
+  "label": "S3 r3 judge",
+  "key": 2,
+  "seconds": 22.4,
+  "in": 5108,
+  "out": 853,
+  "thinking": 1843
+ },
+ {
+  "label": "S3 r4 write",
+  "key": 2,
+  "seconds": 84.1,
+  "in": 22815,
+  "out": 2651,
+  "thinking": 4172
+ },
+ {
+  "label": "S4 r3 judge",
+  "key": 2,
+  "seconds": 65.2,
+  "in": 5134,
+  "out": 1045,
+  "thinking": 1169
+ },
+ {
+  "label": "S4 r4 write",
+  "key": 2,
+  "seconds": 31.3,
+  "in": 26086,
+  "out": 1678,
+  "thinking": 2662
+ },
+ {
+  "label": "S3 r4 judge",
+  "key": 2,
+  "seconds": 34.6,
+  "in": 5108,
+  "out": 876,
+  "thinking": 1058
+ },
+ {
+  "label": "S4 r4 write",
+  "key": 2,
+  "seconds": 61.8,
+  "in": 27588,
+  "out": 2550,
+  "thinking": 6262
+ },
+ {
+  "label": "S4 r4 judge",
+  "key": 2,
+  "seconds": 18.7,
+  "in": 5134,
+  "out": 877,
+  "thinking": 1764
+ }
+]
