@@ -7,6 +7,7 @@ const os = require('os');
 const path = require('path');
 const { EventEmitter } = require('events');
 const cli = require('./cli');
+const media = require('./media');
 
 const LEVELS = {
   saver: { rounds: 2, fresh: false, attack: false, finish: false, light: true, cap: 45000, skipSmallPlan: true },
@@ -15,6 +16,7 @@ const LEVELS = {
 };
 const SECRET = /AIza[0-9A-Za-z_-]{30,}|gh[pousr]_[0-9A-Za-z]{30,}|github_pat_\w{30,}|sk-[A-Za-z0-9_-]{30,}|-----BEGIN [A-Z ]*PRIVATE KEY/;
 const RULES = ['CLAUDE.md', 'GEMINI.md', 'AGENTS.md'];
+const PICTURE = /\.(png|jpe?g|webp)$/i;
 const NOISE = /(^|\/)(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|poetry\.lock|dist\/|build\/|node_modules\/)|\.(min\.js|map|svg)$/;
 const bus = new EventEmitter();
 bus.setMaxListeners(50);
@@ -194,7 +196,8 @@ async function checks(j, w) {
     const f = path.join(w, p);
     if (!fs.existsSync(f) || fs.lstatSync(f).isSymbolicLink()) { if (fs.existsSync(f)) bad.push(p + ' is a link; it must be a plain file'); continue; }
     const st = fs.statSync(f);
-    if (st.size > 5e6) { bad.push(`${p} is ${Math.round(st.size / 1e6)} MB: too big for this`); continue; }
+    if (st.size > (PICTURE.test(p) ? 20e6 : 5e6)) { bad.push(`${p} is ${Math.round(st.size / 1e6)} MB: too big for this`); continue; }
+    if (PICTURE.test(p)) continue;
     const t = fs.readFileSync(f, 'utf8');
     if (SECRET.test(t)) bad.push(p + ' holds something that looks like a key');
     if (/^(<{7}|>{7}) /m.test(t)) bad.push(p + ' still has merge marks');
@@ -289,7 +292,9 @@ Answer with one JSON object and nothing else:
  "spec": "the change, step by step: which file, which function, what exactly, what must stay as it is, and the traps",
  "allowed": ["paths or patterns the change may touch"],
  "done_when": ["checks with a clear yes or no"],
- "assumed": ["each choice you made for the person, in plain words"]}
+ "assumed": ["each choice you made for the person, in plain words"],
+ "pictures": []}
+${settings().teamPictures ? '- "pictures": only if the goal needs new pictures. Your partner can make them. Each: {"path": "where in the project, ending in .png", "shape": "16:9, 9:16, 1:1, 4:3 or 3:4", "prompt": "everything that is seen, the light, the angle, the style, in full"}. 8 at most. They are made before the building starts, so the plan can count on the files.' : '- "pictures": leave empty.'}
 - "questions": ${j.free && !j.mustAsk ? 'always empty: the person is away and does not want to be asked. Take the choice that is easiest to change later and write it under "assumed".' : j.mustAsk && !j.answers ? 'the person wants to be asked first: 1 to 3 short questions in plain words whose answers would change the plan.' : 'leave empty unless a choice is really the person\'s and a wrong guess would waste the work. Then ask in plain words, and leave the rest empty.'}
 - "need": only if you truly can't decide without other lines. Otherwise empty.
 - Keep the spec under 700 words. Don't write the code unless a few lines are the trap.`;
@@ -309,11 +314,27 @@ Answer with one JSON object and nothing else:
           }
         }
         j.assumed = (p.assumed || []).map(String).slice(0, 6);
-        j.plan = { spec: p.spec, allowed: (p.allowed || []).map(String), done_when: (p.done_when || []).map(String) };
+        j.plan = { spec: p.spec, allowed: (p.allowed || []).map(String), done_when: (p.done_when || []).map(String), pictures: settings().teamPictures ? (p.pictures || []).filter((x) => x?.path && x?.prompt && PICTURE.test(x.path)).slice(0, 8) : [] };
+        j.plan.allowed.push(...(j.plan.allowed.length ? j.plan.pictures.map((x) => String(x.path)) : []));
       }
       save(j);
     }
-    const plan = `THE PLAN:\n${j.plan.spec}\n\nMAY CHANGE: ${j.only.join(', ') || j.plan.allowed.join(', ') || 'what the goal needs, nothing more'}\n\nDONE WHEN:\n${bullets(j.plan.done_when)}`;
+    // pictures the plan asks for, made by Gemini and put in place before the building starts
+    for (const x of j.plan.pictures || []) {
+      if (x.done || x.failed) continue;
+      if (j.halt) throw Object.assign(new Error('You stopped it.'), { kind: 'stop' });
+      const to = path.resolve(w, String(x.path));
+      const st = { by: 'gemini', label: 'Making a picture: ' + x.path, at: Date.now(), state: 'on', log: [] };
+      j.steps.push(st); save(j);
+      try {
+        let up = path.dirname(to); while (!fs.existsSync(up)) up = path.dirname(up);
+        if (!to.startsWith(w + path.sep) || /(^|[\\/])\.git/.test(String(x.path)) || !(fs.realpathSync(up) + path.sep).startsWith(fs.realpathSync(w) + path.sep)) throw new Error('That place is outside the project.');
+        await media.forTeam(String(x.prompt), x.shape, to); x.done = true; st.state = 'done'; st.text = x.prompt;
+      } catch (e) { x.failed = e.message.slice(0, 300); st.state = 'failed'; st.text = x.failed; }
+      st.seconds = Math.round((Date.now() - st.at) / 1000); save(j);
+    }
+    const pics = (j.plan.pictures || []).length ? '\n\nPICTURES ALREADY MADE FOR THIS:\n' + bullets(j.plan.pictures.map((x) => x.path + (x.done ? ' (there)' : ' (could NOT be made: leave it out and say so)'))) : '';
+    const plan = `THE PLAN:\n${j.plan.spec}\n\nMAY CHANGE: ${j.only.join(', ') || j.plan.allowed.join(', ') || 'what the goal needs, nothing more'}\n\nDONE WHEN:\n${bullets(j.plan.done_when)}${pics}`;
 
     // 3. build, check, judge, repair
     let quick = 0;

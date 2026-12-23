@@ -6,25 +6,34 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
-const { execFile, spawn } = require('child_process');
+const { execFile, execFileSync, spawn } = require('child_process');
+// an older Studio that updates itself does not know the files that are new in this one: get them now
+for (const f of ['media.js', 'phone.js', 'icon.png']) if (!fs.existsSync(path.join(__dirname, f))) {
+  try { execFileSync(process.execPath, ['-e', 'fetch(process.argv[1]).then(async (r) => { if (!r.ok) throw new Error(r.status); require("fs").writeFileSync(process.argv[2], Buffer.from(await r.arrayBuffer())); }).catch((e) => { console.error(String(e)); process.exit(1); })', 'https://raw.githubusercontent.com/BagiTheKing/two-worlds-bot/claude/elegant-archimedes-wszq7r/dualforge/studio/' + f, path.join(__dirname, f)], { timeout: 60000, stdio: ['ignore', 'ignore', 'inherit'] }); }
+  catch { console.log(`The new file ${f} could not be fetched. Check the internet and start again, or use the newest zip.`); if (f.endsWith('.js')) process.exit(1); }
+}
 const cli = require('./cli');
 const team = require('./team');
 const cloud = require('./cloud');
+const media = require('./media');
+const phone = require('./phone');
 
-const VERSION = '3.1', HERE = __dirname, DATA = process.env.DUALFORGE_DATA || path.join(HERE, 'data');
+const VERSION = '3.2', HERE = __dirname, DATA = process.env.DUALFORGE_DATA || path.join(HERE, 'data');
 const PORT = +process.env.DUALFORGE_PORT || 4321, KEY = crypto.randomBytes(18).toString('base64url');
-const OWN = ['server.js', 'cli.js', 'team.js', 'cloud.js', 'index.html', 'presets.json', 'READ ME FIRST.txt', 'Start_DualForge.bat'];
+const OWN = ['server.js', 'cli.js', 'team.js', 'cloud.js', 'media.js', 'phone.js', 'icon.png', 'index.html', 'presets.json', 'READ ME FIRST.txt', 'Start_DualForge.bat'];
 fs.mkdirSync(DATA, { recursive: true });
 
 const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8').replace(/^\uFEFF/, '')); } catch { return d; } };
 function writeJson(f, v) { fs.writeFileSync(f + '.tmp', JSON.stringify(v, null, 1)); fs.renameSync(f + '.tmp', f); }
 const SF = path.join(DATA, 'settings.json');
 const list = readJson(path.join(HERE, 'models.json'), {});                         // (names of models live only here, on your computer)
-let S = { repo: 'BagiTheKing/two-worlds-bot', toolsBranch: 'claude/elegant-archimedes-wszq7r', level: 'balanced', folder: '', folders: [], check: '', minutes: 30, handsFree: true, autoPush: false, projects: [], home: path.join(os.homedir(), 'DualForge Projects'), claudeCap: 0, claudeEffort: '', geminiEffort: '', claudePath: '', geminiPath: '', ...readJson(SF, {}) };
-S.models = { claudeBig: '', claudeLight: '', geminiRead: '', geminiBuild: '', ...list.start, ...S.models };
+let S = { repo: 'BagiTheKing/two-worlds-bot', toolsBranch: 'claude/elegant-archimedes-wszq7r', level: 'balanced', folder: '', folders: [], check: '', minutes: 30, handsFree: true, autoPush: false, pictures: 'plan', teamPictures: true, moneyCap: 5, phone: false, projects: [], home: path.join(os.homedir(), 'DualForge Projects'), claudeCap: 0, claudeEffort: '', geminiEffort: '', claudePath: '', geminiPath: '', ...readJson(SF, {}) };
+S.models = { claudeBig: '', claudeLight: '', geminiRead: '', geminiBuild: '', geminiImage: '', geminiVideo: '', ...list.start, ...S.models };
 const getS = () => S;
 team.start(DATA, getS);
 cloud.start(DATA, getS);
+media.start(DATA, getS);
+phone.start(DATA);
 
 // ---- talking to one of them (or both), in your folder
 const CF = path.join(DATA, 'chats.json');
@@ -114,6 +123,7 @@ function pick() {
 const ears = new Set();
 function push(ev, d) { for (const r of ears) r.write(`event: ${ev}\ndata: ${JSON.stringify(d)}\n\n`); }
 team.bus.on('job', (id) => push('job', { id }));
+media.bus.on('media', () => push('media', {}));
 team.bus.on('live', (d) => push('live', d));
 setInterval(() => { for (const r of ears) r.write(': \n\n'); }, 25000).unref();
 
@@ -127,6 +137,8 @@ const GET = {
   '/api/chat': async (q) => chats.find((c) => c.id === q.get('id')) || { msgs: [] },
   '/api/repos': repos,
   '/api/models': async () => cli.models(S),
+  '/api/media': async () => media.state(),
+  '/api/phone': async () => ({ on: !!phoneServer, port: PORT + 1, addresses: phone.address(), phones: phone.list() }),
   '/api/quota': async () => ({ text: await cli.quota(S) }),
   '/api/lessons': async () => ({ list: S.folder && fs.existsSync(S.folder) ? team.lessons((await team.folderInfo(S.folder)).root || S.folder).list : [] }),
   '/api/cloud': async () => cloud.state(),
@@ -144,6 +156,12 @@ const POST = {
   '/api/chat/send': async (d) => { if (!String(d.text || '').trim()) throw new Error('Write something first.'); const id = d.id || crypto.randomUUID(); talk(id, ['gemini', 'claude'].includes(d.who) ? d.who : 'both', String(d.text), d.mode).catch((e) => push('trouble', { text: e.message })); return { id }; },
   '/api/chat/stop': async (d) => { for (const w of ['gemini', 'claude']) cli.kill(running.get(d.id + w)); },
   '/api/chat/forget': async (d) => { chats = chats.filter((c) => c.id !== d.id); writeJson(CF, chats); },
+  '/api/media/make': async (d) => media.add(d), '/api/media/direct': async (d) => { if (String(d.idea || '').trim().length < 5) throw new Error('Write your idea first.'); return media.direct(d); },
+  '/api/media/drop': async (d) => media.drop(d.id), '/api/media/project': async (d) => { const f = d.folder || S.folder; if (!f || !fs.existsSync(f)) throw new Error('Choose a project first.'); return media.toProject(d.id, f); },
+  '/api/key': async (d) => { media.setKey(d.key); return media.state(); },
+  '/api/phone/on': async (d) => { S.phone = !!d.on; writeJson(SF, S); await phoneDoor(); },
+  '/api/phone/code': async () => { await phoneDoor(); const c = phone.newCode(), ips = phone.address(); if (!ips.length) throw new Error('This computer is not on a network right now.'); return { code: c, doors: ips.map((x) => { const at = `http://${x.ip}:${PORT + 1}`; return { at, away: x.away, qr: phone.qr(at + '/pair?c=' + c) }; }) }; },
+  '/api/phone/forget': async (d) => phone.forget(d.id),
   '/api/debate': async (d) => { if (!String(d.question || '').trim()) throw new Error('Write the question first.'); const steps = []; const r = await team.debate({ question: d.question, folder: d.useFolder ? S.folder : '', deep: d.deep }, (x) => { const i = steps.findIndex((s) => s.who === x.who && s.label === x.label); if (i < 0) steps.push(x); else steps[i] = x; push('debate', { tag: d.tag, steps }); }); return { ...r, steps }; },
   '/api/test': test,
   '/api/lessons': async (d) => { const F = await team.folderInfo(S.folder); const l = team.lessons(F.root || S.folder); writeJson(l.f, (d.list || []).map(String).filter(Boolean).slice(0, 20)); },
@@ -157,25 +175,65 @@ function give(res, code, body, type = 'application/json; charset=utf-8') {
   res.writeHead(code, { 'Content-Type': type, 'Content-Length': b.length, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer' });
   res.end(b);
 }
-const server = http.createServer(async (req, res) => {
+// what a phone may not do: anything that runs a program it names, moves money, or changes who may come in
+const NOT_BY_PHONE = new Set(['/api/pick', '/api/update', '/api/key', '/api/history', '/api/repo/link', '/api/repo/unlink', '/api/phone', '/api/phone/on', '/api/phone/code', '/api/phone/forget']);
+function phoneRule(p, d) {
+  if (NOT_BY_PHONE.has(p)) throw new Error('This can only be done on the computer.');
+  if (p === '/api/settings') for (const k of Object.keys(d)) if (!(k === 'handsFree' || (k === 'folder' && S.folders.includes(d[k])))) throw new Error('This setting can only be changed on the computer.');
+  if (p === '/api/job/new') { if (d.check && d.check !== S.check) throw new Error('A test command can only be written on the computer.'); for (const f of [...(d.folders || []), d.folder].filter(Boolean)) if (!S.folders.includes(f)) throw new Error('That folder has to be chosen on the computer first.'); }
+  if (p === '/api/media/project' && d.folder && !S.folders.includes(d.folder)) throw new Error('That folder has to be chosen on the computer first.');
+}
+let phoneServer = null;
+async function phoneDoor() {
+  if (S.phone && !phoneServer) await new Promise((ok, no) => { const s = http.createServer((a, b) => serve(a, b, true)); s.on('error', (e) => no(new Error('The door for the phone did not open: ' + e.message))); s.listen(PORT + 1, '0.0.0.0', () => { phoneServer = s; ok(); }); });
+  if (!S.phone && phoneServer) { phoneServer.closeAllConnections?.(); await new Promise((y) => phoneServer.close(y)); phoneServer = null; }
+}
+function sendFile(req, res, f) {                                                     // in parts, because phones only play videos that way
+  const size = fs.statSync(f.path).size, m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+  let a = 0, z = size - 1;
+  if (m && (m[1] || m[2])) { a = m[1] ? +m[1] : Math.max(0, size - +m[2]); z = m[1] && m[2] ? Math.min(+m[2], z) : z; if (a > z) { res.writeHead(416, { 'Content-Range': 'bytes */' + size }); return res.end(); } }
+  res.writeHead(m ? 206 : 200, { 'Content-Type': f.type, 'Content-Length': z - a + 1, 'Accept-Ranges': 'bytes', 'Cache-Control': 'private, max-age=86400', 'X-Content-Type-Options': 'nosniff', ...(m ? { 'Content-Range': `bytes ${a}-${z}/${size}` } : {}) });
+  fs.createReadStream(f.path, { start: a, end: z }).on('error', () => res.destroy()).pipe(res);
+}
+async function bodyOf(req, max) { const L = []; let n = 0; for await (const c of req) { n += c.length; if (n > max) throw new Error('That is too big.'); L.push(c); } return Buffer.concat(L); }
+
+const serve = async (req, res, byPhone) => {
   const u = new URL(req.url, 'http://127.0.0.1'), host = (req.headers.host || '').replace(/:\d+$/, '');
-  if (!['127.0.0.1', 'localhost'].includes(host)) return give(res, 403, 'no', 'text/plain');
-  if (req.method === 'GET' && u.pathname === '/') return give(res, 200, fs.readFileSync(path.join(HERE, 'index.html'), 'utf8').replace('%KEY%', KEY), 'text/html; charset=utf-8');
+  if (!byPhone && !['127.0.0.1', 'localhost'].includes(host)) return give(res, 403, 'no', 'text/plain');
+  if (u.pathname === '/manifest.json') return give(res, 200, { name: 'DualForge Studio', short_name: 'DualForge', start_url: '/', display: 'standalone', background_color: '#0b0e14', theme_color: '#0b0e14', icons: [{ src: '/icon.png', sizes: '512x512', type: 'image/png' }] });
+  if (u.pathname === '/icon.png') return give(res, 200, fs.readFileSync(path.join(HERE, 'icon.png')), 'image/png');
+  if (byPhone) {
+    if (u.pathname === '/pair') {
+      try {
+        const c = req.method === 'POST' ? new URLSearchParams((await bodyOf(req, 2000)).toString()).get('code') : u.searchParams.get('c');
+        const t = phone.pair(c || '', req.headers['user-agent']); push('phone', {});
+        res.writeHead(303, { Location: '/', 'Set-Cookie': `studio=${t}; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000` }); return res.end();
+      } catch (e) { return give(res, 403, phone.PAIR(e.message), 'text/html; charset=utf-8'); }
+    }
+    if (!phone.known(req.headers.cookie)) return u.pathname === '/' ? give(res, 200, phone.PAIR(), 'text/html; charset=utf-8') : give(res, 403, { trouble: 'This phone is not linked any more. Reload the page.' });
+  }
+  if (req.method === 'GET' && u.pathname === '/') return give(res, 200, fs.readFileSync(path.join(HERE, 'index.html'), 'utf8').replace('%KEY%', KEY).replace('%PHONE%', byPhone ? '1' : ''), 'text/html; charset=utf-8');
   if ((req.headers['x-studio'] || u.searchParams.get('k')) !== KEY) return give(res, 403, { trouble: 'Reload this page: the Studio was started again.' });   // only this page may give orders
   try {
     if (req.method === 'GET' && u.pathname === '/api/events') { res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store' }); res.write(': hello\n\n'); ears.add(res); req.on('close', () => ears.delete(res)); return; }
     if (req.method === 'GET' && u.pathname === '/picture') { const p = u.searchParams.get('path') || '', t = TYPES[path.extname(p).toLowerCase()], b = t && await cloud.picture(u.searchParams.get('job') || '', p); return b?.length ? give(res, 200, b, t) : give(res, 404, 'no', 'text/plain'); }
+    if (req.method === 'GET' && u.pathname.startsWith('/made/')) { const f = media.file(u.pathname.slice(6)); return f ? sendFile(req, res, f) : give(res, 404, 'no', 'text/plain'); }
+    if (req.method === 'POST' && u.pathname === '/api/media/bring') return give(res, 200, media.bring(u.searchParams.get('name') || 'file', await bodyOf(req, 300e6)));
     const f = (req.method === 'POST' ? POST : GET)[u.pathname];
     if (!f) return give(res, 404, { trouble: 'Not found.' });
     let d = u.searchParams;
-    if (req.method === 'POST') { const L = []; let n = 0; for await (const c of req) { n += c.length; if (n > 4e6) throw new Error('That is too long.'); L.push(c); } d = JSON.parse(Buffer.concat(L).toString('utf8') || '{}'); }
+    if (req.method === 'POST') d = JSON.parse((await bodyOf(req, 4e6)).toString('utf8') || '{}');
+    if (byPhone) phoneRule(u.pathname, req.method === 'POST' ? d : {});
+    else if (u.pathname === '/api/job/new' && d.check !== undefined) { S.check = String(d.check); writeJson(SF, S); }
     give(res, 200, await f(d));
   } catch (e) { if (!res.headersSent) give(res, 400, { trouble: e.message }); }
-});
+};
+const server = http.createServer((a, b) => serve(a, b, false));
 server.on('error', (e) => { console.log(e.code === 'EADDRINUSE' ? `The Studio is already open: http://127.0.0.1:${PORT}\nIf the old version is still running, close its window first.` : e.message); process.exit(1); });
 server.listen(PORT, '127.0.0.1', () => {
   const url = `http://127.0.0.1:${PORT}/`;
   console.log(`DualForge Studio ${VERSION} is open at ${url}\nKeep this window open while you use it. Close it to stop.`);
+  phoneDoor().catch((e) => console.log(e.message));
   if (process.argv.includes('--quiet')) return;
   if (process.platform === 'win32') execFile('cmd.exe', ['/c', 'start', '', url], { windowsHide: true }, () => {});
   else spawn(process.platform === 'darwin' ? 'open' : 'xdg-open', [url], { stdio: 'ignore', detached: true }).on('error', () => {}).unref();

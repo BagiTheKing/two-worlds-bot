@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DualForge Studio</title>
+<link rel="manifest" href="/manifest.json"><link rel="apple-touch-icon" href="/icon.png"><meta name="theme-color" content="#0b0e14"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='6' cy='8' r='5' fill='%2338bdf8'/%3E%3Ccircle cx='10' cy='8' r='5' fill='%23f59e0b' fill-opacity='.8'/%3E%3C/svg%3E">
 <style>
 :root{--bg:#0b0e14;--side:#111622;--card:#151b29;--hover:#1c2436;--line:#2a3550;--ink:#e6ecf8;--dim:#9aa6be;--g:#38bdf8;--c:#f59e0b;--two:#a78bfa;--ok:#34d399;--bad:#f87171;color-scheme:dark}
@@ -36,10 +37,13 @@ summary{cursor:pointer;color:var(--dim)}details{margin:12px 0}
 .item{display:flex;gap:8px;margin:6px 0}
 dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;max-width:94vw}dialog img{max-width:90vw;max-height:80vh}
 #toast{position:fixed;right:20px;bottom:20px;max-width:440px;display:none;z-index:9;box-shadow:0 8px 30px #0006}
-@media(max-width:760px){body{display:block;height:auto}aside{border-right:0}nav{grid-template-columns:1fr 1fr}#list{max-height:200px}main{padding:18px 16px 60px}.step{grid-template-columns:70px minmax(0,1fr)}}
+.made{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}.made figure{margin:0;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden;display:flex;flex-direction:column}.made img,.made video{width:100%;display:block;background:#000;max-height:340px;object-fit:contain}.made figcaption{padding:10px 12px;font-size:13.5px;display:flex;flex-direction:column;gap:6px;flex:1}.made .row{margin:4px 0 0;gap:6px}.made button{padding:5px 9px;font-size:13px}.made .wait{aspect-ratio:16/9;display:grid;place-items:center;background:var(--side);color:var(--dim)}
+.shot{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:4px 14px 12px;margin:10px 0}.refs{display:flex;gap:8px;flex-wrap:wrap}.refs img{height:64px;border-radius:8px;cursor:pointer;border:2px solid transparent}.refs img.sel{border-color:var(--two)}
+.hint,h1{overflow-wrap:anywhere}
+@media(max-width:760px){body{display:flex;flex-direction:column;height:auto;min-height:100vh}aside{display:contents}.brand{padding:12px 16px 8px}.brand small{display:none}nav{display:flex;overflow-x:auto;position:sticky;top:0;z-index:5;background:var(--side);padding:6px 10px;gap:4px;scrollbar-width:none}nav button{white-space:nowrap;padding:10px 12px}main{overflow:visible;padding:16px 16px 24px;order:2}#list{order:3;max-height:none;overflow:visible;padding:0 10px 60px;border-top:1px solid var(--line)}#list:empty{display:none}.foot{display:none}input,textarea,select{font-size:16px}button{min-height:42px}.step{grid-template-columns:78px minmax(0,1fr)}.step>small{grid-column:2}.meter{grid-template-columns:62px minmax(0,1fr)}.meter span:last-child,.meter>span:nth-child(3n){grid-column:2}.pair{grid-template-columns:1fr}#toast{left:14px;right:14px;bottom:14px}}
 </style></head><body>
 <aside><div class="brand">DualForge Studio<small id="ver"></small></div>
-<nav><button data-go="team">The team</button><button data-go="repos">Projects</button><button data-go="talk">Talk to them</button><button data-go="minds">Two minds, one answer</button><button data-go="cloud">Videos &amp; GitHub jobs</button><button data-go="set">Settings &amp; check</button></nav>
+<nav><button data-go="team">The team</button><button data-go="repos">Projects</button><button data-go="talk">Talk to them</button><button data-go="make">Pictures &amp; video</button><button data-go="minds">Two minds, one answer</button><button data-go="cloud">Videos &amp; GitHub jobs</button><button data-go="set">Settings &amp; check</button></nav>
 <div id="list"></div><div class="foot" id="foot"></div></aside>
 <main><div id="page"></div></main>
 <datalist id="videos"></datalist><datalist id="branches"></datalist><datalist id="folders"></datalist><datalist id="m-claude"></datalist><datalist id="m-gemini"></datalist>
@@ -237,11 +241,12 @@ function form(j, from) {
 
 // ---- moving around
 let S = {}, F = null, L = {jobs: [], total: null}, view = "team", here = null, tag = null, minds = null;
-const NAMES = {gemini: "Gemini", claude: "Claude", machine: "The machine", both: "Both", you: "You"}, main = $("main");
+const PHONE = "%PHONE%" === "1", NAMES = {gemini: "Gemini", claude: "Claude", machine: "The machine", both: "Both", you: "You"}, main = $("main"), scroller = () => matchMedia("(max-width:760px)").matches ? document.scrollingElement : main;
 const kilo = n => n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1000 ? Math.round(n / 1000) + "k" : String(n || 0);
 const STATE = {queued: "in line", working: "working", asking: "has a question for you", paused: "paused", ready: "ready for you", accepted: "in your project", failed: "did not work", undone: "taken out again", "thrown away": "thrown away"};
-const keep = {team: teamHome, repos: reposHome, talk: talkHome, minds: mindsHome, cloud: cloudHome, set: setHome};
-function go(v) { view = v; here = null; open = null; document.querySelectorAll("nav button").forEach(b => b.dataset.go === v ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current")); store.set("view", v); keep[v](); side(); main.scrollTop = 0 }
+const keep = {team: teamHome, repos: reposHome, talk: talkHome, make: makeHome, minds: mindsHome, cloud: cloudHome, set: setHome};
+function go(v) { view = v; here = null; open = null; document.querySelectorAll("nav button").forEach(b => b.dataset.go === v ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current")); store.set("view", v); keep[v](); side(); scroller().scrollTop = 0; document.querySelector("nav [aria-current]")?.scrollIntoView({block: "nearest", inline: "center"}) }
+if (PHONE) { $('[data-go="repos"]').hidden = true; $('[data-go="team"]').after($('[data-go="make"]')) }
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => go(b.dataset.go));
 async function setS(x) { const r = await api("/api/settings", x); S = r.settings; F = r.folder; lists(); foot() }
 function lists() {
@@ -268,6 +273,7 @@ function folderBar(done) {
   const show = () => box.replaceChildren(...(!S.folder ? [] : F?.ok ? [el("p", {className: "hint"}, `On ${F.branch}${F.remote ? ", connected to GitHub" : ""}.` + (F.unsaved ? ` ${F.unsaved} file(s) with changes you haven't saved in git: the team won't see those.` : ""))]
     : [el("p", {className: "note bad"}, F?.why || ""), F?.noGit && el("button", {onclick: busy(async () => { F = await api("/api/history", {}); show(); say("Done. Now everything can be undone.") })}, "Start keeping history")].filter(Boolean)));
   i.onchange = () => set(i.value).catch(e => say(e.message, true)); show();
+  if (PHONE) { const s = el("select", {ariaLabel: "Project", onchange: e => set(e.target.value).catch(x => say(x.message, true))}, (S.folders || []).map(f => el("option", {value: f, selected: f === S.folder}, f.split(/[\\/]/).pop()))); return el("div", {}, el("div", {className: "row"}, (S.folders || []).length ? s : el("p", {className: "note"}, "Choose a project on the computer first. Then it is here too.")), box) }
   return el("div", {}, el("div", {className: "row"}, mine, i, el("button", {onclick: busy(async () => { const r = await api("/api/pick", {}); if (r.folder) await set(r.folder) })}, "Choose…")), box);
 }
 
@@ -288,7 +294,7 @@ async function reposHome() {
 const LEVEL = {saver: ["Save credits", "Claude looks once or twice. Good for small, clear jobs."], balanced: ["Balanced", "Claude plans and checks; Gemini also checks itself first. The normal choice."], best: ["Best work", "Gemini also attacks Claude's plan before building, with more rounds of checking."]};
 function teamHome() {
   const d = store.get("team", {}), goal = el("textarea", {rows: 6, id: "goal", value: d.goal || "", placeholder: "For example: Steve's feet slide when he lands in shot 4. Make them stay where they touch down."});
-  const f = {check: el("input", {id: "check", value: d.check ?? S.check ?? "", placeholder: "npm test, or python -m pytest"}), only: el("input", {id: "only", value: d.only || "", placeholder: "src/lookdev/**, story/notes.md"}), extra: el("input", {id: "extra", value: d.extra || "", placeholder: "story/creator_notes.md"}), ask: el("input", {type: "checkbox", checked: !!d.ask}), many: el("input", {type: "checkbox", checked: !!d.many})};
+  const f = {check: el("input", {id: "check", readOnly: PHONE, value: PHONE ? S.check || "" : d.check ?? S.check ?? "", placeholder: "npm test, or python -m pytest"}), only: el("input", {id: "only", value: d.only || "", placeholder: "src/lookdev/**, story/notes.md"}), extra: el("input", {id: "extra", value: d.extra || "", placeholder: "story/creator_notes.md"}), ask: el("input", {type: "checkbox", checked: !!d.ask}), many: el("input", {type: "checkbox", checked: !!d.many})};
   const free = el("input", {type: "checkbox", checked: S.handsFree, onchange: () => setS({handsFree: free.checked}).catch(e => say(e.message, true))}), also = (S.projects || []).filter(p => p.folder !== S.folder).map(p => el("input", {type: "checkbox", value: p.folder, name: p.repo.split("/")[1]}));
   let level = d.level || S.level || "balanced";
   const levels = el("div", {className: "levels", role: "radiogroup", ariaLabel: "How careful"}, Object.entries(LEVEL).map(([k, [n, t]]) => el("label", {}, el("input", {type: "radio", name: "level", value: k, checked: k === level, onchange: () => { level = k; save() }}), el("b", {}, n), el("small", {}, t))));
@@ -304,7 +310,7 @@ function teamHome() {
       el("label", {htmlFor: "extra"}, "Read these first", el("small", {}, "Optional.")), f.extra,
       el("div", {className: "row"}, el("label", {className: "in"}, f.ask, "Ask me questions before starting"), el("label", {className: "in"}, f.many, "Several goals: a line with --- between them, done one after the other")), also.length ? [el("label", {}, "Do the same in these projects too"), el("div", {className: "row"}, also.map(x => el("label", {className: "in"}, x, x.name)))] : ""),
     el("div", {className: "row"}, go));
-  page.oninput = save; goal.focus();
+  page.oninput = save; if (!PHONE) goal.focus();
 }
 function meter(u) {
   const n = w => u[w].read + u[w].wrote, top = Math.max(n("gemini"), n("claude"), 1);
@@ -333,7 +339,7 @@ async function teamJob(id) {
     return el("div", {className: `step ${s.by}${s.state === "on" ? " on" : s.state === "failed" ? " fail" : ""}`}, el("span", {className: "who"}, NAMES[s.by]), el("div", {}, text ? el("details", {open: (teamJob.opened ??= new Set()).has(id + i), ontoggle: e => teamJob.opened[e.target.open ? "add" : "delete"](id + i)}, el("summary", {className: "t"}, s.label), typeof text === "string" ? el("p", {className: "note"}, text) : text) : el("span", {className: "t"}, s.label), s.state === "on" ? el("small", {id: "live"}, "") : ""), el("small", {}, [s.seconds != null && s.state !== "on" ? s.seconds + " s" : "", s.use && kilo(s.use.read + s.use.wrote)].filter(Boolean).join(" · ")));
   })));
   if (j.diff) out.push(el("h3", {}, "What changed"), diff(j.diff));
-  const at = main.scrollTop, had = document.activeElement?.ariaLabel === "Your note", pos = had && document.activeElement.selectionStart; page.replaceChildren(...out); main.scrollTop = at; if (had) { note.focus(); note.setSelectionRange(pos, pos) }
+  const at = scroller().scrollTop, had = document.activeElement?.ariaLabel === "Your note", pos = had && document.activeElement.selectionStart; page.replaceChildren(...out); scroller().scrollTop = at; if (had) { note.focus(); note.setSelectionRange(pos, pos) }
 }
 function pretty(t) {                                                              // an answer made for the other one, put in words for you
   let j = null; try { j = JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1)) } catch {}
@@ -359,7 +365,7 @@ async function chat(id) {
   const b = el("button", {className: "go", onclick: send}, "Send"); t.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); b.click() } };
   page.replaceChildren(el("h1", {}, c.title || "Talk to them"), id ? el("p", {className: "hint"}, c.folder || "No folder") : el("p", {className: "hint"}, "Each one remembers the conversation and is told what the other said. Gemini costs you nothing of Claude's share, so start there."), id ? "" : folderBar(), log, t,
     el("div", {className: "row"}, who, mode, b, id && el("button", {onclick: busy(() => api("/api/chat/stop", {id}))}, "Stop"), id && el("button", {onclick: () => { go("talk") }}, "New"), id && el("button", {onclick: busy(async () => { await api("/api/chat/forget", {id}); go("talk") })}, "Remove")).valueOf());
-  fill(log, c); t.focus(); if (id) main.scrollTop = main.scrollHeight;
+  fill(log, c); if (!PHONE) t.focus(); if (id) scroller().scrollTop = scroller().scrollHeight;
 }
 function fill(log, c) {
   const out = []; let pair = null;
@@ -368,6 +374,50 @@ function fill(log, c) {
     if (m.who === "you") { out.push(e); pair = out[out.push(el("div", {className: "pair"})) - 1] } else (pair || out[out.push(el("div", {className: "pair"})) - 1]).append(e);
   }
   log.replaceChildren(...out);
+}
+
+// ---- pictures and video
+let M = {items: []}, shots = store.get("shots", []), picked = [];
+const src = f => `/made/${f}?k=${encodeURIComponent(KEY)}`, about = n => "about $" + n.toFixed(2);
+const FLOW = "https://labs.google/flow";
+async function makeHome() {
+  const d = store.get("make", {idea: "", shape: "16:9", count: 1, quality: "720p", claude: true}); page.oninput = null;
+  const pickOne = (label, list, v) => el("select", {ariaLabel: label}, list.map(([value, t]) => el("option", {value, selected: String(value) === String(v)}, t)));
+  const f = {idea: el("textarea", {rows: 4, id: "idea", value: d.idea, placeholder: "For example: a 30-second Short about the bridge that sang before it fell. Stormy, old film look."}), shape: pickOne("Shape", [["16:9", "Wide, 16:9"], ["9:16", "Tall, 9:16 (Shorts)"], ["1:1", "Square"], ["4:3", "4:3"], ["3:4", "3:4"]], d.shape), count: pickOne("How many", [1, 2, 3, 4, 6, 8, 12].map(n => [n, n === 1 ? "One picture" : n + " shots, a storyboard"]), d.count), claude: el("input", {type: "checkbox", checked: d.claude})};
+  const file = el("input", {type: "file", accept: "image/*,video/*", multiple: true, hidden: true, onchange: busy(async () => { for (const x of file.files) { const r = await fetch("/api/media/bring?name=" + encodeURIComponent(x.name), {method: "POST", headers: {"X-Studio": KEY}, body: x}), a = await r.json(); if (a.trouble) throw new Error(x.name + ": " + a.trouble); if (a.kind === "image") picked.push(a.file) } file.value = ""; await fresh(); say("Added.") })});
+  const save = () => store.set("make", {idea: f.idea.value, shape: f.shape.value, count: +f.count.value, claude: f.claude.checked});
+  page.onchange = null; page.oninput = save;
+  const refs = el("div", {className: "refs", id: "refs"}), list = el("div", {id: "shots"}), gal = el("div", {className: "made", id: "made"}), money = el("p", {className: "hint", id: "money"});
+  const one = (p, extra = {}) => api("/api/media/make", {kind: "image", shape: f.shape.value, refs: picked, prompt: p, ...extra});
+  page.replaceChildren(el("h1", {}, "Pictures and video"), el("p", {className: "hint"}, "Claude directs, Gemini draws and films. Say the idea; one small call to Claude turns it into exact words for each shot."),
+    el("label", {htmlFor: "idea"}, "Your idea"), f.idea, el("div", {className: "row"}, f.count, f.shape), el("label", {className: "in"}, f.claude, "Claude writes the words (one small call)"),
+    el("label", {}, "Pictures to keep to", el("small", {}, "A character, a place, a style. Tap to choose, up to 5.")), refs, el("div", {className: "row"}, el("button", {onclick: () => file.click()}, "Add a picture or a clip"), file),
+    el("div", {className: "row"}, el("button", {className: "go", onclick: busy(async () => { save(); if (f.claude.checked) { say("Claude is writing the shots."); const r = await api("/api/media/direct", {idea: f.idea.value, count: +f.count.value, shape: f.shape.value, refs: picked.length}); shots = r.shots.map(s => ({...s, set: String(Date.now())})); store.set("shots", shots); showShots(); for (const s of shots) await one(s.picture, {title: s.title, motion: s.motion, seconds: s.seconds, set: s.set}) } else for (let i = 0; i < +f.count.value; i++) await one(f.idea.value); say("Gemini is drawing. You can leave this page.") })}, "Make it")), list, el("h3", {}, "Made so far"), money, gal);
+  const showShots = () => list.replaceChildren(...(shots.length ? [el("details", {}, el("summary", {}, `The words Claude wrote (${shots.length})`), ...shots.map(s => { const a = el("textarea", {rows: 4, value: s.picture, ariaLabel: "Picture", oninput: () => { s.picture = a.value; store.set("shots", shots) }}), b = el("textarea", {rows: 2, value: s.motion, ariaLabel: "Movement", oninput: () => { s.motion = b.value; store.set("shots", shots) }}); return el("div", {className: "shot"}, el("label", {}, s.title), a, el("label", {}, "What moves"), b, el("div", {className: "row"}, el("button", {onclick: busy(async () => { await one(s.picture, {title: s.title, motion: s.motion, seconds: s.seconds, set: s.set}); say("Gemini is drawing it.") })}, "Draw this one again"), el("button", {onclick: busy(() => flow({prompt: s.picture, motion: s.motion}))}, "Use Flow"))) }))] : []));
+  makeHome.refs = () => refs.replaceChildren(...M.items.filter(x => x.kind === "image" && x.file).slice(0, 24).map(x => el("img", {src: src(x.file), alt: x.title, title: x.title, loading: "lazy", tabIndex: 0, className: picked.includes(x.file) ? "sel" : "", onclick: () => { picked = picked.includes(x.file) ? picked.filter(y => y !== x.file) : [...picked, x.file].slice(-5); makeHome.refs() }})));
+  showShots(); await fresh();
+}
+async function flow(x) { await copy([x.prompt, x.motion].filter(Boolean).join("\n\nMovement: ")); window.open(FLOW, "_blank", "noopener"); say("The words are copied. Paste them in Flow, which uses the video credits of your plan. Bring the clip back with “Add a picture or a clip”.") }
+async function fresh() {
+  M = await api("/api/media"); if (view !== "make" || !$("#made")) return;
+  $("#money").textContent = M.key ? `Videos and paid pictures this month: ${about(M.spent)} of your limit of $${M.cap}.` : "Pictures use your Gemini plan. Videos need a Google key with billing (Settings), or Google's Flow page with your plan.";
+  picked = picked.filter(p => M.items.some(x => x.file === p)); makeHome.refs();
+  const have = new Map([...$("#made").children].map(n => [n.dataset.k, n]));
+  $("#made").replaceChildren(...M.items.map(x => { const k = [x.id, x.state, M.key, M.cap].join(); return have.get(k) || tileOf(x, k) }));
+}
+function tileOf(x, k) {
+  const act = (t, f) => el("button", {onclick: busy(f)}, t), row = el("div", {className: "row"}), pic = x.kind === "image", box = el("div");
+  const film = () => {                                                                // a picture starts to move
+    const s = el("select", {ariaLabel: "Seconds"}, [3, 4, 5, 6, 8, 10, 12, 15].map(n => el("option", {value: n, selected: n === (x.seconds || 8)}, n + " s"))), q = el("select", {ariaLabel: "Quality"}, Object.keys(M.prices.second).map(n => el("option", {value: n, selected: n === "720p"}, n))), t = el("textarea", {rows: 3, value: x.motion || "", ariaLabel: "What moves", placeholder: "What moves, what the camera does, what we hear"}), price = el("small");
+    const show = () => price.textContent = about(M.prices.second[q.value] * +s.value) + " with your key"; s.onchange = q.onchange = show; show();
+    box.replaceChildren(el("label", {}, "What moves"), t, el("div", {className: "row"}, s, q), price, el("div", {className: "row"}, act("Film it", async () => { if (!M.key) throw new Error("Filming here needs a Google key with billing: Settings. Or press “Use Flow”."); await api("/api/media/make", {kind: "video", start: true, refs: [x.file], title: x.title, prompt: t.value || "The picture comes to life, gently.", shape: x.shape === "9:16" ? "9:16" : "16:9", seconds: +s.value, quality: q.value, set: x.set}); box.replaceChildren(); say("Gemini is filming. It takes some minutes.") }), act("Use Flow", () => flow({prompt: x.prompt, motion: t.value})))) };
+  const change = () => { const t = el("textarea", {rows: 3, ariaLabel: "What should change", placeholder: "Make it night. Keep everything else."}); box.replaceChildren(el("label", {}, "What should change"), t, el("div", {className: "row"}, act("Change it", async () => { if (!t.value.trim()) throw new Error("Say what should change."); await api("/api/media/make", {kind: "image", refs: [x.file], title: x.title, shape: x.shape || "16:9", motion: x.motion, seconds: x.seconds, set: x.set, prompt: "Change the given picture. Change only this and keep everything else exactly as it is: " + t.value}); box.replaceChildren(); say("Gemini is changing it. The first one stays.") }))); t.focus() };
+  if (x.state === "ready") { if (pic) row.append(act("Bring to life", async () => film()), act("Change", async () => change())); row.append(act("Put in project", async () => { const r = await api("/api/media/project", {id: x.id}); say("Copied to " + r.path + " in your project.") }), el("a", {href: src(x.file), download: x.title.replace(/[^\w -]/g, "") + "." + x.file.split(".").pop()}, el("button", {}, "Save"))) }
+  if (x.state === "failed") row.append(act("Try again", async () => { await api("/api/media/make", x); await api("/api/media/drop", {id: x.id}) }), pic ? "" : act("Use Flow", () => flow(x)));
+  if (!["making", "waiting"].includes(x.state)) row.append(act("Delete", async () => { await api("/api/media/drop", {id: x.id}) }));
+  const n = el("figure", {}, x.file ? pic ? el("img", {src: src(x.file), alt: x.title, loading: "lazy", onclick: () => { const b = $("#big"); b.replaceChildren(el("img", {src: src(x.file), alt: x.title}), el("div", {className: "row"}, el("span", {className: "sp"}, x.title), el("button", {onclick: () => b.close()}, "Close"))); b.showModal() }}) : el("video", {src: src(x.file), controls: true, playsInline: true, preload: "metadata"}) : el("div", {className: "wait"}, {waiting: "In line", making: pic ? "Drawing…" : "Filming…", failed: "Did not work"}[x.state] || ""),
+    el("figcaption", {}, el("b", {}, x.title), x.state === "failed" ? el("small", {style: "color:var(--bad);overflow-wrap:anywhere"}, x.why) : el("small", {}, [x.by === "plan" ? "your Gemini plan" : x.by === "key" ? about(x.usd) : x.by === "you" ? "yours" : "", !pic && x.seconds ? `${x.seconds} s, ${x.quality}` : "", x.took ? `made in ${x.took} s` : ""].filter(Boolean).join(" · ")), x.prompt ? el("details", {style: "margin:0"}, el("summary", {}, "The words"), el("small", {}, x.prompt)) : "", box, row));
+  n.dataset.k = k; return n;
 }
 
 // ---- two minds
@@ -390,7 +440,10 @@ function setHome() {
   const t = el("div", {id: "test"}), M = S.models, row = (label, hint, node) => { const id = "s" + Math.random().toString(36).slice(2); node.id = id; return el("div", {}, el("label", {htmlFor: id}, label, el("small", {}, hint)), node) };
   const text = (k, o = {}) => el("input", {value: S[k] ?? "", ...o, onchange: e => setS({[k]: o.type === "number" ? +e.target.value || 0 : e.target.value.trim()}).then(() => say("Saved.")).catch(x => say(x.message, true))});
   const model = (k, list) => el("input", {value: M[k] || "", list, placeholder: "its own choice", onchange: e => setS({models: {[k]: e.target.value.trim()}}).then(() => say("Saved."))});
+  if (PHONE) return page.replaceChildren(el("h1", {}, "Settings"), el("p", {className: "hint"}, "Keys, limits, models and linked phones are changed on the computer."), el("div", {className: "row"}, el("button", {onclick: () => theme(document.documentElement.dataset.theme === "light" ? "" : "light", true)}, "Light or dark")));
   const eff = k => el("select", {onchange: e => setS({[k]: e.target.value}).then(() => say("Saved."))}, ["", "low", "medium", "high"].map(value => el("option", {value, selected: S[k] === value}, value || "its own choice")));
+  const door = el("div"), showDoor = async () => { const d = await api("/api/phone"); door.replaceChildren(el("div", {className: "row"}, el("button", {className: d.on ? "" : "go", onclick: busy(async () => { await api("/api/phone/on", {on: true}); await showDoor(); const c = await api("/api/phone/code", {}); door.append(el("div", {className: "note"}, el("p", {style: "margin:0 0 10px"}, "Point the phone's camera at a code. It is good for ten minutes and one phone."), el("div", {style: "display:flex;flex-wrap:wrap;gap:22px"}, ...c.doors.map(x => el("div", {}, el("b", {}, x.away ? "Anywhere, through Tailscale" : "At home, on the same Wi-Fi"), qrOf(x.qr), el("small", {}, x.at)))), el("p", {style: "margin:12px 0 0"}, "Or open the address by hand and write ", el("b", {style: "font:600 20px ui-monospace,monospace;letter-spacing:2px"}, c.code)), !c.doors.some(x => x.away) && el("p", {style: "margin:8px 0 0"}, el("small", {}, "To use it away from home: install the free app Tailscale on this computer and on the phone, sign in to both, then link the phone again."))))})}, "Link a phone"), d.on && el("button", {onclick: busy(async () => { await api("/api/phone/on", {on: false}); await showDoor(); say("No phone can come in now.") })}, "Close the door for phones")), ...d.phones.map(p => el("div", {className: "row"}, el("span", {className: "sp"}, `${p.name}, linked ${new Date(p.at).toLocaleDateString()}`), el("button", {onclick: busy(async () => { await api("/api/phone/forget", {id: p.id}); await showDoor() })}, "Unlink")))) }; setHome.door = showDoor; showDoor().catch(() => {});
+  const gkey = el("input", {type: "password", autocomplete: "off", placeholder: "Not set", onchange: busy(async () => { const r = await api("/api/key", {key: gkey.value}); gkey.value = ""; gkey.placeholder = r.key ? "Saved on this computer" : "Not set"; say(r.key ? "Saved on this computer." : "Removed.") })}); api("/api/media").then(r => gkey.placeholder = r.key ? "Saved on this computer" : "Not set").catch(() => {});
   const learn = el("textarea", {rows: 5, onchange: busy(async () => { await api("/api/lessons", {list: learn.value.split("\n")}); say("Saved.") })}), quota = el("div"); api("/api/lessons").then(r => learn.value = r.list.join("\n")).catch(() => {});
   api("/api/models").then(m => m.length && $("#m-gemini").replaceChildren(...m.map(value => el("option", {value})))).catch(() => {});
   page.oninput = null;
@@ -398,12 +451,16 @@ function setHome() {
     el("div", {className: "row"}, el("button", {className: "go", onclick: busy(async () => { t.replaceChildren(el("p", {className: "hint"}, "Checking…")); showTest((await api("/api/test", {})).out) })}, "Check that both work"), el("button", {onclick: busy(async () => quota.replaceChildren(el("pre", {}, (await api("/api/quota")).text)))}, "What is left of Gemini?")), t, quota,
     el("h3", {}, "Which model for what"), el("p", {className: "hint"}, "Empty means: whatever it normally uses. The strong one thinks, the light one saves."),
     el("div", {className: "two"}, row("Claude, for deciding", "Plans and verdicts in Balanced and Best.", model("claudeBig", "m-claude")), row("Claude, light", "Plans and verdicts in Save credits.", model("claudeLight", "m-claude")), row("Gemini, for reading", "Finding things and checking.", model("geminiRead", "m-gemini")), row("Gemini, for building", "Writing the change.", model("geminiBuild", "m-gemini")), row("How long Claude thinks", "Lower costs less.", eff("claudeEffort")), row("How long Gemini thinks", "", eff("geminiEffort"))),
+    el("h3", {}, "Your phone"), el("p", {className: "hint"}, "Use this Studio from your phone while this computer is on. At home it goes over your Wi-Fi; only phones you link can come in. Windows may ask once whether Node may use the network: allow private networks only."), door,
+    el("h3", {}, "Pictures and video"), el("div", {className: "two"}, row("How pictures are made", "The plan costs nothing extra.", el("select", {onchange: e => setS({pictures: e.target.value}).then(() => say("Saved."))}, [["plan", "With my Gemini plan"], ["both", "With my plan, and my key if that fails"], ["key", "With my Google key"]].map(([value, t]) => el("option", {value, selected: S.pictures === value}, t)))), row("Google key, for videos", "From aistudio.google.com, with billing on. Kept in a file on this computer, sent only to Google.", gkey), row("Most to spend in a month, in dollars", "Nothing is made past this. Prices are estimates; Google's bill is the real one.", text("moneyCap", {type: "number", min: 0, step: 1})), row("Gemini's picture model", "", model("geminiImage")), row("Gemini's video model", "", model("geminiVideo"))),
+    el("label", {className: "in"}, el("input", {type: "checkbox", checked: S.teamPictures, onchange: e => setS({teamPictures: e.target.checked}).then(() => say("Saved."))}), "The team may make pictures when a goal needs them"),
     el("h3", {}, "Limits"), el("div", {className: "two"}, row("Claude's share for one job, in tokens", "0 means no limit. The job pauses when it is reached.", text("claudeCap", {type: "number", min: 0, step: 10000})), row("Minutes for one step", "", text("minutes", {type: "number", min: 2, max: 180}))),
     el("h3", {}, "What Gemini has learnt in this project"), el("p", {className: "hint"}, "When Claude finds a mistake that could happen again, the rule is kept here and given to Gemini every time. One per line."), learn,
     el("label", {className: "in"}, el("input", {type: "checkbox", checked: S.autoPush, onchange: e => setS({autoPush: e.target.checked}).then(() => say("Saved."))}), "Hands-free also pushes each finished job to GitHub, on its own branch"), el("h3", {}, "This computer"), el("div", {className: "two"}, row("GitHub repository", "For the videos and GitHub jobs.", text("repo")), row("Where Claude is", "Only if it is not found by itself.", text("claudePath")), row("Where Gemini (agy) is", "Only if it is not found by itself.", text("geminiPath"))),
     el("div", {className: "row"}, el("label", {className: "in"}, el("input", {type: "checkbox", checked: store.get("ring", false), onchange: async e => { store.set("ring", e.target.checked); if (e.target.checked) await window.Notification?.requestPermission() }}), "Tell me when a job is done"), el("button", {onclick: () => theme(document.documentElement.dataset.theme === "light" ? "" : "light", true)}, "Light or dark"),
       el("button", {onclick: busy(async () => { const r = await api("/api/update", {}); say(r.changed.length ? "Updated. Close the Studio's window and start it again." : "You already have the newest version.") })}, "Update the Studio")));
 }
+function qrOf(rows) { const n = rows.length + 8, ns = "http://www.w3.org/2000/svg", s = document.createElementNS(ns, "svg"), p = document.createElementNS(ns, "path"); s.setAttribute("viewBox", `0 0 ${n} ${n}`); s.setAttribute("style", "width:220px;background:#fff;border-radius:10px;display:block"); s.setAttribute("role", "img"); s.setAttribute("aria-label", "Code to scan with the phone"); p.setAttribute("d", rows.map((r, y) => [...r].map((c, x) => c === "1" ? `M${x + 4} ${y + 4}h1v1h-1z` : "").join("")).join("")); s.append(p); return s }
 function showTest(out) { $("#test")?.replaceChildren(...out.map(x => el("p", {className: "note " + (x.ok ? "ok" : "bad")}, el("b", {}, (x.ok ? "Works: " : "Problem: ") + x.name), "\n" + x.text))) }
 const theme = (t, s) => { t ? document.documentElement.dataset.theme = t : delete document.documentElement.dataset.theme; if (s) store.set("theme", t) };
 
@@ -422,9 +479,11 @@ function cloudHome() { page.oninput = null; home(); refresh().catch(e => say(e.m
   const on = (k, f) => E.addEventListener(k, e => f(JSON.parse(e.data)));
   on("job", d => calm("job", async () => { await jobs(); if (view === "team" && here === d.id) await teamJob(d.id) }));
   on("live", d => { if (here === d.id && $("#live")) $("#live").textContent = [d.log, d.chars && kilo(d.chars) + " letters written"].filter(Boolean).join(" · ") });
-  on("chat", d => calm("chat", async () => { if (view === "talk" && here === d.id) { const low = main.scrollHeight - main.scrollTop - main.clientHeight < 160; fill($("#log"), await api("/api/chat?id=" + d.id)); if (low) main.scrollTop = main.scrollHeight } }));
+  on("chat", d => calm("chat", async () => { if (view === "talk" && here === d.id) { const X = scroller(), low = X.scrollHeight - X.scrollTop - X.clientHeight < 220; fill($("#log"), await api("/api/chat?id=" + d.id)); if (low) X.scrollTop = X.scrollHeight } }));
+  on("media", () => calm("media", fresh)); on("phone", () => { if (view === "set") setHome.door().catch(() => {}); say("A phone was linked.") });
   on("debate", d => { if (d.tag === tag) { minds = {...minds, steps: d.steps}; showMinds() } });
   on("test", d => showTest(d.out)); on("trouble", d => say(d.text, true));
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && E.readyState === 2) location.reload() });
   E.onerror = () => { if (E.readyState === 2) say("The Studio was closed or started again. Reload this page.", true) };
   setInterval(() => { if (view === "cloud" && !document.hidden) refresh().catch(() => {}) }, 45000);
 })();

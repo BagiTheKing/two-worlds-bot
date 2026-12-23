@@ -35,7 +35,7 @@ runs it and publishes the reply on the branch `preview-dualforge-<file name>`: `
 - `"kind": "probe"`: which keys and services answer today.
 
 **DualForge Studio** (`dualforge/studio/`, Node, no installs; start file: `Start_DualForge.bat`) is the creator's own window on
-all this, on their computer. It does two things:
+all this, on their computer. It does this:
 
 - **The team, on the creator's own plans.** `cli.js` starts the installed `agy` and `claude` as they are (never their sign-ins).
   `team.js` takes one goal through: Gemini scouts, Claude plans from the real lines only (no tools, bare start: about 1k tokens
@@ -43,6 +43,13 @@ all this, on their computer. It does two things:
   checks, Gemini looks again, Claude judges the diff. A repair that changes nothing is not judged twice. Nothing reaches the
   creator's files before Accept; in hands-free mode (on by default) a change that passed is accepted by itself, always as a merge
   commit, so Undo is one revert. Lessons from Claude's verdicts are kept per project and given to Gemini.
+- **Pictures and video** (`media.js`). Claude directs in one small call (shots with a first frame, a movement and a length);
+  Gemini draws through `agy` on the creator's plan, and the new file is picked up from the work folder or from the place where
+  `agy` keeps what it made in that conversation. Videos (and pictures, if chosen) go through Google's Interactions door with
+  the creator's own paid key, inside a monthly limit that is counted before spending; or by hand on the Flow page.
+  A plan of the team may list `pictures`: they are made and put in place before the building starts.
+- **The phone** (`phone.js`). A second door on the home network, closed until a phone is linked: a code good once and for ten
+  minutes gives that phone its own pass, kept here only as a hash. `phoneRule` in `server.js` lists what a phone may not do.
 - **The GitHub jobs** (`cloud.js`): the forms for the job files below, answers, pictures, diffs, Accept.
 
 Model names are never in these files: they live in `models.json` and `data/` on the creator's computer.

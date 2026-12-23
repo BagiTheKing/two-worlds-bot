@@ -1,4 +1,4 @@
-DUALFORGE STUDIO 3.1
+DUALFORGE STUDIO 3.2
 Gemini does the heavy work, Claude does the thinking. You say what you want, once.
 
 START
@@ -12,7 +12,7 @@ YOU NEED (you had these for the old Studio)
   - Node (nodejs.org) and Git (git-scm.com)
   - The Antigravity CLI: type  agy  in a terminal once and sign in with your Google account.
   - Claude Code: type  claude  in a terminal once and sign in.
-  The Studio starts these two programs for you. It never sees, copies or stores your sign-ins or any key.
+  The Studio starts these two programs for you. It never sees, copies or stores your sign-ins.
 
 THE TEAM (the main page)
   Choose your project folder, write the goal, press the button. Then, without you:
@@ -35,6 +35,32 @@ HANDS-FREE (on from the start; a box on the team page)
 PROJECTS
   Press "Link all" once. Every public repository of yours gets a folder on this computer.
   For a private one, write its name. One goal can also run in several projects.
+
+PICTURES & VIDEO
+  Write an idea, choose one picture or a storyboard of up to 12 shots, wide or tall. Claude writes the exact words
+  for each shot in one small call; Gemini draws them. Then, on any picture:
+    Change           "Make it night, keep everything else." The first one stays.
+    Bring to life    A video that starts on this picture, 3 to 15 seconds, with sound.
+    Put in project   A copy in the folder "made" of your project.
+  Choose up to 5 pictures to keep to (a character, a place, a style), so your shots match.
+  The team can also make pictures by itself when a goal needs them ("a thumbnail for each episode page").
+
+  What it costs:
+    Pictures    your Gemini plan, nothing extra.
+    Videos      Google has no free door for programs here. Two ways:
+      Use Flow       copies the words and opens Google's own page, which uses the monthly video credits of your plan.
+                     Bring the clip back with "Add a picture or a clip".
+      Film it        needs a Google key with billing (Settings). About $0.07 a second at 720p. The price is shown first,
+                     and nothing is made past your monthly limit ($5 until you change it).
+  The key stays in one file on this computer (data/google.key) and is sent only to Google.
+
+ON YOUR PHONE
+  Settings, "Link a phone", point the phone's camera at the code. Your computer has to be on, with the Studio open.
+  In the phone's browser menu, "Add to Home Screen" puts it there like an app.
+  At home it uses your Wi-Fi. Away from home: install the free app Tailscale on both, sign in, link the phone again.
+  A phone can start and accept jobs, talk, and make pictures and video. It can't change keys, limits, test commands
+  or which folders are used. "Unlink" shuts a lost phone out at once.
+  At home the page is not encrypted on the Wi-Fi: use it on a network you trust.
 
 HOW IT SAVES CREDITS
   - Claude never searches your project. Finding things is Gemini's work.

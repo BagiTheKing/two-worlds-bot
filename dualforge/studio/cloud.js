@@ -145,6 +145,8 @@ async function picture(job, p) { const b = 'preview-dualforge-' + job; if (!BRAN
 async function update(dir, names) {
   delete memos.heads;
   const b = await tools(); await fetchB(b);
+  const now = /const OWN = (\[[^\]]*\])/.exec((await show(b, 'dualforge/studio/server.js', true)).toString('utf8'));   // the newest one knows best what belongs to it
+  if (now) names = [...new Set([...names, ...JSON.parse(now[1].replace(/'/g, '"'))])].filter((f) => /^[\w() -]+\.\w+$/.test(f));
   const L = await Promise.all(names.map((f) => show(b, 'dualforge/studio/' + f, true)));
   if (!L[names.indexOf('server.js')].length || !L[names.indexOf('index.html')].length) throw new Error('I found no newer Studio in the repository.');
   const done = [], same = (x) => x.toString('utf8').replace(/\r\n/g, '\n');
