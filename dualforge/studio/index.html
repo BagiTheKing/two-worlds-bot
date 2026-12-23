@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DualForge Studio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='6' cy='8' r='5' fill='%2338bdf8'/%3E%3Ccircle cx='10' cy='8' r='5' fill='%23f59e0b' fill-opacity='.8'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#0b0e14;--side:#111622;--card:#151b29;--hover:#1c2436;--line:#2a3550;--ink:#e6ecf8;--dim:#9aa6be;--g:#38bdf8;--c:#f59e0b;--two:#a78bfa;--ok:#34d399;--bad:#f87171;color-scheme:dark}
+[data-theme=light]{--bg:#f5f7fb;--side:#fff;--card:#fff;--hover:#e9eef8;--line:#cfd8e8;--ink:#152033;--dim:#546179;--g:#0369a1;--c:#a15c00;--two:#6d3fd1;--ok:#0f7a4d;--bad:#c02626;color-scheme:light}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif;display:grid;grid-template-columns:280px minmax(0,1fr);height:100vh}
+aside{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.brand{padding:16px;font-size:18px;font-weight:700}.brand small{display:block;font-weight:400;font-size:12px;color:var(--dim)}
+nav{display:grid;gap:2px;padding:0 8px 10px;border-bottom:1px solid var(--line)}
+nav button{text-align:left;border:0;background:none;padding:8px 10px}nav button[aria-current=page]{background:var(--hover);font-weight:600}
+#list{overflow:auto;flex:1;padding:8px}#list button{display:block;width:100%;text-align:left;background:none;border:0;padding:8px 10px;margin:0 0 2px;overflow-wrap:anywhere}#list button[aria-current=true]{background:var(--hover)}#list small{display:block;color:var(--dim)}
+.foot{border-top:1px solid var(--line);padding:10px 16px;font-size:12.5px;color:var(--dim)}.foot b{color:var(--ink);font-weight:600}
+main{overflow:auto;padding:26px 32px 60px}#page{max-width:940px}
+h1{font-size:23px;margin:0 0 4px;text-wrap:balance}h2{font-size:19px;margin:0 0 6px;overflow-wrap:anywhere}h3{font-size:15px;margin:26px 0 8px}.hint,small{color:var(--dim)}.hint{margin:0 0 14px}
+button,input,textarea,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 12px}button{cursor:pointer}button:hover{background:var(--hover)}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--two);outline-offset:1px}
+.go{background:var(--two);color:#120a26;border-color:var(--two);font-weight:650}.go:hover{background:var(--two);filter:brightness(1.1)}[data-theme=light] .go{color:#fff}
+input,textarea,select{width:100%}input[type=checkbox],input[type=radio]{width:auto;margin:0 6px 0 0}textarea{resize:vertical;line-height:1.5}
+label{display:block;margin:14px 0 5px;font-weight:600}label small{display:block;font-weight:400}label.in{display:inline-flex;align-items:center;font-weight:400;margin:0 14px 0 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}.row>input,.row>select{width:auto;flex:1;min-width:150px}.sp{flex:1}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 16px}
+.levels,.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:10px}.levels label{margin:0;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);cursor:pointer;font-weight:400}.levels label:has(:checked){border-color:var(--two);background:var(--hover)}.levels b{font-weight:650}
+.tile{display:block;text-align:left;width:100%;height:100%;padding:12px}.tile b{display:block}.tile span{color:var(--dim);font-size:13.5px}
+.note{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:11px 14px;white-space:pre-wrap;overflow-wrap:anywhere}.note.bad{border-color:var(--bad)}.note.ok{border-color:var(--ok)}.note.ask{border-color:var(--c)}
+.step{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:10px;padding:9px 0;border-top:1px solid var(--line);align-items:baseline}.who{font-weight:650;font-size:13.5px}.gemini .who{color:var(--g)}.claude .who{color:var(--c)}.both .who{color:var(--two)}.machine .who{color:var(--dim)}.step details{margin:0}.step small{white-space:nowrap}
+.on .t::after{content:" …";animation:b 1.2s infinite}@keyframes b{50%{opacity:.2}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.fail .t{color:var(--bad)}
+.meter{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:4px 10px;align-items:center;font-size:13.5px;margin:12px 0}.meter i{display:block;height:8px;border-radius:4px;min-width:2px}
+pre,code{font:13px/1.5 ui-monospace,Consolas,monospace}pre{background:var(--side);border:1px solid var(--line);border-radius:10px;padding:12px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}pre i{display:block;font-style:normal}pre i.a{color:var(--ok)}pre i.d{color:var(--bad)}pre i.f{font-weight:700;margin-top:10px}
+.report{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 18px;overflow-wrap:anywhere}.report h1{font-size:18px;margin:14px 0 6px}.report h2{font-size:16px;margin:14px 0 6px}
+summary{cursor:pointer;color:var(--dim)}details{margin:12px 0}
+.msg{border-left:3px solid var(--line);padding:2px 0 2px 14px;margin:16px 0}.msg.gemini{border-color:var(--g)}.msg.claude{border-color:var(--c)}.msg.you{border-color:var(--ink)}.msg .who{margin-bottom:2px}.msg .report{border:0;background:none;padding:0}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:0 22px}
+.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}.pics figure{margin:0}.pics img{width:100%;border-radius:8px;cursor:zoom-in}.pics figcaption{font-size:12px;color:var(--dim);overflow-wrap:anywhere}
+.item{display:flex;gap:8px;margin:6px 0}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;max-width:94vw}dialog img{max-width:90vw;max-height:80vh}
+#toast{position:fixed;right:20px;bottom:20px;max-width:440px;display:none;z-index:9;box-shadow:0 8px 30px #0006}
+@media(max-width:760px){body{display:block;height:auto}aside{border-right:0}nav{grid-template-columns:1fr 1fr}#list{max-height:200px}main{padding:18px 16px 60px}.step{grid-template-columns:70px minmax(0,1fr)}}
+</style></head><body>
+<aside><div class="brand">DualForge Studio<small id="ver"></small></div>
+<nav><button data-go="team">The team</button><button data-go="talk">Talk to them</button><button data-go="minds">Two minds, one answer</button><button data-go="cloud">Videos &amp; GitHub jobs</button><button data-go="set">Settings &amp; check</button></nav>
+<div id="list"></div><div class="foot" id="foot"></div></aside>
+<main><div id="page"></div></main>
+<datalist id="videos"></datalist><datalist id="branches"></datalist><datalist id="folders"></datalist><datalist id="m-claude"></datalist><datalist id="m-gemini"></datalist>
+<dialog id="big"></dialog><div id="toast" class="note" role="status"></div>
+<script>
+const KEY = "%KEY%", $ = (q, r = document) => r.querySelector(q), page = $("#page");
+let C = {jobs: [], videos: [], branches: []}, P = [], open = null, last = {}, tick = 0;
+const store = {get(k, d) { try { return JSON.parse(localStorage.getItem("df." + k)) ?? d } catch { return d } }, set(k, v) { localStorage.setItem("df." + k, JSON.stringify(v)) }};
+
+function el(tag, props = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) k.startsWith("on") ? e.addEventListener(k.slice(2), v) : k in e && k !== "list" ? e[k] = v : e.setAttribute(k, v);
+  e.append(...kids.flat().filter(x => x != null && x !== false));
+  return e;
+}
+async function api(path, body) {
+  const r = await fetch(path, {method: body ? "POST" : "GET", headers: {"X-Studio": KEY}, body: body && JSON.stringify(body)}).catch(() => { throw new Error("The Studio's window was closed. Start it again from its start file.") });
+  const d = await r.json();
+  if (d.trouble) throw new Error(d.trouble);
+  return d;
+}
+function say(text, bad) {
+  const t = $("#toast"); t.textContent = text; t.className = "note" + (bad ? " bad" : ""); t.style.display = "block";
+  clearTimeout(say.t); say.t = setTimeout(() => t.style.display = "none", bad ? 12000 : 5000);
+}
+const busy = f => async e => { const b = e.currentTarget; b.disabled = true; try { await f() } catch (x) { say(x.message, true) } b.disabled = false };
+
+// ---- a report: everything is put in as text, never as page code
+function rich(s) {
+  return s.split(/(\*\*[^*]+\*\*|`[^`]+`)/).map(x => x.startsWith("**") && x.length > 4 ? el("b", {}, x.slice(2, -2)) : x.startsWith("`") && x.length > 2 ? el("code", {}, x.slice(1, -1)) : x);
+}
+function report(md) {
+  const box = el("div", {className: "report"}); let ul = null, pre = null;
+  for (const line of md.split("\n")) {
+    if (line.startsWith("```")) { pre = pre ? null : box.appendChild(el("pre")); ul = null; continue }
+    if (pre) { pre.append(line + "\n"); continue }
+    const h = line.match(/^(#{1,4}) (.*)/), li = line.match(/^\s*(?:[-*]|\d+\.) (.*)/);
+    if (li) { ul = ul || box.appendChild(el("ul")); ul.append(el("li", {}, rich(/^\s*\d/.test(line) ? line.trim() : li[1]))); continue }
+    ul = null;
+    if (h) box.append(el(h[1].length < 2 ? "h1" : "h2", {}, rich(h[2])));
+    else if (line.trim()) box.append(el("p", {}, rich(line)));
+  }
+  return box;
+}
+function diff(t) {
+  return el("pre", {}, t.split("\n").map(l => el("i", {className: l.startsWith("diff ") ? "f" : l.startsWith("+") && !l.startsWith("+++") ? "a" : l.startsWith("-") && !l.startsWith("---") ? "d" : ""}, l || " ")));
+}
+async function copy(t) { await navigator.clipboard.writeText(t); say("Copied.") }
+
+// ---- the list
+const WORD = {running: "Gemini is working", waiting: "waiting for its turn", sent: "sent", answered: "answer ready", changed: "work pushed", failed: "did not finish"};
+function list() {
+  if (view !== "cloud") return;
+  const box = $("#list"), hide = store.get("hidden", []), q = ($("#find")?.value || "").toLowerCase();
+  const find = $("#find") || el("input", {id: "find", type: "search", placeholder: "Find a job", ariaLabel: "Find a job", oninput: list, style: "margin-bottom:8px"});
+  const rows = C.jobs.filter(j => j.name.toLowerCase().includes(q) && (q || !hide.includes(j.name))).map(j => el("button", {...(open === j.name ? {ariaCurrent: "true"} : {}), onclick: () => job(j.name)}, j.name, el("small", {}, WORD[j.where] + (j.pushed && j.where === "answered" ? ", work pushed" : ""))));
+  if (!find.isConnected) box.replaceChildren(find);
+  while (find.nextSibling) find.nextSibling.remove();
+  box.append(...(rows.length ? rows : [el("p", {className: "hint"}, C.repo ? "No jobs here." : "Looking on GitHub…")]));
+}
+async function refresh(hard) {
+  C = await api(hard ? "/api/cloud/refresh" : "/api/cloud", hard && {});
+  $("#videos").replaceChildren(...C.videos.map(v => el("option", {value: "preview:" + v})));
+  $("#branches").replaceChildren(...C.branches.map(v => el("option", {value: v})));
+  for (const j of C.jobs) {
+    if (["running", "waiting", "sent"].includes(last[j.name]) && ["answered", "changed", "failed"].includes(j.where)) { say(j.name + ": " + WORD[j.where], j.where === "failed"); if (open === j.name) job(j.name) }
+    last[j.name] = j.where;
+  }
+  list();
+}
+
+// ---- one job
+async function job(name) {
+  open = name; list();
+  const j = C.jobs.find(x => x.name === name) || {};
+  page.replaceChildren(el("h2", {}, name), el("p", {className: "hint"}, "Loading…"));
+  let d; try { d = await api("/api/cloud/job?name=" + encodeURIComponent(name)) } catch (e) { if (open === name) page.replaceChildren(el("h2", {}, name), el("p", {className: "note bad"}, e.message)); return }
+  if (open !== name || view !== "cloud") return;
+  const top = el("div", {className: "row"});
+  page.replaceChildren(el("h2", {}, d.job?.title || name),
+    el("p", {className: "hint"}, [WORD[j.where], d.minutes && `took ${d.minutes} minutes`, d.job && "kind: " + d.job.kind].filter(Boolean).join(" · ")), top);
+  const link = (t, u) => top.append(el("button", {onclick: () => window.open(u, "_blank", "noopener")}, t));
+  if (d.report) top.append(el("button", {onclick: busy(() => copy(`Gemini's answer to the DualForge job "${name}" (branch ${d.branch}${d.pushed ? ", its work is on " + d.pushed : ""}). Check it yourself before you use it.\n\n${d.report}`))}, "Copy for Claude"));
+  if (d.job) top.append(el("button", {onclick: () => form(structuredClone(d.job), name)}, "Do it again, changed"));
+  if (d.report) top.append(el("button", {onclick: () => form({kind: "ask", title: "Follow-up: " + (d.job?.title || name), files: d.job?.files || [], videos: d.job?.videos || (d.job?.media ? [{media: d.job.media}] : d.job?.new ? [{media: d.job.new}] : []),
+    question: "(your question)\n\nThis is about your earlier answer:\n\n" + d.report.slice(0, 12000)}, name)}, "Ask a follow-up"));
+  if (C.repo.includes("/") && !C.repo.includes(":")) {
+    const gh = "https://github.com/" + C.repo;
+    if (j.run) link("See it on GitHub", j.run.url);
+    if (d.pushed) link("The branch on GitHub", gh + "/tree/" + d.pushed);
+  }
+  const hidden = store.get("hidden", []);
+  top.append(el("button", {onclick: () => { store.set("hidden", hidden.includes(name) ? hidden.filter(x => x !== name) : [...hidden, name]); say(hidden.includes(name) ? "Back in the list." : "Hidden from the list. Search its name to see it again."); list() }}, hidden.includes(name) ? "Show in the list" : "Hide"));
+  if (["running", "waiting", "sent"].includes(j.where)) page.append(el("p", {className: "note"}, "Nothing to do now. Small questions take a few minutes, a whole chapter about an hour. This page refreshes by itself."));
+  if (d.pushed) {
+    const into = el("input", {value: store.get("into", d.job?.base && !d.job.base.startsWith("gemini/") ? d.job.base : ""), list: "branches", placeholder: "Your branch", ariaLabel: "Bring it into this branch"});
+    const sure = el("button", {className: "go", onclick: busy(async () => {
+      if (!into.value) throw new Error("Choose the branch first.");
+      if (sure.dataset.ask !== into.value) { sure.dataset.ask = into.value; sure.textContent = `Yes, bring it into ${into.value}`; return }
+      const r = await api("/api/cloud/accept", {branch: d.pushed, into: into.value}); store.set("into", into.value); sure.textContent = "Accept"; sure.dataset.ask = ""; say(`Done: it is in ${r.into} (${r.commit}).`);
+    })}, "Accept");
+    page.append(el("h3", {}, "What Gemini changed"), el("p", {className: "hint"}, `It is on its own branch, ${d.pushed}. Nothing of yours changed. Read it, then accept it or send it back.`),
+      el("div", {className: "row"}, el("div", {style: "flex:1;min-width:220px"}, into), sure,
+        el("button", {onclick: () => form({kind: "task", title: "Fix: " + (d.job?.title || name), base: d.pushed, may_change: d.job?.may_change || [], read_first: [], done_when: ["what is asked is fixed, and nothing else changed"], steps: 25,
+          task: "You already worked on this. It is not right yet:\n\n(say what is wrong)\n\nThe first job was:\n" + (d.job?.task || "")}, name)}, "Send it back with a note"),
+        el("button", {onclick: busy(() => copy(`Please review Gemini's work on the branch ${d.pushed} (DualForge job "${name}") against the project's rules, fix what is wrong, and tell me if I should accept it.`))}, "Ask Claude to check it")),
+      diff(d.diff || "(empty)"));
+  }
+  if (d.status === "failed") page.append(el("p", {className: "note bad"}, "This job did not finish. The report says why. Use “Do it again, changed” to try once more."));
+  if (d.report) page.append(el("h3", {}, "Gemini's report"), report(d.report));
+  if (d.pictures?.length) page.append(el("h3", {}, "Pictures"), el("div", {className: "pics"}, d.pictures.map(p => {
+    const src = `/picture?job=${encodeURIComponent(name)}&path=${encodeURIComponent(p)}&k=${KEY}`;
+    return el("figure", {}, el("img", {src, alt: p, loading: "lazy", onclick: () => { const b = $("#big"); b.replaceChildren(el("img", {src, alt: p}), el("div", {className: "row"}, el("span", {className: "sp"}, p), el("button", {onclick: () => b.close()}, "Close"))); b.showModal() }}), el("figcaption", {}, p));
+  })));
+  if (d.job) page.append(el("details", {}, el("summary", {}, "The job as it was sent"), el("pre", {}, JSON.stringify(d.job, null, 1))));
+}
+
+// ---- a new job
+function home() {
+  open = null; list();
+  const d = store.get("draft", null), groups = [...new Set(P.map(p => p.group))], mine = store.get("mine", []);
+  const tile = p => el("button", {className: "tile", onclick: () => form(structuredClone(p.job))}, el("b", {}, p.name), el("span", {}, p.tip || ""));
+  page.replaceChildren(el("h1", {}, "Videos and GitHub jobs"), el("p", {className: "hint"}, "These run on GitHub with the free Gemini keys, so this computer can be off. Use them for watching videos, comparing versions and polishing shots. Slower, and free."), el("div", {className: "row"}, el("button", {onclick: busy(async () => { await refresh(true); say("Up to date.") })}, "Look again")));
+  if (d) page.append(el("p", {className: "note"}, `You have an unsent job: ${d.job.title || "no title"}. `, el("button", {onclick: () => form(d.job, d.from)}, "Carry on"), " ", el("button", {onclick: () => { store.set("draft", null); home() }}, "Throw it away")));
+  if (mine.length) page.append(el("h3", {}, "My templates"), el("div", {className: "tiles"}, mine.map((p, i) => el("div", {}, tile(p), el("button", {onclick: () => { mine.splice(i, 1); store.set("mine", mine); home() }}, "Remove")))));
+  for (const g of groups) page.append(el("h3", {}, g), el("div", {className: "tiles"}, P.filter(p => p.group === g).map(tile)));
+}
+const lines = t => t.split("\n").map(x => x.trim()).filter(Boolean);
+const spans = t => lines(t.replace(/,/g, "\n")).map(x => { const m = x.match(/^([\d.:]+)\s*(?:-|to)\s*([\d.:]+)$/); if (!m) throw new Error(`Write times like 12-18 (seconds) or 1:02-1:10. I can't read "${x}".`);
+  const s = v => v.split(":").reduce((a, b) => a * 60 + +b, 0), r = [s(m[1]), s(m[2])]; if (!(r[1] > r[0])) throw new Error(`The end must come after the start: "${x}".`); return r });
+const unspan = c => (c || []).map(x => x.join("-")).join(", ");
+
+function form(j, from) {
+  open = null; list();
+  const get = [], F = el("div"), put = (label, hint, node, read) => { const id = "f" + get.length; node.id = id; F.append(el("label", {htmlFor: id}, label, hint && el("small", {}, hint)), node); get.push(read); return node };
+  const input = (k, label, hint, o = {}) => { const n = put(label, hint, el(o.area ? "textarea" : "input", {value: o.show ? o.show(j[k]) : j[k] ?? "", ...(o.p || {})}), x => { const v = o.read ? o.read(n.value) : n.value.trim(); if (o.need && !n.value.trim()) throw new Error(`Please fill in: ${label}`); if (v === "" || v == null) delete x[k]; else x[k] = v }); return n };
+  const area = (k, l, h, o = {}) => input(k, l, h, {area: true, ...o}), many = {area: true, show: v => (v || []).join("\n"), read: lines};
+  const vid = {p: {list: "videos", placeholder: "Start typing, or pick from the list"}, need: true}, num = (k, l, h, min, max) => input(k, l, h, {p: {type: "number", min, max}, read: v => v === "" ? "" : Math.min(max, Math.max(min, +v))});
+  const title = input("title", "Title", "In a few words.", {need: true});
+  if (j.kind === "review") {
+    input("media", "The video to check", "Your previews are in the list.", vid);
+    input("shots", "The shots (optional)", "One per line: start-end: what happens. Leave it empty and it is cut into pieces of 6 seconds.", {area: true, show: v => (v || []).map(s => `${s.start}-${s.end}: ${s.about}`).join("\n"),
+      read: t => lines(t).length ? lines(t).map((x, i) => { const [a, ...b] = x.split(/:\s(.*)/s), [s, e] = spans(a)[0]; return {id: "S" + (i + 1), start: s, end: e, about: b.join("").trim() || "(not described)"} }) : ""});
+    area("spec", "Files that say how it should be (optional)", "One path per line, such as story/movie/finale4_shots.md", many);
+    F.append(el("p", {className: "hint"}, "It is compared with: " + ((j.references || []).map(r => r.name).join(" and ") || "nothing") + ". You can change this under “The job as text”."));
+  } else if (j.kind === "compare") {
+    input("old", "The old version", "", vid); input("new", "The new version", "", vid);
+    area("asked", "What was supposed to change", "One per line.", many);
+    input("clips", "Only these moments (optional)", "For example 12-18, 40-47.5. Empty means the whole video.", {show: unspan, read: t => t.trim() ? spans(t) : ""});
+  } else if (j.kind === "ask") {
+    area("question", "Your question", "Say what you want to know, and what a good answer looks like.", {need: true, p: {rows: 8}});
+    const box = el("div"), add = v => { const a = el("input", {value: v?.media || "", list: "videos", placeholder: "Video", ariaLabel: "Video"}), b = el("input", {value: unspan(v?.clips), placeholder: "Moments: 12-18, 40-47", ariaLabel: "Moments"}), r = el("div", {className: "item"}, a, b, el("button", {onclick: () => r.remove()}, "Remove")); r.read = () => a.value.trim() && {media: a.value.trim(), ...(b.value.trim() ? {clips: spans(b.value)} : {})}; box.append(r) };
+    F.append(el("label", {}, "Videos (optional)", el("small", {}, "Moments are optional; naming them gives a sharper answer.")), box, el("button", {onclick: () => add()}, "Add a video")); (j.videos || []).forEach(add); if (!j.videos?.length) add();
+    get.push(x => { x.videos = [...box.children].map(r => r.read()).filter(Boolean) });
+    area("files", "Files of the project (optional)", "One path per line. Pictures work too.", many);
+  } else if (j.kind === "task") {
+    area("task", "What Gemini should do", "One clear job. Say what is wrong now, what it should be, and what must stay as it is.", {need: true, p: {rows: 9}});
+    area("done_when", "It is done when…", "One check per line. This is what keeps Gemini honest.", many);
+    const g = el("div", {className: "two"}); F.append(g);
+    area("may_change", "It may change only", "One path per line, such as src/** or story/drafts/**. Empty: any text file that is not protected.", many);
+    area("read_first", "It should read first (optional)", "One path per line.", many);
+    input("base", "Start from this branch", "Its work goes to a new branch of its own, never into this one.", {need: true, p: {list: "branches"}}).value ||= store.get("base", C.tools);
+    num("steps", "Steps at most", "More steps: longer jobs. 40 is normal.", 5, 80);
+    F.append(el("p", {className: "note"}, "Gemini can't touch workflows, keys, the project's rules or DualForge itself, and it never runs code. Its work is checked before it is pushed."));
+  } else if (j.kind === "build") {
+    input("chapter", "Chapter", "Only finale4 has its shots ready for this today.", {need: true});
+    const box = el("div"), add = s => { const f = {id: el("input", {value: s?.id || "", placeholder: "S1", ariaLabel: "Shot"}), times: el("input", {value: (s?.times || []).join(", "), placeholder: "0.4, 1.6, 2.8", ariaLabel: "Test times"}), brief: el("textarea", {value: s?.brief || "", placeholder: "What must get better, what must stay", ariaLabel: "Brief"}), start: el("input", {value: s?.start || "", placeholder: "src/lookdev/f4cards/s1.py", ariaLabel: "Start from this file"})},
+      r = el("div", {className: "report", style: "margin:8px 0;padding:14px"}, el("div", {className: "two"}, el("div", {}, "Shot", f.id), el("div", {}, "Test pictures at these seconds", f.times), el("div", {}, "Start from this file", f.start)), "Brief", f.brief, el("button", {onclick: () => r.remove()}, "Remove this shot"));
+      r.read = () => { const t = f.times.value.split(/[ ,]+/).filter(Boolean).map(Number); if (!f.id.value.trim() || !f.brief.value.trim() || !t.length || t.some(isNaN)) throw new Error("Each shot needs its name, some seconds and a brief."); const o = {...s, id: f.id.value.trim(), times: t, brief: f.brief.value.trim(), start: f.start.value.trim()}; if (!o.start) delete o.start; return o }; box.append(r) };
+    F.append(el("label", {}, "Shots"), box, el("button", {onclick: () => add()}, "Add a shot")); (j.shots || []).forEach(add);
+    get.push(x => { x.shots = [...box.children].map(r => r.read()); if (!x.shots.length) throw new Error("Add at least one shot.") });
+    num("rounds", "Tries for each shot", "", 1, 8);
+  }
+  const guess = title.value.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "job";
+  const free = n => { let k = 2, x = n; while (C.jobs.some(o => o.name === x)) x = n + "-" + k++; return x };
+  const name = el("input", {value: free(from || guess), id: "jobname"}); let typed = !!from; name.addEventListener("input", () => typed = true);
+  title.addEventListener("input", () => { if (!typed) name.value = free(title.value.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "job") });
+  const read = () => { const x = structuredClone(j); get.forEach(g => g(x)); return x };
+  const raw = el("textarea", {rows: 16, ariaLabel: "The job as text", style: "font-family:ui-monospace,Consolas,monospace;font-size:13px"});
+  const det = el("details", {ontoggle: () => { if (det.open) try { raw.value = JSON.stringify(read(), null, 1) } catch { raw.value = JSON.stringify(j, null, 1) } }}, el("summary", {}, "The job as text (for experts)"), raw,
+    el("button", {onclick: () => { try { form(JSON.parse(raw.value), name.value) } catch (e) { say("This is not valid: " + e.message, true) } }}, "Use this text"));
+  const left = /\((?:say|describe|your question|what must)[^)]*\)/;
+  page.replaceChildren(el("h2", {}, {review: "Check a video", compare: "Compare two versions", ask: "Ask Gemini", task: "Let Gemini work in the project", build: "Polish shots", probe: "Test the keys"}[j.kind] || j.kind), F,
+    el("label", {htmlFor: "jobname"}, "Name of the job", el("small", {}, "Small letters, numbers and dashes.")), name,
+    el("p", {className: "note"}, "The repository is public: anyone can read the job and the answer. Never write a password, a key or private details here."),
+    el("div", {className: "row"}, el("button", {className: "go", onclick: busy(async () => {
+      const x = read(), t = JSON.stringify(x).match(left); if (t) throw new Error(`There is still a part to fill in: ${t[0]}`);
+      const n = name.value.trim(); await api("/api/cloud/send", {name: n, job: x}); if (x.base) store.set("base", x.base); store.set("draft", null); last[n] = "sent"; say("Sent. Gemini starts in about a minute."); await refresh(); job(n);
+    })}, "Send to Gemini"),
+      el("button", {onclick: () => { try { const x = read(); store.set("mine", [...store.get("mine", []), {name: x.title, tip: "My template", job: x}]); say("Saved. It is under My templates.") } catch (e) { say(e.message, true) } }}, "Save as a template"),
+      el("button", {onclick: home}, "Back")), det);
+  F.addEventListener("input", () => { try { store.set("draft", {job: read(), from}) } catch {} });
+  window.scrollTo(0, 0);
+}
+
+// ---- moving around
+let S = {}, F = null, L = {jobs: [], total: null}, view = "team", here = null, tag = null, minds = null;
+const NAMES = {gemini: "Gemini", claude: "Claude", machine: "The machine", both: "Both", you: "You"}, main = $("main");
+const kilo = n => n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1000 ? Math.round(n / 1000) + "k" : String(n || 0);
+const STATE = {queued: "in line", working: "working", asking: "has a question for you", paused: "paused", ready: "ready for you", accepted: "in your project", failed: "did not work", "thrown away": "thrown away"};
+const keep = {team: teamHome, talk: talkHome, minds: mindsHome, cloud: cloudHome, set: setHome};
+function go(v) { view = v; here = null; open = null; document.querySelectorAll("nav button").forEach(b => b.dataset.go === v ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current")); store.set("view", v); keep[v](); side(); main.scrollTop = 0 }
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => go(b.dataset.go));
+async function setS(x) { const r = await api("/api/settings", x); S = r.settings; F = r.folder; lists(); foot() }
+function lists() {
+  $("#folders").replaceChildren(...(S.folders || []).map(value => el("option", {value})));
+}
+function foot() {
+  const t = L.total; if (!t) return;
+  const all = t.gemini.read + t.gemini.wrote + t.claude.read + t.claude.wrote;
+  $("#foot").replaceChildren(...(all ? [el("div", {}, "Team jobs so far: Gemini carried ", el("b", {}, Math.round((t.gemini.read + t.gemini.wrote) / all * 100) + "%"), " of the reading and writing."), el("div", {}, `Claude: ${kilo(t.claude.read + t.claude.wrote)} tokens in ${t.claude.calls} calls`)] : ["What each of the two has used will show here."]));
+}
+async function side() {
+  const v = view, box = $("#list"), item = (text, sub, on, f) => el("button", {onclick: f, ...(on ? {ariaCurrent: "true"} : {})}, text, el("small", {}, sub));
+  if (v === "team") box.replaceChildren(...L.jobs.map(j => item(j.goal.split("\n")[0].slice(0, 80), STATE[j.state], here === j.id, () => teamJob(j.id))));
+  else if (v === "talk") { const c = await api("/api/chats"); if (view === v) box.replaceChildren(...c.map(x => item(x.title, new Date(x.at).toLocaleString([], {dateStyle: "medium", timeStyle: "short"}), here === x.id, () => chat(x.id)))) }
+  else if (v === "cloud") list();
+  else box.replaceChildren();
+}
+
+// ---- the folder
+function folderBar(done) {
+  const i = el("input", {value: S.folder || "", list: "folders", placeholder: "The folder of your project", ariaLabel: "Project folder"}), box = el("div");
+  const set = async v => { await setS({folder: v.trim()}); i.value = S.folder; show(); done?.() };
+  const show = () => box.replaceChildren(...(!S.folder ? [] : F?.ok ? [el("p", {className: "hint"}, `On ${F.branch}${F.remote ? ", connected to GitHub" : ""}.` + (F.unsaved ? ` ${F.unsaved} file(s) with changes you haven't saved in git: the team won't see those.` : ""))]
+    : [el("p", {className: "note bad"}, F?.why || ""), F?.noGit && el("button", {onclick: busy(async () => { F = await api("/api/history", {}); show(); say("Done. Now everything can be undone.") })}, "Start keeping history")].filter(Boolean)));
+  i.onchange = () => set(i.value).catch(e => say(e.message, true)); show();
+  return el("div", {}, el("div", {className: "row"}, i, el("button", {onclick: busy(async () => { const r = await api("/api/pick", {}); if (r.folder) await set(r.folder) })}, "Choose…")), box);
+}
+
+// ---- the team
+const LEVEL = {saver: ["Save credits", "Claude looks once or twice. Good for small, clear jobs."], balanced: ["Balanced", "Claude plans and checks; Gemini also checks itself first. The normal choice."], best: ["Best work", "Gemini also attacks Claude's plan before building, with more rounds of checking."]};
+function teamHome() {
+  const d = store.get("team", {}), goal = el("textarea", {rows: 6, id: "goal", value: d.goal || "", placeholder: "For example: Steve's feet slide when he lands in shot 4. Make them stay where they touch down."});
+  const f = {check: el("input", {id: "check", value: d.check ?? S.check ?? "", placeholder: "npm test, or python -m pytest"}), only: el("input", {id: "only", value: d.only || "", placeholder: "src/lookdev/**, story/notes.md"}), extra: el("input", {id: "extra", value: d.extra || "", placeholder: "story/creator_notes.md"}), ask: el("input", {type: "checkbox", checked: !!d.ask}), many: el("input", {type: "checkbox", checked: !!d.many})};
+  let level = d.level || S.level || "balanced";
+  const levels = el("div", {className: "levels", role: "radiogroup", ariaLabel: "How careful"}, Object.entries(LEVEL).map(([k, [n, t]]) => el("label", {}, el("input", {type: "radio", name: "level", value: k, checked: k === level, onchange: () => { level = k; save() }}), el("b", {}, n), el("small", {}, t))));
+  const save = () => store.set("team", {goal: goal.value, check: f.check.value, only: f.only.value, extra: f.extra.value, ask: f.ask.checked, many: f.many.checked, level});
+  const split = v => v.split(/[,\n]/).map(x => x.trim()).filter(Boolean);
+  const go = el("button", {className: "go", onclick: busy(async () => { save(); const r = await api("/api/job/new", {goal: goal.value, level, check: f.check.value, only: split(f.only.value), extra: split(f.extra.value), mustAsk: f.ask.checked, many: f.many.checked}); goal.value = ""; save(); await jobs(); teamJob(r.ids[0]) })}, "Give it to the team");
+  goal.onkeydown = e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) go.click() };
+  page.replaceChildren(el("h1", {}, "What should be different?"), el("p", {className: "hint"}, "Say it once. Gemini reads and builds, Claude decides and checks, and they go back and forth without you. Your files stay as they are until you accept."),
+    folderBar(), el("label", {htmlFor: "goal"}, "The goal"), goal, el("label", {}, "How careful"), levels,
+    el("details", {open: !!(d.only || d.extra || d.check)}, el("summary", {}, "More choices"),
+      el("label", {htmlFor: "check"}, "A command that proves it works", el("small", {}, "Optional. It runs on this computer after each change, and costs no credits.")), f.check,
+      el("label", {htmlFor: "only"}, "Only these files may change", el("small", {}, "Optional. Anything else is put back.")), f.only,
+      el("label", {htmlFor: "extra"}, "Read these first", el("small", {}, "Optional.")), f.extra,
+      el("div", {className: "row"}, el("label", {className: "in"}, f.ask, "Ask me questions before starting"), el("label", {className: "in"}, f.many, "Several goals: a line with --- between them, done one after the other"))),
+    el("div", {className: "row"}, go));
+  page.oninput = save; goal.focus();
+}
+function meter(u) {
+  const n = w => u[w].read + u[w].wrote, top = Math.max(n("gemini"), n("claude"), 1);
+  return el("div", {className: "meter"}, ["gemini", "claude"].flatMap(w => [el("span", {className: w}, el("span", {className: "who"}, NAMES[w])), el("i", {style: `width:${n(w) / top * 100}%;background:var(--${w[0]})`}), el("span", {}, `${kilo(n(w))} tokens, ${u[w].calls} ${u[w].calls === 1 ? "call" : "calls"}` + (u[w].usd ? `, worth $${u[w].usd.toFixed(2)}` : ""))]));
+}
+async function teamJob(id) {
+  here = id; const j = await api("/api/job?id=" + encodeURIComponent(id)); if (here !== id || view !== "team") return; side(); page.oninput = null;
+  const act = (path, extra) => busy(async () => { await api("/api/job/" + path, {id, ...extra?.()}); await jobs(); teamJob(id) });
+  const note = el("textarea", {rows: 3, ariaLabel: "Your note", value: teamJob.note?.[id] || "", oninput: () => (teamJob.note ??= {})[id] = note.value});
+  const send = label => el("button", {className: j.state === "asking" ? "go" : "", onclick: busy(async () => { if (!note.value.trim()) throw new Error("Write a note first."); await api("/api/job/again", {id, note: note.value.trim()}); teamJob.note[id] = ""; await jobs(); teamJob(id) })}, label);
+  const out = [el("h2", {}, j.goal.split("\n")[0]), el("p", {className: "hint"}, `${STATE[j.state]} · ${LEVEL[j.level][0]} · ${j.folder}`)];
+  if (j.goal.includes("\n")) out.push(el("details", {}, el("summary", {}, "The whole goal"), el("p", {className: "note"}, j.goal)));
+  if (j.state === "ready") {
+    out.push(el("div", {className: "note " + (j.passed ? "ok" : "bad")}, (j.passed ? "" : "Claude has not passed this yet. ") + (j.summary || "")));
+    if (j.look) out.push(el("p", {}, el("b", {}, "Look at this yourself: "), j.look));
+    if (j.open?.length) out.push(el("h3", {}, "Still open"), el("ul", {}, j.open.map(p => el("li", {}, `${p.file ? p.file + ": " : ""}${p.what}`))));
+    out.push(el("div", {className: "row"}, el("button", {className: "go", onclick: act("accept")}, "Accept: put it in my project"), el("button", {onclick: act("push")}, j.pushed ? "Push it again" : "Push it to GitHub"), el("button", {onclick: act("drop")}, "Throw it away")), j.pushed ? el("p", {className: "hint"}, "On GitHub it is the branch " + j.pushed + ".") : "",
+      el("label", {}, "Not right yet?", el("small", {}, "Say what is wrong. The team carries on from here.")), note, el("div", {className: "row"}, send("Send it back")));
+  } else if (j.state === "asking") out.push(el("div", {className: "note ask"}, j.questions.join("\n")), el("label", {}, "Your answer"), note, el("div", {className: "row"}, send("Answer and carry on")));
+  else if (["paused", "failed"].includes(j.state)) out.push(el("p", {className: "note bad"}, j.why), el("div", {className: "row"}, el("button", {className: "go", onclick: act("again")}, "Continue"), el("button", {onclick: act("drop")}, "Throw it away")));
+  else if (["accepted", "thrown away"].includes(j.state)) out.push(el("p", {className: "note" + (j.state === "accepted" ? " ok" : "")}, [j.why, j.summary].filter(Boolean).join("\n")), el("div", {className: "row"}, el("button", {onclick: busy(async () => { await api("/api/job/forget", {id}); await jobs(); go("team") })}, "Remove from the list")));
+  else out.push(el("div", {className: "row"}, el("button", {onclick: act("stop")}, "Stop"), el("span", {className: "hint", style: "margin:0"}, "You can close this page. The window that started the Studio must stay open.")));
+  out.push(el("h3", {}, "Who did what"), meter(j.use), el("div", {id: "steps"}, j.steps.map((s, i) => {
+    const text = s.by === "machine" || !s.text ? s.text : pretty(s.text);
+    return el("div", {className: `step ${s.by}${s.state === "on" ? " on" : s.state === "failed" ? " fail" : ""}`}, el("span", {className: "who"}, NAMES[s.by]), el("div", {}, text ? el("details", {open: (teamJob.opened ??= new Set()).has(id + i), ontoggle: e => teamJob.opened[e.target.open ? "add" : "delete"](id + i)}, el("summary", {className: "t"}, s.label), typeof text === "string" ? el("p", {className: "note"}, text) : text) : el("span", {className: "t"}, s.label), s.state === "on" ? el("small", {id: "live"}, "") : ""), el("small", {}, [s.seconds != null && s.state !== "on" ? s.seconds + " s" : "", s.use && kilo(s.use.read + s.use.wrote)].filter(Boolean).join(" · ")));
+  })));
+  if (j.diff) out.push(el("h3", {}, "What changed"), diff(j.diff));
+  const at = main.scrollTop, had = document.activeElement?.ariaLabel === "Your note", pos = had && document.activeElement.selectionStart; page.replaceChildren(...out); main.scrollTop = at; if (had) { note.focus(); note.setSelectionRange(pos, pos) }
+}
+function pretty(t) {                                                              // an answer made for the other one, put in words for you
+  let j = null; try { j = JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1)) } catch {}
+  if (!j) return report(t);
+  const T = {summary: "In short", files: "Where to look", rules: "Rules", risks: "Risks", unsure: "Not sure about", spec: "The plan", allowed: "May change", done_when: "Done when", questions: "Questions", problems: "Problems", holes: "Holes in the plan", verdict: "Verdict", look: "Look at", lesson: "Learnt"};
+  const one = x => typeof x === "string" ? x : x.path ? `${x.path}${x.from ? `, lines ${x.from}-${x.to}` : ""}${x.why ? ": " + x.why : ""}` : `${x.file ? x.file + (x.line ? ":" + x.line : "") + ": " : ""}${x.what || JSON.stringify(x)}`;
+  const parts = Object.entries(T).filter(([k]) => j[k]?.length).map(([k, n]) => `**${n}**\n` + (Array.isArray(j[k]) ? j[k].map(x => "- " + one(x)).join("\n") : j[k]));
+  return report(parts.join("\n") || "Nothing found.");
+}
+async function jobs() {
+  const before = Object.fromEntries(L.jobs.map(j => [j.id, j.state])); L = await api("/api/jobs"); foot(); if (view === "team") side();
+  for (const j of L.jobs) if (before[j.id] === "working" && !["working", "queued"].includes(j.state)) { say(`${j.goal.split("\n")[0].slice(0, 60)}: ${STATE[j.state]}`); if (document.hidden && store.get("ring", false) && window.Notification?.permission === "granted") new Notification("DualForge Studio", {body: `${j.goal.slice(0, 80)}: ${STATE[j.state]}`}) }
+}
+
+// ---- talking
+function talkHome() { chat(null) }
+async function chat(id) {
+  here = id; const c = id ? await api("/api/chat?id=" + id) : {msgs: []}; if (view !== "talk" || here !== id) return; side(); page.oninput = null;
+  const s = store.get("talk", {who: "gemini", mode: "read"}), t = el("textarea", {rows: 4, ariaLabel: "Message", placeholder: "Write to them"}), log = el("div", {id: "log"});
+  const who = el("select", {ariaLabel: "To"}, [["gemini", "Gemini"], ["claude", "Claude"], ["both", "Both, side by side"]].map(([value, x]) => el("option", {value, selected: s.who === value}, x))), mode = el("select", {ariaLabel: "What it may do"}, [["read", "Read only"], ["edit", "May change files"]].map(([value, x]) => el("option", {value, selected: s.mode === value}, x)));
+  const fix = () => { mode.disabled = who.value === "both"; if (mode.disabled) mode.value = "read"; store.set("talk", {who: who.value, mode: mode.value}) }; who.onchange = mode.onchange = fix; fix();
+  const send = busy(async () => { const x = t.value; const r = await api("/api/chat/send", {id: here, text: x, who: who.value, mode: mode.value}); t.value = ""; if (!here) chat(r.id) });
+  const b = el("button", {className: "go", onclick: send}, "Send"); t.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); b.click() } };
+  page.replaceChildren(el("h1", {}, c.title || "Talk to them"), id ? el("p", {className: "hint"}, c.folder || "No folder") : el("p", {className: "hint"}, "Each one remembers the conversation and is told what the other said. Gemini costs you nothing of Claude's share, so start there."), id ? "" : folderBar(), log, t,
+    el("div", {className: "row"}, who, mode, b, id && el("button", {onclick: busy(() => api("/api/chat/stop", {id}))}, "Stop"), id && el("button", {onclick: () => { go("talk") }}, "New"), id && el("button", {onclick: busy(async () => { await api("/api/chat/forget", {id}); go("talk") })}, "Remove")).valueOf());
+  fill(log, c); t.focus(); if (id) main.scrollTop = main.scrollHeight;
+}
+function fill(log, c) {
+  const out = []; let pair = null;
+  for (const m of c.msgs) {
+    const e = el("div", {className: "msg " + m.who}, el("div", {className: "who"}, NAMES[m.who]), m.bad ? el("p", {className: "note bad"}, m.text) : report(m.text || ""), m.live ? el("small", {}, m.doing || "working…") : m.who === "you" ? "" : el("div", {className: "row"}, el("small", {}, m.use ? `${m.seconds} s · ${kilo(m.use.read + m.use.wrote)} tokens` : ""), el("button", {onclick: () => { store.set("team", {...store.get("team", {}), goal: m.text}); go("team") }}, "Make it a team goal"), el("button", {onclick: () => copy(m.text)}, "Copy")));
+    if (m.who === "you") { out.push(e); pair = out[out.push(el("div", {className: "pair"})) - 1] } else (pair || out[out.push(el("div", {className: "pair"})) - 1]).append(e);
+  }
+  log.replaceChildren(...out);
+}
+
+// ---- two minds
+function mindsHome() {
+  const d = store.get("minds", {}), q = el("textarea", {rows: 5, id: "q", value: d.q || "", placeholder: "For example: Should the finale open on the island, or on Steve's face?"}), use = el("input", {type: "checkbox", checked: d.use ?? !!S.folder}), deep = el("input", {type: "checkbox", checked: !!d.deep}), out = el("div", {id: "minds"});
+  page.oninput = () => store.set("minds", {q: q.value, use: use.checked, deep: deep.checked});
+  page.replaceChildren(el("h1", {}, "Two minds, one answer"), el("p", {className: "hint"}, "Each answers alone. Then they read each other, say where the other is wrong, and give you one common answer. For choices, ideas and plans; nothing is changed."), el("label", {htmlFor: "q"}, "The question"), q,
+    el("div", {className: "row"}, el("label", {className: "in"}, use, "Look in my project first (Gemini does that)"), el("label", {className: "in"}, deep, "Use the stronger Claude")),
+    el("div", {className: "row"}, el("button", {className: "go", onclick: busy(async () => { tag = String(Math.random()); minds = {steps: []}; showMinds(); const r = await api("/api/debate", {question: q.value, useFolder: use.checked, deep: deep.checked, tag}); minds = r; showMinds(true) })}, "Ask both")), out);
+  if (minds) showMinds(!!minds.answer);
+}
+function showMinds(end) {
+  const o = $("#minds"); if (!o) return;
+  o.replaceChildren(...(minds.answer ? [el("h3", {}, "The common answer"), report(minds.answer), el("div", {className: "row"}, el("button", {onclick: () => copy(minds.answer)}, "Copy"), el("button", {onclick: () => { store.set("team", {...store.get("team", {}), goal: minds.answer}); go("team") }}, "Make it a team goal")), meter(minds.use)] : []), el("h3", {}, minds.steps.length ? "How they got there" : ""),
+    ...minds.steps.map(s => el("div", {className: `step ${s.who}${s.state === "on" && !end ? " on" : ""}`}, el("span", {className: "who"}, NAMES[s.who]), s.text ? el("details", {}, el("summary", {className: "t"}, s.label), report(s.text)) : el("span", {className: "t"}, s.label), "")));
+}
+
+// ---- settings
+function setHome() {
+  const t = el("div", {id: "test"}), M = S.models, row = (label, hint, node) => { const id = "s" + Math.random().toString(36).slice(2); node.id = id; return el("div", {}, el("label", {htmlFor: id}, label, el("small", {}, hint)), node) };
+  const text = (k, o = {}) => el("input", {value: S[k] ?? "", ...o, onchange: e => setS({[k]: o.type === "number" ? +e.target.value || 0 : e.target.value.trim()}).then(() => say("Saved.")).catch(x => say(x.message, true))});
+  const model = (k, list) => el("input", {value: M[k] || "", list, placeholder: "its own choice", onchange: e => setS({models: {[k]: e.target.value.trim()}}).then(() => say("Saved."))});
+  const eff = k => el("select", {onchange: e => setS({[k]: e.target.value}).then(() => say("Saved."))}, ["", "low", "medium", "high"].map(value => el("option", {value, selected: S[k] === value}, value || "its own choice")));
+  const learn = el("textarea", {rows: 5, onchange: busy(async () => { await api("/api/lessons", {list: learn.value.split("\n")}); say("Saved.") })}), quota = el("div"); api("/api/lessons").then(r => learn.value = r.list.join("\n")).catch(() => {});
+  api("/api/models").then(m => m.length && $("#m-gemini").replaceChildren(...m.map(value => el("option", {value})))).catch(() => {});
+  page.oninput = null;
+  page.replaceChildren(el("h1", {}, "Settings & check"), el("p", {className: "hint"}, "Press this first. It asks each of them one tiny question and lets Gemini change one test file."),
+    el("div", {className: "row"}, el("button", {className: "go", onclick: busy(async () => { t.replaceChildren(el("p", {className: "hint"}, "Checking…")); showTest((await api("/api/test", {})).out) })}, "Check that both work"), el("button", {onclick: busy(async () => quota.replaceChildren(el("pre", {}, (await api("/api/quota")).text)))}, "What is left of Gemini?")), t, quota,
+    el("h3", {}, "Which model for what"), el("p", {className: "hint"}, "Empty means: whatever it normally uses. The strong one thinks, the light one saves."),
+    el("div", {className: "two"}, row("Claude, for deciding", "Plans and verdicts in Balanced and Best.", model("claudeBig", "m-claude")), row("Claude, light", "Plans and verdicts in Save credits.", model("claudeLight", "m-claude")), row("Gemini, for reading", "Finding things and checking.", model("geminiRead", "m-gemini")), row("Gemini, for building", "Writing the change.", model("geminiBuild", "m-gemini")), row("How long Claude thinks", "Lower costs less.", eff("claudeEffort")), row("How long Gemini thinks", "", eff("geminiEffort"))),
+    el("h3", {}, "Limits"), el("div", {className: "two"}, row("Claude's share for one job, in tokens", "0 means no limit. The job pauses when it is reached.", text("claudeCap", {type: "number", min: 0, step: 10000})), row("Minutes for one step", "", text("minutes", {type: "number", min: 2, max: 180}))),
+    el("h3", {}, "What Gemini has learnt in this project"), el("p", {className: "hint"}, "When Claude finds a mistake that could happen again, the rule is kept here and given to Gemini every time. One per line."), learn,
+    el("h3", {}, "This computer"), el("div", {className: "two"}, row("GitHub repository", "For the videos and GitHub jobs.", text("repo")), row("Where Claude is", "Only if it is not found by itself.", text("claudePath")), row("Where Gemini (agy) is", "Only if it is not found by itself.", text("geminiPath"))),
+    el("div", {className: "row"}, el("label", {className: "in"}, el("input", {type: "checkbox", checked: store.get("ring", false), onchange: async e => { store.set("ring", e.target.checked); if (e.target.checked) await window.Notification?.requestPermission() }}), "Tell me when a job is done"), el("button", {onclick: () => theme(document.documentElement.dataset.theme === "light" ? "" : "light", true)}, "Light or dark"),
+      el("button", {onclick: busy(async () => { const r = await api("/api/update", {}); say(r.changed.length ? "Updated. Close the Studio's window and start it again." : "You already have the newest version.") })}, "Update the Studio")));
+}
+function showTest(out) { $("#test")?.replaceChildren(...out.map(x => el("p", {className: "note " + (x.ok ? "ok" : "bad")}, el("b", {}, (x.ok ? "Works: " : "Problem: ") + x.name), "\n" + x.text))) }
+const theme = (t, s) => { t ? document.documentElement.dataset.theme = t : delete document.documentElement.dataset.theme; if (s) store.set("theme", t) };
+
+// ---- the GitHub side, only asked when you look at it
+function cloudHome() { page.oninput = null; home(); refresh().catch(e => say(e.message, true)) }
+
+(async () => {
+  theme(store.get("theme", ""));
+  try {
+    const d = await api("/api/start"); S = d.settings; F = d.folder; P = d.presets; $("#ver").textContent = "version " + d.version + ", only on this computer"; lists();
+    for (const w of ["claude", "gemini"]) $("#m-" + w).replaceChildren(...d.lists[w].map(value => el("option", {value})));
+    await jobs(); go(store.get("view", S.folder ? "team" : "set"));
+  } catch (e) { return page.replaceChildren(el("p", {className: "note bad"}, e.message)) }
+  const E = new EventSource("/api/events?k=" + encodeURIComponent(KEY)); let again = {}, w = {};
+  const calm = (k, f) => { if (w[k]) { again[k] = f; return } w[k] = true; f().catch(() => {}).finally(() => setTimeout(() => { w[k] = false; const g = again[k]; again[k] = null; if (g) calm(k, g) }, 200)) };
+  const on = (k, f) => E.addEventListener(k, e => f(JSON.parse(e.data)));
+  on("job", d => calm("job", async () => { await jobs(); if (view === "team" && here === d.id) await teamJob(d.id) }));
+  on("live", d => { if (here === d.id && $("#live")) $("#live").textContent = [d.log, d.chars && kilo(d.chars) + " letters written"].filter(Boolean).join(" · ") });
+  on("chat", d => calm("chat", async () => { if (view === "talk" && here === d.id) { const low = main.scrollHeight - main.scrollTop - main.clientHeight < 160; fill($("#log"), await api("/api/chat?id=" + d.id)); if (low) main.scrollTop = main.scrollHeight } }));
+  on("debate", d => { if (d.tag === tag) { minds = {...minds, steps: d.steps}; showMinds() } });
+  on("test", d => showTest(d.out)); on("trouble", d => say(d.text, true));
+  E.onerror = () => { if (E.readyState === 2) say("The Studio was closed or started again. Reload this page.", true) };
+  setInterval(() => { if (view === "cloud" && !document.hidden) refresh().catch(() => {}) }, 45000);
+})();
+</script></body></html>

@@ -34,9 +34,17 @@ runs it and publishes the reply on the branch `preview-dualforge-<file name>`: `
 - `"kind": "compare"`: `old` against `new`, with `asked` (what was supposed to change) and optional `clips`.
 - `"kind": "probe"`: which keys and services answer today.
 
-The creator does all this without writing a file, in **DualForge Studio** (`dualforge/studio/`): a page on their own
-computer with templates, forms, answers, pictures, Gemini's changes and an Accept button. It uses their own git sign-in.
-A job from the Studio is a branch `studio/<job>`, one commit on top of the branch that holds this tool.
+**DualForge Studio** (`dualforge/studio/`, Node, no installs; start file: `Start_DualForge.bat`) is the creator's own window on
+all this, on their computer. It does two things:
+
+- **The team, on the creator's own plans.** `cli.js` starts the installed `agy` and `claude` as they are (never their sign-ins).
+  `team.js` takes one goal through: Gemini scouts, Claude plans from the real lines only (no tools, bare start: about 1k tokens
+  before the content, against about 26k for a normal start), Gemini builds in a git worktree on `dualforge/<job>`, the machine
+  checks, Gemini looks again, Claude judges the diff. A repair that changes nothing is not judged twice. Nothing reaches the
+  creator's files before Accept. Lessons from Claude's verdicts are kept per project and given to Gemini.
+- **The GitHub jobs** (`cloud.js`): the forms for the job files below, answers, pictures, diffs, Accept.
+
+Model names are never in these files: they live in `models.json` and `data/` on the creator's computer.
 
 ## Asking well
 

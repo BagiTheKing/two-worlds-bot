@@ -1,30 +1,47 @@
-DUALFORGE STUDIO 2
-
-The desk where you give Gemini work and read what it did.
-
-WHAT YOU NEED (once)
-1. Python:  https://www.python.org/downloads/   (on Windows, tick "Add Python to PATH")
-2. Git:     https://git-scm.com/downloads
-3. Be signed in to GitHub on this computer. The easy way is GitHub Desktop:
-   https://desktop.github.com  (install it and sign in; that is all).
+DUALFORGE STUDIO 3
+Gemini does the heavy work, Claude does the thinking. You say what you want, once.
 
 START
-Windows: double-click  Start DualForge (Windows)
-Mac:     double-click  Start DualForge (Mac and Linux)
-         (if the Mac refuses: right-click it, Open, Open)
-A page opens in your browser. Keep the small black window open while you use it.
+  1. Unzip this folder anywhere (not inside a project).
+  2. Close the old DualForge Studio window if it is open.
+  3. Windows: double-click Start_DualForge.bat
+     Mac or Linux: open "Start_DualForge (Mac and Linux).command"
+  4. A page opens in your browser. Go to "Settings & check" and press "Check that both work".
 
-HOW IT WORKS
-- You pick a job, fill it in, press "Send to Gemini".
-- It runs on GitHub, so your computer can be off. The Gemini keys stay on GitHub; there are none in this folder.
-- The answer appears in the list on the left.
-- When Gemini changes files, its work is on a branch of its own (gemini/...). You read it, then Accept it,
-  or send it back with a note, or ask Claude to check it.
+YOU NEED (you had these for the old Studio)
+  - Node (nodejs.org) and Git (git-scm.com)
+  - The Antigravity CLI: type  agy  in a terminal once and sign in with your Google account.
+  - Claude Code: type  claude  in a terminal once and sign in.
+  The Studio starts these two programs for you. It never sees, copies or stores your sign-ins or any key.
 
-UPDATES
-Press "Update the Studio" at the top, then close it and start it again.
+THE TEAM (the main page)
+  Choose your project folder, write the goal, press the button. Then, without you:
+    Gemini reads the project and marks the lines that matter.
+    Claude sees only those lines and decides exactly what to build.
+    Gemini builds it in a copy of your project.
+    This computer checks it: only the allowed files, no broken code, and your own test command. No credits.
+    Gemini looks at it again with fresh eyes.
+    Claude sees only the change and says yes, or says exactly what to repair. Then it goes round again.
+  You get a short text, the change itself, and three buttons: Accept, Push it to GitHub, Throw it away.
+  Not right? Write a note and send it back. Your own files are not touched before you accept.
+
+HOW IT SAVES CREDITS
+  - Claude never searches your project. Finding things is Gemini's work.
+  - Claude is started bare, without the extras it normally loads each time.
+  - Mistakes a machine can find go straight back to Gemini.
+  - A mistake Claude finds becomes a rule Gemini is given next time (you can edit the rules in Settings).
+  - "Save credits" uses the light Claude. You can also set the most Claude may use for one job.
+  - A limit reached in the middle only pauses the job. Press Continue later.
+
+THE OTHER PAGES
+  Talk to them            Chat with one, or both side by side. Each is told what the other said.
+  Two minds, one answer   Both answer alone, read each other, and give you one common answer.
+  Videos & GitHub jobs    Gemini watches videos, compares versions, polishes shots. Runs on GitHub, free but slower.
+  Settings & check        Models, limits, and an update button.
 
 GOOD TO KNOW
-- The repository is public. Never write a password, a key or private details in a job.
-- Gemini can't change the project's rules, the workflows, the keys or DualForge itself.
-- Your own templates and drafts are kept in your browser. The folder "data" can be deleted at any time.
+  - The team only sees work you have saved in git.
+  - The test command runs the changed code on your computer, before you have read it. Leave it empty if you don't want that.
+  - What the two of them read is sent to Google and Anthropic, as when you use them yourself.
+  - Google is reported to allow starting agy from other tools since December 2026; before that its rules said
+    otherwise. Please read the current Antigravity terms once yourself.

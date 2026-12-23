@@ -1,4 +1,4 @@
 data/
 settings.json
+models.json
 *.old
-__pycache__/
