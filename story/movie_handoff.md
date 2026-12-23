@@ -47,7 +47,7 @@
 >    episode.mp4, `tools/rebuild_published_voices.py`, the bed cross-correlated and the lag padded), one chapter
 >    build (`episodes/movie_finale4.json`, beats prefixed per part), dialogue balanced to the published loudness.
 >    A re-worded line is a `new_take` (the voices-only CI run records it). Patch speaks through `fx: patch`.
-> 4. **The seam with 3/5 (decide it first, write it in the shot list).** 3/5 v5 ends (50.0 s) on the trio standing
+> 4. **The seam with 3/5 (decide it first, write it in the shot list).** 3/5 v6 ends (49.3 s) on the trio standing
 >    on the bridge stub's planks at the splintered edge (3/5's `EDGE`: Steve (3.55, -27.4, 11), the Noob on Steve's
 >    RIGHT (3.55, -25.88, 11), 0.3 m apart, looking down; Patch at Steve's left over the chasm, 3/4 to it), then
 >    Null's head sinking into purple-black mist, the last 0.7 s pure mist; the `abyss` drone runs open into 4/5; twilight light; REALITY 12% (meter hidden). The published P10
