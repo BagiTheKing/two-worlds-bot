@@ -529,18 +529,27 @@ def _petals(E):
 
 
 # ------------------------------------------------------------------ per frame
+def set_hidden(ob, h):
+    """Only when it changes: Blender rebuilds the whole scene's relations on every write of hide_render."""
+    if ob.hide_render != bool(h):
+        ob.hide_render = bool(h)
+
+
 def apply(E, t, shot=None):
     shot = shot or which(t)[0]
     F3, P7 = E.F3, E.P7
     world = shot in ("S8", "S9")
-    P7.set_world(E, False)
-    E.I.void.hide_render = True
-    E.sc.world = E.morning_world if world else E.island_world
-    E.I.sun.hide_render = world
-    E.W.sun.hide_render = not world
-    E.key.hide_render = world
+    for o in E.soul_lights:                                  # (Null's inner world stays off)
+        set_hidden(o, True)
+    set_hidden(E.I.void, True)
+    w = E.morning_world if world else E.island_world
+    if E.sc.world != w:
+        E.sc.world = w
+    set_hidden(E.I.sun, world)
+    set_hidden(E.W.sun, not world)
+    set_hidden(E.key, world)
     abyss = shot in ("S1", "S5", "S6", "S7") or shot == "S4"
-    E.fog.hide_render = not abyss
+    set_hidden(E.fog, not abyss)
     dens = 0.010
     if shot == "S1":                                        # out of 3/5's last mist: thick, clearing as we rise
         dens = lerp(0.058, 0.012, ss(0.0, 3.5, t))
@@ -558,7 +567,7 @@ def apply(E, t, shot=None):
         from movie_finale2 import set_cam
         set_cam(E, **c.camera(E.st, t, helper(E)))
         E.sc.render.motion_blur_shutter = E.st["fx"]["shutter"]
-        bpy.context.view_layer.update()
+    bpy.context.view_layer.update()                          # (what follows is measured from where the camera is now)
     look.update(E.st["look"])
     white_xy(E, look)
     lamps(E, E.st["lamps"])
@@ -580,7 +589,6 @@ def white_xy(E, look):
     """Where the cube is in the picture (the white-out grows from it)."""
     if "glow" in look:
         from bpy_extras.object_utils import world_to_camera_view
-        bpy.context.view_layer.update()
         sp = world_to_camera_view(E.sc, E.cam, E.cell.location)
         look["glow_xy"] = (float(sp.x), float(sp.y))
 
@@ -677,7 +685,7 @@ def lamps(E, wanted):
             ob.visible_camera = ob.visible_glossy = False
             E.card_lamps.append(ob)
     for i, ob in enumerate(E.card_lamps):
-        ob.hide_render = i >= len(wanted)
+        set_hidden(ob, i >= len(wanted))
         if ob.hide_render:
             continue
         w = wanted[i]
@@ -703,7 +711,7 @@ def fall_blocks(E):
         ob = prims.cube(1.0, (0, 0, -900))
         ob.name = f"fall_block_{i}"
         ob.data.materials.append(mats[i % 4])
-        ob.hide_render = True
+        set_hidden(ob, True)
         a, r = rng.uniform(0, 2 * math.pi), rng.uniform(3.0, 16.0)
         E.fall_blocks.append((ob, a, r, rng.uniform(0, 1), rng.uniform(0.12, 0.55), rng.uniform(0.6, 1.4)))
 
@@ -712,7 +720,7 @@ def debris(E, t, amount):
     """Broken blocks of the island streaming up past him, near to far (the fall has depth); amount 0..1."""
     c = E.N.torso.matrix_world.translation
     for i, (ob, a, r, ph, sz, sp_) in enumerate(E.fall_blocks):
-        ob.hide_render = i >= amount * len(E.fall_blocks)
+        set_hidden(ob, i >= amount * len(E.fall_blocks))
         if ob.hide_render:
             continue
         k = (ph + t * 0.16 * sp_) % 1.0
@@ -949,9 +957,9 @@ def cast(E, t, shot):
     Pt.root.location = Vector(pt["loc"])
     Pt.root.rotation_euler = (math.radians(pt["pitch"]), math.radians(pt["roll"]), math.radians(pt["yaw"]))
     for o in Pt.col.objects:
-        o.hide_render = pt["hide"]
+        set_hidden(o, pt["hide"])
     set_patch(Pt, {**PD, **pt["eye"]})
-    Pt.beam.hide_render = True
+    set_hidden(Pt.beam, True)
     patch_dim(E, 0.3 if world else 1.0)                      # his eye dimmed in the restored world
     for side in ("l", "r"):
         Pt.fins[side].rotation_euler = (math.radians(14 * math.sin(t * 12.0)), 0, 0)
@@ -1070,12 +1078,13 @@ def cell(E, t, shot):
     N = E.N
     world = shot in ("S8", "S9")
     hide = world
-    E.cell.hide_render = E.cell_head.hide_render = hide
-    E.cell_glow.hide_render = hide
+    set_hidden(E.cell, hide)
+    set_hidden(E.cell_head, hide)
+    set_hidden(E.cell_glow, hide)
     if hide:
-        E.star.hide_render = True
+        set_hidden(E.star, True)
         for ob, *_ in E.static:
-            ob.hide_render = True
+            set_hidden(ob, True)
         return
     bpy.context.view_layer.update()
     tq = N.torso.matrix_world.to_quaternion()
@@ -1123,13 +1132,13 @@ def cell(E, t, shot):
     E.cell_glow.data.energy = energy * cu["glow"]
     E.cell_glow.location = p
     E.cell_em.inputs["Strength"].default_value = 3.2 + 5.0 * beat + 40 * wo ** 3
-    E.star.hide_render = True                                # (v1's growing sphere read as a flat white disc)
+    set_hidden(E.star, True)                                # (v1's growing sphere read as a flat white disc)
     # the magenta static: only while it hovers alone (shots 1-3)
     on = cu["static"]
     for ob, ph, ox, oy, sz, sp_ in E.static:
         k = ((t * sp_ * 0.5 + ph) % 1.0)
         vis = on > 0.02 and (math.sin(t * 23 + ph * 40) > -0.2)
-        ob.hide_render = not vis
+        set_hidden(ob, not vis)
         ob.location = p + Vector((ox * (1 + 0.6 * k), oy * (1 + 0.6 * k), 0.2 + 3.2 * k))
         s_ = sz * (1 - k) * on * 1.4
         ob.scale = (s_ * 0.45, s_ * 3.2, 1.0)                # a thin streak, long along its rise
@@ -1141,13 +1150,13 @@ def motes(E, t, shot):
     """Dim lilac motes streaming up past him as he falls (the fall reads as falling), facing the lens."""
     if not E.st["fx"]["motes"]:
         for ob, *_ in E.motes:
-            ob.hide_render = True
+            set_hidden(ob, True)
         return
     c = E.N.torso.matrix_world @ Vector((0, 0, 1.2))
     cq = E.cam.matrix_world.to_quaternion()
     for ob, ox, oy, ph, sz, sp_ in E.motes:
         k = (ph + t * 0.55 * sp_) % 1.0
-        ob.hide_render = False
+        set_hidden(ob, False)
         ob.location = c + Vector((ox, oy, -4.5 + 9.0 * k))
         ob.rotation_mode = "QUATERNION"
         ob.rotation_quaternion = cq
@@ -1168,19 +1177,19 @@ def restore(E, t, shot):
     R = wd.get("R", R)
     done = wd.get("done", u >= 1)
     void_fx_set(W, R, wd.get("band", 4.0 + 0.1 * min(R, 400)), WORLD_AT.x + CLEAR.x, WORLD_AT.y + CLEAR.y)
-    E.wave_ring.hide_render = not world or done
+    set_hidden(E.wave_ring, not world or done)
     if not E.wave_ring.hide_render:
         E.wave_ring.scale = (R, R, 1.0)
         E.wave_ring.location = E.clear_pt + Vector((0, 0, 1.2))
     if hasattr(W, "water"):
-        W.water.hide_render = not world or R < 60
+        set_hidden(W.water, not world or R < 60)
     if hasattr(W, "clouds"):
-        W.clouds.hide_render = not world
+        set_hidden(W.clouds, not world)
     for ob, p0, ph, sw, fall in E.petals:                   # shot 9's petals drifting across the clearing
         if shot != "S9":
-            ob.hide_render = True
+            set_hidden(ob, True)
             continue
-        ob.hide_render = False
+        set_hidden(ob, False)
         x = p0.x + 0.6 * t + 0.4 * math.sin(t * sw + ph)
         x = (x + 9) % 18 - 9
         z = p0.z - fall * (t - T["s9"]) + 0.15 * math.sin(t * 1.7 + ph)
@@ -1470,13 +1479,14 @@ def render_frames(E, out, frames, skip_done=False):
     of = sc.compositing_node_group.nodes[sc["mist_node"]]
     of.directory = mist_dir + os.sep
     of.file_name = "m"
-    clock = {"t": 0.0}
+    clock = {"t": 0.0, "at": None, "look": None}
 
     def handler(scene, depsgraph=None):
         ts = (scene.frame_current + scene.frame_subframe - 1) / FPS
         if which(ts)[0] != which(clock["t"])[0]:             # the shutter never reaches across a cut
             ts = clock["t"]
-        apply(E, ts)
+        if ts != clock["at"]:                                # (Blender asks several times for the same instant)
+            clock["at"], clock["look"] = ts, dict(apply(E, ts))
 
     bpy.app.handlers.frame_change_pre.clear()
     bpy.app.handlers.frame_change_pre.append(handler)
@@ -1485,8 +1495,9 @@ def render_frames(E, out, frames, skip_done=False):
         if skip_done and os.path.exists(dst):
             continue
         clock["t"] = t = (f - 1) / FPS
+        clock["at"] = None
         sc.frame_set(f)
-        look = dict(apply(E, t))                              # the frame's own look (not a motion-blur sub-frame's)
+        look = clock["look"]                                  # the frame's own look (not a motion-blur sub-frame's)
         sc.render.filepath = dst
         bpy.ops.render.render(write_still=True)
         cand = sorted((os.path.join(mist_dir, x) for x in os.listdir(mist_dir)), key=os.path.getmtime)

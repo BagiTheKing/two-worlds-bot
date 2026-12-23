@@ -39,11 +39,24 @@ def _upd():
     bpy.context.view_layer.update()
 
 
+_LAB = "pose_lab"
+
+
+def _live(arm):
+    """The rig as it stands now, worked out in a little scene that holds the rig alone (the chapter's own scene, with its
+    thousands of objects, is not re-evaluated for each bone: a pose costs milliseconds, not seconds)."""
+    lab = bpy.data.scenes.get(_LAB) or bpy.data.scenes.new(_LAB)
+    if lab.collection.objects.get(arm.name) is not arm:
+        lab.collection.objects.link(arm)
+    vl = lab.view_layers[0]
+    vl.update()
+    return arm.evaluated_get(vl.depsgraph)
+
+
 def _apply(arm, name, q_arm):
     """Rotate bone `name` by armature-space quaternion q_arm, on top of its current pose."""
-    _upd()
     pb = arm.pose.bones[name]
-    m0 = (arm.pose.bones[name].matrix).to_quaternion()
+    m0 = _live(arm).pose.bones[name].matrix.to_quaternion()
     pb.rotation_mode = "QUATERNION"
     pb.rotation_quaternion = m0.inverted() @ q_arm @ m0
 

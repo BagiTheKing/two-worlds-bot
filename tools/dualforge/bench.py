@@ -237,7 +237,13 @@ def serve(a):
         with open(p) as f:
             job = json.load(f)
         try:
-            res = do(E, F, job)
+            if job.get("py") and a.dev:                      # (local measuring only; never in the workflow)
+                ns = {"E": E, "F": F, "res": {"ok": True}}
+                with open(job["py"]) as f:
+                    exec(compile(f.read(), job["py"], "exec"), ns)
+                res = ns["res"]
+            else:
+                res = do(E, F, job)
         except Exception as e:
             tb = traceback.extract_tb(e.__traceback__)
             at = [f"{os.path.basename(x.filename)}:{x.lineno} {x.line}" for x in tb if job.get("cards") and job["cards"] in x.filename]
@@ -259,6 +265,7 @@ def main():
     s.add_argument("--box", required=True)
     s.add_argument("--voice", default="")
     s.add_argument("--profile")
+    s.add_argument("--dev", action="store_true")
     q = sub.add_parser("ask")
     q.add_argument("box")
     q.add_argument("job")
