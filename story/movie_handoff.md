@@ -1142,6 +1142,25 @@ published P13 opens on Patch in the sky and Steve hanging below a cliff: 5/5 mus
 clearing (Patch flies off to look, say), not from a hang.
 
 
+### FINALE 4/5 v3: made with Gemini (2026-12-23, branch `claude/elegant-archimedes-wszq7r`)
+
+**What changed.** S1-S8 (0-47.5 s) are staged again to the creator's 9-shot blueprint after Gemini watched the last version
+next to Episode 0 v8 and FINALE 1/5 and the critique was checked frame by frame. The sound and the timing are the approved
+ones; S9 (47.5-52.4 s), the seam with 5/5, is the earlier render, untouched.
+
+- **One file per shot:** `src/lookdev/f4cards/s1..s8.py`, each with `stage(st, t, h)`, `camera(st, t, h)` and optional `CUTS`;
+  the controls are in `f4cards/README.md`. The chapter renderer loads them, so a fix to one shot touches one file.
+- **The bench** (`tools/dualforge/bench.py`): keeps the chapter loaded and answers a card with small stills and measures in
+  seconds (overlaps, distances, where a head sits in the picture). `"sweep": [a, b]` finds a camera that flies through the set:
+  run it on every shot before a render. It would have caught the black frames of the draft at 18.5 s.
+- **Gemini** (`dualforge/README.md`): S1 is its card, S4's deep crouch its idea; its S5-S7 were weaker than ours.
+- **Chosen against the blueprint, told to the creator:** S6 is a gentle drift and a cut, not a 120 degree orbit; the cube is held
+  0.50 m from his chest, not 0.32 (it went through his arms).
+- **Runs:** the draft 51433067643 (0-47.49 over 47076479261) -> `preview-movie_finale4_v3`; the fixes 51451364447
+  (0-5.99, 16.5-23.99, 24.9-25.3, 27.0-27.35 over the draft) -> `preview-movie_finale4_v3b`.
+- **Learnt:** look at a sheet of 8 frames a second around every fast moment, not 2: one falling streak crossed the lens for three
+  frames at 25.1 s and nothing else showed it (`_motes` now fade before the lens).
+
 ## FINALE 5/5: how it was made (2026-12-02, preview rendering)
 
 **State.** Branch `claude/movie-finale5` (cut from `claude/movie-finale4`). FINALE 5/5 = parts 13-14, the movie's last
