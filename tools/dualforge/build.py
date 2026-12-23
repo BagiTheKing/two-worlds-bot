@@ -187,9 +187,10 @@ def run(g, job, out):
         x, sr = soundfile.read(os.path.join(media.ROOT, "movie", job["chapter"], "voice.flac"))
         soundfile.write(voice, x, sr)
         media.sh(sys.executable, os.path.join(media.ROOT, "src", "textures.py"), tex)
-        proc = sandbox.start([sys.executable, "-u", os.path.join(media.ROOT, "tools", "dualforge", "bench.py"), "serve", job["chapter"],
+        root = sandbox.copy(media.ROOT)    # its own repo to write in
+        proc = sandbox.start([sys.executable, "-u", os.path.join(root, "tools", "dualforge", "bench.py"), "serve", job["chapter"],
                               "--tex", tex, "--assets", os.environ["DUALFORGE_ASSETS"], "--box", box, "--voice", voice],
-                             media.ROOT, os.path.join(out, "bench.log"))
+                             root, os.path.join(out, "bench.log"))
     t0 = time.time()
     try:
         bench.wait_ready(box, proc=proc)

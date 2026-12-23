@@ -5,6 +5,7 @@ import ast
 import os
 import shutil
 import subprocess
+import tempfile
 import sys
 
 ALLOWED_IMPORTS = {"math", "mathutils"}
@@ -40,6 +41,19 @@ def check_card(src, name="card"):
     if not defs & {"stage", "camera"}:
         raise Refused(f"{name}: must define stage(st, t, h) and/or camera(st, t, h)")
     return defs
+
+
+def copy(root):
+    """The user who runs the cards gets a throwaway copy of the repo (the scene build writes small caches next to its
+    code), never the real checkout. Without such a user: the checkout itself."""
+    user = os.environ.get("DUALFORGE_USER")
+    if not (user and shutil.which("sudo")):
+        return root
+    new = os.path.join(tempfile.mkdtemp(prefix="forge_"), "repo")
+    shutil.copytree(root, new, symlinks=True, ignore=shutil.ignore_patterns(".git", "build", "__pycache__"))
+    os.chmod(os.path.dirname(new), 0o755)
+    subprocess.run(["sudo", "-n", "chown", "-R", user, new], check=True)
+    return new
 
 
 def start(cmd, cwd, log):

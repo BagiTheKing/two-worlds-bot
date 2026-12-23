@@ -55,8 +55,8 @@ nothing may depend on an earlier call. `h.ss(a, b, t)` is the ease (0 before a, 
 `st["noob"]["face"]` and `st["steve"]["face"]`: numbers, mixed with `h.lerp`. The mouth moves with the voice by itself.
 - both: `both_open` (1 open, 0 closed), `both_px` (eyes slide sideways: + = to his left), `both_py` (+ up), `both_ps` (pupil
   size; small = fear), `both_to/both_tm/both_ti` (top lid at outer/middle/inner end: negative = lowered, so to -0.4 with ti 0.1 =
-  sad), `both_h`, `both_w` (eye size); `m_arch` (**negative = smile, positive = frown**), `m_w` (width), `m_o` (0 shut .. 0.9 speaking, 1.7 a scream, then `m_cy` 0.75 so it clears the eyes
-  open), `m_tilt`.
+  sad), `both_h`, `both_w` (eye size); `m_arch` (**negative = smile, positive = frown**), `m_w` (width), `m_o` (0 shut .. 0.9 speaking, 1.7 a scream, then `m_cy` 0.75 so it clears the eyes;
+  the voice opens it by itself), `m_tilt`.
 - Steve's brows: `bb_raise` (0..1.3), `bb_tilt` (-1 = sad/scared, +1 = angry), `bb_squeeze`, `bb_arch`.
 - the Noob: sad `both_to -0.4, both_ti 0.1, m_arch 0.2`; brave `both_ps 0.9, m_arch -0.35`; closed-eye smile `both_open 0, m_arch
   -0.6`. The Noob never frowns while he speaks.

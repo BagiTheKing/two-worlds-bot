@@ -66,7 +66,6 @@ jobs:
           DUALFORGE_ASSETS: /tmp/assets
           DUALFORGE_USER: forge
         run: |
-          mkdir -p build/lookdev_tex && sudo chown forge build/lookdev_tex 2>/dev/null || true     # the only repo folder it may write
           for f in ${{ steps.which.outputs.files }}; do python -u tools/dualforge/forge.py run "$f" --out /tmp/reply/$(basename "$f" .json) || { echo "::error::FAILED $f"; touch /tmp/failed; }; done
       - name: Publish each reply
         if: always()
