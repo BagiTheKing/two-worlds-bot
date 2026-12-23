@@ -2,7 +2,8 @@
 # DualForge Studio on a server of your own, so your phone needs no computer.
 # For a fresh Ubuntu 24.04 (or newer) or Debian 13 server. Run it as root; running it again is safe: it skips what is done.
 #   curl -fsSLo studio.sh <this file's address> && sudo bash studio.sh
-set -euo pipefail
+set -Eeuo pipefail
+umask 022                                                                       # what is written here is only root's to change
 FROM=${DUALFORGE_FROM:-https://raw.githubusercontent.com/BagiTheKing/two-worlds-bot/claude/elegant-archimedes-wszq7r/dualforge/studio}
 HOMEDIR=/home/studio APP=/home/studio/DualForge_Studio NODE=/opt/dualforge-node
 say() { printf '\n\033[1;36m%s\033[0m\n' "$*"; }
@@ -110,6 +111,7 @@ PrivateTmp=yes
 [Install]
 WantedBy=multi-user.target
 S
+chmod 644 /etc/systemd/system/dualforge.service; chmod 700 "$APP"
 systemctl daemon-reload; systemctl enable -q dualforge; systemctl restart dualforge
 # close every door but SSH, unless something else on this machine is already serving people
 if command -v ufw >/dev/null || apt-get install -yq ufw >/dev/null; then

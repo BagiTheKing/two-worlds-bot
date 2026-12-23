@@ -244,7 +244,7 @@ const server = http.createServer((a, b) => serve(a, b, false));
 server.on('error', (e) => { console.log(e.code === 'EADDRINUSE' ? `The Studio is already open: http://127.0.0.1:${PORT}\nIf the old version is still running, close its window first.` : e.message); process.exit(1); });
 server.listen(PORT, '127.0.0.1', () => {
   const url = `http://127.0.0.1:${PORT}/`;
-  console.log(`DualForge Studio ${VERSION} is open at ${url}\nKeep this window open while you use it. Close it to stop.`);
+  console.log(`DualForge Studio ${VERSION} is open at ${url}` + (SERVER ? '' : '\nKeep this window open while you use it. Close it to stop.'));
   phoneDoor().catch((e) => console.log(e.message));
   if (SERVER) setInterval(() => {                                                    // Tailscale may come up later than the Studio, or get another address
     const ip = doors()[0]?.ip; if (phoneServer && ip && phoneServer.at !== ip) { phoneServer.closeAllConnections?.(); phoneServer.close(); phoneServer = null; }
