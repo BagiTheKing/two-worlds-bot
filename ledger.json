@@ -1,0 +1,98 @@
+[
+ {
+  "label": "step 1",
+  "key": 1,
+  "seconds": 40.5,
+  "in": 12620,
+  "out": 373,
+  "thinking": 144
+ },
+ {
+  "label": "step 2",
+  "key": 1,
+  "seconds": 3.6,
+  "in": 36435,
+  "out": 185,
+  "thinking": 149
+ },
+ {
+  "label": "step 3",
+  "key": 2,
+  "seconds": 3.9,
+  "in": 39532,
+  "out": 230,
+  "thinking": 74
+ },
+ {
+  "label": "step 4",
+  "key": 2,
+  "seconds": 33.1,
+  "in": 68013,
+  "out": 302,
+  "thinking": 359
+ },
+ {
+  "label": "step 5",
+  "key": 2,
+  "seconds": 9.8,
+  "in": 75580,
+  "out": 316,
+  "thinking": 1533
+ },
+ {
+  "label": "step 6",
+  "key": 3,
+  "seconds": 3.5,
+  "in": 77410,
+  "out": 188,
+  "thinking": 272
+ },
+ {
+  "label": "step 7",
+  "key": 3,
+  "seconds": 152.7,
+  "in": 79812,
+  "out": 17055,
+  "thinking": 30065
+ },
+ {
+  "label": "step 8",
+  "key": 3,
+  "seconds": 5.7,
+  "in": 80044,
+  "out": 126,
+  "thinking": 146
+ },
+ {
+  "label": "step 9",
+  "key": 3,
+  "seconds": 39.5,
+  "in": 94061,
+  "out": 2882,
+  "thinking": 5371
+ },
+ {
+  "label": "step 10",
+  "key": 3,
+  "seconds": 15.4,
+  "in": 94841,
+  "out": 143,
+  "thinking": 73
+ },
+ {
+  "label": "step 11",
+  "key": 1,
+  "seconds": 8.2,
+  "in": 98139,
+  "out": 411,
+  "thinking": 1219
+ },
+ {
+  "label": "second look 1",
+  "key": 3,
+  "seconds": 22.5,
+  "in": 28909,
+  "out": 108,
+  "thinking": 3763
+ }
+]
