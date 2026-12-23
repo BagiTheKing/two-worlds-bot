@@ -625,6 +625,12 @@ def build_world(sc, assets, cfg=None):
     for k in list(tcells):                                 # never inside the ground
         if k in near:
             del tcells[k]
+    drop = cfg.get("drop_trees", [])                       # [(x, y, r)]: trees/bushes taken out after the forest is
+    if drop:                                               # grown (the rest of the forest stays exactly the same)
+        for k in list(tcells):
+            bx, by, _ = tbase.get(k, (k[0], k[1], 0))
+            if any(math.hypot(bx - dx, by - dy) < dr for dx, dy, dr in drop):
+                del tcells[k]
     logs = {k: v for k, v in tcells.items() if not v.endswith("_lv")}
     leaves = {k: v for k, v in tcells.items() if v.endswith("_lv")}
     for k in list(leaves):                                 # drop leaves no one can see (fully inside)

@@ -37,7 +37,11 @@ from ep10_entrance import FPS, PORTAL_AT, lerp, ss                  # noqa: E402
 STEVE_AT, NOOB_AT, FORK = P2.STEVE_AT, P2.NOOB_AT, P3.FORK
 EN.EXTRA_KEEP.extend([(-3.0, -45.5, 4.0), (12.0, -17.5, 4.0)])      # the new cameras (the bank shot, P1's wide)
 EN.EXTRA_CLEAR.extend([(12.0, -17.3, 3.0), (-7.0, -27.0, 3.5), (7.5, -27.0, 3.5), (-9.5, -32.0, 3.5), (10.0, -32.0, 3.5)])  # the two paths
-SPEED = 3.6
+EN.EXTRA_DROP.extend([(sx * x, y, r) for sx in (-1, 1) for x, y, r in (                  # the two lanes round the
+    (2.8, -15.5, 2.0), (5.0, -18.0, 2.4), (6.0, -21.0, 2.6), (7.2, -24.5, 2.6), (8.6, -28.0, 2.6),   # boulder: no bush
+    (10.0, -31.5, 2.6), (11.2, -35.0, 2.6), (12.4, -38.5, 2.6))] +                                     # in the way
+    [(-3.4, -38.5, 3.5), (-1.0, -33.0, 3.0), (2.0, -36.0, 3.0)])                             # (and the chase camera)
+SPEED = 4.11                                                       # (the cut is 0.35 s later: they reach the fork on time)
 OFF = {"p1": 0.0, "p2": 7.084, "p3": 13.601}
 LENGTH = 27.519
 T3 = {"freeze": 0.0, "steve_signal": 0.4, "noob_signal": 2.37, "shock": 3.644, "steve_run": 4.844, "run": 5.618,
@@ -45,8 +49,8 @@ T3 = {"freeze": 0.0, "steve_signal": 0.4, "noob_signal": 2.37, "shock": 3.644, "
 
 
 def go():
-    """The hard cut into the sprint: 0.3 s into 'RUN!'."""
-    return T3["steve_run"] + 0.3
+    """The hard cut into the sprint: 0.65 s into 'RUN!' (the creator, 2026-12-23: the scream held 0.35 s longer)."""
+    return T3["steve_run"] + 0.65
 
 
 # ------------------------------------------------------------------ build
@@ -84,6 +88,30 @@ def build(tl, assets, res, samples):
     if not any(md.type == "WEIGHTED_NORMAL" for md in hm.modifiers):
         wn = hm.modifiers.new("wnormal", "WEIGHTED_NORMAL")
         wn.keep_sharp = True
+    # his head's skin pixels at half contrast (the creator: no "corn-cob" checkerboard on the head; the pixel skin
+    # stays on his body as in every chapter, so the head still reads as the same Noob), rougher, matte
+    for sl in hm.material_slots:
+        m = sl.material
+        if not (m and m.node_tree):
+            continue
+        m = m.copy()                                             # the head's own copy (the arms share the yellow)
+        sl.material = m
+        for nd in m.node_tree.nodes:
+            if nd.type == "MIX" and nd.blend_type == "MULTIPLY":
+                nd.inputs["Factor"].default_value = 0.4
+            if nd.type == "BSDF_PRINCIPLED":
+                nd.inputs["Roughness"].default_value = 0.64
+                nd.inputs["Specular IOR Level"].default_value = 0.2
+                if "Coat Weight" in nd.inputs:
+                    nd.inputs["Coat Weight"].default_value = 0.0
+    # Patch's screen: matte glass (it mirrored Null's pink light into a white square); the eye's glow stays
+    scr = bpy.data.materials.get("patch_screen")
+    if scr:
+        b = scr.node_tree.nodes["Principled BSDF"]
+        b.inputs["Roughness"].default_value = 0.5
+        b.inputs["Specular IOR Level"].default_value = 0.15
+    # Null's orbit trails (thin grey arcs across his head): off; the blocks still orbit
+    E.trails = [ob for ob in E.G.col.objects if "_trail_" in ob.name]
     # Patch's casing: a gain on its colour, so he can be dimmed (his cyan screen must read while he flies)
     sh = bpy.data.materials.get("patch_shell")
     if sh:
@@ -167,8 +195,17 @@ def apply_p1(E, u):
     lights(E, null_key=0.0, cold_rim=0.0, face_fill=0.0)          # part 1's own light, as published
     E.key.data.energy = 900.0
     patch_idle(E, u + 13.0, look_up=0.4)
-    # the cameras, reframed for 16:9
     T = EN.T
+    # the portal's light: narrower and further out of the opening, so it no longer burns the inner faces of the
+    # obsidian columns into a white strip (the creator: obsidian meets the violet plasma directly)
+    E.P.light.data.size = 0.55 * 2 * (1.0 + EN.opening(u))
+    E.P.light.data.size_y = 2.0
+    E.P.light.location = (0, -0.9, E.P.h / 2)
+    if u >= T["s4"]:                                         # the wide: Patch up beside them, turned to us in
+        w_ = ss(T["s4"], T["s4"] + 0.5, u)                   # fright, his screen and glow reading at that size
+        E.Pt.root.location = Vector((0.15, STEVE_AT.y - 0.9, 2.35 + 0.55 * w_ + 0.06 * math.sin(u * 3.1)))
+        E.Pt.root.rotation_euler = (math.radians(-8), 0, math.radians(lerp(180, 35, w_)))
+    # the cameras, reframed for 16:9
     loc, look, lens, fstop, focus = EN.camera(u)
     if u < T["s2"]:                                         # 1A: Ep8's 5B ends on this camera at 32 mm
         lens = 32.0
@@ -190,11 +227,54 @@ def apply_p1(E, u):
 
 
 # ---------------------------------------------------------------- part 2
+def steve_face_light(E, on):
+    """On Steve's close shots: Null's pink key down by half, the face fill a cool neutral (the creator: no neon-pink
+    wash, his pupils and the shape of his face readable, no glowing white eyes)."""
+    E.face_fill.data.color = (0.8, 0.84, 1.0) if on else (0.95, 0.7, 1.0)
+    E.face_fill.data.energy = 380.0 if on else E.base["face_fill"]
+    if on:                                                   # every pink light that reaches his face from the front
+        E.null_key.data.energy = E.base["null_key"] * 0.3
+        E.rim.data.energy = E.base["rim"] * 0.5
+        E.head_light.data.energy *= 0.3
+        E.P.light.data.energy *= 0.45
+
+
+def face_fill_at(E, loc, target):
+    """The fill from just above the camera onto `target` (a face)."""
+    E.face_fill.location = loc + Vector((0, 0, 0.6))
+    E.face_fill.rotation_euler = (target - E.face_fill.location).to_track_quat("-Z", "Y").to_euler()
+
+
+def noob_talk(E, fn, mo, gain=1.5):
+    """The Noob's mouth from his voice (the scared face held it open: one frozen shape)."""
+    from ep09_new import talk
+    fn["m_o"] = min(fn.get("m_o", 0.0), 0.12)
+    if mo:
+        mo = dict(mo, m_o=min(1.1, mo["m_o"] * gain))
+    talk(fn, mo)
+
+
 def apply_p2(E, u):
+    from faceplate import set_face, NOOB_EYES, NOOB_EYE_DEFAULTS, NOOB_MOUTH, MOUTH_DEFAULTS
     P2.apply(E, u)
     patch_idle(E, u + 20.0, look_up=0.5)
     noob_cu = u >= P2.T["noob"]
-    lights(E, null_key=0.65 if noob_cu else 1.0, key=0.0)          # the rim down ~35% on the Noob's face
+    steve_cu = u < P2.T["legs"]
+    lights(E, null_key=0.65 if noob_cu else 1.0, key=0.0)   # the rim down on the Noob's face
+    steve_face_light(E, steve_cu)
+    if noob_cu:                                              # Patch up and over to Steve's side: clear of his ear
+        E.Pt.root.location = E.Pt.root.location + Vector((-1.1, 0.0, 0.45))
+        fn = {f"{e}_{k}": v for e in NOOB_EYES for k, v in NOOB_EYE_DEFAULTS.items()}
+        fn.update(MOUTH_DEFAULTS)
+        fn.update(NOOB_MOUTH)
+        for k, v in P2.noob_face(u).items():
+            if k.startswith("both_"):
+                for e in NOOB_EYES:
+                    fn[f"{e}_{k[5:]}"] = v
+            else:
+                fn[k] = v
+        noob_talk(E, fn, E.noob_mouth.get(int(round(u * FPS))))
+        set_face(E.N.face, fn)
     hs = centre(E.S.face, E.S.holder.matrix_world)
     hn = centre(E.N.head_mesh)
     loc, look, lens, fstop, focus, hand, rum = P2.camera(u, hs, hn)
@@ -207,6 +287,7 @@ def apply_p2(E, u):
     y1, p1, r1 = P2.handheld(u, hand)
     y2, p2, r2 = P2.rumble(u, rum)
     set_cam(E, loc, look, lens, fstop, focus, roll=r1 + r2, yaw=y1 + y2, pitch=p1 + p2)
+    face_fill_at(E, loc, hs if not noob_cu else hn)
 
 
 # ---------------------------------------------------------------- part 3
@@ -252,16 +333,16 @@ def null_state(t):
             if q >= 1:
                 return b
             return a + (b - a) * (0.15 if q < 0.33 else 0.85 if q < 0.66 else 1.0)    # stepped: it skips frames
-        head = snap(0.3, 0.0, -48.0, 0.12)                    # a flick left: where Steve went (-x)
-        head = snap(0.72, head, 62.0, 0.08)                   # held 0.4 s, then snapped right: the Noob (+x)
+        head = snap(0.3, 0.0, -28.0, 0.12)                    # a flick left: where Steve went (-x), his face kept
+        head = snap(0.72, head, 35.0, 0.08)                   # to us; held 0.4 s, then snapped right: the Noob (+x)
         grin = ss(0.85, 1.1, look)
     bank = ss(T3["null_bank"] - 0.3, T3["null_bank"] + 1.4, t)
-    if bank > 0:                                              # he banks down the right-hand path, after the Noob
-        yaw = 38 * bank
-        head = lerp(head, 22, bank)
-        pitch = lerp(pitch, 14, bank)
-        n = n + Vector((7.5 * bank ** 1.2, -7.0 * bank, -2.0 * bank))
-        lean = lerp(lean, 38, bank)
+    if bank > 0:                                              # the whole of him surges out of the rift and down the
+        yaw = 16 * bank                                       # right-hand lane after the Noob: body, shoulders and
+        head = lerp(head, 10, bank)                           # head together (no sideways stretch, no head tilt)
+        pitch = lerp(pitch, 6, bank)
+        n = n + Vector((4.5 * bank, -10.0 * bank ** 1.1, -1.0 * bank))
+        lean = lerp(lean, 14, bank)
     return n, k, lean, yaw, head, pitch, grin
 
 
@@ -272,11 +353,11 @@ def cam3(t, hs, hn, hx, mid):
         loc = Vector((0.15 - 0.1 * u, -0.2 - 0.55 * u, 1.35 + 0.05 * u))
         look = Vector((0.05, -4.0, 1.85))
         return loc, look, 21 + 2 * u, 3.2, None, 0.45, 0.06
-    if t < T3["shock"]:                                      # b: close on the Noob: "What's the signal?"
-        u = ss(T3["noob_signal"], T3["shock"], t)
-        loc = hn + Vector((0.95 - 0.1 * u, 1.25 - 0.12 * u, -0.22))
-        look = hn + Vector((0.0, 0.0, 0.02))
-        return loc, look, 34 + 4 * u + 8 * P2.crash(t, T3["noob_signal"] + 0.05, 0.18), 1.6, None, 0.6, 0.1
+    if t < T3["shock"]:                                      # b: tight side-3/4 on the Noob from Steve's side (not
+        u = ss(T3["noob_signal"], T3["shock"], t)            # "...Steve?"'s angle): his eyes dart to Steve, to us
+        loc = hn + Vector((-0.95 + 0.08 * u, 0.85 - 0.08 * u, -0.12))
+        look = hn + Vector((0.05, 0.0, 0.0))
+        return loc, look, 42 + 4 * u + 8 * P2.crash(t, T3["noob_signal"] + 0.05, 0.18), 1.6, None, 0.6, 0.1
     if t < T3["steve_run"] - 0.25:                           # c: the shock: up at his grin, the world hanging still
         u = ss(T3["shock"], T3["steve_run"] - 0.25, t)
         loc = Vector((0.3, -3.2 + 0.25 * u, 1.2))
@@ -309,10 +390,10 @@ def cam3(t, hs, hn, hx, mid):
         lens = 22 + 5 * ss(0.72, 0.85, lt)
         rum = 0.12 + 0.45 * math.exp(-((lt - 0.32) / 0.06) ** 2) + 0.7 * math.exp(-((lt - 0.74) / 0.06) ** 2)
         return loc, look, lens, 8.0, None, 0.5, rum
-    u = ss(T3["null_bank"], T3["end"] + 0.5, t)             # h: wide, low, from ahead: he banks after the Noob
-    loc = Vector((-3.5 + 0.8 * u, -46.0 + 1.0 * u, 4.6))   # (right of frame); Steve, ignored, on the left path
-    look = Vector((2.5, -27.0, 6.5 + 0.5 * u))
-    return loc, look, 19, 16.0, None, 0.4, 0.15 + 0.1 * u
+    u = ss(T3["null_bank"], T3["end"] + 0.5, t)             # h: wide, from ahead-left between the lanes: the Noob
+    loc = Vector((-3.4 + 0.6 * u, -38.5 + 0.8 * u, 3.4))     # hauls down the right lane at us and out at the right,
+    look = Vector((5.0, -27.5 - 2.0 * u, 8.0 - 0.8 * u))     # Patch at his side, all of Null (head on his shoulders)
+    return loc, look, 12, 16.0, None, 0.4, 0.15 + 0.1 * u   # surging after him
 
 
 def apply_p3(E, t):
@@ -342,6 +423,8 @@ def apply_p3(E, t):
     for side, sgn in (("sl", 1), ("sr", -1)):
         fwd = lerp(lerp(-40, -78, reach), -18, drop)
         out = lerp(lerp(16, 8, reach), 38, drop)
+        bk_ = ss(T3["null_bank"] - 0.3, T3["null_bank"] + 0.6, t)
+        fwd, out = lerp(fwd, 14, bk_), lerp(out, 6, bk_)   # swept back: head and shoulders lead the surge
         G.arms[side].rotation_euler = (math.radians(fwd), math.radians(sgn * out), 0)
     if slow:                                                 # the shock: the grin creeps wider
         grin = 0.35 * ss(T3["shock"], T3["steve_run"], t)
@@ -380,6 +463,9 @@ def apply_p3(E, t):
     fs.update(MOUTH_DEFAULTS)
     sf = dict(SF["scared"]) if t >= T3["steve_run"] - 0.25 else {"both_to": 0.36, "both_tm": 0.4, "both_ti": 0.3, "both_ps": 0.62,
                                                                  "both_py": 0.45, "bb_raise": 0.6, "bb_tilt": -0.7}
+    ws = ss(T3["steve_signal"] + 1.15, T3["steve_signal"] + 1.25, t) * (1 - ss(T3["steve_signal"] + 1.6, T3["steve_signal"] + 1.7, t))
+    if ws > 0:                                               # "...we split": a quick flick of his eyes to the Noob
+        sf["both_px"] = 0.5 * ws
     if T3["steve_run"] - 0.3 <= t < T3["steve_run"] + 0.1:   # his eyes slide to the Noob, then the shout
         sf["both_px"] = 0.55 * ss(T3["steve_run"] - 0.3, T3["steve_run"] - 0.1, t)
         sf["both_py"] = 0.15
@@ -393,6 +479,10 @@ def apply_p3(E, t):
     if mo and t < T3["shock"]:                               # a whisper through his teeth
         mo = dict(mo, m_o=mo["m_o"] * 0.45)
     talk(fs, mo)
+    if T3["steve_run"] - 0.02 <= t < go():                  # RUN!: a real scream, the mouth wide open
+        k_ = ss(T3["steve_run"] - 0.02, T3["steve_run"] + 0.06, t)
+        fs.update({"m_o": lerp(fs["m_o"], 2.3, k_), "m_w": lerp(fs["m_w"], 2.7, k_), "m_up": 0.55, "m_r": 0.75,
+                   "m_vee": 0.05, "m_arch": 0.12, "m_tu": 1.0, "m_tl": 0.9, "m_tg": 0.7})
     set_face(S.face, fs)
     for ob_ in S.brows.values():
         for kb in ob_.data.shape_keys.key_blocks[1:]:
@@ -403,8 +493,9 @@ def apply_p3(E, t):
         b = breath(t, 1.7, 2.6)
         npz = flat(NOOB_POSES["scared"])
         # a nervous hunched guard: both arms in, low in front of his chest (not one arm held straight out)
-        npz.update({"head_nod": -24 + 1.2 * b, "head_tilt": 4, "chest_lean": 9 + 1.6 * b,
-                    "arm_sl.fwd": 32 + 2.0 * b, "arm_sl.out": -16, "arm_sr.fwd": 26 + 2.0 * b, "arm_sr.out": -14,
+        npz.update({"head_nod": -22 + 1.2 * b, "head_tilt": 4, "chest_lean": 12 + 1.8 * b, "hips_drop": 0.08,
+                    "arm_sl.fwd": 16 + 2.5 * b, "arm_sl.out": -14, "arm_sr.fwd": 13 + 2.5 * b,
+                    "arm_sr.out": -12, "leg_sl.out": 5, "leg_sr.out": 5,
                     "chest_side": 1.0 * math.sin(t * 1.1 + 0.5)})
         if T3["noob_signal"] - 0.1 <= t < T3["shock"]:       # he leans to Steve to whisper
             w = ss(T3["noob_signal"] - 0.1, T3["noob_signal"] + 0.3, t)
@@ -416,25 +507,28 @@ def apply_p3(E, t):
         sw = math.sin(ph)
         # leaning into it like Steve: spine forward ~14 degrees, arms pumping from a forward bend (his arms are
         # rigid Roblox blocks: the bend is in the swing, short and forward), a panicked glance back at Null
-        glance = ss(go() + 1.0, go() + 1.25, t) * (1 - ss(go() + 1.7, go() + 1.95, t))
-        npz = {"chest_lean": 22, "head_nod": -12, "head_turn": 70 * glance, "chest_twist": 8 * sw + 18 * glance,
-               "arm_sl.fwd": 38 - 42 * sw, "arm_sl.out": 6, "arm_sr.fwd": 38 + 42 * sw, "arm_sr.out": 6,
-               "leg_sl.fwd": 50 * sw, "leg_sr.fwd": -50 * sw}
+        # (the creator, 2026-12-23): about 14 degrees forward in all (the body 6 from the feet, the spine 8 more),
+        # arms pumping strictly forward and back (no sideways), the glance back: shoulders 25, the head 32 more
+        glance = ss(go() + 0.85, go() + 1.0, t) * (1 - ss(go() + 1.3, go() + 1.45, t))
+        npz = {"chest_lean": 8, "head_nod": -8, "head_turn": 32 * glance, "chest_twist": 6 * sw + 25 * glance,
+               "arm_sl.fwd": 22 - 48 * sw, "arm_sl.out": -3, "arm_sr.fwd": 22 + 48 * sw, "arm_sr.out": -3,
+               "leg_sl.fwd": 52 * sw, "leg_sr.fwd": -52 * sw}
         s_ = split(t)
         nyaw = 26 * ss(0.0, 0.5, s_) * (1 - ss(0.6, 1.0, s_)) + 12 * ss(T3["fork"] + 1.35, T3["fork"] + 1.8, t)
-        nx, ny, nbob, npitch = NOOB_AT.x + runner_x(t, 1), NOOB_AT.y + ry, 0.08 * abs(math.sin(ph)), 10.0
+        nx, ny, nbob, npitch = NOOB_AT.x + runner_x(t, 1), NOOB_AT.y + ry, 0.08 * abs(math.sin(ph)), 6.0
     npz["root_yaw"] = nyaw
     pose_noob(N, unflat(npz))
     N.root.location = (nx, ny, nbob)
     if npitch:                                               # the whole body tipped into the run (from the feet)
-        N.root.rotation_euler = (math.radians(-npitch), 0, math.radians(nyaw))
+        N.root.rotation_euler = (math.radians(npitch), 0, math.radians(nyaw))   # + about x: the head goes forward (-y)
     fn = {f"{e}_{kk_}": v for e in NOOB_EYES for kk_, v in NOOB_EYE_DEFAULTS.items()}
     fn.update(MOUTH_DEFAULTS)
     fn.update(NOOB_MOUTH)
     nf = dict(NF["scared"])
     nf.update({"both_py": 0.42})
-    if T3["noob_signal"] - 0.1 <= t < T3["shock"]:
-        nf.update({"both_px": -0.5, "both_py": 0.1})
+    if T3["noob_signal"] - 0.1 <= t < T3["shock"]:          # a quick dart of his eyes to Steve (toward us)
+        d_ = ss(T3["noob_signal"] - 0.1, T3["noob_signal"] - 0.02, t)
+        nf.update({"both_px": -0.6 * d_, "both_py": 0.1})
     if running:
         nf = dict(NF["shout"])
     for kk_, v in nf.items():
@@ -444,9 +538,10 @@ def apply_p3(E, t):
         else:
             fn[kk_] = v
     mo = E.mouth.get("noob", {}).get(int(round(t * FPS)))
-    if mo:
-        mo = dict(mo, m_o=mo["m_o"] * 0.8)
-    talk(fn, mo)
+    if running:
+        talk(fn, mo)
+    else:
+        noob_talk(E, fn, mo, gain=1.3)
     set_face(N.face, fn)
     # ------------------------------------------------ Patch
     if not running:
@@ -456,6 +551,9 @@ def apply_p3(E, t):
         s_ = split(t)
         mid_x = lerp(0.0, NOOB_AT.x + runner_x(t, 1) - 0.4, s_)            # torn between them, then with the Noob
         pp = Vector((mid_x + 0.3 * math.sin(t * 3), STEVE_AT.y + ry + 0.9, 2.3 + 0.1 * math.sin(t * 9) + 0.6 * s_))
+        bk = ss(T3["null_bank"] - 0.4, T3["null_bank"], t)   # the chase wide: frantic, at the Noob's side, a little ahead
+        pp = pp.lerp(Vector((nx - 1.0 + 0.25 * math.sin(t * 7), ny - 0.6 + 0.3 * math.sin(t * 5.3),
+                             2.5 + 0.18 * math.sin(t * 11))), bk)
         Pt.root.location = pp
         bankr = 28 * ss(T3["fork"] + 0.3, T3["fork"] + 0.8, t) * (1 - 0.5 * ss(T3["fork"] + 1.4, T3["fork"] + 1.9, t))
         Pt.root.rotation_euler = (math.radians(14), math.radians(-bankr), math.radians(-20 * s_))   # facing where he flies
@@ -467,7 +565,9 @@ def apply_p3(E, t):
         if E.shell_gain is not None:                         # his casing down, so his screen reads (no white blob)
             E.shell_gain.default_value = (0.4, 0.4, 0.45, 1)
     # ------------------------------------------------ light
+    steve_cu = t < T3["noob_signal"] - 0.02 or T3["steve_run"] - 0.25 <= t < go()   # the two-shot, RUN!
     lights(E, key=0.0, null_key=0.65 if T3["noob_signal"] - 0.02 <= t < T3["shock"] else 1.0)
+    steve_face_light(E, steve_cu)
     mid = Vector(((sx + nx) / 2, (sy + ny) / 2, 1.2))
     if running:                                              # the fill runs with them, ahead and above
         E.run_fill.location = mid + Vector((0.0, -4.5, 4.2))
@@ -476,6 +576,15 @@ def apply_p3(E, t):
         E.run_fill.data.size = 9.0 + 6.0 * split(t)
         E.cold_rim.location = mid + Vector((0.4, 3.5, 3.6))    # the cold rim keeps up with them, behind them
         E.cold_rim.rotation_euler = (mid + Vector((0, 0, 1.0)) - E.cold_rim.location).to_track_quat("-Z", "Y").to_euler()
+        if T3["fork"] - 0.6 <= t < T3["null_look"]:          # the overhead: one broad soft light over the whole fork
+            ov = ss(T3["fork"] - 0.6, T3["fork"], t)          # (no bright circle on the boulder, both lanes readable)
+            E.run_fill.location = Vector((0.0, -22.0, 18.0))
+            E.run_fill.rotation_euler = (0, 0, 0)
+            E.run_fill.data.size, E.run_fill.data.size_y = 26.0, 22.0
+            E.run_fill.data.energy = 2600.0 * (1 - ov) + 9000.0 * ov
+            E.cold_rim.data.energy = E.base["cold_rim"] * (1 - 0.8 * ov)
+        else:
+            E.run_fill.data.size_y = 4.0
     else:
         E.run_fill.data.energy = 0.0
         E.cold_rim.location = STEVE_AT + Vector((0.4, -4.5, 3.4))
@@ -509,6 +618,12 @@ def apply_p3(E, t):
 
 # ------------------------------------------------------------ apply a frame
 def apply(E, t):
+    apply_(E, t)
+    for ob in E.trails:                                      # (ep10_entrance shows the ring's children again)
+        ob.hide_render = True
+
+
+def apply_(E, t):
     if E.shell_gain is not None:
         E.shell_gain.default_value = (1, 1, 1, 1)
     for ob in E.dust:
@@ -525,6 +640,31 @@ def apply(E, t):
 
 
 # ------------------------------------------------------------------ main
+def vignette(t):
+    """ep10_entrance's dark edges (0.38), all but gone on the overhead split (the creator: both lanes readable)."""
+    t3 = t - OFF["p3"]
+    return 0.1 if T3["fork"] - 0.02 <= t3 < T3["null_look"] else 0.38
+
+
+def finish(path, mist_path, vig):
+    """ep10_entrance.finish with the vignette's strength as a parameter."""
+    from PIL import Image
+    import numpy as np
+    import grade as G
+    import assemble
+    im = Image.open(path).convert("RGB")
+    if os.path.exists(mist_path):
+        im = G.haze(im, mist_path, None, {"L": 140, "start": 14, "max": 0.45, "haze_storm": True})
+    assemble.W, assemble.H = im.size
+    assemble.grade(im, {"saturation": 1.12, "glow": 0.7, "threshold": 0.68, "tint": [1.0, 0.9, 1.06]}, 0, 0, None)
+    a = np.asarray(im, np.float32) / 255.0
+    h_, w_ = a.shape[:2]
+    yy, xx = np.mgrid[0:h_, 0:w_]
+    r = np.hypot((xx - w_ / 2) / (w_ / 2), (yy - h_ / 2) / (h_ / 2))
+    a *= (1 - vig * np.clip((r - 0.55) / 0.75, 0, 1) ** 1.5)[..., None]
+    Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).save(path)
+
+
 def align(tl, voice_path, tmp):
     """Each part's own clock from its own timeline (the chapter's "parts"); the voices cut per part for the
     lip sync and the word finding the parts do."""
@@ -614,7 +754,7 @@ def main():
         sc.render.filepath = dst
         bpy.ops.render.render(write_still=True)
         cand = sorted((os.path.join(mist_dir, x) for x in os.listdir(mist_dir)), key=os.path.getmtime)
-        EN.finish(dst, cand[-1] if cand else "")
+        finish(dst, cand[-1] if cand else "", vignette((f - 1) / FPS))
         for x in cand:
             os.remove(x)
         print("FRAME", f, flush=True)

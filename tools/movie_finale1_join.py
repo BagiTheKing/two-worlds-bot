@@ -21,6 +21,7 @@ import soundfile as sf
 
 SR = 48000
 PUB = "movie/finale1_published"
+RUN_CUT = 0.65              # the cut into the sprint, after RUN! starts (movie_finale1.go)
 P3_LEVEL = 0.79             # the published P3 dialogue (0.4-3.4 s) is -16.2 LUFS; the movie build is -14.3
 
 
@@ -63,6 +64,8 @@ def main(p3_dir, out):
         for ln in tl["lines"]:
             ln = dict(ln, start=round(ln["start"] + off, 3), end=round(ln["end"] + off, 3))
             ln.pop("caption_y", None)               # the movie's own caption layout
+            if key == "p3" and ln.get("name") == "steve_run":       # RUN! leaves with the hard cut into the sprint
+                ln["end"] = min(ln["end"], round(ln["start"] + RUN_CUT, 3))
             lines.append(ln)
         info.append({"id": key, "offset": round(off, 3), "length": tl["length"], "timeline": tl})
         off += tl["length"]

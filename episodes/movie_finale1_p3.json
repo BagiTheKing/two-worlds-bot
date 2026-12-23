@@ -2,7 +2,7 @@
  "id": "movie_finale1_p3",
  "number": 10,
  "title": "The First Portal Was a Trap: Run",
- "movie_note": "The movie's FINALE 1/5, part 3 (story/movie/finale1_shots.md), re-paced on the creator's notes of 2026-11-27: the 6 s slow-motion after 'RUN!' and the empty whip-pan cut; a 1.2 s slow-motion shock beat (Null's grin looming, ear ring, one heartbeat) before 'RUN!'; hard cut on 'RUN!' into the sprint; the chase on war drums (taikos, dark synth bass, dissonant string ostinato) instead of the retro groove; the overhead split held longer; Null's head flicks to Steve then snaps to the Noob on a distortion chime; a wide shot of Null banking down the right path after the Noob. The three lines are the published takes (lifted from run 43015597357's mix: movie/finale1_published/p3).",
+ "movie_note": "The movie's FINALE 1/5, part 3 (story/movie/finale1_shots.md), re-paced on the creator's notes of 2026-11-27: the 6 s slow-motion after 'RUN!' and the empty whip-pan cut; a 1.2 s slow-motion shock beat (Null's grin looming, ear ring, one heartbeat) before 'RUN!'; hard cut on 'RUN!' into the sprint; the chase on war drums (taikos, dark synth bass, dissonant string ostinato) instead of the retro groove; the overhead split held longer; Null's head flicks to Steve then snaps to the Noob on a distortion chime; a wide shot of Null banking down the right path after the Noob. Second pass (the creator, 2026-12-23): the RUN! close-up held 0.35 s longer (the cut at RUN!+0.65, the sprint 0.35 s shorter and faster, everything after it on its old time). The three lines are the published takes (lifted from run 43015597357's mix: movie/finale1_published/p3).",
  "voices_cache_only": true,
  "declick": 0.004,
  "declick_blank": 0.0025,
@@ -13,8 +13,8 @@
            "gemini_voice": "Puck", "acting": "the Noob, scared but genuinely curious, whispering back an honest question, a little too loud for a whisper"}
  },
  "music": [
-  {"cue": "null", "from": 0, "to": "steve_run+0.3", "gain": 0.2, "hard_end": true},
-  {"cue": "war_drums", "from": "steve_run+0.3", "to": "end", "gain": 0.5, "seed": 3, "hard_end": true},
+  {"cue": "null", "from": 0, "to": "steve_run+0.65", "gain": 0.2, "hard_end": true},
+  {"cue": "war_drums", "from": "steve_run+0.65", "to": "end", "gain": 0.5, "seed": 3, "hard_end": true},
   {"cue": "null", "from": "null_look", "to": "end", "gain": 0.16, "hard_end": true}
  ],
  "ambience": [],
@@ -23,9 +23,9 @@
   {"kind": "heart", "at": "shock+0.15", "gain": 0.85},
   {"kind": "heart", "at": "shock+0.51", "dub": true, "gain": 0.65},
   {"kind": "sub_drop", "at": "shock", "dur": 1.2, "gain": 0.35},
-  {"kind": "burst", "at": "steve_run+0.3", "gain": 0.5},
-  {"kind": "run", "at": "steve_run+0.3", "dur": 4.4, "step": 0.15, "gain": 0.3},
-  {"kind": "rumble_rise", "at": "steve_run+0.3", "dur": 2.2, "gain": 0.4},
+  {"kind": "burst", "at": "steve_run+0.65", "gain": 0.5},
+  {"kind": "run", "at": "steve_run+0.65", "dur": 4.1, "step": 0.13, "gain": 0.3},
+  {"kind": "rumble_rise", "at": "steve_run+0.65", "dur": 2.2, "gain": 0.4},
   {"kind": "glitch", "at": "run+0.2", "dur": 0.5, "gain": 0.2},
   {"kind": "whoosh", "at": "fork+0.5", "dur": 0.6, "gain": 0.35},
   {"kind": "glitch", "at": "null_look+0.3", "dur": 0.14, "gain": 0.35},
