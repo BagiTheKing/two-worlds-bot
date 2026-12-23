@@ -386,6 +386,9 @@ def _restored_world(E, assets):
     W.sun.hide_render = True
     E.wave_ring = P12._ring(sc)
     E.wave_ring.visible_shadow = False
+    rb = E.wave_ring.active_material.node_tree.nodes["Principled BSDF"]
+    rb.inputs["Emission Color"].default_value = hexc("#FFC158")
+    rb.inputs["Emission Strength"].default_value = 3.0
     E.wave_ring.visible_diffuse = False
 
 
@@ -483,11 +486,11 @@ def _void_fx(W):
             at = nt.nodes.new("ShaderNodeAttribute")
             at.attribute_type = "GEOMETRY"
             at.attribute_name = "restore_f"
-            mr = nt.nodes.new("ShaderNodeMapRange")              # 0.004..0.97 rising: rim 4.0 -> 0 as it settles
+            mr = nt.nodes.new("ShaderNodeMapRange")              # 0.004..0.97 rising: rim 1.5 -> 0 as it settles (4.0 burned to flat white)
             mr.clamp = True
             mr.inputs["From Min"].default_value = 0.5
             mr.inputs["From Max"].default_value = 0.985
-            mr.inputs["To Min"].default_value = 4.0
+            mr.inputs["To Min"].default_value = 1.5
             mr.inputs["To Max"].default_value = 0.0
             nt.links.new(at.outputs["Fac"], mr.inputs["Value"])
             gt = nt.nodes.new("ShaderNodeMath")                  # nothing where the attribute is absent (0 = no data)
@@ -498,7 +501,7 @@ def _void_fx(W):
             mul.operation = "MULTIPLY"
             nt.links.new(mr.outputs["Result"], mul.inputs[0])
             nt.links.new(gt.outputs[0], mul.inputs[1])
-            b.inputs["Emission Color"].default_value = hexc("#FFE6A8")
+            b.inputs["Emission Color"].default_value = hexc("#FFB748")
             nt.links.new(mul.outputs[0], b.inputs["Emission Strength"])
 
 

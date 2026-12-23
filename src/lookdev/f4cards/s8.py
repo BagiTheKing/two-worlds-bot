@@ -6,9 +6,9 @@ def stage(st, t, h):
     T, ss = h.T, h.ss
     s = max(0.0, t - T["s8"])
     # the ring keeps pace with the camera for 8 s: slow at first (each tree seen rising), then out to the hills
-    R = 5.0 + 5.0 * s + 1.15 * s ** 2.35
+    R = 9.0 + 9.0 * s + 0.95 * s ** 2.4
     st["world"]["R"] = R
-    st["world"]["band"] = 5.0 + 0.16 * R
+    st["world"]["band"] = 7.0 + 0.2 * R
     st["world"]["done"] = s > 10.6
 
 
