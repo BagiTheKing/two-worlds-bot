@@ -40,7 +40,7 @@ EN.EXTRA_CLEAR.extend([(12.0, -17.3, 3.0), (-7.0, -27.0, 3.5), (7.5, -27.0, 3.5)
 EN.EXTRA_DROP.extend([(sx * x, y, r) for sx in (-1, 1) for x, y, r in (                  # the two lanes round the
     (2.8, -15.5, 2.0), (5.0, -18.0, 2.4), (6.0, -21.0, 2.6), (7.2, -24.5, 2.6), (8.6, -28.0, 2.6),   # boulder: no bush
     (10.0, -31.5, 2.6), (11.2, -35.0, 2.6), (12.4, -38.5, 2.6))] +                                     # in the way
-    [(-3.4, -38.5, 3.5), (-1.0, -33.0, 3.0), (2.0, -36.0, 3.0)])                             # (and the chase camera)
+    [(-2.0, -40.0, 3.0), (0.5, -36.0, 3.0)])                             # (and the chase camera)
 SPEED = 4.11                                                       # (the cut is 0.35 s later: they reach the fork on time)
 OFF = {"p1": 0.0, "p2": 7.084, "p3": 13.601}
 LENGTH = 27.519
@@ -88,22 +88,25 @@ def build(tl, assets, res, samples):
     if not any(md.type == "WEIGHTED_NORMAL" for md in hm.modifiers):
         wn = hm.modifiers.new("wnormal", "WEIGHTED_NORMAL")
         wn.keep_sharp = True
-    # his head's skin pixels at half contrast (the creator: no "corn-cob" checkerboard on the head; the pixel skin
-    # stays on his body as in every chapter, so the head still reads as the same Noob), rougher, matte
-    for sl in hm.material_slots:
-        m = sl.material
-        if not (m and m.node_tree):
+    # the Noob in solid matte Roblox plastic: no pixel-skin patches ("corn-cob" head), no shine (the creator's notes,
+    # as FINALE 2/5 has it: movie_finale2.look_fixes); his face plate's skin image flat yellow too
+    for m in list(bpy.data.materials):
+        if not m.name.startswith(("noob_yellow", "noob_blue", "noob_green")):
             continue
-        m = m.copy()                                             # the head's own copy (the arms share the yellow)
-        sl.material = m
-        for nd in m.node_tree.nodes:
-            if nd.type == "MIX" and nd.blend_type == "MULTIPLY":
-                nd.inputs["Factor"].default_value = 0.4
-            if nd.type == "BSDF_PRINCIPLED":
-                nd.inputs["Roughness"].default_value = 0.64
-                nd.inputs["Specular IOR Level"].default_value = 0.2
-                if "Coat Weight" in nd.inputs:
-                    nd.inputs["Coat Weight"].default_value = 0.0
+        if not (m.node_tree and "Principled BSDF" in m.node_tree.nodes):
+            continue
+        b = m.node_tree.nodes["Principled BSDF"]
+        for ln in list(b.inputs["Base Color"].links):
+            m.node_tree.links.remove(ln)
+        b.inputs["Roughness"].default_value = 0.6
+        b.inputs["Specular IOR Level"].default_value = 0.25
+        if "Coat Weight" in b.inputs:
+            b.inputs["Coat Weight"].default_value = 0.0
+    img = bpy.data.images.get("noob_skin")
+    if img is not None and not img.get("flat"):
+        import noob as NB
+        img.pixels = [*(v / 255 for v in NB.YELLOW), 1.0] * (img.size[0] * img.size[1])
+        img.update()
     # Patch's screen: matte glass (it mirrored Null's pink light into a white square); the eye's glow stays
     scr = bpy.data.materials.get("patch_screen")
     if scr:
@@ -341,7 +344,7 @@ def null_state(t):
         yaw = 16 * bank                                       # right-hand lane after the Noob: body, shoulders and
         head = lerp(head, 10, bank)                           # head together (no sideways stretch, no head tilt)
         pitch = lerp(pitch, 6, bank)
-        n = n + Vector((4.5 * bank, -10.0 * bank ** 1.1, -1.0 * bank))
+        n = n + Vector((4.0 * bank, -6.5 * bank ** 1.1, 0.3 * bank))
         lean = lerp(lean, 14, bank)
     return n, k, lean, yaw, head, pitch, grin
 
@@ -390,10 +393,10 @@ def cam3(t, hs, hn, hx, mid):
         lens = 22 + 5 * ss(0.72, 0.85, lt)
         rum = 0.12 + 0.45 * math.exp(-((lt - 0.32) / 0.06) ** 2) + 0.7 * math.exp(-((lt - 0.74) / 0.06) ** 2)
         return loc, look, lens, 8.0, None, 0.5, rum
-    u = ss(T3["null_bank"], T3["end"] + 0.5, t)             # h: wide, from ahead-left between the lanes: the Noob
-    loc = Vector((-3.4 + 0.6 * u, -38.5 + 0.8 * u, 3.4))     # hauls down the right lane at us and out at the right,
-    look = Vector((5.0, -27.5 - 2.0 * u, 8.0 - 0.8 * u))     # Patch at his side, all of Null (head on his shoulders)
-    return loc, look, 12, 16.0, None, 0.4, 0.15 + 0.1 * u   # surging after him
+    u = ss(T3["null_bank"], T3["end"] + 0.5, t)             # h: wide, low, from ahead (its first framing): the Noob
+    loc = Vector((-3.5 + 0.8 * u, -46.0 + 1.0 * u, 4.6))   # hauls down the right lane, Patch at his side, all of
+    look = Vector((2.5, -27.0, 6.5 + 0.5 * u))               # Null (head on his shoulders) surging after him; Steve,
+    return loc, look, 19, 16.0, None, 0.4, 0.15 + 0.1 * u   # ignored, on the left (FINALE 2/5's 0A continues this)
 
 
 def apply_p3(E, t):
