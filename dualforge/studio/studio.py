@@ -163,6 +163,17 @@ def state():
             "branches": sorted(b for b in H if not b.startswith(("preview-", "studio/")))}
 
 
+def bring(branch, paths):
+    """All the pictures of an answer in one go (one by one takes a second each)."""
+    try:
+        ids = {x.split()[2] for x in git("ls-tree", "-r", f"refs/studio/{branch}", "--", *paths).splitlines()} if paths else set()
+        if ids:
+            git("-c", "fetch.negotiationAlgorithm=noop", "fetch", "-q", "--no-tags", "--no-write-fetch-head", "--filter=blob:none", "origin", "--stdin",
+                stdin="\n".join(ids).encode() + b"\n", ok=True)
+    except Trouble:
+        pass                                                        # (they still come one by one)
+
+
 def read(name):
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,60}", name):
         raise Trouble("That is not a job name.")
@@ -179,7 +190,7 @@ def read(name):
             pass
         files = git("ls-tree", "-r", "--name-only", f"refs/studio/{b}").splitlines()
         out["pictures"] = [f for f in files if f.lower().endswith((".jpg", ".jpeg", ".png", ".webp"))][:60]
-        out["cards"] = [f for f in files if f.endswith("best.py")]
+        threading.Thread(target=bring, args=(b, out["pictures"]), daemon=True).start()
     g = "gemini/" + name
     try:
         g = json.loads(show(b, "pushed.json"))["branch"] if "branch" in out else g     # (a job sent back goes on on its first branch)

@@ -188,6 +188,7 @@ async function job(name) {
         el("button", {onclick: busy(() => copy(`Please review Gemini's work on the branch ${d.pushed} (DualForge job "${name}") against the project's rules, fix what is wrong, and tell me if I should accept it.`))}, "Ask Claude to check it")),
       diff(d.diff || "(empty)"));
   }
+  if (d.status === "failed") page.append(el("p", {className: "note bad"}, "This job did not finish. The report says why. Use “Do it again, changed” to try once more."));
   if (d.report) page.append(el("h3", {}, "Gemini's report"), report(d.report));
   if (d.pictures?.length) page.append(el("h3", {}, "Pictures"), el("div", {className: "pics"}, d.pictures.map(p => {
     const src = `/picture?job=${encodeURIComponent(name)}&path=${encodeURIComponent(p)}&k=${KEY}`;
