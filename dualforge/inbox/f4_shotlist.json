@@ -1,0 +1,21 @@
+{
+ "kind": "task",
+ "title": "Finale 4/5: the shot list of the new version",
+ "base": "claude/elegant-archimedes-wszq7r",
+ "task": "Write the shot list of Finale 4/5 as it is staged TODAY, in a new file: story/drafts/finale4_v3_shots.md.\n\nThe staging is code: src/lookdev/f4cards/s1.py to s8.py, one file per shot. In each, stage(st, t, h) says where everyone is and what they do at second t of the chapter, camera(st, t, h) says where the camera is, and CUTS lists cuts inside the shot. src/lookdev/movie_finale4.py holds the start and end second of each shot and what the values in st mean; bodies and faces come from there too. The spoken lines and their times are in movie/finale4/timeline.json. The older plan, story/movie/finale4_shots.md, tells the story and the creator's wishes; it is NOT how the new version is staged, so take the staging from the code.\n\nFor each shot S1 to S8 write a short section: start and end second; what we see, in order, with the seconds; the camera (where it is, where it moves, its cuts); the faces; the light and effects; the lines spoken with their seconds. S9 (47.5 to 52.4) did not change: one line that says so. End with a section 'Wishes to check': each wish of the creator for this chapter that you found in the older plan, and next to it the shot and second where the code shows it, or 'not found in the code'.",
+ "may_change": [
+  "story/drafts/**"
+ ],
+ "read_first": [
+  "src/lookdev/f4cards/s1.py",
+  "movie/finale4/timeline.json"
+ ],
+ "done_when": [
+  "there is exactly one new file, story/drafts/finale4_v3_shots.md",
+  "S1 to S8 each have a section whose seconds match the code",
+  "the lines are word for word from the timeline",
+  "every wish is either placed at a second or marked 'not found in the code'",
+  "nothing in it is guessed"
+ ],
+ "steps": 40
+}
