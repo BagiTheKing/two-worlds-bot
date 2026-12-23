@@ -22,7 +22,7 @@ def stage(st, t, h):
     for k_, v_ in {"head_nod": 4, "head_turn": 4, "chest_lean": 20, "chest_twist": 0, "hips_drop": 0.08, "root_yaw": 0}.items():
         p[k_] = lerp(p.get(k_, 0.0), v_, c)
     p["arm_sl"] = {"fwd": 60 + 3 * strain, "out": lerp(30, 18, c) + 2 * strain, "elbow": lerp(4, 40, c)}
-    p["arm_sr"] = {"fwd": lerp(70, 98, c), "out": lerp(38, 10, c), "elbow": lerp(80, 8, c)}
+    p["arm_sr"] = {"fwd": lerp(70, 62, c), "out": lerp(38, 30, c), "elbow": lerp(80, 8, c)}
     f = s["face"]
     f.update({"both_open": 1.0, "both_h": 1.8, "both_ps": 0.35, "m_w": lerp(1.9, 2.7, yell), "m_o": 1.7 * yell, "m_cy": 1.5 - 0.75 * yell, "m_arch": 0.3, "bb_raise": 1.2, "bb_tilt": -1.0})
     pt = st["patch"]
@@ -69,4 +69,4 @@ def camera(st, t, h):
     n = h.chest()
     u = h.ss(CUTS[1], h.T["s6"], t)
     loc = n + Vector((-3.3, 3.6, -2.6)) + Vector((0.3, 0.2, 0.5)) * u
-    return {"loc": loc, "look": n.lerp(h.cube, 0.35).lerp(Vector((2.4, -26.7, 11.2)), 0.22), "lens": 24 + 2 * u, "fstop": 4, "focus": (n - loc).length, "yaw": y, "pitch": p}
+    return {"loc": loc, "look": n.lerp(h.cube, 0.5).lerp(Vector((2.4, -26.7, 11.2)), 0.14), "lens": 22 + 1.5 * u, "fstop": 4, "focus": (n - loc).length, "yaw": y, "pitch": p}

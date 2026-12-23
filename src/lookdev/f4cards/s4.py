@@ -54,7 +54,7 @@ def stage(st, t, h):
     s["loc"] = h.POS["S"] + Vector((0.02 - 0.22 * see, 0.02 + 0.24 * duck, 0))
     sp.clear()
     sp.update({"root_yaw": 0, "hips_drop": 0.08, "chest_lean": 6 + 14 * see + math.sin(t * 6), "chest_twist": 4 * (1 - see), "head_turn": 46 * (1 - see) + 4 * see, "head_nod": 4 * see,
-               "arm_sr": {"fwd": lerp(12, 98, see), "out": lerp(2, 10, see), "elbow": lerp(20, 8, see)},
+               "arm_sr": {"fwd": lerp(12, 62, see), "out": lerp(2, 30, see), "elbow": lerp(20, 8, see)},
                "arm_sl": {"fwd": lerp(20, 60, see), "out": 18, "elbow": 40},
                "foot_sl": {"x": -0.1, "y": 0.14}, "foot_sr": {"x": 0.12, "y": -0.14, "yaw": 10}})
     s["face"].update({"bb_raise": 1.2, "bb_tilt": -1.0, "both_ps": 0.4, "m_o": 0.25 + 0.4 * see, "m_arch": 0.4})
@@ -79,8 +79,9 @@ def camera(st, t, h):
         return {"loc": loc, "look": n + Vector((0.0, 0.28, -0.12)), "lens": 58, "fstop": 2.0, "focus": (n - loc).length, "yaw": y, "pitch": p}
     go = ss(T["push"] - 0.12, T["push"] + 0.75, t)
     dr = ss(T["push"] + 0.6, T["s5"], t)
-    loc = Vector((-0.6, -30.6, 11.9)).lerp(Vector((-1.95, -31.9, 11.3)), go) + Vector((0.0, 0.2, -2.3)) * dr
+    loc = Vector((-0.6, -30.6, 11.9)).lerp(Vector((-1.95, -31.9, 11.3)), go) + Vector((0.0, 0.2, -1.5)) * dr
     both = n.lerp(Vector((3.05, -26.9, 12.65)), 0.42) + Vector((0, 0, -0.12))
     tgt = both.lerp(h.chest(1.3).lerp(Vector((3.1, -26.9, 12.0)), 0.12), go)
+    tgt = tgt + Vector((0, 0, 0.75)) * ss(T["push"] + 0.95, T["s5"], t)   # the camera lets him drop away from it: he falls
     y, p, r = h.handheld(t, 0.08)
     return {"loc": loc, "look": tgt, "lens": lerp(34, 28, go), "fstop": lerp(2.8, 4.5, go), "focus": (n - loc).length, "yaw": y, "pitch": p}
