@@ -765,5 +765,16 @@ Lines and takes unchanged.
 - The pink "floor rectangle" was `world_fx`'s erase (the sky's horizon through the deleted chunks), not a light.
 - The Noob's arms have no elbow: a bent-arm run is a forward-biased, shorter swing.
 
+**Second pass (the creator's notes of 2026-12-23, "good enough for now", a 360p preview asked).** Every note and its
+fix: `story/movie/finale1_shots.md`, "Second pass". Pushed back on one: the watermark and captions stay (standing
+rules; drawn at assembly, one switch movie-wide if the creator decides). The Noob is solid matte plastic here as in
+2/5; bushes are dropped off the lanes after the forest grows (`world.py` `drop_trees`, `EN.EXTRA_DROP`: never
+add keep-clear circles to a shared forest, they reshuffle every tree). The RUN! close-up is 0.35 s longer (sound
+rebuilt: `VOICES_FROM=movie/finale1_published/p3 VOICE_ENGINE=gemini VOICE_STEM=1`, `audio.build` of
+`episodes/movie_finale1_p3.json`, then `tools/movie_finale1_join.py`). Lessons: Null's many pink lights (key, rim,
+head glow, portal) all hit a face in front of him: lower them together for a close shot; `noob_face`/`NF["scared"]`
+hold the mouth open (m_o 0.6), so `talk()` never moves it: lower m_o first. **2/5's P0 calls this chapter's
+`apply()`**: after this pass it must be re-checked once 2/5 merges `claude/movie-finale1`.
+
 **What FINALE 2/5 picks up:** see the end of `story/movie/finale1_shots.md` (Steve on the left path, the Noob on the
 right with Patch, Null banking after the Noob; war drums and Null's drone hard-ended at 27.12 s).

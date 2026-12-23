@@ -68,6 +68,33 @@ Times are the published Short's (P3 starts at 0:13.6 there).
 - 3H 25.02-27.52 Wide, low, from ahead: Null banking down the right path after the Noob (right of frame), Steve small
   on the left path, ignored. The chapter ends here (FINALE 2/5 picks up).
 
+## Second pass: the creator's notes of 2026-12-23 (preview v3)
+Kept untouched (the creator locked them): no pickaxe, no pink floor slab, no lighting cliff, no dead delay after RUN!,
+Patch readable in the sprint, the chase wide as an idea, the portal breach (0-6.5), Steve's trembling legs.
+
+| Note | Done |
+|---|---|
+| Watermark, burned-in captions | Kept (pushed back): the creator's standing rules put @GLITCHBOUND2469 on every video and keep the captions in the movie (every chapter 0-8 has both). They are drawn at assembly (`movie_assemble.py`), not in the frames, so removing them movie-wide is one switch if the creator decides so. RUN! no longer runs onto the sprint (it ends at the cut). |
+| Vignette on the overhead | 0.38 -> 0.1 on 3F only (`vignette()`); one broad soft light over the fork instead of the cold rim's circle. |
+| Noob's checkerboard head, blown forehead | The Noob in solid matte plastic on every part (roughness 0.6, specular 0.25, no coat; the face plate's skin image flat), as FINALE 2/5 has him; smooth by angle + weighted normals stay. |
+| Steve's pink face, white eyes | On his close shots (2A, 3A, 3D): Null's key x0.3, the rim x0.5, Null's head glow x0.3, the portal light x0.45, a cool fill from just above the camera (it was at the world origin in part 2). |
+| White inner portal border (0-2) | The inner obsidian faces were burned by the portal's area light, as wide as the opening and 0.25 m out: narrowed to 55% and moved 0.9 m out. |
+| Bushes on the split | Taken off both lanes after the forest grows (`world.py` `drop_trees`, `EXTRA_DROP`): the rest of the forest is unchanged (a keep-clear would have reshuffled every tree). |
+| Noob's plank run, owl neck | The body's tilt was backwards (it cancelled the spine's lean): now 6 degrees forward from the feet plus 8 in the spine; arms pump forward/back only (the Noob is an R6 rig: no elbows, so the bend is in the swing); the glance back is 25 degrees of shoulders plus 32 of head, 19.95-20.55. |
+| Null's taffy body, detached head (3H) | His whole body surges down the right lane (yaw 16, lean 14, a short surge), arms in at his sides, head level on his shoulders; the orbit trails hidden every frame. The camera stays on 3H's first framing, which FINALE 2/5's first shot (0A) continues. |
+| Patch missing (1D, 3H) | 1D: up beside them and turned to us (his screen reads at that size). 3H: frantic at the Noob's side, a little ahead. |
+| Noob slow in 3H | The run is 4.11 m/s (was 3.6): the cut into the sprint is 0.35 s later and they still reach the fork on time. |
+| Same Noob close-up twice | 3B is a tight side-3/4 from Steve's side, his eyes darting to Steve; Patch moved clear of his ear in 2C; both mouths now follow his voice (the scared face held them open). |
+| Frozen plan shot, Patch's white screen | Patch's screen glass matte (it mirrored Null's pink key); the Noob in a hunched ready stance, breathing; Steve's eyes flick to the Noob on "we split". |
+| Null's left glance too wide | -28 degrees (his eyes and grin stay to us), held 0.42 s, snap to +35 (24.14), the grin full by 24.52 and held 0.5 s before the cut. |
+| RUN! close-up | Held 0.35 s longer (the cut at RUN!+0.65, 19.10), a wide-open scream mouth; the sound re-timed with it (`episodes/movie_finale1_p3.json`), everything after on its old time. |
+| Ground-fracture transition | At FINALE 2/5's frame 1: its P0 "the rip" (`movie_finale2.py`) already picks up 3H in this forest and tears the ground. |
+
+Shot times after this pass: 3D 18.20-19.10, 3E 19.10-21.32 (the rest unchanged).
+
 ## What FINALE 2/5 picks up
-Steve on the left path (about x -9, y -31), the Noob on the right (x +9) with Patch, Null banking after the Noob
-(neck near (7.5, -21), yaw 38, lean 38), the war drums and Null's drone hard-ended at 27.12 s.
+Steve on the left path (about x -10, y -39 at 27.52), the Noob on the right (x +10.4) with Patch at his side, Null
+surging after him (neck near (4, -25), yaw 16, lean 14, head level), the war drums and Null's drone hard-ended at
+27.12 s. 3H's camera is unchanged. **FINALE 2/5's P0 calls this file's `apply()` for the characters**: after this
+pass the runners are about 4.5 m further down the lanes and Null stands upright, so 2/5's P0 must be checked (and
+re-rendered) once it merges this branch.
