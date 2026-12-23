@@ -39,7 +39,7 @@ dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);bord
 @media(max-width:760px){body{display:block;height:auto}aside{border-right:0}nav{grid-template-columns:1fr 1fr}#list{max-height:200px}main{padding:18px 16px 60px}.step{grid-template-columns:70px minmax(0,1fr)}}
 </style></head><body>
 <aside><div class="brand">DualForge Studio<small id="ver"></small></div>
-<nav><button data-go="team">The team</button><button data-go="talk">Talk to them</button><button data-go="minds">Two minds, one answer</button><button data-go="cloud">Videos &amp; GitHub jobs</button><button data-go="set">Settings &amp; check</button></nav>
+<nav><button data-go="team">The team</button><button data-go="repos">Projects</button><button data-go="talk">Talk to them</button><button data-go="minds">Two minds, one answer</button><button data-go="cloud">Videos &amp; GitHub jobs</button><button data-go="set">Settings &amp; check</button></nav>
 <div id="list"></div><div class="foot" id="foot"></div></aside>
 <main><div id="page"></div></main>
 <datalist id="videos"></datalist><datalist id="branches"></datalist><datalist id="folders"></datalist><datalist id="m-claude"></datalist><datalist id="m-gemini"></datalist>
@@ -239,8 +239,8 @@ function form(j, from) {
 let S = {}, F = null, L = {jobs: [], total: null}, view = "team", here = null, tag = null, minds = null;
 const NAMES = {gemini: "Gemini", claude: "Claude", machine: "The machine", both: "Both", you: "You"}, main = $("main");
 const kilo = n => n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1000 ? Math.round(n / 1000) + "k" : String(n || 0);
-const STATE = {queued: "in line", working: "working", asking: "has a question for you", paused: "paused", ready: "ready for you", accepted: "in your project", failed: "did not work", "thrown away": "thrown away"};
-const keep = {team: teamHome, talk: talkHome, minds: mindsHome, cloud: cloudHome, set: setHome};
+const STATE = {queued: "in line", working: "working", asking: "has a question for you", paused: "paused", ready: "ready for you", accepted: "in your project", failed: "did not work", undone: "taken out again", "thrown away": "thrown away"};
+const keep = {team: teamHome, repos: reposHome, talk: talkHome, minds: mindsHome, cloud: cloudHome, set: setHome};
 function go(v) { view = v; here = null; open = null; document.querySelectorAll("nav button").forEach(b => b.dataset.go === v ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current")); store.set("view", v); keep[v](); side(); main.scrollTop = 0 }
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => go(b.dataset.go));
 async function setS(x) { const r = await api("/api/settings", x); S = r.settings; F = r.folder; lists(); foot() }
@@ -263,11 +263,25 @@ async function side() {
 // ---- the folder
 function folderBar(done) {
   const i = el("input", {value: S.folder || "", list: "folders", placeholder: "The folder of your project", ariaLabel: "Project folder"}), box = el("div");
+  const mine = (S.projects || []).length > 1 && el("select", {ariaLabel: "Project", onchange: e => e.target.value && set(e.target.value).catch(x => say(x.message, true))}, [["", "Choose a project"], ...S.projects.map(p => [p.folder, p.repo.split("/")[1]])].map(([value, t]) => el("option", {value, selected: value === S.folder}, t)));
   const set = async v => { await setS({folder: v.trim()}); i.value = S.folder; show(); done?.() };
   const show = () => box.replaceChildren(...(!S.folder ? [] : F?.ok ? [el("p", {className: "hint"}, `On ${F.branch}${F.remote ? ", connected to GitHub" : ""}.` + (F.unsaved ? ` ${F.unsaved} file(s) with changes you haven't saved in git: the team won't see those.` : ""))]
     : [el("p", {className: "note bad"}, F?.why || ""), F?.noGit && el("button", {onclick: busy(async () => { F = await api("/api/history", {}); show(); say("Done. Now everything can be undone.") })}, "Start keeping history")].filter(Boolean)));
   i.onchange = () => set(i.value).catch(e => say(e.message, true)); show();
-  return el("div", {}, el("div", {className: "row"}, i, el("button", {onclick: busy(async () => { const r = await api("/api/pick", {}); if (r.folder) await set(r.folder) })}, "Choose…")), box);
+  return el("div", {}, el("div", {className: "row"}, mine, i, el("button", {onclick: busy(async () => { const r = await api("/api/pick", {}); if (r.folder) await set(r.folder) })}, "Choose…")), box);
+}
+
+// ---- your repositories
+async function reposHome() {
+  page.oninput = null; const box = el("div"), typed = el("input", {placeholder: "owner/name", ariaLabel: "Another repository"});
+  page.replaceChildren(el("h1", {}, "Projects"), el("p", {className: "hint"}, "Link your GitHub repositories once. Each gets a folder on this computer, and the team can work in any of them, or in several with one goal."), box, el("label", {}, "Another one", el("small", {}, "Private repositories are not in the list. Write their name; your own GitHub sign-in opens them.")), el("div", {className: "row"}, typed, el("button", {onclick: busy(async () => { await add([typed.value.trim()]) })}, "Link it")), el("p", {className: "hint"}, "New folders go in " + S.home));
+  box.replaceChildren(el("p", {className: "hint"}, "Looking on GitHub…"));
+  const add = async names => { const bad = []; for (const n of names) { say(`Linking ${n}. A big one takes a few minutes.`); try { S = (await api("/api/repo/link", {repo: n})).settings } catch (e) { bad.push(e.message) } } lists(); if (view === "repos") await reposHome(); say(bad.length ? bad.join("\n") : "Linked.", !!bad.length) };
+  const d = await api("/api/repos"); if (view !== "repos") return;
+  const open = d.repos.filter(r => !r.linked);
+  box.replaceChildren(d.problem ? el("p", {className: "note bad"}, d.problem) : "", open.length ? el("div", {className: "row"}, el("button", {className: "go", onclick: busy(() => add(open.map(r => r.repo)))}, `Link all ${open.length > 1 ? open.length : ""}`.trim())) : "",
+    ...d.repos.map(r => el("div", {className: "row note"}, el("div", {className: "sp"}, el("b", {}, r.repo.split("/")[1]), el("small", {style: "display:block"}, r.linked ? r.folder : r.about || "Not linked yet")),
+      r.linked ? [el("button", {onclick: busy(async () => { await setS({folder: r.folder}); go("team") })}, "Work here"), el("button", {onclick: busy(async () => { await api("/api/repo/newest", {repo: r.repo}); say("It is the newest version now.") })}, "Get the newest"), el("button", {onclick: busy(async () => { S = (await api("/api/repo/unlink", {repo: r.repo})).settings; await reposHome(); say("Unlinked. The folder is still there.") })}, "Unlink")] : el("button", {onclick: busy(() => add([r.repo]))}, "Link"))));
 }
 
 // ---- the team
@@ -275,19 +289,20 @@ const LEVEL = {saver: ["Save credits", "Claude looks once or twice. Good for sma
 function teamHome() {
   const d = store.get("team", {}), goal = el("textarea", {rows: 6, id: "goal", value: d.goal || "", placeholder: "For example: Steve's feet slide when he lands in shot 4. Make them stay where they touch down."});
   const f = {check: el("input", {id: "check", value: d.check ?? S.check ?? "", placeholder: "npm test, or python -m pytest"}), only: el("input", {id: "only", value: d.only || "", placeholder: "src/lookdev/**, story/notes.md"}), extra: el("input", {id: "extra", value: d.extra || "", placeholder: "story/creator_notes.md"}), ask: el("input", {type: "checkbox", checked: !!d.ask}), many: el("input", {type: "checkbox", checked: !!d.many})};
+  const free = el("input", {type: "checkbox", checked: S.handsFree, onchange: () => setS({handsFree: free.checked}).catch(e => say(e.message, true))}), also = (S.projects || []).filter(p => p.folder !== S.folder).map(p => el("input", {type: "checkbox", value: p.folder, name: p.repo.split("/")[1]}));
   let level = d.level || S.level || "balanced";
   const levels = el("div", {className: "levels", role: "radiogroup", ariaLabel: "How careful"}, Object.entries(LEVEL).map(([k, [n, t]]) => el("label", {}, el("input", {type: "radio", name: "level", value: k, checked: k === level, onchange: () => { level = k; save() }}), el("b", {}, n), el("small", {}, t))));
   const save = () => store.set("team", {goal: goal.value, check: f.check.value, only: f.only.value, extra: f.extra.value, ask: f.ask.checked, many: f.many.checked, level});
   const split = v => v.split(/[,\n]/).map(x => x.trim()).filter(Boolean);
-  const go = el("button", {className: "go", onclick: busy(async () => { save(); const r = await api("/api/job/new", {goal: goal.value, level, check: f.check.value, only: split(f.only.value), extra: split(f.extra.value), mustAsk: f.ask.checked, many: f.many.checked}); goal.value = ""; save(); await jobs(); teamJob(r.ids[0]) })}, "Give it to the team");
+  const go = el("button", {className: "go", onclick: busy(async () => { save(); const r = await api("/api/job/new", {goal: goal.value, level, check: f.check.value, only: split(f.only.value), extra: split(f.extra.value), folders: [S.folder, ...also.filter(x => x.checked && x.value !== S.folder).map(x => x.value)], mustAsk: f.ask.checked, many: f.many.checked}); goal.value = ""; save(); await jobs(); teamJob(r.ids[0]) })}, "Give it to the team");
   goal.onkeydown = e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) go.click() };
-  page.replaceChildren(el("h1", {}, "What should be different?"), el("p", {className: "hint"}, "Say it once. Gemini reads and builds, Claude decides and checks, and they go back and forth without you. Your files stay as they are until you accept."),
-    folderBar(), el("label", {htmlFor: "goal"}, "The goal"), goal, el("label", {}, "How careful"), levels,
+  page.replaceChildren(el("h1", {}, "What should be different?"), el("p", {className: "hint"}, "Say it once. Gemini reads and builds, Claude decides and checks, and they go back and forth without you. Your files are changed only by a result that passed or that you accept."),
+    folderBar(), el("label", {htmlFor: "goal"}, "The goal"), goal, el("label", {}, "How careful"), levels, el("label", {className: "in", style: "margin-top:12px"}, free, el("span", {}, el("b", {}, "Hands-free."), " Don't ask me anything. Put it in my project once it passes; I can undo it with one click.")),
     el("details", {open: !!(d.only || d.extra || d.check)}, el("summary", {}, "More choices"),
       el("label", {htmlFor: "check"}, "A command that proves it works", el("small", {}, "Optional. It runs on this computer after each change, and costs no credits.")), f.check,
       el("label", {htmlFor: "only"}, "Only these files may change", el("small", {}, "Optional. Anything else is put back.")), f.only,
       el("label", {htmlFor: "extra"}, "Read these first", el("small", {}, "Optional.")), f.extra,
-      el("div", {className: "row"}, el("label", {className: "in"}, f.ask, "Ask me questions before starting"), el("label", {className: "in"}, f.many, "Several goals: a line with --- between them, done one after the other"))),
+      el("div", {className: "row"}, el("label", {className: "in"}, f.ask, "Ask me questions before starting"), el("label", {className: "in"}, f.many, "Several goals: a line with --- between them, done one after the other")), also.length ? [el("label", {}, "Do the same in these projects too"), el("div", {className: "row"}, also.map(x => el("label", {className: "in"}, x, x.name)))] : ""),
     el("div", {className: "row"}, go));
   page.oninput = save; goal.focus();
 }
@@ -310,8 +325,9 @@ async function teamJob(id) {
       el("label", {}, "Not right yet?", el("small", {}, "Say what is wrong. The team carries on from here.")), note, el("div", {className: "row"}, send("Send it back")));
   } else if (j.state === "asking") out.push(el("div", {className: "note ask"}, j.questions.join("\n")), el("label", {}, "Your answer"), note, el("div", {className: "row"}, send("Answer and carry on")));
   else if (["paused", "failed"].includes(j.state)) out.push(el("p", {className: "note bad"}, j.why), el("div", {className: "row"}, el("button", {className: "go", onclick: act("again")}, "Continue"), el("button", {onclick: act("drop")}, "Throw it away")));
-  else if (["accepted", "thrown away"].includes(j.state)) out.push(el("p", {className: "note" + (j.state === "accepted" ? " ok" : "")}, [j.why, j.summary].filter(Boolean).join("\n")), el("div", {className: "row"}, el("button", {onclick: busy(async () => { await api("/api/job/forget", {id}); await jobs(); go("team") })}, "Remove from the list")));
+  else if (["accepted", "undone", "thrown away"].includes(j.state)) out.push(el("p", {className: "note" + (j.state === "accepted" ? " ok" : "")}, [j.why, j.summary].filter(Boolean).join("\n")), j.state === "accepted" && j.look ? el("p", {}, el("b", {}, "Look at this yourself: "), j.look) : "", el("div", {className: "row"}, j.state === "accepted" && j.merged && el("button", {onclick: act("undo")}, "Undo: take it out again"), el("button", {onclick: busy(async () => { await api("/api/job/forget", {id}); await jobs(); go("team") })}, "Remove from the list")));
   else out.push(el("div", {className: "row"}, el("button", {onclick: act("stop")}, "Stop"), el("span", {className: "hint", style: "margin:0"}, "You can close this page. The window that started the Studio must stay open.")));
+  if (j.assumed?.length) out.push(el("h3", {}, "Decided for you"), el("ul", {}, j.assumed.map(x => el("li", {}, x))));
   out.push(el("h3", {}, "Who did what"), meter(j.use), el("div", {id: "steps"}, j.steps.map((s, i) => {
     const text = s.by === "machine" || !s.text ? s.text : pretty(s.text);
     return el("div", {className: `step ${s.by}${s.state === "on" ? " on" : s.state === "failed" ? " fail" : ""}`}, el("span", {className: "who"}, NAMES[s.by]), el("div", {}, text ? el("details", {open: (teamJob.opened ??= new Set()).has(id + i), ontoggle: e => teamJob.opened[e.target.open ? "add" : "delete"](id + i)}, el("summary", {className: "t"}, s.label), typeof text === "string" ? el("p", {className: "note"}, text) : text) : el("span", {className: "t"}, s.label), s.state === "on" ? el("small", {id: "live"}, "") : ""), el("small", {}, [s.seconds != null && s.state !== "on" ? s.seconds + " s" : "", s.use && kilo(s.use.read + s.use.wrote)].filter(Boolean).join(" · ")));
@@ -384,7 +400,7 @@ function setHome() {
     el("div", {className: "two"}, row("Claude, for deciding", "Plans and verdicts in Balanced and Best.", model("claudeBig", "m-claude")), row("Claude, light", "Plans and verdicts in Save credits.", model("claudeLight", "m-claude")), row("Gemini, for reading", "Finding things and checking.", model("geminiRead", "m-gemini")), row("Gemini, for building", "Writing the change.", model("geminiBuild", "m-gemini")), row("How long Claude thinks", "Lower costs less.", eff("claudeEffort")), row("How long Gemini thinks", "", eff("geminiEffort"))),
     el("h3", {}, "Limits"), el("div", {className: "two"}, row("Claude's share for one job, in tokens", "0 means no limit. The job pauses when it is reached.", text("claudeCap", {type: "number", min: 0, step: 10000})), row("Minutes for one step", "", text("minutes", {type: "number", min: 2, max: 180}))),
     el("h3", {}, "What Gemini has learnt in this project"), el("p", {className: "hint"}, "When Claude finds a mistake that could happen again, the rule is kept here and given to Gemini every time. One per line."), learn,
-    el("h3", {}, "This computer"), el("div", {className: "two"}, row("GitHub repository", "For the videos and GitHub jobs.", text("repo")), row("Where Claude is", "Only if it is not found by itself.", text("claudePath")), row("Where Gemini (agy) is", "Only if it is not found by itself.", text("geminiPath"))),
+    el("label", {className: "in"}, el("input", {type: "checkbox", checked: S.autoPush, onchange: e => setS({autoPush: e.target.checked}).then(() => say("Saved."))}), "Hands-free also pushes each finished job to GitHub, on its own branch"), el("h3", {}, "This computer"), el("div", {className: "two"}, row("GitHub repository", "For the videos and GitHub jobs.", text("repo")), row("Where Claude is", "Only if it is not found by itself.", text("claudePath")), row("Where Gemini (agy) is", "Only if it is not found by itself.", text("geminiPath"))),
     el("div", {className: "row"}, el("label", {className: "in"}, el("input", {type: "checkbox", checked: store.get("ring", false), onchange: async e => { store.set("ring", e.target.checked); if (e.target.checked) await window.Notification?.requestPermission() }}), "Tell me when a job is done"), el("button", {onclick: () => theme(document.documentElement.dataset.theme === "light" ? "" : "light", true)}, "Light or dark"),
       el("button", {onclick: busy(async () => { const r = await api("/api/update", {}); say(r.changed.length ? "Updated. Close the Studio's window and start it again." : "You already have the newest version.") })}, "Update the Studio")));
 }

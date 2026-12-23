@@ -1,4 +1,4 @@
-DUALFORGE STUDIO 3
+DUALFORGE STUDIO 3.1
 Gemini does the heavy work, Claude does the thinking. You say what you want, once.
 
 START
@@ -23,7 +23,18 @@ THE TEAM (the main page)
     Gemini looks at it again with fresh eyes.
     Claude sees only the change and says yes, or says exactly what to repair. Then it goes round again.
   You get a short text, the change itself, and three buttons: Accept, Push it to GitHub, Throw it away.
-  Not right? Write a note and send it back. Your own files are not touched before you accept.
+  Not right? Write a note and send it back. Your own files change only when a result is accepted.
+
+HANDS-FREE (on from the start; a box on the team page)
+  Nobody waits for you. Claude asks no questions: it decides, and lists what it decided for you.
+  A result that passes goes into your project by itself. "Undo" takes it out again.
+  A limit is waited out: it tries again every half hour while the Studio is open.
+  It still stops for: a result Claude did not pass, a sign-in, and unsaved changes of yours in the same file.
+  Settings has one more box, off from the start: also push every finished job to GitHub, on its own branch.
+
+PROJECTS
+  Press "Link all" once. Every public repository of yours gets a folder on this computer.
+  For a private one, write its name. One goal can also run in several projects.
 
 HOW IT SAVES CREDITS
   - Claude never searches your project. Finding things is Gemini's work.

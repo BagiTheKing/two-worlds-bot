@@ -11,7 +11,7 @@ const cli = require('./cli');
 const team = require('./team');
 const cloud = require('./cloud');
 
-const VERSION = '3.0', HERE = __dirname, DATA = process.env.DUALFORGE_DATA || path.join(HERE, 'data');
+const VERSION = '3.1', HERE = __dirname, DATA = process.env.DUALFORGE_DATA || path.join(HERE, 'data');
 const PORT = +process.env.DUALFORGE_PORT || 4321, KEY = crypto.randomBytes(18).toString('base64url');
 const OWN = ['server.js', 'cli.js', 'team.js', 'cloud.js', 'index.html', 'presets.json', 'READ ME FIRST.txt', 'Start_DualForge.bat'];
 fs.mkdirSync(DATA, { recursive: true });
@@ -20,7 +20,7 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8').
 function writeJson(f, v) { fs.writeFileSync(f + '.tmp', JSON.stringify(v, null, 1)); fs.renameSync(f + '.tmp', f); }
 const SF = path.join(DATA, 'settings.json');
 const list = readJson(path.join(HERE, 'models.json'), {});                         // (names of models live only here, on your computer)
-let S = { repo: 'BagiTheKing/two-worlds-bot', toolsBranch: 'claude/elegant-archimedes-wszq7r', level: 'balanced', folder: '', folders: [], check: '', minutes: 30, claudeCap: 0, claudeEffort: '', geminiEffort: '', claudePath: '', geminiPath: '', ...readJson(SF, {}) };
+let S = { repo: 'BagiTheKing/two-worlds-bot', toolsBranch: 'claude/elegant-archimedes-wszq7r', level: 'balanced', folder: '', folders: [], check: '', minutes: 30, handsFree: true, autoPush: false, projects: [], home: path.join(os.homedir(), 'DualForge Projects'), claudeCap: 0, claudeEffort: '', geminiEffort: '', claudePath: '', geminiPath: '', ...readJson(SF, {}) };
 S.models = { claudeBig: '', claudeLight: '', geminiRead: '', geminiBuild: '', ...list.start, ...S.models };
 const getS = () => S;
 team.start(DATA, getS);
@@ -72,6 +72,37 @@ async function test() {
   return { out, done: true };
 }
 
+// ---- every repository of yours, linked: a folder on this computer that the team can work in
+const originOf = async (d) => { const r = fs.existsSync(d) ? await cli.execP('git', ['-C', d, 'remote', 'get-url', 'origin']) : { code: 1 }; return r.code ? '' : (r.out.trim().replace(/\.git$/, '').match(/([\w.-]+\/[\w.-]+)$/) || [])[1]?.toLowerCase() || ''; };
+async function repos() {
+  const owner = S.repo.split('/')[0], seen = new Map(S.projects.map((p) => [p.repo.toLowerCase(), { ...p, linked: fs.existsSync(p.folder) }]));
+  let trouble = '';
+  try {
+    const r = await fetch(`https://api.github.com/users/${encodeURIComponent(owner)}/repos?per_page=100&sort=pushed`, { headers: { 'User-Agent': 'dualforge-studio' }, signal: AbortSignal.timeout(20000) });
+    if (!r.ok) throw new Error('GitHub answered ' + r.status);
+    for (const x of await r.json()) seen.set(x.full_name.toLowerCase(), { repo: x.full_name, about: x.description || '', ...seen.get(x.full_name.toLowerCase()) });
+  } catch (e) { trouble = 'I could not read the list from GitHub just now (' + e.message + ').'; }
+  return { owner, problem: trouble, repos: [...seen.values()] };
+}
+async function link(repo) {
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repo || '') || /(^|\/)\.{1,2}(\/|$)/.test(repo)) throw new Error('Write it as owner/name, such as ' + S.repo);
+  const name = repo.split('/')[1];
+  let folder = '';
+  for (const d of [...S.folders, path.join(S.home, name)]) if ((await originOf(d)) === repo.toLowerCase()) { folder = d; break; }
+  if (!folder) {
+    folder = path.join(S.home, name);
+    if (fs.existsSync(folder) && fs.readdirSync(folder).length) throw new Error(`There is already something else in ${folder}. Move it away first.`);
+    fs.mkdirSync(S.home, { recursive: true });
+    const r = await cli.execP('git', [...(cli.WIN ? ['-c', 'core.longpaths=true'] : []), 'clone', '-q', '--filter=blob:none', `https://github.com/${repo}.git`, folder], { timeout: 45 * 60000, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } });
+    if (r.code) throw new Error(/could not read username|authentication|403|not found/i.test(r.err) ? `GitHub did not let me in to ${repo}. If it is private, sign in once with GitHub Desktop (desktop.github.com), then link it again.` : r.err.trim().slice(-300));
+  }
+  S.projects = [...S.projects.filter((p) => p.repo.toLowerCase() !== repo.toLowerCase()), { repo, folder }];
+  S.folders = [folder, ...S.folders.filter((x) => x !== folder)].slice(0, 30);
+  S.folder ||= folder;
+  writeJson(SF, S);
+  return { folder, settings: S };
+}
+
 function pick() {
   const run = (f, a) => cli.execP(f, a, { timeout: 300000 });
   if (process.platform === 'win32') return run('powershell.exe', ['-NoProfile', '-STA', '-Command', "[Console]::OutputEncoding=[Text.Encoding]::UTF8;Add-Type -AssemblyName System.Windows.Forms;$f=New-Object System.Windows.Forms.FolderBrowserDialog;$f.Description='Pick your project folder';$t=New-Object System.Windows.Forms.Form;$t.TopMost=$true;if($f.ShowDialog($t) -eq 'OK'){[Console]::Write($f.SelectedPath)}"]).then((r) => r.out.trim());
@@ -91,9 +122,10 @@ const TOTALS = () => [...team.jobs.values()].reduce((t, j) => { for (const w of 
 const GET = {
   '/api/start': async () => ({ version: VERSION, settings: S, lists: { claude: list.claude || [], gemini: list.gemini || [] }, folder: S.folder ? await team.folderInfo(S.folder) : null, presets: readJson(path.join(HERE, 'presets.json'), []) }),
   '/api/jobs': async () => ({ jobs: [...team.jobs.values()].sort((a, b) => b.made - a.made).map(brief), total: TOTALS() }),
-  '/api/job': async (q) => { const j = team.jobs.get(q.get('id')); if (!j) throw new Error('No such job.'); return { ...j, diff: ['ready', 'paused', 'failed'].includes(j.state) ? await team.diff(j.id) : '' }; },
+  '/api/job': async (q) => { const j = team.jobs.get(q.get('id')); if (!j) throw new Error('No such job.'); return { ...j, diff: ['ready', 'paused', 'failed', 'accepted', 'undone'].includes(j.state) ? await team.diff(j.id) : '' }; },
   '/api/chats': async () => chats.map(({ id, title, at }) => ({ id, title, at })),
   '/api/chat': async (q) => chats.find((c) => c.id === q.get('id')) || { msgs: [] },
+  '/api/repos': repos,
   '/api/models': async () => cli.models(S),
   '/api/quota': async () => ({ text: await cli.quota(S) }),
   '/api/lessons': async () => ({ list: S.folder && fs.existsSync(S.folder) ? team.lessons((await team.folderInfo(S.folder)).root || S.folder).list : [] }),
@@ -101,11 +133,14 @@ const GET = {
   '/api/cloud/job': async (q) => cloud.read(q.get('name') || '')
 };
 const POST = {
-  '/api/settings': async (d) => { for (const k of Object.keys(d)) if (k in S) S[k] = k === 'models' ? { ...S.models, ...d.models } : d[k]; if (d.folder) S.folders = [d.folder, ...S.folders.filter((x) => x !== d.folder)].slice(0, 10); writeJson(SF, S); return { settings: S, folder: S.folder ? await team.folderInfo(S.folder) : null }; },
+  '/api/settings': async (d) => { for (const k of Object.keys(d)) if (k in S) S[k] = k === 'models' ? { ...S.models, ...d.models } : d[k]; if (d.folder) S.folders = [d.folder, ...S.folders.filter((x) => x !== d.folder)].slice(0, 30); writeJson(SF, S); return { settings: S, folder: S.folder ? await team.folderInfo(S.folder) : null }; },
+  '/api/repo/link': async (d) => link(d.repo),
+  '/api/repo/unlink': async (d) => { S.projects = S.projects.filter((p) => p.repo !== d.repo); writeJson(SF, S); return { settings: S }; },
+  '/api/repo/newest': async (d) => { const p = S.projects.find((x) => x.repo === d.repo); if (!p) throw new Error('Link it first.'); const r = await cli.execP('git', ['-C', p.folder, 'pull', '-q', '--ff-only'], { timeout: 20 * 60000, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } }); if (r.code) throw new Error(r.err.trim().slice(-300)); },
   '/api/pick': async () => ({ folder: await pick() }),
   '/api/history': async () => team.keepHistory(S.folder),
-  '/api/job/new': async (d) => { const goals = d.many ? String(d.goal).split(/\n\s*---+\s*\n/).map((x) => x.trim()).filter(Boolean) : [d.goal]; const F = await team.folderInfo(d.folder || S.folder); if (!F.ok) throw new Error(F.why); return { ids: goals.map((goal) => team.create({ ...d, goal, folder: F.root }).id) }; },
-  '/api/job/stop': async (d) => team.stop(d.id), '/api/job/again': async (d) => team.again(d.id, d.note), '/api/job/accept': async (d) => team.accept(d.id), '/api/job/push': async (d) => team.push(d.id), '/api/job/drop': async (d) => team.drop(d.id), '/api/job/forget': async (d) => team.forget(d.id),
+  '/api/job/new': async (d) => { const goals = d.many ? String(d.goal).split(/\n\s*---+\s*\n/).map((x) => x.trim()).filter(Boolean) : [d.goal]; const roots = []; for (const f of d.folders?.length ? d.folders : [d.folder || S.folder]) { const F = await team.folderInfo(f); if (!F.ok) throw new Error((d.folders?.length > 1 ? f + ': ' : '') + F.why); roots.push(F.root); } return { ids: roots.flatMap((folder) => goals.map((goal) => team.create({ ...d, goal, folder }).id)) }; },
+  '/api/job/stop': async (d) => team.stop(d.id), '/api/job/again': async (d) => team.again(d.id, d.note), '/api/job/accept': async (d) => team.accept(d.id), '/api/job/undo': async (d) => team.undo(d.id), '/api/job/push': async (d) => team.push(d.id), '/api/job/drop': async (d) => team.drop(d.id), '/api/job/forget': async (d) => team.forget(d.id),
   '/api/chat/send': async (d) => { if (!String(d.text || '').trim()) throw new Error('Write something first.'); const id = d.id || crypto.randomUUID(); talk(id, ['gemini', 'claude'].includes(d.who) ? d.who : 'both', String(d.text), d.mode).catch((e) => push('trouble', { text: e.message })); return { id }; },
   '/api/chat/stop': async (d) => { for (const w of ['gemini', 'claude']) cli.kill(running.get(d.id + w)); },
   '/api/chat/forget': async (d) => { chats = chats.filter((c) => c.id !== d.id); writeJson(CF, chats); },

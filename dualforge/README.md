@@ -41,7 +41,8 @@ all this, on their computer. It does two things:
   `team.js` takes one goal through: Gemini scouts, Claude plans from the real lines only (no tools, bare start: about 1k tokens
   before the content, against about 26k for a normal start), Gemini builds in a git worktree on `dualforge/<job>`, the machine
   checks, Gemini looks again, Claude judges the diff. A repair that changes nothing is not judged twice. Nothing reaches the
-  creator's files before Accept. Lessons from Claude's verdicts are kept per project and given to Gemini.
+  creator's files before Accept; in hands-free mode (on by default) a change that passed is accepted by itself, always as a merge
+  commit, so Undo is one revert. Lessons from Claude's verdicts are kept per project and given to Gemini.
 - **The GitHub jobs** (`cloud.js`): the forms for the job files below, answers, pictures, diffs, Accept.
 
 Model names are never in these files: they live in `models.json` and `data/` on the creator's computer.

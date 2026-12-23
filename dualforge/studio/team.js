@@ -35,9 +35,11 @@ function start(dir, getSettings) {
   for (const d of ['jobs', 'work', 'empty', 'lessons']) fs.mkdirSync(path.join(DIR, d), { recursive: true });
   for (const f of fs.readdirSync(path.join(DIR, 'jobs'))) if (f.endsWith('.json')) try {
     const j = JSON.parse(fs.readFileSync(path.join(DIR, 'jobs', f), 'utf8'));
-    if (j.state === 'working') { j.state = 'paused'; j.why = 'The Studio was closed while this was running. Press Continue.'; }
+    if (j.state === 'working') { j.state = j.free ? 'queued' : 'paused'; j.why = 'The Studio was closed while this was running. Press Continue.'; }
     jobs.set(j.id, j);
   } catch { /* a broken file is skipped */ }
+  setTimeout(next, 1500);
+  setInterval(() => { for (const j of jobs.values()) if (j.state === 'paused' && j.retryAt && Date.now() > j.retryAt) { j.retryAt = null; j.state = 'queued'; save(j); } next(); }, 20000).unref();
 }
 
 const git = (cwd, ...a) => cli.execP('git', [...(cli.WIN ? ['-c', 'core.longpaths=true'] : []), '-C', cwd, ...a], { timeout: 120000 });
@@ -72,7 +74,7 @@ function create(o) {
   const goal = String(o.goal || '').trim();
   if (goal.length < 8) throw new Error('Write what you want in a sentence or two.');
   const id = new Date().toISOString().slice(5, 16).replace(/[-:T]/g, '') + '-' + (goal.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 28).replace(/-$/, '') || 'job') + '-' + Math.random().toString(36).slice(2, 5);
-  const j = { id, goal, folder: o.folder, level: LEVELS[o.level] ? o.level : 'balanced', check: String(o.check || '').trim(), only: (o.only || []).filter(Boolean), extra: (o.extra || []).filter(Boolean), mustAsk: !!o.mustAsk, state: 'queued', made: Date.now(), steps: [], notes: [], round: 0, use: { claude: { calls: 0, read: 0, wrote: 0, usd: 0 }, gemini: { calls: 0, read: 0, wrote: 0, usd: 0 } } };
+  const j = { id, goal, folder: o.folder, level: LEVELS[o.level] ? o.level : 'balanced', check: String(o.check || '').trim(), only: (o.only || []).filter(Boolean), extra: (o.extra || []).filter(Boolean), mustAsk: !!o.mustAsk, free: !!settings().handsFree, state: 'queued', made: Date.now(), steps: [], notes: [], round: 0, use: { claude: { calls: 0, read: 0, wrote: 0, usd: 0 }, gemini: { calls: 0, read: 0, wrote: 0, usd: 0 } } };
   jobs.set(id, j); save(j); next();
   return j;
 }
@@ -95,12 +97,12 @@ function again(id, note) {
   const j = jobs.get(id);
   if (!j) throw new Error('No such job.');
   if (['working', 'queued'].includes(j.state)) throw new Error('It is already running.');
-  if (['accepted', 'thrown away'].includes(j.state)) throw new Error('This one is closed. Start a new one.');
+  if (['accepted', 'undone', 'thrown away'].includes(j.state)) throw new Error('This one is closed. Start a new one.');
   if (note) {
     j.notes.push(note);
     if (j.state === 'asking') { j.answers = [...(j.answers || []), { asked: j.questions, answer: note }]; j.questions = null; j.plan = null; } else if (j.plan) { j.todo = [{ what: note, by: 'you' }]; Object.assign(j, { round: 0, passed: false, finished: false, freshFor: null, verdicts: [{ verdict: 'fix', problems: j.todo }] }); }
   }
-  Object.assign(j, { state: 'queued', why: null, halt: false });
+  Object.assign(j, { state: 'queued', why: null, halt: false, retryAt: null, tries: 0 });
   save(j); next();
 }
 
@@ -286,14 +288,15 @@ Answer with one JSON object and nothing else:
  "need": [{"path": "", "from": 1, "to": 1}],
  "spec": "the change, step by step: which file, which function, what exactly, what must stay as it is, and the traps",
  "allowed": ["paths or patterns the change may touch"],
- "done_when": ["checks with a clear yes or no"]}
-- "questions": ${j.mustAsk && !j.answers ? 'the person wants to be asked first: 1 to 3 short questions in plain words whose answers would change the plan.' : 'leave empty unless a choice is really the person\'s and a wrong guess would waste the work. Then ask in plain words, and leave the rest empty.'}
+ "done_when": ["checks with a clear yes or no"],
+ "assumed": ["each choice you made for the person, in plain words"]}
+- "questions": ${j.free && !j.mustAsk ? 'always empty: the person is away and does not want to be asked. Take the choice that is easiest to change later and write it under "assumed".' : j.mustAsk && !j.answers ? 'the person wants to be asked first: 1 to 3 short questions in plain words whose answers would change the plan.' : 'leave empty unless a choice is really the person\'s and a wrong guess would waste the work. Then ask in plain words, and leave the rest empty.'}
 - "need": only if you truly can't decide without other lines. Otherwise empty.
 - Keep the spec under 700 words. Don't write the code unless a few lines are the trap.`;
         const seen = cut(w, [...j.extra.map((p) => ({ path: p })), ...(j.map.files || [])], L.cap);
         let p = await askJson(j, 'claude', 'Deciding what to build', planAsk(seen.text), { big: true });
         if (p.need?.length && !p.questions?.length && !p.spec) p = await askJson(j, 'claude', 'Deciding, with more lines', planAsk(seen.text + '\n\n' + cut(w, p.need, 30000).text + '\n\n(You asked for these. There is no more: decide now.)'), { big: true });
-        if (p.questions?.length) {
+        if (p.questions?.length && (!j.free || (j.mustAsk && !j.answers))) {
           Object.assign(j, { state: 'asking', questions: p.questions.map(String).slice(0, 4), why: 'Claude has a question for you.' }); save(j); return;
         }
         if (!p.spec) throw new Error('Claude gave no plan.');
@@ -305,6 +308,7 @@ Answer with one JSON object and nothing else:
             if (q.spec) p = q;
           }
         }
+        j.assumed = (p.assumed || []).map(String).slice(0, 6);
         j.plan = { spec: p.spec, allowed: (p.allowed || []).map(String), done_when: (p.done_when || []).map(String) };
       }
       save(j);
@@ -373,14 +377,25 @@ Answer with one JSON object and nothing else:
     await must(w, 'add', '-A');
     if (!(await git(w, 'diff', '--cached', '--quiet', 'HEAD')).code) throw new Error('There is no change left to show.');
     await saveWork(j, w);
-    j.state = 'ready';
     j.why = j.passed ? 'It passed.' : 'It did not pass yet: see what is still open.';
     j.open = j.passed ? [] : j.todo;
+    let mine = false;
+    if (j.free && j.passed) {                                                     // hands-free: nobody is waited for; what can't be done safely stays "ready"
+      save(j);
+      try { if (settings().autoPush) await push(j.id); } catch (e) { machine(j, 'Not pushed to GitHub', e.message, 'failed'); }
+      try {
+        const now = await folderInfo(j.root);
+        if (now.branch !== j.from) throw new Error(`Your project is on ${now.branch} now, but this began on ${j.from}. Accept it yourself when you are back on the right one.`);
+        await accept(j.id, true); mine = true;
+      } catch (e) { j.why = 'It passed, but I did not put it in your project by myself: ' + e.message; }
+    }
+    if (!mine) j.state = 'ready';
   } catch (e) {
     j.state = e.kind === 'stop' ? 'paused' : ['limit', 'login', 'cap', 'missing', 'late'].includes(e.kind) ? 'paused' : 'failed';
     j.why = { limit: 'One of the two has reached its limit for now. Wait until it is back, then press Continue: nothing is lost.\n', login: 'One of the two is not signed in. Open a terminal, type  agy  or  claude  once and sign in, then press Continue.\n' }[e.kind] || '';
     j.why += e.kind === 'stop' ? 'You stopped it. Press Continue to carry on from here.' : e.message;
     j.halt = false;
+    if (j.free && e.kind === 'limit' && (j.tries = (j.tries || 0) + 1) <= 60) { j.retryAt = Date.now() + 30 * 60000; j.why = 'One of the two has reached its limit for now. I try again by myself every half hour while the Studio is open.\n' + e.message; }
   }
   j.ended = Date.now();
   save(j);
@@ -393,19 +408,27 @@ async function saveWork(j, w) {
 }
 
 // ---- after it
-async function diff(id) { const j = jobs.get(id); return j?.commit ? (await git(work(id), 'diff', '--no-color', j.base, j.commit)).out.slice(0, 400000) : ''; }
-async function accept(id) {
+async function diff(id) { const j = jobs.get(id); return j?.commit ? (await git(j.root, 'diff', '--no-color', j.base, j.commit)).out.slice(0, 400000) : ''; }
+async function accept(id, auto) {
   const j = jobs.get(id);
-  if (j?.state !== 'ready') throw new Error('It is not ready.');
+  if (!j || (j.state !== 'ready' && !auto)) throw new Error('It is not ready.');
   const F = await folderInfo(j.root);
   if (!F.ok) throw new Error(F.why);
   const files = (await must(j.root, 'diff', '--name-only', j.base, j.commit)).split('\n');
   const mine = (await git(j.root, 'status', '--porcelain', '-z', '--no-renames', '-uall')).out.split('\0').map((x) => x.slice(3));
   const both = files.filter((f) => mine.includes(f));
   if (both.length) throw new Error('You have unsaved changes of your own in ' + both.join(', ') + '. Save them in git first (or undo them), then accept again.');
-  const r = await git(j.root, ...(await who(j.root)), 'merge', '--no-edit', j.branch);
+  const r = await git(j.root, ...(await who(j.root)), 'merge', '--no-ff', '--no-edit', j.branch);
   if (r.code) { await git(j.root, 'merge', '--abort'); throw new Error('Your project and this work changed the same lines, so I left your files as they were. Start a new job with the same goal: it will begin from your newest version.'); }
+  j.merged = await must(j.root, 'rev-parse', 'HEAD');
   await tidy(j); j.state = 'accepted'; j.why = `It is in your project, on ${F.branch}.`; save(j);
+}
+async function undo(id) {
+  const j = jobs.get(id);
+  if (j?.state !== 'accepted' || !j.merged) throw new Error('There is nothing to undo.');
+  const r = await git(j.root, ...(await who(j.root)), 'revert', '--no-edit', '-m', '1', j.merged);
+  if (r.code) { await git(j.root, 'revert', '--abort'); throw new Error('Newer changes touch the same lines, so I left everything as it is. ' + r.err.trim().split('\n')[0].slice(0, 200)); }
+  j.state = 'undone'; j.why = 'Taken out of your project again.'; save(j);
 }
 async function push(id) {
   const j = jobs.get(id);
@@ -427,7 +450,7 @@ async function drop(id) {
   if (j.root) await tidy(j);
   j.state = 'thrown away'; j.why = 'Thrown away. Your project was never touched.'; save(j);
 }
-function forget(id) { const j = jobs.get(id); if (j && ['accepted', 'thrown away', 'failed'].includes(j.state)) { if (j.state === 'failed' && j.root) tidy(j); jobs.delete(id); fs.rmSync(file(id), { force: true }); bus.emit('job', id); } }
+function forget(id) { const j = jobs.get(id); if (j && ['accepted', 'undone', 'thrown away', 'failed'].includes(j.state)) { if (j.state === 'failed' && j.root) tidy(j); jobs.delete(id); fs.rmSync(file(id), { force: true }); bus.emit('job', id); } }
 
 /** Two minds on one question: each answers alone, each attacks the other, one answer comes out. */
 async function debate(o, say) {
@@ -448,4 +471,4 @@ async function debate(o, say) {
   return { answer: end, use };
 }
 
-module.exports = { start, bus, jobs, create, stop, again, accept, push, drop, forget, diff, folderInfo, keepHistory, debate, lessons, LEVELS };
+module.exports = { start, bus, jobs, create, stop, again, accept, undo, push, drop, forget, diff, folderInfo, keepHistory, debate, lessons, LEVELS };
