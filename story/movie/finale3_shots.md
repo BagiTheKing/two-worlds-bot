@@ -52,9 +52,10 @@ bridge, say). Noted for 4/5. The drone (`abyss`) runs open into 4/5.
 
 ## Shots (chapter time, 24 fps; 16:9)
 
-**v5 timing (50.0 s):** the creator cut the grid's hold to 1.2 s (shot 8 27.0-29.8) and the empty tail to 0.7 s, so
-from shot 9 on: 9 29.8-34.3, 10 34.3-35.8 (the flash's peak 35.6), 11 35.8-40.8, 12 40.8-43.3, 13 43.3-50.0
-("You weren't supposed to survive." 44.7-47.6). The times below are v1-v4's (52.0 s) where they differ.
+**v6 timing (49.3 s):** the creator asked for a 1.0-1.2 s hold on the grid after the last faces drop (they finish
+~s8+0.95), so shot 8 is 27.0-29.1, and from shot 9 on: 9 29.1-33.6, 10 33.6-35.1 (the flash's peak 34.9), 11
+35.1-40.1, 12 40.1-42.6, 13 42.6-49.3 ("You weren't supposed to survive." 44.0-46.9; the head gone ~48.7, a 0.6 s
+empty tail). The times below are v1-v4's (52.0 s) where they differ.
 
 **v5 looks (the creator's notes on v4, 2026-12-18):** no watermark, no captions, no vignette (the timeline's
 `assemble` block); 2/5 v2's island look (`look_fixes`, `face_light`, `grade_finish`: the Noob matte, no salmon
@@ -65,7 +66,11 @@ the dive and 19.55-20.0. Blinks shut fully (`both_open` 0.0; 0.05 left a white s
 the flash's whitest. Patch's beam thin (radius 0.55, Fresnel edges), the scan sheet soft (no grid, no white ring),
 the shockwave a translucent magenta-violet Fresnel torus fading over 2.2 s. The apology: mouth shapes per sound
 (`APOLOGY_VIS`), a head tremble, blinks; the tear fades at the jaw (24.0). Shot 12: the obby island 7 m back for
-that shot and violet haze on the far cliff (it sat "1 m in front of their noses").
+that shot and violet haze on the far cliff (it sat "1 m in front of their noses"); v6 films it from high behind
+them looking down into the abyss (the far wall out of the frame, Null's head falling in it), footsteps on the planks.
+v6 also: Steve turns to his RIGHT to the Noob in shot 4 (positive `head_turn` is his left); his right forearm across
+his eyes at the flash after a beat of alarm; the shockwave additive (an Add shader: it never occludes); the haze's
+depth on the wides min-filtered and softened with the sky's own depth kept (a plain blur haloed the figures).
 
 1. **0-3.5 Patch interrupts.** 35 mm medium two-shot on the planks (Steve left third, Patch right-foreground 3/4 to
    camera, the Noob soft behind-right), handheld micro-drift. Steve's smirk from 2/5. Patch darts into frame, eye
