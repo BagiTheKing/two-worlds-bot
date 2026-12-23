@@ -25,9 +25,9 @@ def stage(st, t, h):
         go = ss(T["push"] - 0.05, T["push"], t)
         n["yaw"] = -90 - 16 * to
         p.clear()
-        p.update({"head_turn": -40 * to, "head_nod": 4 + 17 * nod - 10 * c, "chest_lean": 4 + 24 * c, "hips_drop": 0.08 + 0.42 * c * (1 - go),
-                  "arm_sl": {"fwd": 5 - 50 * c, "out": 9}, "arm_sr": {"fwd": 5 - 50 * c, "out": 9},
-                  "leg_sl": {"fwd": 4 + 30 * c}, "leg_sr": {"fwd": -2 + 8 * c}})
+        p.update({"head_turn": -40 * to, "head_nod": 4 + 17 * nod - 10 * c, "chest_lean": 4 + 28 * c, "hips_drop": 0.08 + 0.95 * c * (1 - go),
+                  "arm_sl": {"fwd": 5 - 50 * c, "out": lerp(9, -4, c)}, "arm_sr": {"fwd": 5 - 50 * c, "out": 12},
+                  "leg_sl": {"fwd": 4 + 30 * c}, "leg_sr": {"fwd": -2 + 28 * c}})
         n["face"].update({"both_px": -1.0 * to * (1 - ss(T["s4"] + 0.3, T["s4"] + 0.5, t)), "m_arch": -0.38, "both_to": -0.15 * to})
     else:
         tt = t - T["push"]
@@ -48,7 +48,8 @@ def stage(st, t, h):
     s, sp = st["steve"], st["steve"]["pose"]
     see = ss(T["push"] + 0.12, T["push"] + 0.5, t)
     s["yaw"] = -90 + 8 * (1 - see) - 4 * see
-    s["loc"] = h.POS["S"] + Vector((0.02 - 0.22 * see, 0.02, 0))
+    duck = ss(T["push"] - 0.4, T["push"] - 0.1, t) * (1 - see)
+    s["loc"] = h.POS["S"] + Vector((0.02 - 0.22 * see, 0.02 + 0.24 * duck, 0))
     sp.clear()
     sp.update({"root_yaw": 0, "hips_drop": 0.08, "chest_lean": 6 + 14 * see + math.sin(t * 6), "chest_twist": 4 * (1 - see), "head_turn": 46 * (1 - see) + 4 * see, "head_nod": 4 * see,
                "arm_sr": {"fwd": lerp(12, 98, see), "out": lerp(2, 10, see), "elbow": lerp(20, 8, see)},
@@ -73,7 +74,7 @@ def camera(st, t, h):
         return {"loc": loc, "look": n + Vector((0.0, 0.28, -0.12)), "lens": 58, "fstop": 2.0, "focus": (n - loc).length, "yaw": y, "pitch": p}
     go = ss(T["push"] - 0.12, T["push"] + 0.75, t)
     dr = ss(T["push"] + 0.6, T["s5"], t)
-    loc = Vector((-0.6, -30.6, 11.9)).lerp(Vector((-2.9, -31.6, 11.3)), go) + Vector((0.0, 0.2, -2.3)) * dr
+    loc = Vector((-0.6, -30.6, 11.9)).lerp(Vector((-1.95, -31.9, 11.3)), go) + Vector((0.0, 0.2, -2.3)) * dr
     both = n.lerp(Vector((3.05, -26.9, 12.65)), 0.42) + Vector((0, 0, -0.12))
     tgt = both.lerp(h.chest(1.3).lerp(Vector((3.1, -26.9, 12.0)), 0.12), go)
     y, p, r = h.handheld(t, 0.08)

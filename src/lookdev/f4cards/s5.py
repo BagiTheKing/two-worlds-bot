@@ -22,7 +22,8 @@ def stage(st, t, h):
     f.update({"both_open": 1.0, "both_h": 1.8, "both_ps": 0.35, "m_w": lerp(1.9, 2.7, yell), "m_o": 1.7 * yell, "m_cy": 1.5 - 0.75 * yell, "m_arch": 0.3, "bb_raise": 1.2, "bb_tilt": -1.0})
     pt = st["patch"]
     pt["by_face"] = 0
-    pt["loc"] = Vector((4.1, -25.4, 12.4)) + Vector((0, 0, 0.05 * math.sin(t * 3)))
+    zip_ = h.ss(20.55, 20.95, t)                                 # Patch zips down beside his face, with a small overshoot
+    pt["loc"] = Vector((4.0, -25.4, 13.6)).lerp(Vector((2.95, -25.75, 11.75)), zip_) + Vector((0, 0, -0.18 * math.sin(math.pi * h.ss(20.8, 21.25, t)) + 0.05 * math.sin(t * 3)))
     pt["yaw"] = -70
     st["fx"]["key"] = 0.35
     face = Vector((2.9, -26.8, 11.1))
@@ -44,7 +45,7 @@ def stage(st, t, h):
         cu["loc"] = c + Vector((-1.9, 0.5, -2.6))
         cu["head_quat"] = h.lie((0, 0.5, 0.8), (0.5, 0.2, 0.9))
         cu["glow"], cu["static"] = 5.0, 0.0
-        st["fx"].update({"motes": True, "debris": 0.5, "fog": 0.02, "key": 0.45})
+        st["fx"].update({"motes": False, "debris": 0.5, "fog": 0.02, "key": 0.45})
         st["lamps"] = [{"loc": cu["loc"] + Vector((0.3, 0, 0.7)), "to": c, "energy": 260, "color": "#FFDFA0", "size": 0.8},
                        {"loc": c + Vector((1.2, 1.2, 3.2)), "to": c, "energy": 260, "color": "#9FB0FF", "size": 1.5}]
 
@@ -53,7 +54,7 @@ def camera(st, t, h):
     y, p, r = h.handheld(t, 0.1)
     f = h.head("steve")
     if t < CUTS[0]:
-        return {"loc": Vector((0.3, -28.3, 12.0)), "look": f + Vector((0, 0, -0.1)), "lens": 35, "fstop": 4, "yaw": y, "pitch": p}
+        return {"loc": Vector((0.55, -28.75, 12.15)), "look": f + Vector((0, 0, -0.1)), "lens": 35, "fstop": 4, "yaw": y, "pitch": p}
     if t < CUTS[1]:
         u = (t - CUTS[0]) / (CUTS[1] - CUTS[0])
         d = Vector((-0.80, -0.34, -0.55)).normalized()

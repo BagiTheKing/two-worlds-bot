@@ -30,7 +30,7 @@ def missed(goals, measures):
     for g in goals:
         for t in g["at"]:
             n += 1
-            key = min(measures, key=lambda k: abs(float(k) - t))
+            key = min((k for k in measures if set(measures[k]) - {"lens"}), key=lambda k: abs(float(k) - t))
             v = measures[key].get(g["who"], {}).get(g["what"])
             who = f"{g['who']} {g['what']} at {t} s"
             if v is None or v is False:
@@ -47,6 +47,9 @@ def missed(goals, measures):
         o = m.get("bodies", {}).get("overlaps")
         if o:
             out.append(f"at {t} s bodies pass through each other (depth in m): {o}")
+        n += 1
+        if m.get("lens"):
+            out.append(f"at {t} s the camera passes through the set, or something of the set fills the lens (share of the picture): {m['lens']}")
     return out, n
 
 
@@ -77,8 +80,11 @@ class Shot:
             with open(os.path.join(cards, self.sh["id"].lower() + ".py"), "w") as f:
                 f.write(code)
         with LOCK:
-            return bench.ask(self.box, {"cards": cards, "times": self.sh["times"], "out": d, "render": render, "res": 360,
+            r = bench.ask(self.box, {"cards": cards, "times": self.sh["times"], "sweep": [self.sh["times"][0], self.sh["times"][-1]], "out": d, "render": render, "res": 360,
                                         "samples": self.job.get("samples", 12), "describe": describe, "cols": 2}, timeout=900)
+        for t, hit in (r.get("lens") or {}).items():                # what the sweep saw between the test pictures
+            r["measures"].setdefault(t, {})["lens"] = {"in_frame": True, **hit}
+        return r
 
     def write(self, parts, label):
         """A card that loads and runs; its own errors go back to its author (twice at most)."""

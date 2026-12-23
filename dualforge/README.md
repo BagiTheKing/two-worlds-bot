@@ -78,3 +78,6 @@ runs them as a user without keys, tokens or write access to the repo. Keys live 
 - One render at a time. A queued render can ignore `cancel`: check that its status is `completed`, else use
   `force-cancel`. A forgotten queued run blocks every later one (it cost us 30 minutes).
 - Free Gemini keys are slow under load (a full critique took 50 minutes): run it while you do something else.
+- The bench sweeps the whole shot for a camera that passes through the set. In Finale 4/5 a platform blacked out 10 frames
+  of the leap, between two test pictures: neither judge could have seen it.
+- Ask Gemini for a shot list of what is staged, next to the creator's wishes: it is a cheap audit of the director, too.

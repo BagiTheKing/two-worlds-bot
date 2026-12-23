@@ -22,7 +22,7 @@ CHAPTERS = {"finale4": ("movie_finale4", "movie/finale4")}
 
 # ------------------------------------------------------------------ the client
 def ask(box, job, timeout=1800):
-    n = f"{time.time():.3f}"
+    n = f"{time.time():.3f}_{os.getpid()}_{os.urandom(2).hex()}"
     p = os.path.join(box, n + ".job.json")
     with open(p + ".tmp", "w") as f:
         json.dump(job, f)
@@ -162,6 +162,30 @@ def measures(E, F):
     return out
 
 
+def lens(E, near=1.2):
+    """What stands right in front of the lens (or around it): {object: share of the picture}. People may; the set may not."""
+    import bpy
+    dg = bpy.context.evaluated_depsgraph_get()
+    m = E.cam.matrix_world
+    o, f, hits = m.translation, E.cam.data.view_frame(scene=E.sc), {}
+    for i in range(6):
+        for j in range(6):
+            p = f[2].lerp(f[1], (i + 0.5) / 6).lerp(f[3].lerp(f[0], (i + 0.5) / 6), (j + 0.5) / 6)
+            d = (m @ p - o).normalized()
+            a, left = o, near
+            for _ in range(4):                                     # (what is hidden in the film is looked through)
+                ok, at, _n, _i, ob, _m = E.sc.ray_cast(dg, a, d, distance=left)
+                if not ok or not ob.original.hide_render:
+                    break
+                a, left = at + d * 0.002, left - (at - a).length - 0.002
+                ok = False
+                if left <= 0:
+                    break
+            if ok and not ob.name.startswith(("noob", "steve", "S_", "patch", "_")) and "fog" not in ob.name:
+                hits[ob.name] = hits.get(ob.name, 0) + 1
+    return {k: round(v / 36, 2) for k, v in hits.items()}
+
+
 def overlaps(E, dg):
     """Bodies inside bodies: {"steve in noob_torso": depth in m, ...}, from points all over each surface."""
     import numpy as np
@@ -272,6 +296,13 @@ def do(E, F, job):
             res["measures"][f"{(f - 1) / F.FPS:.2f}"] = measures(E, F)
             if job.get("describe"):
                 res.setdefault("stage", {})[f"{(f - 1) / F.FPS:.2f}"] = describe(E, F)
+    if job.get("sweep"):                                          # the whole shot, about every 0.17 s: does the camera pass through anything?
+        a, b = job["sweep"]
+        for f in range(int(a * F.FPS) + 1, int(b * F.FPS) + 1, 4):
+            F.apply(E, (f - 1) / F.FPS)
+            hit = {k: v for k, v in lens(E).items() if v >= 0.08}
+            if hit:
+                res.setdefault("lens", {})[f"{(f - 1) / F.FPS:.2f}"] = hit
     if job.get("render", True):
         F.render_frames(E, out, frames)
         files = [os.path.join(out, f"{f:04d}.png") for f in frames]
@@ -307,9 +338,10 @@ def serve(a):
             time.sleep(0.2)
             continue
         p = os.path.join(a.box, todo[0])
-        with open(p) as f:
-            job = json.load(f)
+        job = {}
         try:
+            with open(p) as f:
+                job = json.load(f)
             if job.get("py") and a.dev:                      # (local measuring only; never in the workflow)
                 ns = {"E": E, "F": F, "res": {"ok": True}}
                 with open(job["py"]) as f:
