@@ -33,11 +33,13 @@ jobs:
         with:
           python-version: '3.13'
       - id: which
+        env:
+          JOB: ${{ inputs.job }}
         run: |
-          if [ -n "${{ inputs.job }}" ]; then F="${{ inputs.job }}"; else
-            F=$(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- 'dualforge/inbox/*.json' | tr '\n' ' '); fi
+          if [ -n "$JOB" ]; then F="$JOB"; else F=$(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- 'dualforge/inbox/*.json'); fi
+          F=$(echo "$F" | grep -E '^dualforge/inbox/[A-Za-z0-9][A-Za-z0-9._-]*\.json$' | tr '\n' ' ' || true)
           echo "files=$F" >> $GITHUB_OUTPUT; echo "jobs: $F"
-      - run: pip install -q requests Pillow numpy imageio-ffmpeg
+      - run: pip install -q requests Pillow numpy imageio-ffmpeg pyflakes
       - name: Blender and the block textures (only for jobs that render)
         if: steps.which.outputs.files != ''
         run: |
@@ -67,6 +69,16 @@ jobs:
           DUALFORGE_USER: forge
         run: |
           for f in ${{ steps.which.outputs.files }}; do python -u tools/dualforge/forge.py run "$f" --out /tmp/reply/$(basename "$f" .json) || { echo "::error::FAILED $f"; touch /tmp/failed; }; done
+      - name: Push what Gemini changed (each task to its own branch, gemini/<job>; the token is only here)
+        if: always()
+        env:
+          PUSH_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+        run: |
+          for d in /tmp/reply/*/; do
+            [ -f "$d/changes.json" ] || continue
+            python tools/dualforge/push.py "$d" 2>&1 | tee /tmp/push.log || true
+            [ -f "$d/pushed.json" ] || { printf '\n## Not pushed\n\n' >> "$d/report.md"; cat /tmp/push.log >> "$d/report.md"; touch /tmp/failed; }
+          done
       - name: Publish each reply
         if: always()
         run: |

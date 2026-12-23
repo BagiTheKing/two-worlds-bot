@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DualForge Studio</title>
+<style>
+:root{--bg:#f4f5f2;--card:#fff;--ink:#1d2420;--soft:#5d6a62;--line:#d9ded8;--main:#1f7a4d;--main-ink:#fff;--tint:#e4f1e9;--warn:#a34a12;--warnbg:#fbeadd;--add:#dff3e4;--del:#fbe3e1;--code:#f0f2ee}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141815;--card:#1d2320;--ink:#e8ede9;--soft:#9aa8a0;--line:#323b36;--main:#4fbf86;--main-ink:#0d1a13;--tint:#1f3a2c;--warn:#f0a673;--warnbg:#3d2819;--add:#1b3a26;--del:#442523;--code:#262d29}}
+:root[data-theme=dark]{--bg:#141815;--card:#1d2320;--ink:#e8ede9;--soft:#9aa8a0;--line:#323b36;--main:#4fbf86;--main-ink:#0d1a13;--tint:#1f3a2c;--warn:#f0a673;--warnbg:#3d2819;--add:#1b3a26;--del:#442523;--code:#262d29}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,"Segoe UI",sans-serif}
+header{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--card);flex-wrap:wrap}
+header h1{font-size:18px;margin:0}
+header .sp{flex:1}
+main{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:calc(100vh - 60px)}
+aside{border-right:1px solid var(--line);padding:16px;background:var(--card)}
+#page{padding:24px;max-width:1040px;width:100%}
+@media(max-width:800px){main{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line)}#page{padding:16px}}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 14px;cursor:pointer}
+button:hover{border-color:var(--main)}
+button.go{background:var(--main);border-color:var(--main);color:var(--main-ink);font-weight:600}
+button:disabled{opacity:.5;cursor:wait}
+:focus-visible{outline:2px solid var(--main);outline-offset:2px}
+input,select,textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+input[type=checkbox]{width:auto}
+textarea{min-height:110px;resize:vertical}
+label{display:block;font-weight:600;margin:16px 0 5px}
+label small,.hint{display:block;font-weight:400;color:var(--soft);font-size:13px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 16px}
+.job{display:block;width:100%;text-align:left;margin:6px 0;padding:9px 12px}
+.job.on{border-color:var(--main);background:var(--tint)}
+.job b{display:block;font-weight:600;overflow-wrap:anywhere}
+.job span{font-size:13px;color:var(--soft)}
+.job .bad{color:var(--warn)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tile{text-align:left;padding:14px;display:flex;flex-direction:column;justify-content:flex-start;width:100%}
+.tile b{display:block;margin-bottom:3px}
+.tile span{color:var(--soft);font-size:13px}
+h2{font-size:22px;margin:0 0 4px}
+h3{font-size:15px;margin:26px 0 10px}
+.note{background:var(--tint);border-radius:8px;padding:10px 14px;margin:14px 0}
+.bad.note{background:var(--warnbg);color:var(--warn)}
+.report{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 22px 18px;overflow-wrap:anywhere}
+.report h1{font-size:19px}.report h2{font-size:16px;margin-top:20px}.report li{margin:6px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.92em}
+pre{background:var(--code);border-radius:8px;padding:12px;overflow:auto;font:12.5px/1.5 ui-monospace,Consolas,monospace;max-height:560px;margin:8px 0}
+pre i{font-style:normal;display:block;white-space:pre}
+.a{background:var(--add)}.d{background:var(--del)}.f{font-weight:700;margin-top:10px}
+.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.pics img{width:100%;border-radius:8px;border:1px solid var(--line);cursor:zoom-in;display:block}
+.pics figcaption{font-size:12px;color:var(--soft);overflow-wrap:anywhere}
+figure{margin:0}
+dialog{border:0;border-radius:12px;background:var(--card);color:var(--ink);max-width:96vw;padding:16px}
+dialog::backdrop{background:#000a}
+dialog img{max-width:92vw;max-height:84vh}
+details{margin-top:18px}
+summary{cursor:pointer;font-weight:600}
+.item{display:grid;grid-template-columns:minmax(0,1fr) 170px auto;gap:8px;margin:6px 0}
+@media(max-width:560px){.item{grid-template-columns:1fr}}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);max-width:min(620px,92vw);z-index:9;display:none;box-shadow:0 4px 20px #0004}
+</style>
+</head>
+<body>
+<header>
+  <h1>DualForge Studio</h1><span class="hint" id="where"></span><span class="sp"></span>
+  <button id="b-refresh">Refresh</button><button id="b-update">Update the Studio</button><button id="b-theme">Light / dark</button>
+</header>
+<main>
+  <aside>
+    <button class="go" id="b-new" style="width:100%">New job for Gemini</button>
+    <label for="find">Jobs</label><input id="find" placeholder="Search">
+    <label style="font-weight:400"><input type="checkbox" id="ring"> Tell me when a job finishes</label>
+    <div id="jobs"></div>
+  </aside>
+  <section id="page"></section>
+</main>
+<datalist id="videos"></datalist><datalist id="branches"></datalist>
+<div id="toast" class="note" role="status"></div>
+<dialog id="big"></dialog>
+<script>
+"use strict";
+const KEY = "%KEY%", $ = (q, r = document) => r.querySelector(q), page = $("#page");
+let S = {jobs: [], videos: [], branches: []}, P = [], open = null, last = {}, tick = 0;
+const store = {get(k, d) { try { return JSON.parse(localStorage.getItem("df." + k)) ?? d } catch { return d } }, set(k, v) { localStorage.setItem("df." + k, JSON.stringify(v)) }};
+
+function el(tag, props = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) k.startsWith("on") ? e.addEventListener(k.slice(2), v) : k in e && k !== "list" ? e[k] = v : e.setAttribute(k, v);
+  e.append(...kids.flat().filter(x => x != null && x !== false));
+  return e;
+}
+async function api(path, body) {
+  const r = await fetch(path, {method: body ? "POST" : "GET", headers: {"X-Studio": KEY}, body: body && JSON.stringify(body)}).catch(() => { throw new Error("The Studio's window was closed. Start it again from its start file.") });
+  const d = await r.json();
+  if (d.trouble) throw new Error(d.trouble);
+  return d;
+}
+function say(text, bad) {
+  const t = $("#toast"); t.textContent = text; t.className = "note" + (bad ? " bad" : ""); t.style.display = "block";
+  clearTimeout(say.t); say.t = setTimeout(() => t.style.display = "none", bad ? 12000 : 5000);
+}
+const busy = f => async e => { const b = e.currentTarget; b.disabled = true; try { await f() } catch (x) { say(x.message, true) } b.disabled = false };
+
+// ---- a report: everything is put in as text, never as page code
+function rich(s) {
+  return s.split(/(\*\*[^*]+\*\*|`[^`]+`)/).map(x => x.startsWith("**") && x.length > 4 ? el("b", {}, x.slice(2, -2)) : x.startsWith("`") && x.length > 2 ? el("code", {}, x.slice(1, -1)) : x);
+}
+function report(md) {
+  const box = el("div", {className: "report"}); let ul = null, pre = null;
+  for (const line of md.split("\n")) {
+    if (line.startsWith("```")) { pre = pre ? null : box.appendChild(el("pre")); ul = null; continue }
+    if (pre) { pre.append(line + "\n"); continue }
+    const h = line.match(/^(#{1,4}) (.*)/), li = line.match(/^\s*(?:[-*]|\d+\.) (.*)/);
+    if (li) { ul = ul || box.appendChild(el("ul")); ul.append(el("li", {}, rich(/^\s*\d/.test(line) ? line.trim() : li[1]))); continue }
+    ul = null;
+    if (h) box.append(el(h[1].length < 2 ? "h1" : "h2", {}, rich(h[2])));
+    else if (line.trim()) box.append(el("p", {}, rich(line)));
+  }
+  return box;
+}
+function diff(t) {
+  return el("pre", {}, t.split("\n").map(l => el("i", {className: l.startsWith("diff ") ? "f" : l.startsWith("+") && !l.startsWith("+++") ? "a" : l.startsWith("-") && !l.startsWith("---") ? "d" : ""}, l || " ")));
+}
+async function copy(t) { await navigator.clipboard.writeText(t); say("Copied.") }
+
+// ---- the list
+const WORD = {running: "Gemini is working", waiting: "waiting for its turn", sent: "sent", answered: "answer ready", changed: "work pushed", failed: "did not finish"};
+function list() {
+  const q = $("#find").value.toLowerCase(), hide = store.get("hidden", []);
+  $("#jobs").replaceChildren(...S.jobs.filter(j => j.name.toLowerCase().includes(q) && (q || !hide.includes(j.name))).map(j =>
+    el("button", {className: "job" + (open === j.name ? " on" : ""), onclick: () => job(j.name)}, el("b", {}, j.name),
+      el("span", {className: j.where === "failed" ? "bad" : ""}, WORD[j.where] + (j.pushed && j.where === "answered" ? ", work pushed" : "")))));
+  if (!S.jobs.length) $("#jobs").append(el("p", {className: "hint"}, "No jobs yet."));
+}
+async function refresh(hard) {
+  S = await api(hard ? "/api/refresh" : "/api/state", hard && {});
+  $("#where").textContent = S.repo + " · version " + S.version;
+  $("#videos").replaceChildren(...S.videos.map(v => el("option", {value: "preview:" + v})));
+  $("#branches").replaceChildren(...S.branches.map(v => el("option", {value: v})));
+  for (const j of S.jobs) {
+    if (["running", "waiting", "sent"].includes(last[j.name]) && ["answered", "changed", "failed"].includes(j.where)) {
+      say(j.name + ": " + WORD[j.where], j.where === "failed");
+      if ($("#ring").checked && window.Notification && Notification.permission === "granted") new Notification("DualForge", {body: j.name + ": " + WORD[j.where]});
+      if (open === j.name) job(j.name);
+    }
+    last[j.name] = j.where;
+  }
+  list();
+}
+
+// ---- one job
+async function job(name) {
+  open = name; list();
+  const j = S.jobs.find(x => x.name === name) || {};
+  page.replaceChildren(el("h2", {}, name), el("p", {className: "hint"}, "Loading…"));
+  let d; try { d = await api("/api/job?name=" + encodeURIComponent(name)) } catch (e) { if (open === name) page.replaceChildren(el("h2", {}, name), el("p", {className: "note bad"}, e.message)); return }
+  if (open !== name) return;
+  const top = el("div", {className: "row"});
+  page.replaceChildren(el("h2", {}, d.job?.title || name),
+    el("p", {className: "hint"}, [WORD[j.where], d.minutes && `took ${d.minutes} minutes`, d.job && "kind: " + d.job.kind].filter(Boolean).join(" · ")), top);
+  const link = (t, u) => top.append(el("button", {onclick: () => window.open(u, "_blank", "noopener")}, t));
+  if (d.report) top.append(el("button", {onclick: busy(() => copy(`Gemini's answer to the DualForge job "${name}" (branch ${d.branch}${d.pushed ? ", its work is on " + d.pushed : ""}). Check it yourself before you use it.\n\n${d.report}`))}, "Copy for Claude"));
+  if (d.job) top.append(el("button", {onclick: () => form(structuredClone(d.job), name)}, "Do it again, changed"));
+  if (d.report) top.append(el("button", {onclick: () => form({kind: "ask", title: "Follow-up: " + (d.job?.title || name), files: d.job?.files || [], videos: d.job?.videos || (d.job?.media ? [{media: d.job.media}] : d.job?.new ? [{media: d.job.new}] : []),
+    question: "(your question)\n\nThis is about your earlier answer:\n\n" + d.report.slice(0, 12000)}, name)}, "Ask a follow-up"));
+  if (S.repo.includes("/") && !S.repo.includes(":")) {
+    const gh = "https://github.com/" + S.repo;
+    if (j.run) link("See it on GitHub", j.run.url);
+    if (d.pushed) link("The branch on GitHub", gh + "/tree/" + d.pushed);
+  }
+  const hidden = store.get("hidden", []);
+  top.append(el("button", {onclick: () => { store.set("hidden", hidden.includes(name) ? hidden.filter(x => x !== name) : [...hidden, name]); say(hidden.includes(name) ? "Back in the list." : "Hidden from the list. Search its name to see it again."); list() }}, hidden.includes(name) ? "Show in the list" : "Hide"));
+  if (["running", "waiting", "sent"].includes(j.where)) page.append(el("p", {className: "note"}, "Nothing to do now. Small questions take a few minutes, a whole chapter about an hour. This page refreshes by itself."));
+  if (d.pushed) {
+    const into = el("input", {value: store.get("into", d.job?.base && !d.job.base.startsWith("gemini/") ? d.job.base : ""), list: "branches", placeholder: "Your branch", ariaLabel: "Bring it into this branch"});
+    const sure = el("button", {className: "go", onclick: busy(async () => {
+      if (!into.value) throw new Error("Choose the branch first.");
+      if (sure.dataset.ask !== into.value) { sure.dataset.ask = into.value; sure.textContent = `Yes, bring it into ${into.value}`; return }
+      const r = await api("/api/accept", {branch: d.pushed, into: into.value}); store.set("into", into.value); sure.textContent = "Accept"; sure.dataset.ask = ""; say(`Done: it is in ${r.into} (${r.commit}).`);
+    })}, "Accept");
+    page.append(el("h3", {}, "What Gemini changed"), el("p", {className: "hint"}, `It is on its own branch, ${d.pushed}. Nothing of yours changed. Read it, then accept it or send it back.`),
+      el("div", {className: "row"}, el("div", {style: "flex:1;min-width:220px"}, into), sure,
+        el("button", {onclick: () => form({kind: "task", title: "Fix: " + (d.job?.title || name), base: d.pushed, may_change: d.job?.may_change || [], read_first: [], done_when: ["what is asked is fixed, and nothing else changed"], steps: 25,
+          task: "You already worked on this. It is not right yet:\n\n(say what is wrong)\n\nThe first job was:\n" + (d.job?.task || "")}, name)}, "Send it back with a note"),
+        el("button", {onclick: busy(() => copy(`Please review Gemini's work on the branch ${d.pushed} (DualForge job "${name}") against the project's rules, fix what is wrong, and tell me if I should accept it.`))}, "Ask Claude to check it")),
+      diff(d.diff || "(empty)"));
+  }
+  if (d.report) page.append(el("h3", {}, "Gemini's report"), report(d.report));
+  if (d.pictures?.length) page.append(el("h3", {}, "Pictures"), el("div", {className: "pics"}, d.pictures.map(p => {
+    const src = `/picture?job=${encodeURIComponent(name)}&path=${encodeURIComponent(p)}&k=${KEY}`;
+    return el("figure", {}, el("img", {src, alt: p, loading: "lazy", onclick: () => { const b = $("#big"); b.replaceChildren(el("img", {src, alt: p}), el("div", {className: "row"}, el("span", {className: "sp"}, p), el("button", {onclick: () => b.close()}, "Close"))); b.showModal() }}), el("figcaption", {}, p));
+  })));
+  if (d.job) page.append(el("details", {}, el("summary", {}, "The job as it was sent"), el("pre", {}, JSON.stringify(d.job, null, 1))));
+}
+
+// ---- a new job
+function home() {
+  open = null; list();
+  const d = store.get("draft", null), groups = [...new Set(P.map(p => p.group))], mine = store.get("mine", []);
+  const tile = p => el("button", {className: "tile", onclick: () => form(structuredClone(p.job))}, el("b", {}, p.name), el("span", {}, p.tip || ""));
+  page.replaceChildren(el("h2", {}, "What should Gemini do?"), el("p", {className: "hint"}, "Pick the closest one. You can change everything before you send it."));
+  if (d) page.append(el("p", {className: "note"}, `You have an unsent job: ${d.job.title || "no title"}. `, el("button", {onclick: () => form(d.job, d.from)}, "Carry on"), " ", el("button", {onclick: () => { store.set("draft", null); home() }}, "Throw it away")));
+  if (mine.length) page.append(el("h3", {}, "My templates"), el("div", {className: "tiles"}, mine.map((p, i) => el("div", {}, tile(p), el("button", {onclick: () => { mine.splice(i, 1); store.set("mine", mine); home() }}, "Remove")))));
+  for (const g of groups) page.append(el("h3", {}, g), el("div", {className: "tiles"}, P.filter(p => p.group === g).map(tile)));
+}
+const lines = t => t.split("\n").map(x => x.trim()).filter(Boolean);
+const spans = t => lines(t.replace(/,/g, "\n")).map(x => { const m = x.match(/^([\d.:]+)\s*(?:-|to)\s*([\d.:]+)$/); if (!m) throw new Error(`Write times like 12-18 (seconds) or 1:02-1:10. I can't read "${x}".`);
+  const s = v => v.split(":").reduce((a, b) => a * 60 + +b, 0), r = [s(m[1]), s(m[2])]; if (!(r[1] > r[0])) throw new Error(`The end must come after the start: "${x}".`); return r });
+const unspan = c => (c || []).map(x => x.join("-")).join(", ");
+
+function form(j, from) {
+  open = null; list();
+  const get = [], F = el("div"), put = (label, hint, node, read) => { const id = "f" + get.length; node.id = id; F.append(el("label", {htmlFor: id}, label, hint && el("small", {}, hint)), node); get.push(read); return node };
+  const input = (k, label, hint, o = {}) => { const n = put(label, hint, el(o.area ? "textarea" : "input", {value: o.show ? o.show(j[k]) : j[k] ?? "", ...(o.p || {})}), x => { const v = o.read ? o.read(n.value) : n.value.trim(); if (o.need && !n.value.trim()) throw new Error(`Please fill in: ${label}`); if (v === "" || v == null) delete x[k]; else x[k] = v }); return n };
+  const area = (k, l, h, o = {}) => input(k, l, h, {area: true, ...o}), many = {area: true, show: v => (v || []).join("\n"), read: lines};
+  const vid = {p: {list: "videos", placeholder: "Start typing, or pick from the list"}, need: true}, num = (k, l, h, min, max) => input(k, l, h, {p: {type: "number", min, max}, read: v => v === "" ? "" : Math.min(max, Math.max(min, +v))});
+  const title = input("title", "Title", "In a few words.", {need: true});
+  if (j.kind === "review") {
+    input("media", "The video to check", "Your previews are in the list.", vid);
+    input("shots", "The shots (optional)", "One per line: start-end: what happens. Leave it empty and it is cut into pieces of 6 seconds.", {area: true, show: v => (v || []).map(s => `${s.start}-${s.end}: ${s.about}`).join("\n"),
+      read: t => lines(t).length ? lines(t).map((x, i) => { const [a, ...b] = x.split(/:\s(.*)/s), [s, e] = spans(a)[0]; return {id: "S" + (i + 1), start: s, end: e, about: b.join("").trim() || "(not described)"} }) : ""});
+    area("spec", "Files that say how it should be (optional)", "One path per line, such as story/movie/finale4_shots.md", many);
+    F.append(el("p", {className: "hint"}, "It is compared with: " + ((j.references || []).map(r => r.name).join(" and ") || "nothing") + ". You can change this under “The job as text”."));
+  } else if (j.kind === "compare") {
+    input("old", "The old version", "", vid); input("new", "The new version", "", vid);
+    area("asked", "What was supposed to change", "One per line.", many);
+    input("clips", "Only these moments (optional)", "For example 12-18, 40-47.5. Empty means the whole video.", {show: unspan, read: t => t.trim() ? spans(t) : ""});
+  } else if (j.kind === "ask") {
+    area("question", "Your question", "Say what you want to know, and what a good answer looks like.", {need: true, p: {rows: 8}});
+    const box = el("div"), add = v => { const a = el("input", {value: v?.media || "", list: "videos", placeholder: "Video", ariaLabel: "Video"}), b = el("input", {value: unspan(v?.clips), placeholder: "Moments: 12-18, 40-47", ariaLabel: "Moments"}), r = el("div", {className: "item"}, a, b, el("button", {onclick: () => r.remove()}, "Remove")); r.read = () => a.value.trim() && {media: a.value.trim(), ...(b.value.trim() ? {clips: spans(b.value)} : {})}; box.append(r) };
+    F.append(el("label", {}, "Videos (optional)", el("small", {}, "Moments are optional; naming them gives a sharper answer.")), box, el("button", {onclick: () => add()}, "Add a video")); (j.videos || []).forEach(add); if (!j.videos?.length) add();
+    get.push(x => { x.videos = [...box.children].map(r => r.read()).filter(Boolean) });
+    area("files", "Files of the project (optional)", "One path per line. Pictures work too.", many);
+  } else if (j.kind === "task") {
+    area("task", "What Gemini should do", "One clear job. Say what is wrong now, what it should be, and what must stay as it is.", {need: true, p: {rows: 9}});
+    area("done_when", "It is done when…", "One check per line. This is what keeps Gemini honest.", many);
+    const g = el("div", {className: "two"}); F.append(g);
+    area("may_change", "It may change only", "One path per line, such as src/** or story/drafts/**. Empty: any text file that is not protected.", many);
+    area("read_first", "It should read first (optional)", "One path per line.", many);
+    input("base", "Start from this branch", "Its work goes to a new branch of its own, never into this one.", {need: true, p: {list: "branches"}}).value ||= store.get("base", S.tools);
+    num("steps", "Steps at most", "More steps: longer jobs. 40 is normal.", 5, 80);
+    F.append(el("p", {className: "note"}, "Gemini can't touch workflows, keys, the project's rules or DualForge itself, and it never runs code. Its work is checked before it is pushed."));
+  } else if (j.kind === "build") {
+    input("chapter", "Chapter", "Only finale4 has its shots ready for this today.", {need: true});
+    const box = el("div"), add = s => { const f = {id: el("input", {value: s?.id || "", placeholder: "S1", ariaLabel: "Shot"}), times: el("input", {value: (s?.times || []).join(", "), placeholder: "0.4, 1.6, 2.8", ariaLabel: "Test times"}), brief: el("textarea", {value: s?.brief || "", placeholder: "What must get better, what must stay", ariaLabel: "Brief"}), start: el("input", {value: s?.start || "", placeholder: "src/lookdev/f4cards/s1.py", ariaLabel: "Start from this file"})},
+      r = el("div", {className: "report", style: "margin:8px 0;padding:14px"}, el("div", {className: "two"}, el("div", {}, "Shot", f.id), el("div", {}, "Test pictures at these seconds", f.times), el("div", {}, "Start from this file", f.start)), "Brief", f.brief, el("button", {onclick: () => r.remove()}, "Remove this shot"));
+      r.read = () => { const t = f.times.value.split(/[ ,]+/).filter(Boolean).map(Number); if (!f.id.value.trim() || !f.brief.value.trim() || !t.length || t.some(isNaN)) throw new Error("Each shot needs its name, some seconds and a brief."); const o = {...s, id: f.id.value.trim(), times: t, brief: f.brief.value.trim(), start: f.start.value.trim()}; if (!o.start) delete o.start; return o }; box.append(r) };
+    F.append(el("label", {}, "Shots"), box, el("button", {onclick: () => add()}, "Add a shot")); (j.shots || []).forEach(add);
+    get.push(x => { x.shots = [...box.children].map(r => r.read()); if (!x.shots.length) throw new Error("Add at least one shot.") });
+    num("rounds", "Tries for each shot", "", 1, 8);
+  }
+  const guess = title.value.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "job";
+  const free = n => { let k = 2, x = n; while (S.jobs.some(o => o.name === x)) x = n + "-" + k++; return x };
+  const name = el("input", {value: free(from || guess), id: "jobname"}); let typed = !!from; name.addEventListener("input", () => typed = true);
+  title.addEventListener("input", () => { if (!typed) name.value = free(title.value.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "job") });
+  const read = () => { const x = structuredClone(j); get.forEach(g => g(x)); return x };
+  const raw = el("textarea", {rows: 16, ariaLabel: "The job as text", style: "font-family:ui-monospace,Consolas,monospace;font-size:13px"});
+  const det = el("details", {ontoggle: () => { if (det.open) try { raw.value = JSON.stringify(read(), null, 1) } catch { raw.value = JSON.stringify(j, null, 1) } }}, el("summary", {}, "The job as text (for experts)"), raw,
+    el("button", {onclick: () => { try { form(JSON.parse(raw.value), name.value) } catch (e) { say("This is not valid: " + e.message, true) } }}, "Use this text"));
+  const left = /\((?:say|describe|your question|what must)[^)]*\)/;
+  page.replaceChildren(el("h2", {}, {review: "Check a video", compare: "Compare two versions", ask: "Ask Gemini", task: "Let Gemini work in the project", build: "Polish shots", probe: "Test the keys"}[j.kind] || j.kind), F,
+    el("label", {htmlFor: "jobname"}, "Name of the job", el("small", {}, "Small letters, numbers and dashes.")), name,
+    el("p", {className: "note"}, "The repository is public: anyone can read the job and the answer. Never write a password, a key or private details here."),
+    el("div", {className: "row"}, el("button", {className: "go", onclick: busy(async () => {
+      const x = read(), t = JSON.stringify(x).match(left); if (t) throw new Error(`There is still a part to fill in: ${t[0]}`);
+      const n = name.value.trim(); await api("/api/send", {name: n, job: x}); if (x.base) store.set("base", x.base); store.set("draft", null); last[n] = "sent"; say("Sent. Gemini starts in about a minute."); await refresh(); job(n);
+    })}, "Send to Gemini"),
+      el("button", {onclick: () => { try { const x = read(); store.set("mine", [...store.get("mine", []), {name: x.title, tip: "My template", job: x}]); say("Saved. It is under My templates.") } catch (e) { say(e.message, true) } }}, "Save as a template"),
+      el("button", {onclick: home}, "Back")), det);
+  F.addEventListener("input", () => { try { store.set("draft", {job: read(), from}) } catch {} });
+  window.scrollTo(0, 0);
+}
+
+$("#b-new").onclick = home;
+$("#find").oninput = list;
+$("#b-refresh").onclick = busy(async () => { await refresh(true); say("Up to date.") });
+$("#b-update").onclick = busy(async () => { const r = await api("/api/update", {}); say(r.changed.length ? "Updated. Close the Studio's window and start it again." : "You already have the newest version.") });
+const theme = t => { t ? document.documentElement.dataset.theme = t : delete document.documentElement.dataset.theme };
+theme(store.get("theme", ""));
+$("#b-theme").onclick = () => { const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme:dark)").matches; store.set("theme", dark ? "light" : "dark"); theme(dark ? "light" : "dark") };
+$("#ring").checked = store.get("ring", false);
+$("#ring").onchange = async e => { store.set("ring", e.target.checked); if (e.target.checked && window.Notification) await Notification.requestPermission() };
+(async () => {
+  try { P = await api("/api/presets"); home(); await refresh(); if (!open && !$("#jobname")) home() } catch (e) { page.prepend(el("p", {className: "note bad"}, e.message)) }
+  setInterval(() => { if (!document.hidden || ++tick % 4 === 0) refresh().catch(() => {}) }, 45000);
+})();
+</script>
+</body>
+</html>

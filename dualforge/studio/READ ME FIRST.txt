@@ -1,0 +1,30 @@
+DUALFORGE STUDIO 2
+
+The desk where you give Gemini work and read what it did.
+
+WHAT YOU NEED (once)
+1. Python:  https://www.python.org/downloads/   (on Windows, tick "Add Python to PATH")
+2. Git:     https://git-scm.com/downloads
+3. Be signed in to GitHub on this computer. The easy way is GitHub Desktop:
+   https://desktop.github.com  (install it and sign in; that is all).
+
+START
+Windows: double-click  Start DualForge (Windows)
+Mac:     double-click  Start DualForge (Mac and Linux)
+         (if the Mac refuses: right-click it, Open, Open)
+A page opens in your browser. Keep the small black window open while you use it.
+
+HOW IT WORKS
+- You pick a job, fill it in, press "Send to Gemini".
+- It runs on GitHub, so your computer can be off. The Gemini keys stay on GitHub; there are none in this folder.
+- The answer appears in the list on the left.
+- When Gemini changes files, its work is on a branch of its own (gemini/...). You read it, then Accept it,
+  or send it back with a note, or ask Claude to check it.
+
+UPDATES
+Press "Update the Studio" at the top, then close it and start it again.
+
+GOOD TO KNOW
+- The repository is public. Never write a password, a key or private details in a job.
+- Gemini can't change the project's rules, the workflows, the keys or DualForge itself.
+- Your own templates and drafts are kept in your browser. The folder "data" can be deleted at any time.

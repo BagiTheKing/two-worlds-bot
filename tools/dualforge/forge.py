@@ -6,7 +6,10 @@ Kinds of job (see dualforge/README.md):
   probe   which models each key can use today
   review  watch a chapter shot by shot next to the reference chapters; every finding re-checked on full-size frames;
           then a cross-critique against Claude's own findings
-  build   write code for one task, render it, judge it, repeat (tools/dualforge/build.py)
+  build   write a shot card, stage it, measure it, judge it, repeat (tools/dualforge/build.py)
+  task    change files in the repo and push them to a branch of its own, gemini/<job> (tools/dualforge/task.py, push.py)
+  ask     one question about files, a video or pictures; the answer is the report
+  compare two versions of a video, moment by moment: what got better, what got worse
 """
 import argparse
 import json
@@ -80,10 +83,14 @@ def review(g, job, out):
     src = media.fetch(job["media"], md)
     vid = media.proxy(src)
     length = media.duration(src)
+    if not job.get("shots"):                                      # no shot list given: pieces of about 6 s
+        n = max(1, round(length / 6))
+        job["shots"] = [{"id": f"S{i + 1}", "start": round(i * length / n, 1), "end": round((i + 1) * length / n, 1), "about": "(not described: say what you see)"}
+                        for i in range(n)]
     refs = [(r["name"], media.proxy(media.fetch(r["media"], md), 480), r.get("clips") or [[0, 12]]) for r in job.get("references", [])]
     rules = text("story/creator_notes.md")
     spec = "\n\n".join(text(p) for p in job.get("spec", []))
-    base = ["THE CREATOR'S RULES (every one binds):\n" + rules, "THE SHOT LIST FOR THIS CHAPTER:\n" + spec]
+    base = ["THE CREATOR'S RULES (every one binds):\n" + rules, "THE SHOT LIST FOR THIS CHAPTER:\n" + (spec or "(none given)")]
     for name, p, clips in refs:
         for a, b in clips:
             base += [f"REFERENCE LEVEL, {name} ({a}-{b} s). This is how good it must look and move:",
@@ -162,6 +169,50 @@ def review(g, job, out):
     return reply
 
 
+def cuts(media_, clips, md, fps=4):
+    """A video as parts of a question: each [from, to] piece, or the whole."""
+    v = media.proxy(media.fetch(media_, md))
+    if not clips:
+        return [{"video": v, "fps": 2}]
+    return [x for a, b in clips for x in (f"{a:g}-{b:g} s:", {"video": v, "fps": fps, "start": a, "end": b})]
+
+
+def ask(g, job, out):
+    md = os.path.join(out, "media")
+    os.makedirs(md, exist_ok=True)
+    parts = []
+    for p in job.get("files", []):
+        full = os.path.realpath(os.path.join(ROOT, p))
+        if not full.startswith(os.path.realpath(ROOT) + os.sep):
+            raise ValueError(f"{p} is outside the repo")
+        parts.append({"image": full} if p.lower().endswith((".png", ".jpg", ".jpeg", ".webp")) else f"FILE {p}:\n{text(p)}")
+    for m in job.get("videos", []):
+        parts += [f"VIDEO {m.get('name', m['media'])}"] + cuts(m["media"], m.get("clips"), md)
+    a = g.ask(parts + ["THE QUESTION:\n" + job["question"]], system=prompt("answer"), label="ask", temperature=0.4)
+    with open(os.path.join(out, "report.md"), "w") as f:
+        f.write(f"# {job['title']}\n\n{a}\n")
+    return {"answer": a}
+
+
+MOMENT = obj(start=N, end=N, old=S, new=S, better=enum("new", "old", "same"), fix=S)
+VERSUS = obj(moments=arr(MOMENT), asked=arr(obj(change=S, done=enum("yes", "partly", "no"), what_i_see=S)), score_old=N, score_new=N, overall=S)
+
+
+def compare(g, job, out):
+    md = os.path.join(out, "media")
+    os.makedirs(md, exist_ok=True)
+    c = job.get("clips")
+    v = g.ask(["THE CREATOR'S RULES:\n" + text("story/creator_notes.md"), "THE OLD VERSION"] + cuts(job["old"], c, md) + ["THE NEW VERSION"]
+              + cuts(job["new"], c, md) + ["WHAT WAS SUPPOSED TO CHANGE:\n" + ("\n".join("- " + x for x in job.get("asked", [])) or "(not said)"),
+                                          "Compare them."], VERSUS, prompt("compare"), label="compare")
+    L = [f"# {job['title']}", "", f"Old {v['score_old']:g}, new {v['score_new']:g} (out of 10).", "", v["overall"], "", "## What was asked", ""]
+    L += [f"- **{x['done']}**: {x['change']}. {x['what_i_see']}" for x in v["asked"]] + ["", "## Moment by moment", ""]
+    L += [f"- {m['start']:.1f}-{m['end']:.1f} s, better: **{m['better']}**. Old: {m['old']} New: {m['new']}" + (f" Fix: {m['fix']}" if m["fix"].strip() else "") for m in v["moments"]]
+    with open(os.path.join(out, "report.md"), "w") as f:
+        f.write("\n".join(L) + "\n")
+    return {"compare": v}
+
+
 def report(job, r):
     L = [f"# {job['title']}", "", "Scores (references = 9): " + ", ".join(f"{k} {v:g}" for k, v in sorted(r["scores"].items())), ""]
     if r.get("cross"):
@@ -192,15 +243,28 @@ def main():
     g = Gemini(a.out, os.environ.get("DUALFORGE_CACHE"))
     t0, status = time.time(), "ok"
     try:
-        if job["kind"] == "build":
-            import build
-            reply = build.run(g, job, a.out)
+        kinds = {"probe": probe, "review": review, "ask": ask, "compare": compare}
+        if job["kind"] in ("build", "task"):
+            reply = __import__(job["kind"]).run(g, job, a.out)
+        elif job["kind"] in kinds:
+            reply = kinds[job["kind"]](g, job, a.out)
         else:
-            reply = {"probe": probe, "review": review}[job["kind"]](g, job, a.out)
+            raise ValueError(f"no such kind of job: {job['kind']}")
     except Exception as e:
         status = "failed"
         reply = {"error": str(e), "trace": traceback.format_exc()[-3000:]}
+        if not os.path.exists(os.path.join(a.out, "report.md")):
+            with open(os.path.join(a.out, "report.md"), "w") as f:
+                f.write(f"# {job.get('title', 'Job')}: it failed\n\n{type(e).__name__}: {str(e)[:1500]}\n")
         print(reply["trace"], file=sys.stderr)
+    rep = os.path.join(a.out, "report.md")                         # what is published never names a model
+    if os.path.exists(rep):
+        import task
+        with open(rep) as f:
+            t = f.read()
+        with open(rep, "w") as f:
+            f.write(task.MODEL.sub("[a model]", t))
+        reply = json.loads(task.MODEL.sub("[a model]", json.dumps(reply)))
     tot = g.save_ledger()
     use = {k: sum(t[k] for t in tot.values()) for k in ("calls", "in", "out", "thinking")}
     with open(os.path.join(a.out, "reply.json"), "w") as f:

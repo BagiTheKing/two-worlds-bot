@@ -1,0 +1,4 @@
+data/
+settings.json
+*.old
+__pycache__/

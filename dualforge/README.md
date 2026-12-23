@@ -26,7 +26,17 @@ runs it and publishes the reply on the branch `preview-dualforge-<file name>`: `
 - `"kind": "build"`: shots with `brief`, `times`, `goals` (measured), `questions` (yes or no) and a `start` card.
   Gemini rewrites the card, the bench stages, measures and draws it, a judge answers the questions, and the
   best version is kept. The start card is marked first: it is the one to beat.
+- `"kind": "task"`: Gemini works in the repository. It lists, searches, reads and changes text files; every change is
+  checked, a second pass judges the whole of it, and it is pushed to **its own branch, `gemini/<job>`**. Give `task`,
+  `done_when`, `may_change` (paths), `read_first`, `base` (the branch it starts from) and `steps`. With a `gemini/...`
+  branch as `base` it carries on there.
+- `"kind": "ask"`: one `question` about `files`, `videos` (with `clips`) or pictures.
+- `"kind": "compare"`: `old` against `new`, with `asked` (what was supposed to change) and optional `clips`.
 - `"kind": "probe"`: which keys and services answer today.
+
+The creator does all this without writing a file, in **DualForge Studio** (`dualforge/studio/`): a page on their own
+computer with templates, forms, answers, pictures, Gemini's changes and an Accept button. It uses their own git sign-in.
+A job from the Studio is a branch `studio/<job>`, one commit on top of the branch that holds this tool.
 
 ## Asking well
 
@@ -56,6 +66,9 @@ pass through each other.
 
 Cards written by Gemini are untrusted code. `sandbox.py` refuses anything but `math` and `mathutils`, and the bench
 runs them as a user without keys, tokens or write access to the repo. Keys live only in Actions secrets.
+- Gemini never holds the GitHub token. It asks for changes; `task.py` refuses workflows, the project's rules, keys,
+  DualForge itself and any path outside `may_change`; `push.py`, in a step of its own, checks everything again and pushes
+  without force, only to `gemini/*`. Nobody's branch changes until a person, or Claude for them, brings the work in.
 
 ## What to save credits on
 
