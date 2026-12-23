@@ -1,0 +1,80 @@
+name: DualForge
+
+# The Claude <-> Gemini bridge. A job file pushed to dualforge/inbox/ runs here, where the Gemini keys live;
+# the answer (report.md, reply.json, evidence) goes to the preview-dualforge-<job> branch.
+# Model-written code only ever runs in a subprocess with no key and no token (tools/dualforge/sandbox.py).
+on:
+  push:
+    paths: ['dualforge/inbox/*.json']
+  workflow_dispatch:
+    inputs:
+      job:
+        description: "Job file, e.g. dualforge/inbox/finale4_review.json"
+        required: true
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: dualforge-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  forge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - id: which
+        run: |
+          if [ -n "${{ inputs.job }}" ]; then F="${{ inputs.job }}"; else
+            F=$(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- 'dualforge/inbox/*.json' | tr '\n' ' '); fi
+          echo "files=$F" >> $GITHUB_OUTPUT; echo "jobs: $F"
+      - run: |
+          pip install -q requests Pillow numpy
+          command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg)
+      - name: Blender and the block textures (only for jobs that render)
+        if: steps.which.outputs.files != ''
+        run: |
+          if grep -lq '"kind": *"build"' ${{ steps.which.outputs.files }}; then
+            pip install -q bpy soundfile
+            for i in 1 2 3 4; do
+              curl -sSL -o /tmp/mcprep.zip "https://drive.usercontent.google.com/download?id=19RXVH0N1BIs_4OxtOooqqLpZ5jK_F1ZC&export=download&confirm=t" && unzip -tq /tmp/mcprep.zip && break
+              sleep $((2 ** i))
+            done
+            unzip -q /tmp/mcprep.zip -d /tmp/mc && mkdir -p /tmp/assets && ln -s /tmp/mc/MCprep_addon/MCprep_resources /tmp/assets/mcprep
+          fi
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/dfcache
+          key: dualforge-${{ github.run_id }}
+          restore-keys: dualforge-
+      - name: Run the jobs
+        if: steps.which.outputs.files != ''
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
+          GEMINI_API_KEY_4: ${{ secrets.GEMINI_API_KEY_4 }}
+          DUALFORGE_CACHE: /tmp/dfcache
+          DUALFORGE_ASSETS: /tmp/assets
+        run: |
+          for f in ${{ steps.which.outputs.files }}; do python -u tools/dualforge/forge.py run "$f" --out /tmp/reply/$(basename "$f" .json) || echo "FAILED $f"; done
+      - name: Publish each reply
+        if: always()
+        run: |
+          for d in /tmp/reply/*/; do
+            [ -d "$d" ] || continue
+            j=$(basename "$d"); rm -rf "$d/cache" "$d/media"; cd "$d"; git init -q -b "preview-dualforge-$j"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A && git commit -q -m "DualForge reply from run ${{ github.run_id }}"
+            git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "preview-dualforge-$j"
+          done
