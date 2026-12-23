@@ -50,6 +50,9 @@ all this, on their computer. It does this:
   A plan of the team may list `pictures`: they are made and put in place before the building starts.
 - **The phone** (`phone.js`). A second door on the home network, closed until a phone is linked: a code good once and for ten
   minutes gives that phone its own pass, kept here only as a hash. `phoneRule` in `server.js` lists what a phone may not do.
+- **On a server** (`dualforge/server/`): `install.sh` puts the Studio, Claude and Gemini on a server of the creator's own, so the phone
+  needs no computer. `DUALFORGE_SERVER=1` opens the phone's door only on the Tailscale address and lets a linked phone do everything;
+  `ctl.js` is behind the command `studio` there. The guide is `dualforge/server/README.md`.
 - **The GitHub jobs** (`cloud.js`): the forms for the job files below, answers, pictures, diffs, Accept.
 
 Model names are never in these files: they live in `models.json` and `data/` on the creator's computer.

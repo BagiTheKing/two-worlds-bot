@@ -59,7 +59,7 @@ signin() {
         echo "The sign-in was not kept: this server has no keyring. Once more, now kept in a private file."
         echo GEMINI_FORCE_FILE_STORAGE=true >> /etc/dualforge.env; as agy login --no-browser; systemctl restart dualforge
       fi ;;
-    github) title "GitHub" "Copy the code below, open the address, and paste it there. This lets the Studio read and push your repositories."
+    github) title "GitHub" "Press Enter at each question. Then copy the code, open the address (github.com/login/device) on your phone or computer, and paste it there. This lets the Studio read and push your repositories."
       as gh auth login --hostname github.com --git-protocol https --web --scopes workflow && as gh auth setup-git
       as sh -c 'git config --global user.name >/dev/null || { git config --global user.name "$(gh api user --jq .login)"; git config --global user.email "$(gh api user --jq "\"\(.id)+\(.login)@users.noreply.github.com\"")"; }' ;;
     *) echo "Which one? tailscale, claude, gemini or github"; return 1 ;;
@@ -90,6 +90,7 @@ as sh -c 'command -v agy' >/dev/null || as bash -c 'set -o pipefail; curl -fsSL 
 
 say "4 of 5  The private road, and keeping it on"
 command -v tailscale >/dev/null || { curl -fsSL https://tailscale.com/install.sh | sh; }
+systemctl enable -q --now tailscaled
 cat > /etc/systemd/system/dualforge.service <<S
 [Unit]
 Description=DualForge Studio
