@@ -1,0 +1,319 @@
+{
+ "kind": "build",
+ "title": "Finale 4/5: polish of the block-outs, S5-S8",
+ "chapter": "finale4",
+ "rounds": 4,
+ "parallel": 2,
+ "samples": 12,
+ "references": [
+  {
+   "media": "preview:preview-ep00_v8_r5c",
+   "at": [
+    29.5,
+    50.0
+   ]
+  },
+  {
+   "media": "preview:preview-movie_finale1",
+   "at": [
+    8.0
+   ]
+  }
+ ],
+ "shots": [
+  {
+   "id": "S5",
+   "times": [
+    20.6,
+    20.85,
+    21.2,
+    21.8,
+    22.4,
+    23.0,
+    23.8
+   ],
+   "brief": "Today's card is the director's rough block-out: its camera sides and its idea are right. Keep them. Your work is the acting, the timing, the light, the framing and every fault listed. Steve throws himself to the edge and screams \"NOOB!\" (21.0 to 22.68). Three camera set-ups: CUTS = [20.95, 22.75], keep them. A) the dive toward us. B) from below the edge, falling away from him: his screaming face, hair, shoulders over the edge, one arm stretched down past the lens at the side of the picture. C) what he sees: the Noob falling, small, toward the glowing cell.\nFAULTS: in B the planks hide his chest and his arms rest ON the planks: he should hang over the edge, his right arm (arm_sl) reaching down and forward toward the lens, big in the picture but beside his face, never over it. The mouth is only a frown shape: raise m_o to about 0.8, m_w 1.6, with eyes wide, during the scream. In C the picture is flat violet with a small Noob: put Steve's reaching arm or the plank edge soft in the near foreground, make the Noob larger (longer lens), the cell brighter below him, and let the debris fall with him (fx.debris).",
+   "goals": [
+    {
+     "who": "steve",
+     "what": "face_seen",
+     "min": 0.68,
+     "at": [
+      21.2,
+      21.8,
+      22.4
+     ]
+    },
+    {
+     "who": "steve",
+     "what": "turned_away_deg",
+     "max": 40,
+     "at": [
+      21.2,
+      21.8,
+      22.4
+     ]
+    },
+    {
+     "who": "steve",
+     "what": "face_height",
+     "min": 0.3,
+     "max": 0.6,
+     "at": [
+      21.2,
+      21.8,
+      22.4
+     ]
+    },
+    {
+     "who": "steve",
+     "what": "head_roll_deg",
+     "max": 25,
+     "at": [
+      21.2,
+      21.8,
+      22.4
+     ]
+    },
+    {
+     "who": "noob",
+     "what": "in_frame",
+     "at": [
+      23.0,
+      23.8
+     ]
+    },
+    {
+     "who": "cube",
+     "what": "in_frame",
+     "at": [
+      23.0,
+      23.8
+     ]
+    },
+    {
+     "who": "noob",
+     "what": "face_height",
+     "min": 0.05,
+     "at": [
+      23.0
+     ]
+    }
+   ],
+   "questions": [
+    "Is Steve screaming, mouth wide open, at 21.2 and 21.8?",
+    "Does one arm reach down toward us without covering his face?",
+    "Does he hang over the edge?",
+    "At 23.0 and 23.8, is the Noob clearly falling toward the glowing cell?",
+    "Does the view down have depth?"
+   ],
+   "start": "dualforge/start/finale4/s5.py"
+  },
+  {
+   "id": "S6",
+   "times": [
+    24.1,
+    24.9,
+    25.55,
+    26.1,
+    27.0,
+    28.3
+   ],
+   "brief": "Today's card is the director's rough block-out: its camera sides and its idea are right. Keep them. Your work is the acting, the timing, the light, the framing and every fault listed. The catch and the embrace, in the air. He reaches for the cell (24 to 25.6), his arms close round it (25.6), he draws it to his chest and bows his head over it; the old head inside sees him, and closes its eyes in peace (cube shut from about 26.6 to 27.8). This is the heart of the film: tender and quiet.\nFAULTS: at 24.1 the head in the cube shows us its back: turn it with head_quat so that we see it in profile, looking up at the Noob, and after the catch let it look out toward us and up. The catch has no contact moment: ease the cube in, a small give of the body when it arrives, then the arms fold. A block of debris passes huge and dark in front of the lens: lower debris to 0.4 or move the camera. The Noob smiles the same from start to end: longing before the catch, relief at it (eyes close for a moment at 26.3), then peace. His arms must lie along the cube's sides, not float.",
+   "goals": [
+    {
+     "who": "noob",
+     "what": "face_seen",
+     "min": 0.75,
+     "at": [
+      24.9,
+      25.55,
+      27.0,
+      28.3
+     ]
+    },
+    {
+     "who": "noob",
+     "what": "turned_away_deg",
+     "max": 50,
+     "at": [
+      24.9,
+      25.55,
+      27.0,
+      28.3
+     ]
+    },
+    {
+     "who": "noob",
+     "what": "face_height",
+     "min": 0.14,
+     "max": 0.45,
+     "at": [
+      24.9,
+      25.55,
+      27.0,
+      28.3
+     ]
+    },
+    {
+     "who": "noob",
+     "what": "head_roll_deg",
+     "max": 25,
+     "at": [
+      24.9,
+      25.55,
+      27.0,
+      28.3
+     ]
+    },
+    {
+     "who": "cube_head",
+     "what": "face_seen",
+     "min": 0.75,
+     "at": [
+      27.0,
+      28.3
+     ]
+    },
+    {
+     "who": "cube_head",
+     "what": "turned_away_deg",
+     "max": 50,
+     "at": [
+      27.0,
+      28.3
+     ]
+    },
+    {
+     "who": "cube",
+     "what": "in_frame",
+     "at": [
+      24.1,
+      24.9,
+      25.55,
+      27.0
+     ]
+    }
+   ],
+   "questions": [
+    "Do you read reach, catch, embrace, in that order?",
+    "Is it tender: is his head bowed toward the cube at 27.0 and 28.3?",
+    "Does the light of the cell fall on his face and chest?",
+    "Are both faces visible after the catch?",
+    "Do his arms hold the cube without passing through it?"
+   ],
+   "start": "dualforge/start/finale4/s6.py"
+  },
+  {
+   "id": "S7",
+   "times": [
+    28.7,
+    30.0,
+    31.5,
+    33.0,
+    34.8,
+    36.2
+   ],
+   "brief": "Today's card is the director's rough block-out: its camera sides and its idea are right. Keep them. Your work is the acting, the timing, the light, the framing and every fault listed. He falls into the light, at peace: \"Now I can bring everything back to normal.\" (29.4 to 32.5), then a closed-eye smile (from 33.0), while the light in his arms grows and floods the picture (white from 36.1). His face, upright enough to read and never behind the cube, and the calm old head in the cube, eyes closed.\nFAULTS: the head in the cube frowns with open eyes: set cube shut to 1 the whole shot. The cube's bar cuts his chin at 29.5: carry the cube lower (up about 0.55) or raise the camera. The background is an even violet: add depth (debris at different distances, motes, a darker far side, a rim light), and let the picture get brighter and warmer from second to second: lamps and cube glow growing from 31 on. He drifts: slow turn of the whole body, legs and arms trailing in the wind, never still. The camera moves slowly closer to his face.",
+   "goals": [
+    {
+     "who": "noob",
+     "what": "face_seen",
+     "min": 0.85,
+     "at": [
+      28.7,
+      30.0,
+      31.5,
+      33.0,
+      34.8
+     ]
+    },
+    {
+     "who": "noob",
+     "what": "turned_away_deg",
+     "max": 40,
+     "at": [
+      28.7,
+      30.0,
+      31.5,
+      33.0,
+      34.8
+     ]
+    },
+    {
+     "who": "noob",
+     "what": "face_height",
+     "min": 0.28,
+     "max": 0.6,
+     "at": [
+      28.7,
+      30.0,
+      31.5,
+      33.0,
+      34.8
+     ]
+    },
+    {
+     "who": "noob",
+     "what": "head_roll_deg",
+     "max": 32,
+     "at": [
+      28.7,
+      30.0,
+      31.5,
+      33.0,
+      34.8
+     ]
+    },
+    {
+     "who": "cube",
+     "what": "in_frame",
+     "at": [
+      30.0,
+      33.0,
+      34.8
+     ]
+    },
+    {
+     "who": "cube_head",
+     "what": "face_seen",
+     "min": 0.7,
+     "at": [
+      30.0,
+      33.0
+     ]
+    }
+   ],
+   "questions": [
+    "Is his whole face visible, not crossed by the cube?",
+    "Does he look at peace?",
+    "Does the light clearly grow from 28.7 to 34.8?",
+    "Does it feel like falling?",
+    "Is there depth behind him?"
+   ],
+   "start": "dualforge/start/finale4/s7.py"
+  },
+  {
+   "id": "S8",
+   "times": [
+    36.9,
+    38.0,
+    39.5,
+    41.5,
+    43.5,
+    45.5,
+    47.4
+   ],
+   "brief": "Today's card is the director's rough block-out: its camera sides and its idea are right. Keep them. Your work is the acting, the timing, the light, the framing and every fault listed. Out of the white, the world comes back: a ring of light spreads from a clearing and the land rises whole behind it, cherry trees, hills, water, under a morning sky. Awe. The ring must be seen working for most of the shot (st[\"world\"][\"R\"] is its radius in metres), the camera travelling with it: low in the grass at first, then up over the trees, and at the end a wide, calm view of the whole valley with a third of sky.\nFAULTS: at 38 the picture is empty (sky and grass): start nearer to trees that rise, so that something grows in front of us from the first second. Leaves close to the lens at 41 to 43 smear: keep the camera 4 m clear of trees. The last three seconds hardly change: keep a gentle forward or rising drift to the end. Shot 9 follows with a cut to 5/5's opening: no change to the last frame's calm. Only the world (R, band, done), look and the camera exist in this shot. Nobody is in it.",
+   "goals": [],
+   "questions": [
+    "Do you see the world being rebuilt at 38.0 and 39.5?",
+    "Is each frame clearly different from the one before?",
+    "Is the last frame a wide, beautiful valley with sky?",
+    "Is no frame empty or blocked by leaves?",
+    "Does the light feel like a warm morning?"
+   ],
+   "start": "dualforge/start/finale4/s8.py"
+  }
+ ]
+}
