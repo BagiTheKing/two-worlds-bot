@@ -787,12 +787,14 @@ def steve_pose(E, t, shot):
         g = ss(T["s10"] + 0.4, T["s10"] + 0.75, t)
         rel = 1 - ss(T["s11"] + 1.2, T["s11"] + 2.4, t)    # lowered as the flash fades
         u, g = u * rel, g * rel
-        # (the reviewer: both hands up beside his head read "whoa"): the right forearm level across his eyes, the
-        # left hand low and out, bracing
-        pz["arm_sl"] = {"fwd": lerp(6, 100, u), "out": lerp(10, -80, u), "elbow": lerp(12, 128, u)}
+        # (the reviewer: both hands up beside his head read "whoa"; on v6: the forearm stopped at his temple). His arm
+        # is too short to pass in front of his face with the head upright (the face's front is further from the
+        # shoulder than the arm is long), so he ducks into it: the right arm up and bent, the forearm diagonally
+        # across his brow and right eye, his face turned down and into it (tested on stills, 2026-12-23)
+        pz["arm_sl"] = {"fwd": lerp(6, 105, u), "out": lerp(10, 0, u), "elbow": lerp(12, 135, u), "twist": lerp(-8, -20, u)}
         pz["arm_sr"] = {"fwd": lerp(6, 34, g), "out": lerp(10, 22, g), "elbow": lerp(12, 38, g)}
-        pz["head_turn"] = 22 * u
-        pz["head_nod"] = 12 * u
+        pz["head_turn"] = -35 * u
+        pz["head_nod"] = 30 * u
         pz["chest_lean"] = 2 - 6 * u
         lean_back = 10 * u
     p, w, d = walk_to_edge(t, "S")
@@ -802,8 +804,10 @@ def steve_pose(E, t, shot):
         pz["head_nod"] = lerp(4, 34, look_down)
         pz["chest_lean"] = lerp(4, 16, look_down)
         pz["head_turn"] = 0.0
-        pz["arm_sl"] = {"fwd": 10 - 12 * stp, "out": 9 - 5 * look_down, "elbow": 15}     # (in at his sides at the
-        pz["arm_sr"] = {"fwd": 10 + 12 * stp, "out": 9 - 5 * look_down, "elbow": 15}     # edge: the gap reads)
+        # (the reviewer on v6: his right hand still met the Noob's arm on the planks): the right arm (the Noob's side)
+        # in at his side with a short swing; the left a little freer
+        pz["arm_sl"] = {"fwd": 6 - 5 * stp, "out": 1, "elbow": 5, "twist": 0}
+        pz["arm_sr"] = {"fwd": 10 + 12 * stp, "out": 9 - 5 * look_down, "elbow": 15}
         pz["leg_sl"] = {"fwd": 26 * stp}
         pz["leg_sr"] = {"fwd": -26 * stp}
     for k, v in flat(pz).items():
@@ -888,6 +892,8 @@ def cast(E, t, shot):
     p, w, d = walk_to_edge(t, "N")
     stp = math.sin(2 * math.pi * d / 1.1) * w
     edge = ss(T["s12"] + 1.1, T["s12"] + 2.0, t) if t >= T["s12"] else 0.0
+    wk = ss(T["s11"] + 2.5, T["s11"] + 2.9, t)             # from the walk on: arms down at his sides (the reviewer on v6:
+    #                                                        an "airplane" walk, his left arm into Steve's hand)
     yaw = -90 + 4 * math.sin(t * 0.6) * (1 - at_null) * (1 - w)
     if w > 0 and t < T["s12"]:                             # round the fence's end: he faces where he goes
         p2, _, _ = walk_to_edge(t + 0.1, "N")
@@ -897,8 +903,8 @@ def cast(E, t, shot):
     pose_noob(N, {"root_yaw": yaw, "hips_drop": 0.0,
                   "chest_lean": 4 + 2 * br - 14 * shield + 14 * edge, "head_nod": -2 + nod + 24 * edge + 14 * shield,
                   "head_turn": turn - 25 * shield,
-                  "arm_sl": {"fwd": lerp(18 + 3 * br - 10 * stp, 112, shield), "out": lerp(10, -32, shield) - 4 * w - 10 * edge},
-                  "arm_sr": {"fwd": lerp(12 + 3 * br + 10 * stp, 104, shield), "out": lerp(12, -26, shield) - 7 * edge},
+                  "arm_sl": {"fwd": lerp(18 + 3 * br - 10 * stp, 112, shield) - 10 * wk, "out": lerp(10, -32, shield) - 7 * wk},
+                  "arm_sr": {"fwd": lerp(12 + 3 * br + 8 * stp, 104, shield) - 6 * wk, "out": lerp(12, -26, shield) - 12 * wk},
                   "leg_sl": {"fwd": 4 + 28 * stp + 8 * shield}, "leg_sr": {"fwd": -4 - 28 * stp}})
     N.root.location = p + Vector((0, 0, 0.03 * abs(math.sin(math.pi * d / 1.1)) * w))
     if shot == "S5" or (shot == "S4" and t > T["s4"] + 1.2):
@@ -1301,7 +1307,9 @@ def tear(E, t, shot):
     grow = ss(t0, t0 + 0.6, t)
     slide = ss(t0 + 0.6, T["s7"] + 4.3, t) ** 1.15
     fall = 0.0                                             # (it no longer drops off: it fades out at the jaw)
-    gone = ss(T["s7"] + 3.75, T["s7"] + 4.25, t)          # the creator: fade it out as it reaches the jaw (24.0)
+    # the creator: fade it out as it reaches the jaw. It reaches the jaw line at s7+3.49 (the reviewer on v6: the fade
+    # at +3.75..4.25 left it over the blue collar for 6 frames): gone over the 3 frames before
+    gone = ss(T["s7"] + 3.38, T["s7"] + 3.52, t)
     if gone >= 1.0:
         return
     r = 0.012 * grow * (1.0 - gone)
@@ -1318,7 +1326,7 @@ def tear(E, t, shot):
     cam = E.cam.matrix_world.translation
     to_cam = (cam - loc).normalized()
     E.tear_glint2.location = loc + (to_cam * 0.7 + Vector((0, 0, 0.5))).normalized() * 0.12
-    E.tear_glint2.data.energy = 0.08 * grow
+    E.tear_glint2.data.energy = 0.08 * grow * (1.0 - gone)    # (out with the drop: no glow left on the cheek)
 
 
 # ---- the blast
@@ -1593,16 +1601,22 @@ def finish(E, path, mist_path, look, t):
             if md.ndim == 3:
                 md = md[..., 0]
             sc_ = 257.0 if md.max() > 255 else 1.0
+            # the sky gets the far air's haze too: grade.haze leaves depth > 0.995 unhazed, a hard step from hazed
+            # (pale) far leaves to raw (deep violet) sky; every gap in the canopy printed as a flat cut-out polygon
+            # (the reviewer on v6: S1, S2, S4, S10, S12's far island). Kept just under the step, the haze runs on
+            # into the sky with no edge. (Only the shots named: the locked beats keep v6's finish exactly.)
+            if shot in ("S1", "S2", "S4", "S10", "S12"):
+                md = np.minimum(md, 0.985 * (65535.0 if sc_ > 1 else 255.0))
             im8 = Image.fromarray(np.clip(md / sc_, 0, 255).astype(np.uint8), "L")
             if shot in ("S2", "S4", "S7", "S10"):
                 im8 = im8.filter(ImageFilter.GaussianBlur(max(3, im8.size[0] // 45)))
             else:                                          # wides: the nearest depth spread first (a plain blur haloed
-                im8 = im8.filter(ImageFilter.MinFilter(5))     # the figures in haze), then a soft edge (no light
-                im8 = im8.filter(ImageFilter.GaussianBlur(max(2, im8.size[0] // 240)))   # outline round the sky)
+                im8 = im8.filter(ImageFilter.MinFilter(5))     # the figures in haze), then a soft edge like the lens's
+                im8 = im8.filter(ImageFilter.GaussianBlur(max(2, im8.size[0] // (60 if shot == "S1" else 240))))
             out_ = np.asarray(im8, np.float32) * sc_
-            if shot not in ("S2", "S4", "S7", "S10"):      # the sky (no haze) stays sky: a blend of near and "sky"
-                sky0 = md / (65535.0 if sc_ > 1 else 255.0) > 0.995     # depth read as far air and haloed every
-                out_ = np.where(sky0, md, out_)            # figure in lilac (shot 12)
+            if shot not in ("S1", "S2", "S4", "S7", "S10", "S12"):    # the other wides as v6: their sky stays sky
+                sky0 = md / (65535.0 if sc_ > 1 else 255.0) > 0.995
+                out_ = np.where(sky0, md, out_)
             Image.fromarray(out_.astype(np.uint16 if sc_ > 1 else np.uint8)).save(mist_path)
     if shot in INSIDE:
         if mist_path and os.path.exists(mist_path):          # _finish_soul reads 8-bit: a 16-bit pass clipped to
