@@ -22,7 +22,7 @@ function newCode() {                                                            
   return code.text;
 }
 function pair(text, name) {
-  if (!code || Date.now() > code.until) throw new Error('This code is no longer good. Ask for a new one on the computer: Settings, Phone.');
+  if (!code || Date.now() > code.until) throw new Error('This code is no longer good. Ask for a new one.');
   const a = Buffer.from(sha(String(text).toUpperCase().replace(/[^A-Z0-9]/g, ''))), b = Buffer.from(sha(code.text));
   if (!crypto.timingSafeEqual(a, b)) { if (++misses >= 8) code = null; throw new Error('That is not the code.'); }
   code = null;
@@ -58,7 +58,7 @@ function qr(text) {
   for (let c = n - 1; c > 0; c -= 2) { if (c === 6) c--; for (let i = 0; i < n; i++) { const r = up ? n - 1 - i : i; for (const cc of [c, c - 1]) if (m[r][cc] === null) m[r][cc] = (data[k++] || 0) ^ ((r + cc) % 2 === 0 ? 1 : 0); } up = !up; }
   return m.map((r) => r.join(''));
 }
-const PAIR = (why) => `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DualForge Studio</title><link rel="manifest" href="/manifest.json"><link rel="apple-touch-icon" href="/icon.png">
-<body style="font:17px/1.5 system-ui;background:#0b0e14;color:#e6ecf8;padding:32px 22px;max-width:420px;margin:auto"><h1 style="font-size:23px">Link this phone</h1><p>On the computer, open the Studio's Settings and press "Link a phone". Write the code here.</p>${why ? `<p style="color:#f87171">${why}</p>` : ''}
+const PAIR = (why, server) => `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DualForge Studio</title><link rel="manifest" href="/manifest.json"><link rel="apple-touch-icon" href="/icon.png">
+<body style="font:17px/1.5 system-ui;background:#0b0e14;color:#e6ecf8;padding:32px 22px;max-width:420px;margin:auto"><h1 style="font-size:23px">Link this phone</h1><p>${server ? 'On a phone that is already linked, open Settings and press "Link a phone", or type <b>sudo studio link</b> on the server.' : 'On the computer, open the Studio\'s Settings and press "Link a phone".'} Write the code here.</p>${why ? `<p style="color:#f87171">${why}</p>` : ''}
 <form method="post" action="/pair"><input name="code" aria-label="Code" autocomplete="off" autocapitalize="characters" autofocus style="font:26px ui-monospace,monospace;letter-spacing:4px;width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #2a3550;background:#151b29;color:inherit"><button style="font:inherit;font-weight:650;margin-top:14px;width:100%;padding:13px;border:0;border-radius:10px;background:#a78bfa;color:#120a26">Link it</button></form>`;
 module.exports = { start, address, newCode, pair, known, list, forget, qr, PAIR };

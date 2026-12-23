@@ -181,4 +181,4 @@ Describe every person, place and object again in full in each shot, in the same 
 const file = (f) => (own(f) ? { path: path.join(DIR, f), type: TYPE[path.extname(f).slice(1)] } : null);
 const state = () => ({ items: items.slice(0, 200), key: !!key(), spent: spent(), cap: +settings().moneyCap || 0, prices: { second: SECOND, picture: PICTURE } });
 
-module.exports = { start, bus, state, setKey, add, bring, drop, toProject, direct, forTeam, file, priceOf, _test: (f) => { call = f; } };
+module.exports = { busy: () => busy > 0, start, bus, state, setKey, add, bring, drop, toProject, direct, forTeam, file, priceOf, _test: (f) => { call = f; } };

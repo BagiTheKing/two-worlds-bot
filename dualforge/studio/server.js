@@ -1,6 +1,7 @@
 'use strict';
 // DualForge Studio 3. Runs only on this computer: http://127.0.0.1:4321. No installs, no keys: it uses the `agy` and `claude`
-// you are already signed in to, and your own git.
+// you are already signed in to, and your own git. On a server of your own (DUALFORGE_SERVER=1, see dualforge/server) the phone is the
+// main screen: it may do everything, and the door is open only inside your own Tailscale network.
 const http = require('http');
 const fs = require('fs');
 const os = require('os');
@@ -18,9 +19,10 @@ const cloud = require('./cloud');
 const media = require('./media');
 const phone = require('./phone');
 
-const VERSION = '3.2', HERE = __dirname, DATA = process.env.DUALFORGE_DATA || path.join(HERE, 'data');
+const SERVER = process.env.DUALFORGE_SERVER === '1';
+const VERSION = '3.3', HERE = __dirname, DATA = process.env.DUALFORGE_DATA || path.join(HERE, 'data');
 const PORT = +process.env.DUALFORGE_PORT || 4321, KEY = crypto.randomBytes(18).toString('base64url');
-const OWN = ['server.js', 'cli.js', 'team.js', 'cloud.js', 'media.js', 'phone.js', 'icon.png', 'index.html', 'presets.json', 'READ ME FIRST.txt', 'Start_DualForge.bat'];
+const OWN = ['server.js', 'cli.js', 'team.js', 'cloud.js', 'media.js', 'phone.js', 'ctl.js', 'icon.png', 'index.html', 'presets.json', 'READ ME FIRST.txt', 'Start_DualForge.bat'];
 fs.mkdirSync(DATA, { recursive: true });
 
 const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8').replace(/^\uFEFF/, '')); } catch { return d; } };
@@ -29,10 +31,15 @@ const SF = path.join(DATA, 'settings.json');
 const list = readJson(path.join(HERE, 'models.json'), {});                         // (names of models live only here, on your computer)
 let S = { repo: 'BagiTheKing/two-worlds-bot', toolsBranch: 'claude/elegant-archimedes-wszq7r', level: 'balanced', folder: '', folders: [], check: '', minutes: 30, handsFree: true, autoPush: false, pictures: 'plan', teamPictures: true, moneyCap: 5, phone: false, projects: [], home: path.join(os.homedir(), 'DualForge Projects'), claudeCap: 0, claudeEffort: '', geminiEffort: '', claudePath: '', geminiPath: '', ...readJson(SF, {}) };
 S.models = { claudeBig: '', claudeLight: '', geminiRead: '', geminiBuild: '', geminiImage: '', geminiVideo: '', ...list.start, ...S.models };
+if (SERVER) S.phone = true;
 const getS = () => S;
 team.start(DATA, getS);
 cloud.start(DATA, getS);
 media.start(DATA, getS);
+if (SERVER && !list.claude) cli.info('claude', S).then((I) => {                       // no list of names here: `claude --help` says its own, strongest first
+  list.claude = [...(/--model <model>([\s\S]*?)\n\s+-/.exec(I.help)?.[1] || '').matchAll(/'([a-z]{3,20})'/g)].map((m) => m[1]);
+  if (list.claude.length > 1 && !S.models.claudeLight && !S.models.claudeBig) { S.models.claudeBig = list.claude[list.claude.length - 2]; S.models.claudeLight = list.claude[list.claude.length - 1]; writeJson(SF, S); }
+}).catch(() => {});
 phone.start(DATA);
 
 // ---- talking to one of them (or both), in your folder
@@ -68,7 +75,7 @@ async function test() {
   const g = await cli.execP('git', ['--version']); add('Git', !g.code, g.code ? 'Not found. Get it from https://git-scm.com/downloads' : g.out.trim());
   for (const who of ['gemini', 'claude']) {
     const n = who === 'gemini' ? 'Gemini' : 'Claude', I = await cli.info(who, S, true);
-    if (!I.exe) { add(n, false, who === 'gemini' ? 'I can\'t find "agy". Install the Antigravity CLI and sign in once by typing  agy  in a terminal.' : 'I can\'t find "claude". Install Claude Code and sign in once by typing  claude  in a terminal.'); continue; }
+    if (!I.exe) { add(n, false, who === 'gemini' ? 'I can\'t find "agy". ' + (SERVER ? 'Type on the server:  sudo studio signin gemini' : 'Install the Antigravity CLI and sign in once by typing  agy  in a terminal.') : 'I can\'t find "claude". ' + (SERVER ? 'Type on the server:  sudo studio signin claude' : 'Install Claude Code and sign in once by typing  claude  in a terminal.')); continue; }
     add(n + ' is installed', true, `${I.version} (${I.exe})`);
     try { const r = await cli.run({ who, prompt: 'Reply with exactly this and nothing else: {"ok": true}', cwd: path.join(DATA, 'empty'), mode: who === 'claude' ? 'think' : 'read', lean: true, model: who === 'claude' ? S.models.claudeLight : S.models.geminiRead, settings: S, minutes: 4 }); add(n + ' answers', !!cli.json(r.text)?.ok, cli.json(r.text)?.ok ? `in ${r.seconds} seconds, ${r.usage.read} tokens read` : 'It said: ' + r.text.slice(0, 300)); } catch (e) { add(n + ' answers', false, e.message.slice(0, 500)); }
   }
@@ -103,7 +110,7 @@ async function link(repo) {
     if (fs.existsSync(folder) && fs.readdirSync(folder).length) throw new Error(`There is already something else in ${folder}. Move it away first.`);
     fs.mkdirSync(S.home, { recursive: true });
     const r = await cli.execP('git', [...(cli.WIN ? ['-c', 'core.longpaths=true'] : []), 'clone', '-q', '--filter=blob:none', `https://github.com/${repo}.git`, folder], { timeout: 45 * 60000, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } });
-    if (r.code) throw new Error(/could not read username|authentication|403|not found/i.test(r.err) ? `GitHub did not let me in to ${repo}. If it is private, sign in once with GitHub Desktop (desktop.github.com), then link it again.` : r.err.trim().slice(-300));
+    if (r.code) throw new Error(/could not read username|authentication|403|not found/i.test(r.err) ? `GitHub did not let me in to ${repo}. If it is private, ${SERVER ? 'type  sudo studio signin github  on the server' : 'sign in once with GitHub Desktop (desktop.github.com)'}, then link it again.` : r.err.trim().slice(-300));
   }
   S.projects = [...S.projects.filter((p) => p.repo.toLowerCase() !== repo.toLowerCase()), { repo, folder }];
   S.folders = [folder, ...S.folders.filter((x) => x !== folder)].slice(0, 30);
@@ -130,7 +137,7 @@ setInterval(() => { for (const r of ears) r.write(': \n\n'); }, 25000).unref();
 const brief = (j) => ({ id: j.id, goal: j.goal, state: j.state, why: j.why, level: j.level, made: j.made, folder: j.folder, use: j.use });
 const TOTALS = () => [...team.jobs.values()].reduce((t, j) => { for (const w of ['claude', 'gemini']) for (const k of ['calls', 'read', 'wrote', 'usd']) t[w][k] += j.use[w][k]; return t; }, { claude: { calls: 0, read: 0, wrote: 0, usd: 0 }, gemini: { calls: 0, read: 0, wrote: 0, usd: 0 } });
 const GET = {
-  '/api/start': async () => ({ version: VERSION, settings: S, lists: { claude: list.claude || [], gemini: list.gemini || [] }, folder: S.folder ? await team.folderInfo(S.folder) : null, presets: readJson(path.join(HERE, 'presets.json'), []) }),
+  '/api/start': async () => ({ version: VERSION, server: SERVER, settings: S, lists: { claude: list.claude || [], gemini: list.gemini || [] }, folder: S.folder ? await team.folderInfo(S.folder) : null, presets: readJson(path.join(HERE, 'presets.json'), []) }),
   '/api/jobs': async () => ({ jobs: [...team.jobs.values()].sort((a, b) => b.made - a.made).map(brief), total: TOTALS() }),
   '/api/job': async (q) => { const j = team.jobs.get(q.get('id')); if (!j) throw new Error('No such job.'); return { ...j, diff: ['ready', 'paused', 'failed', 'accepted', 'undone'].includes(j.state) ? await team.diff(j.id) : '' }; },
   '/api/chats': async () => chats.map(({ id, title, at }) => ({ id, title, at })),
@@ -138,7 +145,7 @@ const GET = {
   '/api/repos': repos,
   '/api/models': async () => cli.models(S),
   '/api/media': async () => media.state(),
-  '/api/phone': async () => ({ on: !!phoneServer, port: PORT + 1, addresses: phone.address(), phones: phone.list() }),
+  '/api/phone': async () => ({ on: !!phoneServer, port: PORT + 1, addresses: doors(), phones: phone.list() }),
   '/api/quota': async () => ({ text: await cli.quota(S) }),
   '/api/lessons': async () => ({ list: S.folder && fs.existsSync(S.folder) ? team.lessons((await team.folderInfo(S.folder)).root || S.folder).list : [] }),
   '/api/cloud': async () => cloud.state(),
@@ -159,14 +166,14 @@ const POST = {
   '/api/media/make': async (d) => media.add(d), '/api/media/direct': async (d) => { if (String(d.idea || '').trim().length < 5) throw new Error('Write your idea first.'); return media.direct(d); },
   '/api/media/drop': async (d) => media.drop(d.id), '/api/media/project': async (d) => { const f = d.folder || S.folder; if (!f || !fs.existsSync(f)) throw new Error('Choose a project first.'); return media.toProject(d.id, f); },
   '/api/key': async (d) => { media.setKey(d.key); return media.state(); },
-  '/api/phone/on': async (d) => { S.phone = !!d.on; writeJson(SF, S); await phoneDoor(); },
-  '/api/phone/code': async () => { await phoneDoor(); const c = phone.newCode(), ips = phone.address(); if (!ips.length) throw new Error('This computer is not on a network right now.'); return { code: c, doors: ips.map((x) => { const at = `http://${x.ip}:${PORT + 1}`; return { at, away: x.away, qr: phone.qr(at + '/pair?c=' + c) }; }) }; },
+  '/api/phone/on': async (d) => { if (SERVER && !d.on) throw new Error('On your server the phone is the only way in, so this door stays open. Unlink a phone instead.'); S.phone = !!d.on; writeJson(SF, S); await phoneDoor(); },
+  '/api/phone/code': async () => { await phoneDoor(); const ips = doors(); if (!ips.length) throw new Error(SERVER ? 'Tailscale is not connected on the server. Type there:  sudo studio signin tailscale' : 'This computer is not on a network right now.'); const c = phone.newCode(); return { code: c, doors: ips.map((x) => { const at = `http://${x.ip}:${PORT + 1}`; return { at, away: x.away, qr: phone.qr(at + '/pair?c=' + c) }; }) }; },
   '/api/phone/forget': async (d) => phone.forget(d.id),
   '/api/debate': async (d) => { if (!String(d.question || '').trim()) throw new Error('Write the question first.'); const steps = []; const r = await team.debate({ question: d.question, folder: d.useFolder ? S.folder : '', deep: d.deep }, (x) => { const i = steps.findIndex((s) => s.who === x.who && s.label === x.label); if (i < 0) steps.push(x); else steps[i] = x; push('debate', { tag: d.tag, steps }); }); return { ...r, steps }; },
   '/api/test': test,
   '/api/lessons': async (d) => { const F = await team.folderInfo(S.folder); const l = team.lessons(F.root || S.folder); writeJson(l.f, (d.list || []).map(String).filter(Boolean).slice(0, 20)); },
   '/api/cloud/send': async (d) => cloud.send(d.name, d.job), '/api/cloud/accept': async (d) => cloud.accept(d.branch, d.into), '/api/cloud/refresh': async () => { cloud.forget(); return cloud.state(); },
-  '/api/update': async () => cloud.update(HERE, OWN)
+  '/api/update': async () => { const r = await cloud.update(HERE, OWN); if (SERVER && r.changed.length) restartWhenQuiet(); return r; }
 };
 
 const TYPES = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' };
@@ -178,14 +185,19 @@ function give(res, code, body, type = 'application/json; charset=utf-8') {
 // what a phone may not do: anything that runs a program it names, moves money, or changes who may come in
 const NOT_BY_PHONE = new Set(['/api/pick', '/api/update', '/api/key', '/api/history', '/api/repo/link', '/api/repo/unlink', '/api/phone', '/api/phone/on', '/api/phone/code', '/api/phone/forget']);
 function phoneRule(p, d) {
+  if (SERVER) { if (p === '/api/pick') throw new Error('Link the repository under Projects, or write the folder.'); return; }     // your own server: the linked phone is its owner
   if (NOT_BY_PHONE.has(p)) throw new Error('This can only be done on the computer.');
   if (p === '/api/settings') for (const k of Object.keys(d)) if (!(k === 'handsFree' || (k === 'folder' && S.folders.includes(d[k])))) throw new Error('This setting can only be changed on the computer.');
   if (p === '/api/job/new') { if (d.check && d.check !== S.check) throw new Error('A test command can only be written on the computer.'); for (const f of [...(d.folders || []), d.folder].filter(Boolean)) if (!S.folders.includes(f)) throw new Error('That folder has to be chosen on the computer first.'); }
   if (p === '/api/media/project' && d.folder && !S.folders.includes(d.folder)) throw new Error('That folder has to be chosen on the computer first.');
 }
-let phoneServer = null;
+const doors = () => phone.address().filter((x) => !SERVER || x.away);                 // a server is on the open internet: only Tailscale's address, never the public one
+let phoneServer = null, quiet = null;
+function restartWhenQuiet() {                                                        // the service starts it again; work that is going on is finished first
+  quiet ||= setInterval(() => { if (!running.size && ![...team.jobs.values()].some((j) => j.state === 'working' || j.state === 'queued') && !media.busy()) process.exit(0); }, 3000);
+}
 async function phoneDoor() {
-  if (S.phone && !phoneServer) await new Promise((ok, no) => { const s = http.createServer((a, b) => serve(a, b, true)); s.on('error', (e) => no(new Error('The door for the phone did not open: ' + e.message))); s.listen(PORT + 1, '0.0.0.0', () => { phoneServer = s; ok(); }); });
+  if (S.phone && !phoneServer) await new Promise((ok, no) => { const s = http.createServer((a, b) => serve(a, b, true)); s.on('error', (e) => no(new Error('The door for the phone did not open: ' + e.message))); const at = SERVER ? doors()[0]?.ip : '0.0.0.0'; if (!at) return no(new Error('Waiting for Tailscale.')); s.listen(PORT + 1, at, () => { phoneServer = s; phoneServer.at = at; ok(); }); });
   if (!S.phone && phoneServer) { phoneServer.closeAllConnections?.(); await new Promise((y) => phoneServer.close(y)); phoneServer = null; }
 }
 function sendFile(req, res, f) {                                                     // in parts, because phones only play videos that way
@@ -208,11 +220,11 @@ const serve = async (req, res, byPhone) => {
         const c = req.method === 'POST' ? new URLSearchParams((await bodyOf(req, 2000)).toString()).get('code') : u.searchParams.get('c');
         const t = phone.pair(c || '', req.headers['user-agent']); push('phone', {});
         res.writeHead(303, { Location: '/', 'Set-Cookie': `studio=${t}; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000` }); return res.end();
-      } catch (e) { return give(res, 403, phone.PAIR(e.message), 'text/html; charset=utf-8'); }
+      } catch (e) { return give(res, 403, phone.PAIR(e.message, SERVER), 'text/html; charset=utf-8'); }
     }
-    if (!phone.known(req.headers.cookie)) return u.pathname === '/' ? give(res, 200, phone.PAIR(), 'text/html; charset=utf-8') : give(res, 403, { trouble: 'This phone is not linked any more. Reload the page.' });
+    if (!phone.known(req.headers.cookie)) return u.pathname === '/' ? give(res, 200, phone.PAIR('', SERVER), 'text/html; charset=utf-8') : give(res, 403, { trouble: 'This phone is not linked any more. Reload the page.' });
   }
-  if (req.method === 'GET' && u.pathname === '/') return give(res, 200, fs.readFileSync(path.join(HERE, 'index.html'), 'utf8').replace('%KEY%', KEY).replace('%PHONE%', byPhone ? '1' : ''), 'text/html; charset=utf-8');
+  if (req.method === 'GET' && u.pathname === '/') return give(res, 200, fs.readFileSync(path.join(HERE, 'index.html'), 'utf8').replace('%KEY%', KEY).replace('%PHONE%', byPhone ? '1' : '').replaceAll('%SERVER%', SERVER ? '1' : ''), 'text/html; charset=utf-8');
   if ((req.headers['x-studio'] || u.searchParams.get('k')) !== KEY) return give(res, 403, { trouble: 'Reload this page: the Studio was started again.' });   // only this page may give orders
   try {
     if (req.method === 'GET' && u.pathname === '/api/events') { res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store' }); res.write(': hello\n\n'); ears.add(res); req.on('close', () => ears.delete(res)); return; }
@@ -234,7 +246,11 @@ server.listen(PORT, '127.0.0.1', () => {
   const url = `http://127.0.0.1:${PORT}/`;
   console.log(`DualForge Studio ${VERSION} is open at ${url}\nKeep this window open while you use it. Close it to stop.`);
   phoneDoor().catch((e) => console.log(e.message));
-  if (process.argv.includes('--quiet')) return;
+  if (SERVER) setInterval(() => {                                                    // Tailscale may come up later than the Studio, or get another address
+    const ip = doors()[0]?.ip; if (phoneServer && ip && phoneServer.at !== ip) { phoneServer.closeAllConnections?.(); phoneServer.close(); phoneServer = null; }
+    if (!phoneServer && ip) phoneDoor().catch((e) => console.log(e.message));
+  }, 5000);
+  if (SERVER || process.argv.includes('--quiet')) return;
   if (process.platform === 'win32') execFile('cmd.exe', ['/c', 'start', '', url], { windowsHide: true }, () => {});
   else spawn(process.platform === 'darwin' ? 'open' : 'xdg-open', [url], { stdio: 'ignore', detached: true }).on('error', () => {}).unref();
 });
