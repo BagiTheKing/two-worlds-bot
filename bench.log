@@ -1,0 +1,585 @@
+00:04.061  anim.driver      | WARNING Invalid driver on Object 'Thomas_rig' - pose.bones["R.wrist.001"].hide[0]
+00:04.061  anim.driver      | WARNING Invalid driver on Object 'Thomas_rig' - pose.bones["R.Leg_IK_Pole"].hide[0]
+00:04.061  anim.driver      | WARNING Invalid driver on Object 'Thomas_rig' - pose.bones["L.fancy_feet_target2"].hide[0]
+00:04.061  anim.driver      | WARNING Invalid driver on Object 'Thomas_rig' - pose.bones["L.Leg_IK"].hide[0]
+00:04.061  anim.driver      | WARNING Invalid driver on Object 'Thomas_rig' - pose.bones["R.fancy_feet_target2"].hide[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Object 'Thomas_rig' - pose.bones["R.Arm_IK.001"].constraints["Transformation"].influence[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Object 'Thomas_rig' - pose.bones["R.Arm_IK"].constraints["Transformation"].influence[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Object 'Thomas_rig' - pose.bones["L.Leg_knee.003"].constraints["Copy Rotation"].mute[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Object 'Thomas_rig' - pose.bones["L.Leg_knee.009"].constraints["Copy Rotation"].mute[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Object 'Thomas_rig' - pose.bones["R.Arm_IK"].constraints["Alex"].mute[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Object 'Thomas_rig' - pose.bones["R.arm"].constraints["Alex"].mute[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Object 'Thomas_rig' - pose.bones["L.arm.001"].constraints["Child Of.001"].influence[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Object 'Thomas_rig' - pose.bones["L.arm"].constraints["Child Of"].influence[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Object 'Thomas_rig' - pose.bones["R.arm.001"].constraints["Child Of.001"].influence[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Object 'Thomas_rig' - pose.bones["R.arm.001"].constraints["Child Of"].influence[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Object 'Thomas_rig' - pose.bones["L.arm.001"].constraints["Child Of"].influence[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Object 'Thomas_rig' - pose.bones["R.Arm_IK.001"].constraints["Alex"].mute[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Object 'Thomas_rig' - pose.bones["L.Leg_stretch"].constraints["Stretch To"].influence[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Armature 'Armature' - bones["L.arm_world/local.001"].use_inherit_rotation[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Object 'Thomas_rig' - pose.bones["L.fancy_feet_target2"].constraints["Copy Rotation"].influence[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Object 'Thomas_rig' - pose.bones["R.fancy_feet_target2"].constraints["Copy Rotation"].influence[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Object 'Thomas_rig' - pose.bones["R.Leg_stretch"].constraints["Stretch To"].influence[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Armature 'Armature' - layers[20]
+00:04.062  anim.driver      | WARNING Invalid driver on Armature 'Armature' - layers[21]
+00:04.062  anim.driver      | WARNING Invalid driver on Armature 'Armature' - layers[22]
+00:04.062  anim.driver      | WARNING Invalid driver on Armature 'Armature' - layers[23]
+00:04.062  anim.driver      | WARNING Invalid driver on Armature 'Armature' - layers[7]
+00:04.062  anim.driver      | WARNING Invalid driver on Object 'Thomas_rig' - pose.bones["L.arm"].constraints["Alex"].mute[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Key 'Key.026' - key_blocks["MouthUp/down2"].value[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Key 'Key.026' - key_blocks["MouthUp/down"].value[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Key 'Key.004' - key_blocks["Pinkie1"].value[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Key 'Key.004' - key_blocks["Pinkie2"].value[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Key 'Key.004' - key_blocks["Ring1"].value[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Key 'Key.004' - key_blocks["Ring2"].value[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Key 'Key.004' - key_blocks["Medium1"].value[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Key 'Key.004' - key_blocks["Medium2"].value[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Object 'Thomas_rig' - pose.bones["Bone.010"].constraints["Transformation"].influence[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Key 'Key.004' - key_blocks["Index_1"].value[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Object 'Thomas_rig' - pose.bones["Bone.009"].constraints["Transformation"].influence[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Key 'Key.004' - key_blocks["Index_2"].value[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Key 'Key.012' - key_blocks["SmoothMouth"].value[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Key 'Key.024' - key_blocks["SmoothMouth"].value[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Key 'Key.014' - key_blocks["SmoothMouth"].value[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Armature 'Armature' - layers[1]
+00:04.062  anim.driver      | WARNING Invalid driver on Armature 'Armature' - layers[8]
+00:04.062  anim.driver      | WARNING Invalid driver on Armature 'Armature' - layers[9]
+00:04.062  anim.driver      | WARNING Invalid driver on Armature 'Armature' - layers[16]
+00:04.062  anim.driver      | WARNING Invalid driver on Armature 'Armature' - layers[17]
+00:04.062  anim.driver      | WARNING Invalid driver on Armature 'Armature' - layers[18]
+00:04.062  anim.driver      | WARNING Invalid driver on Armature 'Armature' - layers[19]
+00:04.062  anim.driver      | WARNING Invalid driver on Armature 'Armature' - layers[10]
+00:04.062  anim.driver      | WARNING Invalid driver on Armature 'Armature' - layers[11]
+00:04.062  anim.driver      | WARNING Invalid driver on Key 'Key.012' - key_blocks["L.Blink"].value[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Key 'Key.024' - key_blocks["L.Blink"].value[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Key 'Key.014' - key_blocks["L.Blink"].value[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Key 'Key.026' - key_blocks["L.Blink"].value[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Key 'Key' - key_blocks["L.Blink"].value[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Key 'Key.035' - key_blocks["Thumb2"].value[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Key 'Key.035' - key_blocks["Thumb1"].value[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Key 'Key.028' - key_blocks["Thumb2"].value[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Key 'Key.028' - key_blocks["Thumb1"].value[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Key 'Key.019' - key_blocks["Thumb2"].value[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Key 'Key.019' - key_blocks["Thumb1"].value[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Key 'Key.018' - key_blocks["Thumb2"].value[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Key 'Key.018' - key_blocks["Thumb1"].value[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Key 'Key.016' - key_blocks["Thumb2"].value[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Key 'Key.016' - key_blocks["Thumb1"].value[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Key 'Key.015' - key_blocks["Thumb2"].value[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Key 'Key.015' - key_blocks["Thumb1"].value[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Key 'Key.022' - key_blocks["Thumb2"].value[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Key 'Key.022' - key_blocks["Thumb1"].value[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Key 'Key.009' - key_blocks["Thumb2"].value[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Key 'Key.009' - key_blocks["Thumb1"].value[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Key 'Key.011' - key_blocks["Thumb2"].value[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Key 'Key.011' - key_blocks["Thumb1"].value[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Key 'Key.005' - key_blocks["Thumb2"].value[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Key 'Key.005' - key_blocks["Thumb1"].value[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Key 'Key.035' - key_blocks["pinkie1"].value[0]
+00:04.062  anim.driver      | WARNING Invalid driver on Key 'Key.028' - key_blocks["pinkie1"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.019' - key_blocks["pinkie1"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.018' - key_blocks["pinkie1"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.016' - key_blocks["pinkie1"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.015' - key_blocks["pinkie1"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.022' - key_blocks["pinkie1"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.009' - key_blocks["pinkie1"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.011' - key_blocks["pinkie1"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.005' - key_blocks["pinkie1"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.010' - key_blocks["pinkie1"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.035' - key_blocks["pinkie2"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.028' - key_blocks["pinkie2"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.019' - key_blocks["pinkie2"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.018' - key_blocks["pinkie2"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.016' - key_blocks["pinkie2"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.015' - key_blocks["pinkie2"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.022' - key_blocks["pinkie2"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.009' - key_blocks["pinkie2"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.011' - key_blocks["pinkie2"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.005' - key_blocks["pinkie2"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.010' - key_blocks["pinkie2"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.012' - key_blocks["R.Blink"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.024' - key_blocks["R.Blink"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.014' - key_blocks["R.Blink"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.026' - key_blocks["R.Blink"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.035' - key_blocks["ring1"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key' - key_blocks["R.Blink"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.028' - key_blocks["ring1"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.019' - key_blocks["ring1"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.018' - key_blocks["ring1"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.016' - key_blocks["ring1"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.015' - key_blocks["ring1"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.022' - key_blocks["ring1"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.009' - key_blocks["ring1"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.011' - key_blocks["ring1"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.005' - key_blocks["ring1"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.010' - key_blocks["ring1"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.035' - key_blocks["ring2"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.028' - key_blocks["ring2"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.019' - key_blocks["ring2"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.018' - key_blocks["ring2"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.016' - key_blocks["ring2"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.015' - key_blocks["ring2"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.022' - key_blocks["ring2"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.009' - key_blocks["ring2"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.011' - key_blocks["ring2"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.005' - key_blocks["ring2"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.010' - key_blocks["ring2"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.035' - key_blocks["middle1"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.028' - key_blocks["middle1"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.019' - key_blocks["middle1"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.018' - key_blocks["middle1"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.016' - key_blocks["middle1"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.015' - key_blocks["middle1"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.022' - key_blocks["middle1"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.009' - key_blocks["middle1"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.011' - key_blocks["middle1"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.005' - key_blocks["middle1"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.010' - key_blocks["middle1"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.035' - key_blocks["middle2"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.028' - key_blocks["middle2"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.019' - key_blocks["middle2"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.018' - key_blocks["middle2"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.016' - key_blocks["middle2"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.015' - key_blocks["middle2"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.022' - key_blocks["middle2"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.009' - key_blocks["middle2"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.011' - key_blocks["middle2"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.005' - key_blocks["middle2"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.010' - key_blocks["middle2"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.035' - key_blocks["index1"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.012' - key_blocks["Jaw"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.024' - key_blocks["Jaw"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.014' - key_blocks["Jaw"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.028' - key_blocks["index1"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.019' - key_blocks["index1"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.018' - key_blocks["index1"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.016' - key_blocks["index1"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.015' - key_blocks["index1"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.022' - key_blocks["index1"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.009' - key_blocks["index1"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.011' - key_blocks["index1"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.005' - key_blocks["index1"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.010' - key_blocks["index1"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.035' - key_blocks["index2"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.028' - key_blocks["index2"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.019' - key_blocks["index2"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.018' - key_blocks["index2"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.016' - key_blocks["index2"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.015' - key_blocks["index2"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.022' - key_blocks["index2"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.009' - key_blocks["index2"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.011' - key_blocks["index2"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.005' - key_blocks["index2"].value[0]
+00:04.063  anim.driver      | WARNING Invalid driver on Key 'Key.010' - key_blocks["index2"].value[0]
+00:04.068  anim.driver      | WARNING Invalid driver on Object 'Thomas_rig' - pose.bones["Bone.009"].constraints["Smile"].influence[0]
+00:04.068  anim.driver      | WARNING Invalid driver on Object 'Thomas_rig' - pose.bones["Bone.005"].constraints["Smile"].influence[0]
+00:04.068  anim.driver      | WARNING Invalid driver on Object 'Thomas_rig' - pose.bones["Bone.006"].constraints["Smile"].influence[0]
+00:04.068  anim.driver      | WARNING Invalid driver on Object 'Thomas_rig' - pose.bones["Bone.010"].constraints["Smile"].influence[0]
+00:04.068  anim.driver      | WARNING Invalid driver on Object 'Thomas_rig' - pose.bones["Bone.009"].constraints["Up/down"].influence[0]
+00:04.068  anim.driver      | WARNING Invalid driver on Object 'Thomas_rig' - pose.bones["Bone.005"].constraints["Up/down"].influence[0]
+00:04.068  anim.driver      | WARNING Invalid driver on Object 'Thomas_rig' - pose.bones["Bone.010"].constraints["Up/down"].influence[0]
+00:04.068  anim.driver      | WARNING Invalid driver on Object 'Thomas_rig' - pose.bones["Bone.006"].constraints["Up/down"].influence[0]
+STUB [3] {(3, -28): None, (3, -27): None, (3, -26): None, (4, -28): 11, (4, -27): 11, (4, -26): 11, (5, -28): 11, (5, -27): 11, (5, -26): 11, (6, -28): 11, (6, -27): 11, (6, -26): 11}
+MEASURE steve hang (-0.03, 0.0, 1.96) reach (0.39, 0.0, 1.83) noob hang (-0.08, 0.0, 2.28) reach (0.78, 0.0, 2.01) arm 2.41
+FALL {'S': 0.731, 'N': 0.78} slow 0.864 leap 3.95 land 4.73 XE 3 deck 11
+OLD HEAD cellnoob_old_head EMPTY ['cellnoob_old_skull']
+STYLE SCALES [1.342, 1.342, 1.345, 1.342, 1.408]
+BOOM cubes 18618
+00:14.935  cycles           | WARNING CUEW initialization failed: Error opening the library
+KEY SPOT
+null checker: object space
+EYE GAIN True
+PREPARE s5 head (2.91, -26.79, 11.11)
+PREPARE steve spot (0.0, -10.0, -1500.0)
+PREPARE meet (-0.64, -27.9, 0.89) ground -1500.0
+READY after 36 s
+01:00.395  render           | Saved: '/tmp/reply/f4_polish_b/s5/today/_mist/mmist.png'
+01:00.421  render           | Saved: '/tmp/reply/f4_polish_b/s5/today/0495.png'
+FRAME 495 S5
+01:16.896  render           | Saved: '/tmp/reply/f4_polish_b/s5/today/_mist/mmist.png'
+01:16.922  render           | Saved: '/tmp/reply/f4_polish_b/s5/today/0501.png'
+FRAME 501 S5
+01:32.007  render           | Saved: '/tmp/reply/f4_polish_b/s5/today/_mist/mmist.png'
+01:32.032  render           | Saved: '/tmp/reply/f4_polish_b/s5/today/0510.png'
+FRAME 510 S5
+01:46.875  render           | Saved: '/tmp/reply/f4_polish_b/s5/today/_mist/mmist.png'
+01:46.900  render           | Saved: '/tmp/reply/f4_polish_b/s5/today/0524.png'
+FRAME 524 S5
+02:01.646  render           | Saved: '/tmp/reply/f4_polish_b/s5/today/_mist/mmist.png'
+02:01.671  render           | Saved: '/tmp/reply/f4_polish_b/s5/today/0539.png'
+FRAME 539 S5
+02:14.110  render           | Saved: '/tmp/reply/f4_polish_b/s5/today/_mist/mmist.png'
+02:14.133  render           | Saved: '/tmp/reply/f4_polish_b/s5/today/0553.png'
+FRAME 553 S5
+02:26.285  render           | Saved: '/tmp/reply/f4_polish_b/s5/today/_mist/mmist.png'
+02:26.307  render           | Saved: '/tmp/reply/f4_polish_b/s5/today/0572.png'
+FRAME 572 S5
+02:52.056  render           | Saved: '/tmp/reply/f4_polish_b/s6/today/_mist/mmist.png'
+02:52.081  render           | Saved: '/tmp/reply/f4_polish_b/s6/today/0579.png'
+FRAME 579 S6
+03:09.870  render           | Saved: '/tmp/reply/f4_polish_b/s6/today/_mist/mmist.png'
+03:09.895  render           | Saved: '/tmp/reply/f4_polish_b/s6/today/0599.png'
+FRAME 599 S6
+03:26.218  render           | Saved: '/tmp/reply/f4_polish_b/s6/today/_mist/mmist.png'
+03:26.243  render           | Saved: '/tmp/reply/f4_polish_b/s6/today/0614.png'
+FRAME 614 S6
+03:41.782  render           | Saved: '/tmp/reply/f4_polish_b/s6/today/_mist/mmist.png'
+03:41.806  render           | Saved: '/tmp/reply/f4_polish_b/s6/today/0627.png'
+FRAME 627 S6
+03:57.509  render           | Saved: '/tmp/reply/f4_polish_b/s6/today/_mist/mmist.png'
+03:57.533  render           | Saved: '/tmp/reply/f4_polish_b/s6/today/0649.png'
+FRAME 649 S6
+04:14.743  render           | Saved: '/tmp/reply/f4_polish_b/s6/today/_mist/mmist.png'
+04:14.768  render           | Saved: '/tmp/reply/f4_polish_b/s6/today/0680.png'
+FRAME 680 S6
+08:54.201  render           | Saved: '/tmp/reply/f4_polish_b/s6/r1/_mist/mmist.png'
+08:54.226  render           | Saved: '/tmp/reply/f4_polish_b/s6/r1/0579.png'
+FRAME 579 S6
+09:11.729  render           | Saved: '/tmp/reply/f4_polish_b/s6/r1/_mist/mmist.png'
+09:11.754  render           | Saved: '/tmp/reply/f4_polish_b/s6/r1/0599.png'
+FRAME 599 S6
+09:28.179  render           | Saved: '/tmp/reply/f4_polish_b/s6/r1/_mist/mmist.png'
+09:28.203  render           | Saved: '/tmp/reply/f4_polish_b/s6/r1/0614.png'
+FRAME 614 S6
+09:44.146  render           | Saved: '/tmp/reply/f4_polish_b/s6/r1/_mist/mmist.png'
+09:44.170  render           | Saved: '/tmp/reply/f4_polish_b/s6/r1/0627.png'
+FRAME 627 S6
+09:59.652  render           | Saved: '/tmp/reply/f4_polish_b/s6/r1/_mist/mmist.png'
+09:59.676  render           | Saved: '/tmp/reply/f4_polish_b/s6/r1/0649.png'
+FRAME 649 S6
+10:16.026  render           | Saved: '/tmp/reply/f4_polish_b/s6/r1/_mist/mmist.png'
+10:16.050  render           | Saved: '/tmp/reply/f4_polish_b/s6/r1/0680.png'
+FRAME 680 S6
+13:47.850  render           | Saved: '/tmp/reply/f4_polish_b/s6/r2/_mist/mmist.png'
+13:47.875  render           | Saved: '/tmp/reply/f4_polish_b/s6/r2/0579.png'
+FRAME 579 S6
+14:02.999  render           | Saved: '/tmp/reply/f4_polish_b/s6/r2/_mist/mmist.png'
+14:03.023  render           | Saved: '/tmp/reply/f4_polish_b/s6/r2/0599.png'
+FRAME 599 S6
+14:17.560  render           | Saved: '/tmp/reply/f4_polish_b/s6/r2/_mist/mmist.png'
+14:17.584  render           | Saved: '/tmp/reply/f4_polish_b/s6/r2/0614.png'
+FRAME 614 S6
+14:32.072  render           | Saved: '/tmp/reply/f4_polish_b/s6/r2/_mist/mmist.png'
+14:32.096  render           | Saved: '/tmp/reply/f4_polish_b/s6/r2/0627.png'
+FRAME 627 S6
+14:47.125  render           | Saved: '/tmp/reply/f4_polish_b/s6/r2/_mist/mmist.png'
+14:47.148  render           | Saved: '/tmp/reply/f4_polish_b/s6/r2/0649.png'
+FRAME 649 S6
+15:03.346  render           | Saved: '/tmp/reply/f4_polish_b/s6/r2/_mist/mmist.png'
+15:03.371  render           | Saved: '/tmp/reply/f4_polish_b/s6/r2/0680.png'
+FRAME 680 S6
+23:26.252  render           | Saved: '/tmp/reply/f4_polish_b/s6/r3/_mist/mmist.png'
+23:26.278  render           | Saved: '/tmp/reply/f4_polish_b/s6/r3/0579.png'
+FRAME 579 S6
+23:44.347  render           | Saved: '/tmp/reply/f4_polish_b/s6/r3/_mist/mmist.png'
+23:44.372  render           | Saved: '/tmp/reply/f4_polish_b/s6/r3/0599.png'
+FRAME 599 S6
+24:01.853  render           | Saved: '/tmp/reply/f4_polish_b/s6/r3/_mist/mmist.png'
+24:01.879  render           | Saved: '/tmp/reply/f4_polish_b/s6/r3/0614.png'
+FRAME 614 S6
+24:18.703  render           | Saved: '/tmp/reply/f4_polish_b/s6/r3/_mist/mmist.png'
+24:18.727  render           | Saved: '/tmp/reply/f4_polish_b/s6/r3/0627.png'
+FRAME 627 S6
+24:34.647  render           | Saved: '/tmp/reply/f4_polish_b/s6/r3/_mist/mmist.png'
+24:34.670  render           | Saved: '/tmp/reply/f4_polish_b/s6/r3/0649.png'
+FRAME 649 S6
+24:50.968  render           | Saved: '/tmp/reply/f4_polish_b/s6/r3/_mist/mmist.png'
+24:50.991  render           | Saved: '/tmp/reply/f4_polish_b/s6/r3/0680.png'
+FRAME 680 S6
+33:31.326  render           | Saved: '/tmp/reply/f4_polish_b/s5/r1/_mist/mmist.png'
+33:31.352  render           | Saved: '/tmp/reply/f4_polish_b/s5/r1/0495.png'
+FRAME 495 S5
+33:46.881  render           | Saved: '/tmp/reply/f4_polish_b/s5/r1/_mist/mmist.png'
+33:46.906  render           | Saved: '/tmp/reply/f4_polish_b/s5/r1/0501.png'
+FRAME 501 S5
+34:02.848  render           | Saved: '/tmp/reply/f4_polish_b/s5/r1/_mist/mmist.png'
+34:02.874  render           | Saved: '/tmp/reply/f4_polish_b/s5/r1/0510.png'
+FRAME 510 S5
+34:18.158  render           | Saved: '/tmp/reply/f4_polish_b/s5/r1/_mist/mmist.png'
+34:18.184  render           | Saved: '/tmp/reply/f4_polish_b/s5/r1/0524.png'
+FRAME 524 S5
+34:33.447  render           | Saved: '/tmp/reply/f4_polish_b/s5/r1/_mist/mmist.png'
+34:33.472  render           | Saved: '/tmp/reply/f4_polish_b/s5/r1/0539.png'
+FRAME 539 S5
+34:47.832  render           | Saved: '/tmp/reply/f4_polish_b/s5/r1/_mist/mmist.png'
+34:47.856  render           | Saved: '/tmp/reply/f4_polish_b/s5/r1/0553.png'
+FRAME 553 S5
+35:01.979  render           | Saved: '/tmp/reply/f4_polish_b/s5/r1/_mist/mmist.png'
+35:02.004  render           | Saved: '/tmp/reply/f4_polish_b/s5/r1/0572.png'
+FRAME 572 S5
+35:37.128  render           | Saved: '/tmp/reply/f4_polish_b/s6/r4/_mist/mmist.png'
+35:37.153  render           | Saved: '/tmp/reply/f4_polish_b/s6/r4/0579.png'
+FRAME 579 S6
+35:55.844  render           | Saved: '/tmp/reply/f4_polish_b/s6/r4/_mist/mmist.png'
+35:55.870  render           | Saved: '/tmp/reply/f4_polish_b/s6/r4/0599.png'
+FRAME 599 S6
+36:14.221  render           | Saved: '/tmp/reply/f4_polish_b/s6/r4/_mist/mmist.png'
+36:14.247  render           | Saved: '/tmp/reply/f4_polish_b/s6/r4/0614.png'
+FRAME 614 S6
+36:31.965  render           | Saved: '/tmp/reply/f4_polish_b/s6/r4/_mist/mmist.png'
+36:31.993  render           | Saved: '/tmp/reply/f4_polish_b/s6/r4/0627.png'
+FRAME 627 S6
+36:48.740  render           | Saved: '/tmp/reply/f4_polish_b/s6/r4/_mist/mmist.png'
+36:48.765  render           | Saved: '/tmp/reply/f4_polish_b/s6/r4/0649.png'
+FRAME 649 S6
+37:05.157  render           | Saved: '/tmp/reply/f4_polish_b/s6/r4/_mist/mmist.png'
+37:05.181  render           | Saved: '/tmp/reply/f4_polish_b/s6/r4/0680.png'
+FRAME 680 S6
+44:24.504  render           | Saved: '/tmp/reply/f4_polish_b/s7/today/_mist/mmist.png'
+44:24.529  render           | Saved: '/tmp/reply/f4_polish_b/s7/today/0690.png'
+FRAME 690 S7
+44:41.975  render           | Saved: '/tmp/reply/f4_polish_b/s7/today/_mist/mmist.png'
+44:42.000  render           | Saved: '/tmp/reply/f4_polish_b/s7/today/0721.png'
+FRAME 721 S7
+44:59.607  render           | Saved: '/tmp/reply/f4_polish_b/s7/today/_mist/mmist.png'
+44:59.632  render           | Saved: '/tmp/reply/f4_polish_b/s7/today/0757.png'
+FRAME 757 S7
+45:17.995  render           | Saved: '/tmp/reply/f4_polish_b/s7/today/_mist/mmist.png'
+45:18.020  render           | Saved: '/tmp/reply/f4_polish_b/s7/today/0793.png'
+FRAME 793 S7
+45:36.868  render           | Saved: '/tmp/reply/f4_polish_b/s7/today/_mist/mmist.png'
+45:36.893  render           | Saved: '/tmp/reply/f4_polish_b/s7/today/0836.png'
+FRAME 836 S7
+45:56.053  render           | Saved: '/tmp/reply/f4_polish_b/s7/today/_mist/mmist.png'
+45:56.078  render           | Saved: '/tmp/reply/f4_polish_b/s7/today/0870.png'
+FRAME 870 S7
+51:00.663  render           | Saved: '/tmp/reply/f4_polish_b/s5/r2/_mist/mmist.png'
+51:00.690  render           | Saved: '/tmp/reply/f4_polish_b/s5/r2/0495.png'
+FRAME 495 S5
+51:15.318  render           | Saved: '/tmp/reply/f4_polish_b/s5/r2/_mist/mmist.png'
+51:15.345  render           | Saved: '/tmp/reply/f4_polish_b/s5/r2/0501.png'
+FRAME 501 S5
+51:30.837  render           | Saved: '/tmp/reply/f4_polish_b/s5/r2/_mist/mmist.png'
+51:30.862  render           | Saved: '/tmp/reply/f4_polish_b/s5/r2/0510.png'
+FRAME 510 S5
+51:45.969  render           | Saved: '/tmp/reply/f4_polish_b/s5/r2/_mist/mmist.png'
+51:45.995  render           | Saved: '/tmp/reply/f4_polish_b/s5/r2/0524.png'
+FRAME 524 S5
+52:00.988  render           | Saved: '/tmp/reply/f4_polish_b/s5/r2/_mist/mmist.png'
+52:01.013  render           | Saved: '/tmp/reply/f4_polish_b/s5/r2/0539.png'
+FRAME 539 S5
+52:15.672  render           | Saved: '/tmp/reply/f4_polish_b/s5/r2/_mist/mmist.png'
+52:15.696  render           | Saved: '/tmp/reply/f4_polish_b/s5/r2/0553.png'
+FRAME 553 S5
+52:29.201  render           | Saved: '/tmp/reply/f4_polish_b/s5/r2/_mist/mmist.png'
+52:29.224  render           | Saved: '/tmp/reply/f4_polish_b/s5/r2/0572.png'
+FRAME 572 S5
+53:02.982  render           | Saved: '/tmp/reply/f4_polish_b/s7/r1/_mist/mmist.png'
+53:03.007  render           | Saved: '/tmp/reply/f4_polish_b/s7/r1/0690.png'
+FRAME 690 S7
+53:20.892  render           | Saved: '/tmp/reply/f4_polish_b/s7/r1/_mist/mmist.png'
+53:20.917  render           | Saved: '/tmp/reply/f4_polish_b/s7/r1/0721.png'
+FRAME 721 S7
+53:39.046  render           | Saved: '/tmp/reply/f4_polish_b/s7/r1/_mist/mmist.png'
+53:39.071  render           | Saved: '/tmp/reply/f4_polish_b/s7/r1/0757.png'
+FRAME 757 S7
+53:58.081  render           | Saved: '/tmp/reply/f4_polish_b/s7/r1/_mist/mmist.png'
+53:58.106  render           | Saved: '/tmp/reply/f4_polish_b/s7/r1/0793.png'
+FRAME 793 S7
+54:18.182  render           | Saved: '/tmp/reply/f4_polish_b/s7/r1/_mist/mmist.png'
+54:18.207  render           | Saved: '/tmp/reply/f4_polish_b/s7/r1/0836.png'
+FRAME 836 S7
+54:37.956  render           | Saved: '/tmp/reply/f4_polish_b/s7/r1/_mist/mmist.png'
+54:37.980  render           | Saved: '/tmp/reply/f4_polish_b/s7/r1/0870.png'
+FRAME 870 S7
+01:00:17.282  render           | Saved: '/tmp/reply/f4_polish_b/s5/r3/_mist/mmist.png'
+01:00:17.309  render           | Saved: '/tmp/reply/f4_polish_b/s5/r3/0495.png'
+FRAME 495 S5
+01:00:31.505  render           | Saved: '/tmp/reply/f4_polish_b/s5/r3/_mist/mmist.png'
+01:00:31.530  render           | Saved: '/tmp/reply/f4_polish_b/s5/r3/0501.png'
+FRAME 501 S5
+01:00:47.258  render           | Saved: '/tmp/reply/f4_polish_b/s5/r3/_mist/mmist.png'
+01:00:47.283  render           | Saved: '/tmp/reply/f4_polish_b/s5/r3/0510.png'
+FRAME 510 S5
+01:01:02.891  render           | Saved: '/tmp/reply/f4_polish_b/s5/r3/_mist/mmist.png'
+01:01:02.919  render           | Saved: '/tmp/reply/f4_polish_b/s5/r3/0524.png'
+FRAME 524 S5
+01:01:17.867  render           | Saved: '/tmp/reply/f4_polish_b/s5/r3/_mist/mmist.png'
+01:01:17.892  render           | Saved: '/tmp/reply/f4_polish_b/s5/r3/0539.png'
+FRAME 539 S5
+01:01:37.820  render           | Saved: '/tmp/reply/f4_polish_b/s5/r3/_mist/mmist.png'
+01:01:37.835  render           | Saved: '/tmp/reply/f4_polish_b/s5/r3/0553.png'
+FRAME 553 S5
+01:01:57.403  render           | Saved: '/tmp/reply/f4_polish_b/s5/r3/_mist/mmist.png'
+01:01:57.418  render           | Saved: '/tmp/reply/f4_polish_b/s5/r3/0572.png'
+FRAME 572 S5
+01:03:22.275  render           | Saved: '/tmp/reply/f4_polish_b/s5/r4/_mist/mmist.png'
+01:03:22.301  render           | Saved: '/tmp/reply/f4_polish_b/s5/r4/0495.png'
+FRAME 495 S5
+01:03:37.869  render           | Saved: '/tmp/reply/f4_polish_b/s5/r4/_mist/mmist.png'
+01:03:37.894  render           | Saved: '/tmp/reply/f4_polish_b/s5/r4/0501.png'
+FRAME 501 S5
+01:03:52.775  render           | Saved: '/tmp/reply/f4_polish_b/s5/r4/_mist/mmist.png'
+01:03:52.800  render           | Saved: '/tmp/reply/f4_polish_b/s5/r4/0510.png'
+FRAME 510 S5
+01:04:07.916  render           | Saved: '/tmp/reply/f4_polish_b/s5/r4/_mist/mmist.png'
+01:04:07.941  render           | Saved: '/tmp/reply/f4_polish_b/s5/r4/0524.png'
+FRAME 524 S5
+01:04:22.582  render           | Saved: '/tmp/reply/f4_polish_b/s5/r4/_mist/mmist.png'
+01:04:22.607  render           | Saved: '/tmp/reply/f4_polish_b/s5/r4/0539.png'
+FRAME 539 S5
+01:04:35.082  render           | Saved: '/tmp/reply/f4_polish_b/s5/r4/_mist/mmist.png'
+01:04:35.105  render           | Saved: '/tmp/reply/f4_polish_b/s5/r4/0553.png'
+FRAME 553 S5
+01:04:47.192  render           | Saved: '/tmp/reply/f4_polish_b/s5/r4/_mist/mmist.png'
+01:04:47.216  render           | Saved: '/tmp/reply/f4_polish_b/s5/r4/0572.png'
+FRAME 572 S5
+01:05:18.955  render           | Saved: '/tmp/reply/f4_polish_b/s7/r2/_mist/mmist.png'
+01:05:18.980  render           | Saved: '/tmp/reply/f4_polish_b/s7/r2/0690.png'
+FRAME 690 S7
+01:05:36.307  render           | Saved: '/tmp/reply/f4_polish_b/s7/r2/_mist/mmist.png'
+01:05:36.332  render           | Saved: '/tmp/reply/f4_polish_b/s7/r2/0721.png'
+FRAME 721 S7
+01:05:53.849  render           | Saved: '/tmp/reply/f4_polish_b/s7/r2/_mist/mmist.png'
+01:05:53.874  render           | Saved: '/tmp/reply/f4_polish_b/s7/r2/0757.png'
+FRAME 757 S7
+01:06:12.464  render           | Saved: '/tmp/reply/f4_polish_b/s7/r2/_mist/mmist.png'
+01:06:12.488  render           | Saved: '/tmp/reply/f4_polish_b/s7/r2/0793.png'
+FRAME 793 S7
+01:06:31.398  render           | Saved: '/tmp/reply/f4_polish_b/s7/r2/_mist/mmist.png'
+01:06:31.423  render           | Saved: '/tmp/reply/f4_polish_b/s7/r2/0836.png'
+FRAME 836 S7
+01:06:50.408  render           | Saved: '/tmp/reply/f4_polish_b/s7/r2/_mist/mmist.png'
+01:06:50.432  render           | Saved: '/tmp/reply/f4_polish_b/s7/r2/0870.png'
+FRAME 870 S7
+01:07:02.781  render           | Saved: '/tmp/reply/f4_polish_b/s8/today/_mist/mmist.png'
+01:07:02.805  render           | Saved: '/tmp/reply/f4_polish_b/s8/today/0887.png'
+FRAME 887 S8
+01:07:11.538  render           | Saved: '/tmp/reply/f4_polish_b/s8/today/_mist/mmist.png'
+01:07:11.562  render           | Saved: '/tmp/reply/f4_polish_b/s8/today/0913.png'
+FRAME 913 S8
+01:07:25.773  render           | Saved: '/tmp/reply/f4_polish_b/s8/today/_mist/mmist.png'
+01:07:25.800  render           | Saved: '/tmp/reply/f4_polish_b/s8/today/0949.png'
+FRAME 949 S8
+01:07:40.845  render           | Saved: '/tmp/reply/f4_polish_b/s8/today/_mist/mmist.png'
+01:07:40.872  render           | Saved: '/tmp/reply/f4_polish_b/s8/today/0997.png'
+FRAME 997 S8
+01:07:55.281  render           | Saved: '/tmp/reply/f4_polish_b/s8/today/_mist/mmist.png'
+01:07:55.307  render           | Saved: '/tmp/reply/f4_polish_b/s8/today/1045.png'
+FRAME 1045 S8
+01:08:11.288  render           | Saved: '/tmp/reply/f4_polish_b/s8/today/_mist/mmist.png'
+01:08:11.314  render           | Saved: '/tmp/reply/f4_polish_b/s8/today/1093.png'
+FRAME 1093 S8
+01:08:27.094  render           | Saved: '/tmp/reply/f4_polish_b/s8/today/_mist/mmist.png'
+01:08:27.120  render           | Saved: '/tmp/reply/f4_polish_b/s8/today/1139.png'
+FRAME 1139 S8
+01:10:59.528  render           | Saved: '/tmp/reply/f4_polish_b/s7/r3/_mist/mmist.png'
+01:10:59.552  render           | Saved: '/tmp/reply/f4_polish_b/s7/r3/0690.png'
+FRAME 690 S7
+01:11:17.373  render           | Saved: '/tmp/reply/f4_polish_b/s7/r3/_mist/mmist.png'
+01:11:17.398  render           | Saved: '/tmp/reply/f4_polish_b/s7/r3/0721.png'
+FRAME 721 S7
+01:11:34.949  render           | Saved: '/tmp/reply/f4_polish_b/s7/r3/_mist/mmist.png'
+01:11:34.973  render           | Saved: '/tmp/reply/f4_polish_b/s7/r3/0757.png'
+FRAME 757 S7
+01:11:53.386  render           | Saved: '/tmp/reply/f4_polish_b/s7/r3/_mist/mmist.png'
+01:11:53.410  render           | Saved: '/tmp/reply/f4_polish_b/s7/r3/0793.png'
+FRAME 793 S7
+01:12:12.872  render           | Saved: '/tmp/reply/f4_polish_b/s7/r3/_mist/mmist.png'
+01:12:12.896  render           | Saved: '/tmp/reply/f4_polish_b/s7/r3/0836.png'
+FRAME 836 S7
+01:12:32.077  render           | Saved: '/tmp/reply/f4_polish_b/s7/r3/_mist/mmist.png'
+01:12:32.101  render           | Saved: '/tmp/reply/f4_polish_b/s7/r3/0870.png'
+FRAME 870 S7
+01:12:46.936  render           | Saved: '/tmp/reply/f4_polish_b/s8/r1/_mist/mmist.png'
+01:12:46.959  render           | Saved: '/tmp/reply/f4_polish_b/s8/r1/0887.png'
+FRAME 887 S8
+01:12:54.643  render           | Saved: '/tmp/reply/f4_polish_b/s8/r1/_mist/mmist.png'
+01:12:54.667  render           | Saved: '/tmp/reply/f4_polish_b/s8/r1/0913.png'
+FRAME 913 S8
+01:13:07.238  render           | Saved: '/tmp/reply/f4_polish_b/s8/r1/_mist/mmist.png'
+01:13:07.264  render           | Saved: '/tmp/reply/f4_polish_b/s8/r1/0949.png'
+FRAME 949 S8
+01:13:21.513  render           | Saved: '/tmp/reply/f4_polish_b/s8/r1/_mist/mmist.png'
+01:13:21.539  render           | Saved: '/tmp/reply/f4_polish_b/s8/r1/0997.png'
+FRAME 997 S8
+01:13:35.767  render           | Saved: '/tmp/reply/f4_polish_b/s8/r1/_mist/mmist.png'
+01:13:35.792  render           | Saved: '/tmp/reply/f4_polish_b/s8/r1/1045.png'
+FRAME 1045 S8
+01:13:51.604  render           | Saved: '/tmp/reply/f4_polish_b/s8/r1/_mist/mmist.png'
+01:13:51.630  render           | Saved: '/tmp/reply/f4_polish_b/s8/r1/1093.png'
+FRAME 1093 S8
+01:14:07.650  render           | Saved: '/tmp/reply/f4_polish_b/s8/r1/_mist/mmist.png'
+01:14:07.676  render           | Saved: '/tmp/reply/f4_polish_b/s8/r1/1139.png'
+FRAME 1139 S8
+01:16:44.747  render           | Saved: '/tmp/reply/f4_polish_b/s7/r4/_mist/mmist.png'
+01:16:44.772  render           | Saved: '/tmp/reply/f4_polish_b/s7/r4/0690.png'
+FRAME 690 S7
+01:17:02.379  render           | Saved: '/tmp/reply/f4_polish_b/s7/r4/_mist/mmist.png'
+01:17:02.404  render           | Saved: '/tmp/reply/f4_polish_b/s7/r4/0721.png'
+FRAME 721 S7
+01:17:19.830  render           | Saved: '/tmp/reply/f4_polish_b/s7/r4/_mist/mmist.png'
+01:17:19.855  render           | Saved: '/tmp/reply/f4_polish_b/s7/r4/0757.png'
+FRAME 757 S7
+01:17:38.151  render           | Saved: '/tmp/reply/f4_polish_b/s7/r4/_mist/mmist.png'
+01:17:38.175  render           | Saved: '/tmp/reply/f4_polish_b/s7/r4/0793.png'
+FRAME 793 S7
+01:17:57.397  render           | Saved: '/tmp/reply/f4_polish_b/s7/r4/_mist/mmist.png'
+01:17:57.422  render           | Saved: '/tmp/reply/f4_polish_b/s7/r4/0836.png'
+FRAME 836 S7
+01:18:17.222  render           | Saved: '/tmp/reply/f4_polish_b/s7/r4/_mist/mmist.png'
+01:18:17.247  render           | Saved: '/tmp/reply/f4_polish_b/s7/r4/0870.png'
+FRAME 870 S7
+01:18:32.148  render           | Saved: '/tmp/reply/f4_polish_b/s8/r2/_mist/mmist.png'
+01:18:32.171  render           | Saved: '/tmp/reply/f4_polish_b/s8/r2/0887.png'
+FRAME 887 S8
+01:18:39.479  render           | Saved: '/tmp/reply/f4_polish_b/s8/r2/_mist/mmist.png'
+01:18:39.502  render           | Saved: '/tmp/reply/f4_polish_b/s8/r2/0913.png'
+FRAME 913 S8
+01:18:51.844  render           | Saved: '/tmp/reply/f4_polish_b/s8/r2/_mist/mmist.png'
+01:18:51.870  render           | Saved: '/tmp/reply/f4_polish_b/s8/r2/0949.png'
+FRAME 949 S8
+01:19:06.352  render           | Saved: '/tmp/reply/f4_polish_b/s8/r2/_mist/mmist.png'
+01:19:06.378  render           | Saved: '/tmp/reply/f4_polish_b/s8/r2/0997.png'
+FRAME 997 S8
+01:19:20.603  render           | Saved: '/tmp/reply/f4_polish_b/s8/r2/_mist/mmist.png'
+01:19:20.629  render           | Saved: '/tmp/reply/f4_polish_b/s8/r2/1045.png'
+FRAME 1045 S8
+01:19:36.306  render           | Saved: '/tmp/reply/f4_polish_b/s8/r2/_mist/mmist.png'
+01:19:36.332  render           | Saved: '/tmp/reply/f4_polish_b/s8/r2/1093.png'
+FRAME 1093 S8
+01:19:52.055  render           | Saved: '/tmp/reply/f4_polish_b/s8/r2/_mist/mmist.png'
+01:19:52.081  render           | Saved: '/tmp/reply/f4_polish_b/s8/r2/1139.png'
+FRAME 1139 S8
+01:22:14.198  render           | Saved: '/tmp/reply/f4_polish_b/s8/r3/_mist/mmist.png'
+01:22:14.221  render           | Saved: '/tmp/reply/f4_polish_b/s8/r3/0887.png'
+FRAME 887 S8
+01:22:22.458  render           | Saved: '/tmp/reply/f4_polish_b/s8/r3/_mist/mmist.png'
+01:22:22.482  render           | Saved: '/tmp/reply/f4_polish_b/s8/r3/0913.png'
+FRAME 913 S8
+01:22:35.604  render           | Saved: '/tmp/reply/f4_polish_b/s8/r3/_mist/mmist.png'
+01:22:35.631  render           | Saved: '/tmp/reply/f4_polish_b/s8/r3/0949.png'
+FRAME 949 S8
+01:22:50.282  render           | Saved: '/tmp/reply/f4_polish_b/s8/r3/_mist/mmist.png'
+01:22:50.309  render           | Saved: '/tmp/reply/f4_polish_b/s8/r3/0997.png'
+FRAME 997 S8
+01:23:04.706  render           | Saved: '/tmp/reply/f4_polish_b/s8/r3/_mist/mmist.png'
+01:23:04.732  render           | Saved: '/tmp/reply/f4_polish_b/s8/r3/1045.png'
+FRAME 1045 S8
+01:23:20.373  render           | Saved: '/tmp/reply/f4_polish_b/s8/r3/_mist/mmist.png'
+01:23:20.399  render           | Saved: '/tmp/reply/f4_polish_b/s8/r3/1093.png'
+FRAME 1093 S8
+01:23:35.777  render           | Saved: '/tmp/reply/f4_polish_b/s8/r3/_mist/mmist.png'
+01:23:35.802  render           | Saved: '/tmp/reply/f4_polish_b/s8/r3/1139.png'
+FRAME 1139 S8
+01:27:52.312  render           | Saved: '/tmp/reply/f4_polish_b/s8/r4/_mist/mmist.png'
+01:27:52.335  render           | Saved: '/tmp/reply/f4_polish_b/s8/r4/0887.png'
+FRAME 887 S8
+01:28:00.502  render           | Saved: '/tmp/reply/f4_polish_b/s8/r4/_mist/mmist.png'
+01:28:00.527  render           | Saved: '/tmp/reply/f4_polish_b/s8/r4/0913.png'
+FRAME 913 S8
+01:28:13.689  render           | Saved: '/tmp/reply/f4_polish_b/s8/r4/_mist/mmist.png'
+01:28:13.716  render           | Saved: '/tmp/reply/f4_polish_b/s8/r4/0949.png'
+FRAME 949 S8
+01:28:28.145  render           | Saved: '/tmp/reply/f4_polish_b/s8/r4/_mist/mmist.png'
+01:28:28.171  render           | Saved: '/tmp/reply/f4_polish_b/s8/r4/0997.png'
+FRAME 997 S8
+01:28:41.996  render           | Saved: '/tmp/reply/f4_polish_b/s8/r4/_mist/mmist.png'
+01:28:42.021  render           | Saved: '/tmp/reply/f4_polish_b/s8/r4/1045.png'
+FRAME 1045 S8
+01:28:57.210  render           | Saved: '/tmp/reply/f4_polish_b/s8/r4/_mist/mmist.png'
+01:28:57.236  render           | Saved: '/tmp/reply/f4_polish_b/s8/r4/1093.png'
+FRAME 1093 S8
+01:29:12.409  render           | Saved: '/tmp/reply/f4_polish_b/s8/r4/_mist/mmist.png'
+01:29:12.434  render           | Saved: '/tmp/reply/f4_polish_b/s8/r4/1139.png'
+FRAME 1139 S8

@@ -1,0 +1,874 @@
+{
+ "job": {
+  "kind": "build",
+  "title": "Finale 4/5: polish of the block-outs, S5-S8",
+  "chapter": "finale4",
+  "rounds": 4,
+  "parallel": 2,
+  "samples": 12,
+  "references": [
+   {
+    "media": "preview:preview-ep00_v8_r5c",
+    "at": [
+     29.5,
+     50.0
+    ]
+   },
+   {
+    "media": "preview:preview-movie_finale1",
+    "at": [
+     8.0
+    ]
+   }
+  ],
+  "shots": [
+   {
+    "id": "S5",
+    "times": [
+     20.6,
+     20.85,
+     21.2,
+     21.8,
+     22.4,
+     23.0,
+     23.8
+    ],
+    "brief": "Today's card is the director's rough block-out: its camera sides and its idea are right. Keep them. Your work is the acting, the timing, the light, the framing and every fault listed. Steve throws himself to the edge and screams \"NOOB!\" (21.0 to 22.68). Three camera set-ups: CUTS = [20.95, 22.75], keep them. A) the dive toward us. B) from below the edge, falling away from him: his screaming face, hair, shoulders over the edge, one arm stretched down past the lens at the side of the picture. C) what he sees: the Noob falling, small, toward the glowing cell.\nFAULTS: in A the dive is only a lean: make it a real throw, body low and long, the face nearer to us. In B the scream and the angle are good now, keep them (m_o, m_w and m_cy as they are); the far arm should reach down at us more, big at the side of the picture, never over the face; let the eyes follow the falling Noob, and the body slide a little further out as he screams. In C the picture is flat violet with a small, dark Noob seen from behind: use a longer lens (about 50) so he is twice as large, light him with a lamp near the cell below him, put Steve's reaching arm or the plank edge soft in the near foreground, and let debris fall with him (fx.debris).",
+    "goals": [
+     {
+      "who": "steve",
+      "what": "face_seen",
+      "min": 0.68,
+      "at": [
+       21.2,
+       21.8,
+       22.4
+      ]
+     },
+     {
+      "who": "steve",
+      "what": "turned_away_deg",
+      "max": 40,
+      "at": [
+       21.2,
+       21.8,
+       22.4
+      ]
+     },
+     {
+      "who": "steve",
+      "what": "face_height",
+      "min": 0.3,
+      "max": 0.6,
+      "at": [
+       21.2,
+       21.8,
+       22.4
+      ]
+     },
+     {
+      "who": "steve",
+      "what": "head_roll_deg",
+      "max": 25,
+      "at": [
+       21.2,
+       21.8,
+       22.4
+      ]
+     },
+     {
+      "who": "noob",
+      "what": "in_frame",
+      "at": [
+       23.0,
+       23.8
+      ]
+     },
+     {
+      "who": "cube",
+      "what": "in_frame",
+      "at": [
+       23.0,
+       23.8
+      ]
+     },
+     {
+      "who": "noob",
+      "what": "face_height",
+      "min": 0.05,
+      "at": [
+       23.0
+      ]
+     }
+    ],
+    "questions": [
+     "Is Steve screaming, mouth wide open, at 21.2 and 21.8?",
+     "Does one arm reach down toward us without covering his face?",
+     "Does he hang over the edge?",
+     "At 23.0 and 23.8, is the Noob clearly falling toward the glowing cell?",
+     "Does the view down have depth?"
+    ],
+    "start": "dualforge/start/finale4/s5.py"
+   },
+   {
+    "id": "S6",
+    "times": [
+     24.1,
+     24.9,
+     25.55,
+     26.1,
+     27.0,
+     28.3
+    ],
+    "brief": "Today's card is the director's rough block-out: its camera sides and its idea are right. Keep them. Your work is the acting, the timing, the light, the framing and every fault listed. The catch and the embrace, in the air. He reaches for the cell (24 to 25.6), his arms close round it (25.6), he draws it to his chest and bows his head over it; the old head inside sees him, and closes its eyes in peace (cube shut from about 26.6 to 27.8). This is the heart of the film: tender and quiet.\nFAULTS: at 24.1 the head in the cube shows us its back: turn it with head_quat so that we see it in profile, looking up at the Noob, and after the catch let it look out toward us and up. The catch has no contact moment: ease the cube in, a small give of the body when it arrives, then the arms fold. A block of debris passes huge and dark in front of the lens: lower debris to 0.4 or move the camera. The Noob smiles the same from start to end: longing before the catch, relief at it (eyes close for a moment at 26.3), then peace. His arms must lie along the cube's sides, not float.",
+    "goals": [
+     {
+      "who": "noob",
+      "what": "face_seen",
+      "min": 0.75,
+      "at": [
+       24.9,
+       25.55,
+       27.0,
+       28.3
+      ]
+     },
+     {
+      "who": "noob",
+      "what": "turned_away_deg",
+      "max": 50,
+      "at": [
+       24.9,
+       25.55,
+       27.0,
+       28.3
+      ]
+     },
+     {
+      "who": "noob",
+      "what": "face_height",
+      "min": 0.14,
+      "max": 0.45,
+      "at": [
+       24.9,
+       25.55,
+       27.0,
+       28.3
+      ]
+     },
+     {
+      "who": "noob",
+      "what": "head_roll_deg",
+      "max": 25,
+      "at": [
+       24.9,
+       25.55,
+       27.0,
+       28.3
+      ]
+     },
+     {
+      "who": "cube_head",
+      "what": "face_seen",
+      "min": 0.75,
+      "at": [
+       27.0,
+       28.3
+      ]
+     },
+     {
+      "who": "cube_head",
+      "what": "turned_away_deg",
+      "max": 50,
+      "at": [
+       27.0,
+       28.3
+      ]
+     },
+     {
+      "who": "cube",
+      "what": "in_frame",
+      "at": [
+       24.1,
+       24.9,
+       25.55,
+       27.0
+      ]
+     }
+    ],
+    "questions": [
+     "Do you read reach, catch, embrace, in that order?",
+     "Is it tender: is his head bowed toward the cube at 27.0 and 28.3?",
+     "Does the light of the cell fall on his face and chest?",
+     "Are both faces visible after the catch?",
+     "Do his arms hold the cube without passing through it?"
+    ],
+    "start": "dualforge/start/finale4/s6.py"
+   },
+   {
+    "id": "S7",
+    "times": [
+     28.7,
+     30.0,
+     31.5,
+     33.0,
+     34.8,
+     36.2
+    ],
+    "brief": "Today's card is the director's rough block-out: its camera sides and its idea are right. Keep them. Your work is the acting, the timing, the light, the framing and every fault listed. He falls into the light, at peace: \"Now I can bring everything back to normal.\" (29.4 to 32.5), then a closed-eye smile (from 33.0), while the light in his arms grows and floods the picture (white from 36.1). His face, upright enough to read and never behind the cube, and the calm old head in the cube, eyes closed.\nFAULTS: the head in the cube frowns with open eyes: set cube shut to 1 the whole shot. The cube's bar cuts his chin at 29.5: carry the cube lower (up about 0.55) or raise the camera. The background is an even violet: add depth (debris at different distances, motes, a darker far side, a rim light), and let the picture get brighter and warmer from second to second: lamps and cube glow growing from 31 on. He drifts: slow turn of the whole body, legs and arms trailing in the wind, never still. The camera moves slowly closer to his face.",
+    "goals": [
+     {
+      "who": "noob",
+      "what": "face_seen",
+      "min": 0.85,
+      "at": [
+       28.7,
+       30.0,
+       31.5,
+       33.0,
+       34.8
+      ]
+     },
+     {
+      "who": "noob",
+      "what": "turned_away_deg",
+      "max": 40,
+      "at": [
+       28.7,
+       30.0,
+       31.5,
+       33.0,
+       34.8
+      ]
+     },
+     {
+      "who": "noob",
+      "what": "face_height",
+      "min": 0.28,
+      "max": 0.6,
+      "at": [
+       28.7,
+       30.0,
+       31.5,
+       33.0,
+       34.8
+      ]
+     },
+     {
+      "who": "noob",
+      "what": "head_roll_deg",
+      "max": 32,
+      "at": [
+       28.7,
+       30.0,
+       31.5,
+       33.0,
+       34.8
+      ]
+     },
+     {
+      "who": "cube",
+      "what": "in_frame",
+      "at": [
+       30.0,
+       33.0,
+       34.8
+      ]
+     },
+     {
+      "who": "cube_head",
+      "what": "face_seen",
+      "min": 0.7,
+      "at": [
+       30.0,
+       33.0
+      ]
+     }
+    ],
+    "questions": [
+     "Is his whole face visible, not crossed by the cube?",
+     "Does he look at peace?",
+     "Does the light clearly grow from 28.7 to 34.8?",
+     "Does it feel like falling?",
+     "Is there depth behind him?"
+    ],
+    "start": "dualforge/start/finale4/s7.py"
+   },
+   {
+    "id": "S8",
+    "times": [
+     36.9,
+     38.0,
+     39.5,
+     41.5,
+     43.5,
+     45.5,
+     47.4
+    ],
+    "brief": "Today's card is the director's rough block-out: its camera sides and its idea are right. Keep them. Your work is the acting, the timing, the light, the framing and every fault listed. Out of the white, the world comes back: a ring of light spreads from a clearing and the land rises whole behind it, cherry trees, hills, water, under a morning sky. Awe. The ring must be seen working for most of the shot (st[\"world\"][\"R\"] is its radius in metres), the camera travelling with it: low in the grass at first, then up over the trees, and at the end a wide, calm view of the whole valley with a third of sky.\nFAULTS: at 38 the picture is empty (sky and grass): start nearer to trees that rise, so that something grows in front of us from the first second. Leaves close to the lens at 41 to 43 smear: keep the camera 4 m clear of trees. The last three seconds hardly change: keep a gentle forward or rising drift to the end. Shot 9 follows with a cut to 5/5's opening: no change to the last frame's calm. Only the world (R, band, done), look and the camera exist in this shot. Nobody is in it.",
+    "goals": [],
+    "questions": [
+     "Do you see the world being rebuilt at 38.0 and 39.5?",
+     "Is each frame clearly different from the one before?",
+     "Is the last frame a wide, beautiful valley with sky?",
+     "Is no frame empty or blocked by leaves?",
+     "Does the light feel like a warm morning?"
+    ],
+    "start": "dualforge/start/finale4/s8.py"
+   }
+  ],
+  "take": 3
+ },
+ "shots": {
+  "S5": {
+   "best": {
+    "round": 4,
+    "mark": 7.13,
+    "missed": [
+     "noob face_height at 23.0 s: 0.047, must be at least 0.05"
+    ],
+    "score": 5,
+    "judge": {
+     "frames": [
+      {
+       "t": 20.58,
+       "what_a_stranger_sees": "Steve stands in a grassy blocky area with his hands raised up, looking surprised and shocked while a small robot hovers behind him."
+      },
+      {
+       "t": 20.83,
+       "what_a_stranger_sees": "Steve bends forward over a wooden fence structure looking downward with wide eyes."
+      },
+      {
+       "t": 21.21,
+       "what_a_stranger_sees": "Low-angle close-up of Steve looking straight down with his mouth open wide in a scream over the wooden edge."
+      },
+      {
+       "t": 21.79,
+       "what_a_stranger_sees": "Low-angle close-up of Steve continuing to scream downward with his mouth wide open."
+      },
+      {
+       "t": 22.42,
+       "what_a_stranger_sees": "Low-angle shot of Steve screaming down into the camera, identical to the previous frame."
+      },
+      {
+       "t": 23.0,
+       "what_a_stranger_sees": "High-angle view down into a solid purple void where the yellow and blue Noob character tumbles headfirst toward a small wireframe cube."
+      },
+      {
+       "t": 23.79,
+       "what_a_stranger_sees": "High-angle view continuing to show the Noob falling farther down into the purple expanse towards the wireframe cube."
+      }
+     ],
+     "goals": [
+      {
+       "question": "Is Steve screaming, mouth wide open, at 21.2 and 21.8?",
+       "yes": true,
+       "why": "Steve's mouth is wide open in a big square blocky scream at both timestamps."
+      },
+      {
+       "question": "Does one arm reach down toward us without covering his face?",
+       "yes": false,
+       "why": "Both of Steve's arms are planted out to the sides on the ledge rather than reaching down past the lens."
+      },
+      {
+       "question": "Does he hang over the edge?",
+       "yes": true,
+       "why": "Steve's head, chest, and shoulders extend over the wooden edge looking directly down at the camera."
+      },
+      {
+       "question": "At 23.0 and 23.8, is the Noob clearly falling toward the glowing cell?",
+       "yes": true,
+       "why": "The Noob is positioned tumbling mid-air directly above the small wireframe glowing cell structure."
+      },
+      {
+       "question": "Does the view down have depth?",
+       "yes": false,
+       "why": "The void is a flat purple background without foreground framing elements like Steve's arm or plank edge, and lacks falling debris layers."
+      }
+     ],
+     "faults": [
+      {
+       "t": 20.83,
+       "what": "The movement into the dive is just a waist bend rather than a low and long forward throw.",
+       "fix": "Extend Steve's torso long and low toward the camera edge."
+      },
+      {
+       "t": 21.21,
+       "what": "Steve's arm is not reaching down past the lens as requested in shot B.",
+       "fix": "Extend the far arm down past the side of the camera lens."
+      },
+      {
+       "t": 21.79,
+       "what": "The pose is static across frames 21.21 through 22.42 with no subtle body motion while screaming.",
+       "fix": "Have Steve slide slightly further forward over the edge as he holds the scream."
+      },
+      {
+       "t": 23.0,
+       "what": "The view down lacks visual depth and foreground context.",
+       "fix": "Add the wooden edge or Steve's reaching arm softly in the foreground, increase debris, and lens focal length."
+      }
+     ],
+     "score": 5
+    },
+    "plan": "Fix Cut C noob face height and depth: adjust Cut C camera to lens 42mm closer to the ledge at (2.2, -26.0, 11.4) focused on Noob with fstop 2.8 for soft foreground depth, add falling debris (fx.debris = 0.45), and place a bright magenta glow lamp near the cube to illuminate Noob from below. Fix Cut B acting: slide Steve further out over the ledge during his scream, track Noob with Steve's eyes (both_py), and extend his reaching arm down toward camera without obscuring his face.",
+    "sheet": "s5/r4/sheet.jpg"
+   },
+   "log": [
+    {
+     "round": 0,
+     "mark": 6.83,
+     "missed": [
+      "noob face_height at 23.0 s: 0.037, must be at least 0.05"
+     ],
+     "score": 4,
+     "plan": "the start card",
+     "sheet": "s5/today/sheet.jpg"
+    },
+    {
+     "round": 1,
+     "mark": 5.8,
+     "missed": [],
+     "score": 4,
+     "plan": "Fix Setup A, B, and C based on the director's notes and judge feedback:\n1. In Setup A (t < 20.95), push Steve into a genuine horizontal dive toward the camera by driving s['lean'] to 88 deg, sliding his loc forward by 0.85 m, bringing the camera closer (loc=(0.7, -27.9, 11.7), lens=35), and opening his mouth into alarm early.\n2. In Setup B (20.95 <= t < 22.75), keep the wide screaming mouth and camera angle. Extend the right arm (arm_sl) down and forward (fwd ~75, out ~26, elbow=0) so it looms foreshortened at the side of the lens without crossing the face. Slide Steve's torso 0.3 m further out over the abyss across the scream while his head tilts down and pupils track downward (-0.65). Move Patch to (4.6, -24.4, 12.8) so his head silhouette is clean. Add atmospheric rim lighting and soft fog.\n3. In Setup C (t >= 22.75), switch to a 48 mm lens from just behind Steve's reaching arm/plank edge (loc=(2.35, -26.15, 11.45), fstop=2.8) looking down at the Noob and the cube (look=n.lerp(c, 0.38)). The Noob's face_height easily clears >= 0.05. Turn Noob's head up and toward Steve (head_nod=-35, head_turn=-55, eyes looking up, mouth open) with one arm reaching for the cell and one reaching back up. Boost the cube's glow (3.5), add a 380 W cyan upward light at the cell illuminating the Noob from below, and turn on fx.debris (0.8) and motes.",
+     "sheet": "s5/r1/sheet.jpg"
+    },
+    {
+     "round": 2,
+     "mark": 6.55,
+     "missed": [],
+     "score": 4.5,
+     "plan": "1. In Shot A (20.6 - 20.95 s), turn Steve's forward lean into a real horizontal dive: body low and stretched forward over the planks, face approaching camera, mouth opening into alarmed shout. Bring the camera closer to capture his urgent momentum.\n2. In Shot B (20.95 - 22.75 s), keep Steve's wide scream and facial intensity, but slide his torso further out past the wooden plank edge as he screams. Extend his right arm (viewer's left) forward and down past the camera edge so it reads large and foreshortened without blocking the face. Animate his eye pupils tracking downward toward the falling Noob. Move Patch well out of the camera's sightline so Steve's head silhouette is completely clean. Add atmospheric rim lighting to pop his hair and shoulders against the twilight sky.\n3. In Shot C (22.75 - 23.8 s), switch to a 50 mm lens to double the size of Noob and the cube. Position the camera right behind Steve's reaching arm/ledge so the planks and arm softly frame the foreground with a shallow depth of field (f/2.8). Rotate Noob's quat so his face and chest angle toward camera/Steve, clearly visible and expressive. Keep clear separation between Noob and the cube by ensuring the cube drops ahead of him. Power up the cube's glow and add an upward magenta/warm lamp right at the cell illuminating Noob from below, plus falling debris (fx.debris = 0.75) and motes for rich chasm depth.",
+     "sheet": "s5/r2/sheet.jpg"
+    },
+    {
+     "round": 3,
+     "mark": 5.5,
+     "missed": [],
+     "score": 3,
+     "plan": "1. Steve's Dive (Cut A, t < 20.95): Throw Steve into a real horizontal dive low over the edge, opening his screaming mouth earlier during the lunge.\n2. Steve's Scream (Cut B, 20.95 <= t < 22.75): Keep the dynamic low angle camera. Extend Steve's right arm (arm_sl) foreshortened near the side of the lens over the plank without obscuring his face. Animate his eyes (both_py) tracking down and his head nodding lower as his body slides slightly further over the edge.\n3. Noob's Fall (Cut C, t >= 22.75): Move camera to top ledge (1.75, -26.6, 11.15) using a 52mm lens looking down, soft plank edge/arm in foreground. Tilt Noob's head up (head_nod = -45) so his face is seen clearly (face_height >= 0.05). Enable falling block debris (fx.debris = 0.65) and light Noob/cube with a strong magenta upward lamp near the cell.",
+     "sheet": "s5/r3/sheet.jpg"
+    },
+    {
+     "round": 4,
+     "mark": 7.13,
+     "missed": [
+      "noob face_height at 23.0 s: 0.047, must be at least 0.05"
+     ],
+     "score": 5,
+     "plan": "Fix Cut C noob face height and depth: adjust Cut C camera to lens 42mm closer to the ledge at (2.2, -26.0, 11.4) focused on Noob with fstop 2.8 for soft foreground depth, add falling debris (fx.debris = 0.45), and place a bright magenta glow lamp near the cube to illuminate Noob from below. Fix Cut B acting: slide Steve further out over the ledge during his scream, track Noob with Steve's eyes (both_py), and extend his reaching arm down toward camera without obscuring his face.",
+     "sheet": "s5/r4/sheet.jpg"
+    }
+   ]
+  },
+  "S6": {
+   "best": {
+    "round": 3,
+    "mark": 7.47,
+    "missed": [
+     "at 25.54 s bodies pass through each other (depth in m): {'noob_torso_mesh in the cube': 0.03}"
+    ],
+    "score": 6,
+    "judge": {
+     "frames": [
+      {
+       "t": 24.1,
+       "what_a_stranger_sees": "The Noob falls in open air below a dark blocky overhang against a purple sky with vertical light streaks. His arms are spread wide to the sides, his legs cut off at the thighs by the bottom edge. He looks down with a worried, longing expression at a glowing wireframe cube floating in front of his right hip. Inside the cube, a small yellow head faces right and slightly up toward him."
+      },
+      {
+       "t": 24.9,
+       "what_a_stranger_sees": "The Noob continues falling with his arms still spread out horizontally to the sides, legs cut off at the thighs. He keeps the same worried expression while looking down at the glowing cube, which has drifted closer to the center of his chest. The small head inside remains turned toward the right."
+      },
+      {
+       "t": 25.55,
+       "what_a_stranger_sees": "The glowing cube sits directly in front of the Noob's chest, while his arms are still stretched wide out to the sides rather than closing around it. He begins to show a gentle smile while looking down at the cube. Inside the cube, the small head turns toward the viewer with a quiet expression."
+      },
+      {
+       "t": 26.1,
+       "what_a_stranger_sees": "The Noob's arms have lowered beside his torso near the sides of the cube, his right arm slightly separated from the cube and his left arm touching or overlapping its right edge. His eyes are half-closed in relief with a gentle smile, though a bright vertical streak cuts right down the center of his face. Inside the cube, the small head looks up and forward with bright eyes."
+      },
+      {
+       "t": 27.0,
+       "what_a_stranger_sees": "The blocky overhang recedes to the top-left corner, leaving mostly purple sky behind the Noob. He tilts his head slightly downward with open, tender eyes and a soft smile, his torso lit warmly by the cube. His arms stay angled along his sides, with his left arm overlapping the cube's right side. Inside the cube, the small head has its eyes closed in peace."
+      },
+      {
+       "t": 28.3,
+       "what_a_stranger_sees": "Framed closer against an empty purple sky with light streaks, the Noob tilts his head slightly down with half-lidded eyes and a warm, peaceful smile. His right arm hangs near the cube with a slight gap, while his left arm clips into the right side of the wireframe cube. Inside the cube, the small head now has wide open eyes and a round open mouth."
+      }
+     ],
+     "goals": [
+      {
+       "question": "Do you read reach, catch, embrace, in that order?",
+       "yes": false,
+       "why": "From 24.1 to 25.55 his arms stay spread out to the sides instead of reaching forward for the cube, and by 26.1 they simply drop beside his torso rather than folding inward to catch and embrace it."
+      },
+      {
+       "question": "Is it tender: is his head bowed toward the cube at 27.0 and 28.3?",
+       "yes": true,
+       "why": "His head is tilted slightly downward with a soft smile and warm eyes toward the cube at 27.0 and 28.3, conveying tenderness, though a deeper bow would read even more clearly."
+      },
+      {
+       "question": "Does the light of the cell fall on his face and chest?",
+       "yes": true,
+       "why": "Warm yellow light from the cube clearly illuminates his blue chest, the underside of his chin and face, and the inner faces of his yellow arms."
+      },
+      {
+       "question": "Are both faces visible after the catch?",
+       "yes": true,
+       "why": "Both the Noob's face and the small head's face inside the wireframe cube are clearly visible at 26.1, 27.0, and 28.3."
+      },
+      {
+       "question": "Do his arms hold the cube without passing through it?",
+       "yes": false,
+       "why": "At 26.1, 27.0, and 28.3 his right arm floats slightly away from the cube's left side, while his left arm intersects the right side of the wireframe cube."
+      }
+     ],
+     "faults": [
+      {
+       "t": 24.9,
+       "what": "The Noob's arms stay spread out to the sides at 24.1, 24.9, and 25.55 instead of reaching forward toward the cube.",
+       "fix": "Rotate both arms forward toward the cube from 24.1 to 25.55 so the reach is clearly readable before the catch."
+      },
+      {
+       "t": 26.1,
+       "what": "A bright vertical purple streak passes directly down the center of the Noob's face between his eyes.",
+       "fix": "Offset or remove the particle streak near the camera axis so it does not cross the Noob's face."
+      },
+      {
+       "t": 27.0,
+       "what": "His left arm intersects the right side of the wireframe cube while his right arm leaves a gap instead of holding the cube cleanly.",
+       "fix": "Bring both arms slightly forward and align their inner faces flush along the outer sides of the cube without clipping through the wireframe."
+      },
+      {
+       "t": 28.3,
+       "what": "The background becomes a flat empty purple gradient with no environmental context, and the small head inside the cube opens its mouth in a startled expression after closing its eyes peacefully at 27.0.",
+       "fix": "Keep distant blocky environment or floating debris silhouettes visible in the background, and keep the small head's expression calm and peaceful rather than startled."
+      }
+     ],
+     "score": 6
+    },
+    "plan": "Stage S6 (24.1-28.3s) as a three-beat emotional arc: reach (24.1-25.55), contact/catch with body give (25.6-26.25), and tender embrace (26.25-28.3). Place the camera 20 deg to the side of the Noob at 24.1s (158 deg -> 126 deg, dz -0.15 -> -0.07, dist 3.8 -> 2.9m, lens 32 -> 39mm) so Noob face_height stays ~0.23-0.33 and both faces remain clear. Reach arms forward (fwd 104, out 18) toward the approaching cube, then fold snugly along the cube sides (fwd 62, out -8.8, cube front 0.52, up 0.98) with 6mm+ clearance from torso/legs/arms. Orient cube head_quat in 3/4 profile looking up-right at the Noob at 24.1s before turning toward the camera and closing its eyes in peace (26.5-27.9s). Animate the Noob face from breathless longing (mouth slightly parted) to a relief blink at 26.3s to a soft downward-gazing peaceful smile. Keep debris at 0.45 and soften the cell lamp at 0.75m distance (28-48W, glow 0.45, minimal bloom) to light his face and chest without blowing out textures.",
+    "sheet": "s6/r3/sheet.jpg"
+   },
+   "log": [
+    {
+     "round": 0,
+     "mark": 6.47,
+     "missed": [
+      "at 25.54 s bodies pass through each other (depth in m): {'noob_torso_mesh in the cube': 0.124}",
+      "at 26.08 s bodies pass through each other (depth in m): {'noob_leg_sl_mesh in the cube': 0.035, 'noob_torso_mesh in the cube': 0.047}",
+      "at 27.00 s bodies pass through each other (depth in m): {'noob_leg_sl_mesh in the cube': 0.035, 'noob_torso_mesh in the cube': 0.047}",
+      "at 28.29 s bodies pass through each other (depth in m): {'noob_leg_sl_mesh in the cube': 0.035, 'noob_torso_mesh in the cube': 0.047}"
+     ],
+     "score": 4,
+     "plan": "the start card",
+     "sheet": "s6/today/sheet.jpg"
+    },
+    {
+     "round": 1,
+     "mark": 7.0,
+     "missed": [],
+     "score": 4,
+     "plan": "1. Core beat: Three crisp stages \u2014 Reach (24.1-25.5), Catch & recoil give (25.55-26.0), Tender embrace with bowed head (26.1-28.3). 2. Fixes for collisions: Raise cube up from 0.8 to 1.05 studs, pull front out from 0.42 to 0.55 m (0.64 m at catch contact easing in to 0.55 m by 26.35 s, leaving >0.08 m clearance in front of the torso), lower leg_sl fwd from 25 to 6-12 deg so the thighs never touch the cube, and keep cube loc at 25.54 safely 0.66 m ahead of torso center. 3. Arms: Fix splayed falling arms (120/28) to reach forward toward the cell (fwd 82->79, out 7->0) then wrap snugly flush along the cube sides (fwd 75, out -7.5) without intersecting. 4. Head bow & camera: Fix q3 backward pitch (+20.5 deg cancelled out head_nod!). Keep q3 near upright (front.z=0.05, slight roll ~8 deg), chest_lean 11 deg, head_nod easing up to 22-25 deg so the Noob visibly bows down over the cell while staying ~28-35 deg turned away (well under 50 deg) and head_roll_deg ~10-13 deg (under 25 deg). Orbit camera from 148 deg to 122 deg (instead of 105 deg) so out-of-focus cliff silhouettes remain visible in the background at 27.0 and 28.3; lower debris to 0.4. Aim camera at lerp(noob_head, cube_head, 0.42); dist 4.2->3.1, lens 33->43 (face_height 0.194 at 24.08 -> 0.217 at 24.92 -> 0.236 at 25.55 -> 0.287 at 27.00 -> 0.342 at 28.29). 5. Inner head & glow: Rotate head_quat at 24.1-25.0 to a clear 3/4 profile looking right and up toward the Noob (65 deg off cam axis, toward camera hemisphere), then smoothly turn toward the camera and slightly up (+0.26 z, turned_away ~15 deg) after the catch. Close inner eyes smoothly from 26.6 to 27.8 (shut=1), gently opening after 27.8. Drop cube glow to 0.32 and look bloom/glow to 0.14/0.28 so the inner face features stay crisp and readable. 6. Noob emotional arc: Consistent eye size (both_h 1.35, both_w 1.0) throughout; longing before catch (both_to -0.32, ti 0.12, m_arch -0.06), brief closed-eye relief at 26.3 (both_open 0), then softly open downward gaze in quiet peace (both_open 0.62->0.78, py -0.35, m_arch -0.40). 7. Lighting: Lower fx.key to 0.28. Place warm cell key lamp between cube and Noob aimed up at his bowed face/chest (so it illuminates him warmly without overexposing the inner head), cool twilight rim behind/above, subtle lavender bounce fill.",
+     "sheet": "s6/r1/sheet.jpg"
+    },
+    {
+     "round": 2,
+     "mark": 6.77,
+     "missed": [
+      "at 25.54 s bodies pass through each other (depth in m): {'noob_torso_mesh in the cube': 0.078}",
+      "at 26.08 s bodies pass through each other (depth in m): {'noob_leg_sl_mesh in the cube': 0.016, 'noob_torso_mesh in the cube': 0.036}",
+      "at 27.00 s bodies pass through each other (depth in m): {'noob_leg_sl_mesh in the cube': 0.016, 'noob_torso_mesh in the cube': 0.057}",
+      "at 28.29 s bodies pass through each other (depth in m): {'noob_torso_mesh in the cube': 0.057}"
+     ],
+     "score": 5,
+     "plan": "1. Camera & Depth: Keep the director's front-left chasm side with a 25-30 deg 3/4 angle (cam_offset_dir azimuth 114->102 deg, dz -0.20->-0.13) so we read depth during the reach, keep the dark island cliff in the upper background for depth, and meet Noob's bowed gaze cleanly. Use debris=0.52 and motes=True with distance 4.2->3.15 m and lens 33->43 mm (face_height ~0.22-0.34, fstop 2.8). 2. Reach -> Catch -> Embrace: Separate the cube forward/down/picture-right at 24.1 (front 1.5 m, -0.42 m z, +0.42 m pic_right) with Noob leaning forward and arms reaching out (fwd 104->90, out 18->8). At catch (25.6), ease the cube into meet (front 0.54->0.41, up 0.85) with a small body give/absorb, then fold arms snugly along the cube sides (fwd 56, out -10.0) without clipping or floating, and bow his head tenderly (head_nod 10->26). 3. Cube Head & Faces: Orient cube head_quat at 24.1 to look picture-left and up (-pic_right*0.80 + d*0.38 + z*0.46) directly at Noob in 3/4 profile, then turn out toward us and up (d*0.95 + z*0.28) after catch, closing peacefully 26.6-27.8. Give Noob longing eyes tracking the cube before catch, relief blink at 26.3, and soft peaceful smile after. 4. Lighting: Lower cell fill lamp to 14->24 W with larger size 0.65 and lower bloom/glow (0.06/0.10) to eliminate the blown-out chest glare while keeping warm cell glow on face/chest and cool 160 W rim behind.",
+     "sheet": "s6/r2/sheet.jpg"
+    },
+    {
+     "round": 3,
+     "mark": 7.47,
+     "missed": [
+      "at 25.54 s bodies pass through each other (depth in m): {'noob_torso_mesh in the cube': 0.03}"
+     ],
+     "score": 6,
+     "plan": "Stage S6 (24.1-28.3s) as a three-beat emotional arc: reach (24.1-25.55), contact/catch with body give (25.6-26.25), and tender embrace (26.25-28.3). Place the camera 20 deg to the side of the Noob at 24.1s (158 deg -> 126 deg, dz -0.15 -> -0.07, dist 3.8 -> 2.9m, lens 32 -> 39mm) so Noob face_height stays ~0.23-0.33 and both faces remain clear. Reach arms forward (fwd 104, out 18) toward the approaching cube, then fold snugly along the cube sides (fwd 62, out -8.8, cube front 0.52, up 0.98) with 6mm+ clearance from torso/legs/arms. Orient cube head_quat in 3/4 profile looking up-right at the Noob at 24.1s before turning toward the camera and closing its eyes in peace (26.5-27.9s). Animate the Noob face from breathless longing (mouth slightly parted) to a relief blink at 26.3s to a soft downward-gazing peaceful smile. Keep debris at 0.45 and soften the cell lamp at 0.75m distance (28-48W, glow 0.45, minimal bloom) to light his face and chest without blowing out textures.",
+     "sheet": "s6/r3/sheet.jpg"
+    },
+    {
+     "round": 4,
+     "mark": 5.97,
+     "missed": [
+      "at 25.54 s bodies pass through each other (depth in m): {'noob_arm_sl_mesh in the cube': 0.054, 'noob_head_mesh in the cube': 0.021, 'noob_torso_mesh in the cube': 0.063}"
+     ],
+     "score": 3.0,
+     "plan": "1. Fix the torso-cube mesh penetration at 25.54 s by keeping the pre-catch cube location at least 0.55 m in front of the chest, then transitioning smoothly to held front = 0.52 easing to 0.46.\n2. Fix the reach, catch, and embrace progression: rotate arms forward toward the cube during 24.1-25.55 s (fwd 98 to 88, out near -2), allow a gentle body give at 25.6 s, then fold cleanly along the cube's sides without gap or clipping (arm_sl out -11.0, arm_sr out -4.0, fwd 70).\n3. Deepen the tender bow over the cube at 27.0-28.3 s (head_nod reaching 30 deg) with a soft peaceful smile and downward gaze.\n4. Keep the head inside the cube closed and peaceful from 26.6 s through 28.3 s without any startled reopening.\n5. Adjust camera angle (156 to 140 deg) and keep debris at 0.55 so the blocky chasm cliff wall and debris silhouettes remain in the background, while moving the camera off the axis of the purple particle streak.",
+     "sheet": "s6/r4/sheet.jpg"
+    }
+   ]
+  },
+  "S7": {
+   "best": {
+    "round": 3,
+    "mark": 8.5,
+    "missed": [],
+    "score": 7,
+    "judge": {
+     "frames": [
+      {
+       "t": 28.71,
+       "what_a_stranger_sees": "A yellow blocky character in a blue shirt holds a glowing wireframe cube with a head inside, looking forward with a slight smile against a purple background."
+      },
+      {
+       "t": 30.0,
+       "what_a_stranger_sees": "The yellow character speaks with an open-mouthed expression while falling downward through purple space with vertical motion lines."
+      },
+      {
+       "t": 31.5,
+       "what_a_stranger_sees": "The character continues talking happily while holding the cube, with subtle warm light beginning to highlight his arm."
+      },
+      {
+       "t": 33.0,
+       "what_a_stranger_sees": "The character closes his eyes with a peaceful smile while holding the cube, surrounded by growing golden light."
+      },
+      {
+       "t": 34.79,
+       "what_a_stranger_sees": "A closer view of the character smiling peacefully with eyes closed as bright golden light blooms over his arms and the wireframe cube."
+      },
+      {
+       "t": 36.21,
+       "what_a_stranger_sees": "The frame is completely whiteout bright screen with no visible geometry."
+      }
+     ],
+     "goals": [
+      {
+       "question": "Is his whole face visible, not crossed by the cube?",
+       "yes": true,
+       "why": "The upper rim of the wireframe cube stays below his chin throughout the shot, leaving his entire face clear."
+      },
+      {
+       "question": "Does he look at peace?",
+       "yes": true,
+       "why": "He has a happy expression while speaking that shifts into a serene, closed-eye smile from 33.0s onward."
+      },
+      {
+       "question": "Does the light clearly grow from 28.7 to 34.8?",
+       "yes": true,
+       "why": "The lighting noticeably intensifies from subtle purple ambient to warm golden bloom, eventually filling the frame with white light."
+      },
+      {
+       "question": "Does it feel like falling?",
+       "yes": true,
+       "why": "Vertical speed lines streaking upward give a clear sensation of fast downward movement."
+      },
+      {
+       "question": "Is there depth behind him?",
+       "yes": false,
+       "why": "The background is mostly a flat purple color with very few floating debris objects at varying depths."
+      }
+     ],
+     "faults": [
+      {
+       "t": 28.71,
+       "what": "The head inside the wireframe cube has open eyes instead of closed eyes.",
+       "fix": "Set the expression of the head inside the cube to closed eyes for the duration of the shot."
+      },
+      {
+       "t": 28.71,
+       "what": "The background appears somewhat flat and uniformly purple.",
+       "fix": "Add more debris at multiple depth layers, particle motes, and rim light to separate the character from the background."
+      }
+     ],
+     "score": 7
+    },
+    "plan": "Fix collision between Noob's torso/legs and the cube by adjusting cu['front'] to 0.48 and reducing leg forward swing. Explicitly set st['cube']['shut'] = 1.0 so the head in the cube keeps closed eyes throughout the shot. Refine Noob's face expression animation (peaceful speaking during his line from 29.4 to 32.5, transitioning smoothly into a soft closed-eye smile from 32.8 to 36.2). Strengthen the glow and lamp warmth progression towards whiteout at 36.1s.",
+    "sheet": "s7/r3/sheet.jpg"
+   },
+   "log": [
+    {
+     "round": 0,
+     "mark": 8.33,
+     "missed": [
+      "at 28.71 s bodies pass through each other (depth in m): {'noob_leg_sl_mesh in the cube': 0.034, 'noob_leg_sr_mesh in the cube': 0.035, 'noob_torso_mesh in the cube': 0.047}",
+      "at 30.00 s bodies pass through each other (depth in m): {'noob_leg_sl_mesh in the cube': 0.035, 'noob_torso_mesh in the cube': 0.047}",
+      "at 31.50 s bodies pass through each other (depth in m): {'noob_leg_sl_mesh in the cube': 0.043, 'noob_torso_mesh in the cube': 0.047}",
+      "at 33.00 s bodies pass through each other (depth in m): {'noob_leg_sl_mesh in the cube': 0.041, 'noob_leg_sr_mesh in the cube': 0.032, 'noob_torso_mesh in the cube': 0.047}",
+      "at 34.79 s bodies pass through each other (depth in m): {'noob_leg_sl_mesh in the cube': 0.043, 'noob_leg_sr_mesh in the cube': 0.036, 'noob_torso_mesh in the cube': 0.047}",
+      "at 36.21 s bodies pass through each other (depth in m): {'noob_leg_sl_mesh in the cube': 0.03, 'noob_leg_sr_mesh in the cube': 0.029, 'noob_torso_mesh in the cube': 0.047}"
+     ],
+     "score": 7.0,
+     "plan": "the start card",
+     "sheet": "s7/today/sheet.jpg"
+    },
+    {
+     "round": 1,
+     "mark": 5.8,
+     "missed": [],
+     "score": 4,
+     "plan": "1. Intersections fix: The cube was clipping 0.047m into the torso and up to 0.043m into the legs because cu['front'] was only 0.42 and leg_sl/sr were kicking forward up to 36 degrees. We increase cu['front'] to 0.50 and set cu['up'] to 0.68 (safely below the chin, completely clearing the chest), set arm out to -6 so arms clasp the sides, and orient the legs to trail naturally downward and slightly back in the updraft (fwd -4 to +4 degrees, out 9), completely clearing the cube.\n2. Cube shut fix: Set cu['shut'] = 1.0 across the entire shot so the inner head's eyes stay peacefully closed.\n3. Acting & body drift: Replace the static body quaternion with a subtle, organic tumbling drift in the updraft. Animate Noob's face from a relieved, brave smile during his line into a tender, serene closed-eye smile from 32.5s to 33.2s.\n4. Depth & light: Add a 4-lamp rig featuring a glowing cube key light that expands from 60W to 320W, a crisp cool rim light (#8FA8FF) behind and above him for separation, an under-glow, and a deep violet chasm ambient. Grow cu['glow'] and look['bloom'], washing out into white by 36.15s.\n5. Camera: Move slowly closer (from 2.85m to 2.25m), maintaining comfortable head_roll (<20 deg) and face_height (~0.36 to 0.46), with framing looking slightly downward into the cube to keep both Noob's peaceful expression and the sleeping cube head unobstructed.",
+     "sheet": "s7/r1/sheet.jpg"
+    },
+    {
+     "round": 2,
+     "mark": 8.2,
+     "missed": [],
+     "score": 6,
+     "plan": "Fix cube collision and eye state while preserving camera framing and lighting. Set cu['shut'] = 1.0 so the inner head keeps eyes closed. Push cu['front'] to 0.50 and set cu['up'] to 0.58, while reducing leg forward flex to prevent mesh intersections with the cube. Animate Noob's face from open-eyed relief during his line to a serene closed-eye smile starting at 32.5s.",
+     "sheet": "s7/r2/sheet.jpg"
+    },
+    {
+     "round": 3,
+     "mark": 8.5,
+     "missed": [],
+     "score": 7,
+     "plan": "Fix collision between Noob's torso/legs and the cube by adjusting cu['front'] to 0.48 and reducing leg forward swing. Explicitly set st['cube']['shut'] = 1.0 so the head in the cube keeps closed eyes throughout the shot. Refine Noob's face expression animation (peaceful speaking during his line from 29.4 to 32.5, transitioning smoothly into a soft closed-eye smile from 32.8 to 36.2). Strengthen the glow and lamp warmth progression towards whiteout at 36.1s.",
+     "sheet": "s7/r3/sheet.jpg"
+    },
+    {
+     "round": 4,
+     "mark": 8.5,
+     "missed": [],
+     "score": 7,
+     "plan": "Fix background depth and lighting while maintaining all passing machine goals. 1) Enhance background depth by setting fog to 0.025, key light to 0.25, and adding a strong cool rim light behind Noob (energy 450W, color #6B8AFF) plus a deep background fill lamp (600W) to illuminate debris at varying depth layers. 2) Ensure cube shut=1.0 and adjust inner head pose for complete eye closure clarity. 3) Retain the smooth character floating motion, peaceful face transition to closed-eye smile around 33.0s, glow escalation, and framing.",
+     "sheet": "s7/r4/sheet.jpg"
+    }
+   ]
+  },
+  "S8": {
+   "best": {
+    "round": 3,
+    "mark": 8.35,
+    "missed": [],
+    "score": 6.5,
+    "judge": {
+     "frames": [
+      {
+       "t": 36.92,
+       "what_a_stranger_sees": "A bright white glow fading to reveal flat green ground and a faint horizon ring under a light morning sky."
+      },
+      {
+       "t": 38.0,
+       "what_a_stranger_sees": "An expanding white ring of light over a grassy clearing with a low horizon and pale sky."
+      },
+      {
+       "t": 39.5,
+       "what_a_stranger_sees": "A grassy hill taking shape with green and pink cherry trees appearing behind a light boundary."
+      },
+      {
+       "t": 41.5,
+       "what_a_stranger_sees": "Camera moves above cherry and oak trees on a lush hillside under a warm sky."
+      },
+      {
+       "t": 43.5,
+       "what_a_stranger_sees": "An elevated view looking over dense green forest and cherry trees."
+      },
+      {
+       "t": 45.5,
+       "what_a_stranger_sees": "A wide landscape view of mountains, forests, and a valley under a morning sky."
+      },
+      {
+       "t": 47.42,
+       "what_a_stranger_sees": "A high wide shot showing the entire valley and distant mountains."
+      }
+     ],
+     "goals": [
+      {
+       "question": "Do you see the world being rebuilt at 38.0 and 39.5?",
+       "yes": true,
+       "why": "The glowing ring expands and land with trees appears in its wake."
+      },
+      {
+       "question": "Is each frame clearly different from the one before?",
+       "yes": true,
+       "why": "The camera continually rises and pulls back to reveal more landscape."
+      },
+      {
+       "question": "Is the last frame a wide, beautiful valley with sky?",
+       "yes": true,
+       "why": "The final shot shows a wide valley with mountains under sky."
+      },
+      {
+       "question": "Is no frame empty or blocked by leaves?",
+       "yes": false,
+       "why": "Frame 38.0 is largely empty with only flat grass and sky."
+      },
+      {
+       "question": "Does the light feel like a warm morning?",
+       "yes": true,
+       "why": "The horizon features soft orange morning lighting."
+      }
+     ],
+     "faults": [
+      {
+       "t": 38.0,
+       "what": "Foreground is mostly empty grass and sky.",
+       "fix": "Position camera closer to trees being generated."
+      },
+      {
+       "t": 47.42,
+       "what": "Minimal visual change from frame 45.50.",
+       "fix": "Add slight continuous camera motion until the end."
+      }
+     ],
+     "score": 6.5
+    },
+    "plan": "Fix the empty composition at 38.0s by increasing initial rebuild radius R in stage() so cherry trees and hillside foliage emerge immediately within the first second. Fix the motion stall at 45.5s-47.42s by removing excessive easing at the tail of the shot, ensuring the camera continues a steady upward and back-left drift through the final frame.",
+    "sheet": "s8/r3/sheet.jpg"
+   },
+   "log": [
+    {
+     "round": 0,
+     "mark": 7.45,
+     "missed": [],
+     "score": 5.5,
+     "plan": "the start card",
+     "sheet": "s8/today/sheet.jpg"
+    },
+    {
+     "round": 1,
+     "mark": 7.54,
+     "missed": [],
+     "score": 5.8,
+     "plan": "Fix the empty composition at 38.0s and camera stall at 47.42s: 1) Replace `ss(0, 1, s)` with a progress curve `k` that has continuous velocity throughout the shot so frame 47.42s keeps drifting smoothly upwards and back. 2) Start `k` faster at s=0.1 (t=38.0s) and frame towards the rising tree line at `c + Vector((-1.5, 6.0, 2.5))` so foliage and rising trees fill the frame immediately out of the white background.",
+     "sheet": "s8/r1/sheet.jpg"
+    },
+    {
+     "round": 2,
+     "mark": 7.3,
+     "missed": [],
+     "score": 5,
+     "plan": "Fix the empty composition at 38.0s by starting the camera slightly closer to the slope where trees rise and framing the hillside geometry from frame 1. Fix the static end of the shot (45.5s to 47.42s) by using a continuous motion curve (u = s**0.92) for camera position, height, and target look-at vector, ensuring active forward/upward drift right until the final moment.",
+     "sheet": "s8/r2/sheet.jpg"
+    },
+    {
+     "round": 3,
+     "mark": 8.35,
+     "missed": [],
+     "score": 6.5,
+     "plan": "Fix the empty composition at 38.0s by increasing initial rebuild radius R in stage() so cherry trees and hillside foliage emerge immediately within the first second. Fix the motion stall at 45.5s-47.42s by removing excessive easing at the tail of the shot, ensuring the camera continues a steady upward and back-left drift through the final frame.",
+     "sheet": "s8/r3/sheet.jpg"
+    },
+    {
+     "round": "S8 r4",
+     "error": "S8: syntax error on line 15: '(' was never closed"
+    },
+    {
+     "round": 4,
+     "mark": 8.05,
+     "missed": [],
+     "score": 5.5,
+     "plan": "Fix syntax error on line 15 by properly closing parentheses. Ensure continuous camera trajectory to the shot end (linear u = s) so frames 45.5s to 47.4s keep pulling back smoothly, and frame trees closer early on near 38s.",
+     "sheet": "s8/r4/sheet.jpg"
+    }
+   ]
+  }
+ },
+ "failed": [],
+ "status": "ok",
+ "minutes": 89.8,
+ "gemini": {
+  "calls": 37,
+  "in": 449335,
+  "out": 51508,
+  "thinking": 202451
+ }
+}
