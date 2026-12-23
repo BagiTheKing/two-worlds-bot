@@ -1,0 +1,1142 @@
+{
+ "job": {
+  "kind": "review",
+  "title": "FINALE 4/5, last version (v2 + the new ending)",
+  "media": "preview:preview-movie_finale4_seam",
+  "take": 2,
+  "fps": 8,
+  "parallel": 2,
+  "references": [
+   {
+    "name": "Episode 0 v8",
+    "media": "preview:preview-ep00_v8_r5c",
+    "clips": [
+     [
+      27,
+      37
+     ],
+     [
+      47,
+      56
+     ]
+    ]
+   },
+   {
+    "name": "Finale 1/5 v3",
+    "media": "preview:preview-movie_finale1",
+    "clips": [
+     [
+      3,
+      14
+     ]
+    ]
+   }
+  ],
+  "spec": [
+   "story/movie/finale4_shots.md"
+  ],
+  "shots": [
+   {
+    "id": "S1",
+    "start": 0,
+    "end": 6,
+    "about": "The last cell (a cube with one of the Noob's old heads) rises out of the abyss; the three friends look down from the broken bridge."
+   },
+   {
+    "id": "S2",
+    "start": 6,
+    "end": 12.5,
+    "about": "The Noob watches it, understands, turns to Steve: 'Steve, remember... I am a Roblox player.'"
+   },
+   {
+    "id": "S3",
+    "start": 12.5,
+    "end": 16.5,
+    "about": "Steve panics and reaches for him: 'DON'T- We can find another way!'"
+   },
+   {
+    "id": "S4",
+    "start": 16.5,
+    "end": 20.5,
+    "about": "A last nod to Steve, then the leap off the bridge toward the cube."
+   },
+   {
+    "id": "S5",
+    "start": 20.5,
+    "end": 24,
+    "about": "Steve dives flat on the planks and screams 'NOOB!' as he falls."
+   },
+   {
+    "id": "S6",
+    "start": 24,
+    "end": 28.5,
+    "about": "In mid-air the Noob reaches the cube and embraces it."
+   },
+   {
+    "id": "S7",
+    "start": 28.5,
+    "end": 36.5,
+    "about": "Falling on his back with the cube: 'Now I can bring everything back to normal.' He closes his eyes, smiles, and light swallows everything."
+   },
+   {
+    "id": "S8",
+    "start": 36.5,
+    "end": 47.5,
+    "about": "The world restored: a ring of light races out and the valley rises back block by block."
+   },
+   {
+    "id": "S9",
+    "start": 47.5,
+    "end": 52.4,
+    "about": "Steve hangs from the bridge's ledge in the morning sun; far below the Noob's body falls toward the cherry trees. (The next chapter opens on the next frame: this hand-over is fixed.)"
+   }
+  ],
+  "claude_findings": "dualforge/notes/finale4_v2_claude.json"
+ },
+ "scores": {
+  "S1": 4,
+  "S2": 5,
+  "S3": 4,
+  "S4": 3.5,
+  "S5": 4,
+  "S6": 4,
+  "S7": 5.0,
+  "S8": 5.5,
+  "S9": 4,
+  "whole": 4
+ },
+ "gaps": {
+  "S1": "Compared with Reference 1 (Ep0 v8, 27-37 s) and Reference 3 (Finale 1/5 v3, 3-14 s), this shot lacks atmospheric depth, twilight key-and-rim lighting, and expressive character framing. Reference 3 separates Steve and the Noob from the background with strong magenta/purple rim light, Patch's cyan glow casting real bounce light onto nearby surfaces, and soft depth of field; here, the cliff and characters sit under flat, even lighting with crisp focus from front to back, no glow or warm light pool radiating from the cube onto the oak logs behind it, and no obby pillars or chasm depth behind the stub. Where the references hold readable, emotionally active faces with breathing and posture, Shot 1 freezes all three characters in distant, stiff A-poses with the cell's face turned unreadable in profile.",
+  "S2": "The matte head shading, toned-down eye glare, and shallow depth-of-field bokeh in the background are close to Finale 1/5 v3. However, S2 sits well below both references in three concrete areas: (1) Acting and body life: in Ep0 v8 (28-36 s), both characters shift heads, shoulders, brows, and postures across dialogue beats, whereas S2 locks both the Noob and Steve into dead static poses for 4.2 s with only the Noob's drawn mouth flapping; (2) Lighting and rim separation: Finale 1/5 v3 (7.2-13.2 s) carves both characters out of the dark twilight with crisp colored rim lights and strong practical bounce, whereas S2 shows zero warm upward light from the glowing cube directly below the ledge, zero cyan rim from Patch on Steve, and a dark un-rimmed right edge on the Noob against the foliage; (3) Staging and continuity: the Noob's right arm stays rigidly splayed out sideways behind Steve across S1-S3, and his head snaps from looking at Steve (12.4) to staring forward (12.5) across the cut into S3.",
+  "S3": "Compared with Finale 1/5 v3 (7.2-10.2 s) and Ep0 v8 (28-36 s), S3 lacks directional twilight rim light, Patch's blue glow on Steve, shallow depth of field, and a creeping camera push-in. Animation is much stiffer: Steve holds one rigid arm pose instead of lunging with overlapping body motion, and the characters overlap awkwardly.",
+  "S4": "Compared to Ep0 v8 and Finale 1/5, S4 hides the protagonist's face, lacks depth of field and dramatic rim light, omits push-off debris, and uses a frozen airborne pose instead of readable three-quarter acting.",
+  "S5": "Compared with Finale 1/5 v3 and Ep0 v8, Steve's face is blocked instead of well-lit and framed, Patch sits in front of him rather than behind his shoulder, Noob's fall lacks dynamic limbs and depth, and the chasm looks flat dark purple without glowing fog or rim light.",
+  "S6": "Compared with Episode 0 v8 and Finale 1/5, S6 lacks strong rim lighting and warm cube glow on the Noob's face and chest, leaves him flat against a muddy brown-purple cliff, loses both faces during the emotional beat, and breaks pose continuity hard at the outgoing cut.",
+  "S7": "Compared with the Ep0 v8 fall (47-50s) and Finale 1/5 (7-13s), this shot lacks strong atmospheric depth, rim lighting separating the figure from the backdrop, dynamic body/limb motion, and directional falling debris. The bloom transition at 35.3-36.7 is smooth, though the build-up before it feels flat.",
+  "S8": "Compared with the reference shots, S8 lacks strong atmospheric depth, dramatic rim lighting, and visual polish during its main reveal; its expanding ring looks washed out instead of crisp emissive gold, and the aerial pull-back holds too long on flat-lit terrain after the rise finishes. Most critically, the outgoing cut breaks continuity compared with the clean storytelling in the references.",
+  "S9": "Compared to the Ep0 v8 hang and fall references, both characters are completely frozen with flat midday lighting, no depth of field, no readable faces, and no gravity or struggle.",
+  "whole": "Against Ep0 v8 (27-37 s, 47-56 s) and Finale 1/5 v3 (3-14 s), the chapter falls well short in four concrete ways: (1) Story & continuity: the references keep every character's location and orientation rock solid across cuts, whereas here the Noob teleports from jumping near an obby to deep in the chasm (20.2-20.7), his arms snap straight out from holding the cube to a stiff T-pose across the Shot 6-7 cut (28.2-28.7), Steve teleports from hanging under the planks to leaning over the top edge (49.2-49.7), and the ending reveals the Noob alive right below Steve instead of empty grass. (2) Framing & face readability: in Finale 1/5 (7.7-10.2), Patch sits softly behind Steve's shoulder so Steve's eyes dominate the shot; in Shot 5 here (21.2-23.7), Patch parks right in the center foreground while Steve's face is cropped off-screen during his scream. (3) Contact & weight: Ep0 v8 has clean separation and dynamic falling arcs, while here the wireframe cube clips through the Noob's face (25.2-25.7) and stays sunk halfway inside his chest (26.7-34.7), and Shot 3 locks Steve's arm straight across the Noob. (4) Atmosphere & depth: Shot 5 turns the abyss into a flat untextured solid purple plane (20.7-23.7) instead of the volumetric twilight gradient and rim light seen in Ep0 v8 and Shot 1."
+ },
+ "findings": [
+  {
+   "id": "G-S1.1",
+   "shot": "S1",
+   "start": 0.4,
+   "end": 6.0,
+   "what_i_see": "Inside the rising wireframe cube, the Noob's head stays turned roughly 80-90 degrees to screen right in near-profile for the entire shot. Only the cheek and the far edge of one dark oval eye are visible.",
+   "why_it_fails": "The shot's core reveal is the Noob's softly sad old head inside the last surviving cell. Because we cannot see both eyes or the mouth, the emotion does not read and a stranger can barely recognize the face at first glance.",
+   "fix": "Rotate the head (or the entire cube) toward the lens into a clean three-quarter front view throughout 0.4-6.0 so both softly sad eyes and the mouth are unmistakably readable as it rises.",
+   "category": "faces",
+   "severity": "must_fix",
+   "check": "confirmed",
+   "really_there": "At 0.40 s the wireframe cube floats in dark purple haze with the yellow head inside turned roughly 80-90 degrees to screen right in near-profile, showing only the cheek and the edge of one eye. At 3.20 s against the dirt, deepslate, and oak-log wall the head is still in the exact same near-profile facing right, with only one eye edge visible and neither the other eye nor the mouth showing (also seen in the 1.40, 3.70, 4.10, and 5.05 s frames). By 6.00 s the shot has already cut to a close-up of the standing Steve and Noob facing the camera."
+  },
+  {
+   "id": "G-S1.2",
+   "shot": "S1",
+   "start": 4.1,
+   "end": 6.0,
+   "what_i_see": "Once the camera settles at 4.1, Steve, the Noob, and Patch are completely motionless frame-to-frame until the cut at 6.0. Both Steve and the Noob stand in stiff, wide A-poses with their arms splayed outward; the Noob's yellow right arm extends straight behind Steve's left torso/shoulder, and that splayed-arm pose carries into 6.0-6.3.",
+   "why_it_fails": "Directly violates the creator's rules against dead holds and stiff A-poses. Nearly two seconds of statue-still mannequins drain all tension from the reunion with the cell, and the Noob's outward arm tangles awkwardly with Steve's silhouette.",
+   "fix": "Break the A-poses by lowering Steve's and the Noob's arms naturally (or resting a hand near the parapet edge so their silhouettes stay cleanly separated), and add slow, smooth life throughout 4.1-6.0: chest breathing, a subtle blink, heads subtly tilting down to track the rising cube, and a slow vertical hover bob on Patch.",
+   "category": "animation",
+   "severity": "must_fix",
+   "check": "unclear",
+   "really_there": "Steve and the Noob do stand in stiff, wide A-poses with splayed arms on the bridge stub, and the Noob's yellow right arm extends straight behind Steve's left torso and shoulder at 4.10 s, 5.05 s, and into the 6.00 s close-up. However, the camera has not settled at 4.10 s: the Noob's head is cropped at the top in 4.10 s and fully visible with sky above it in 5.05 s, showing camera movement. Two still frames before the 6.00 s cut cannot prove the characters and Patch are completely motionless frame-to-frame, and 6.0-6.3 s is not shown."
+  },
+  {
+   "id": "G-S1.3",
+   "shot": "S1",
+   "start": 0.4,
+   "end": 6.0,
+   "what_i_see": "The cube shows flat yellow shading with zero glow, pulse, or warm light cast onto the oak logs and dirt directly behind it. The magenta static leaking out of it consists of 6-8 rigid, sharp-edged vertical pink rectangles rising straight up in a tight strip, and from 4.3-5.9 those lines slice straight across Steve's legs and torso.",
+   "why_it_fails": "The cube is supposed to pulse warmly like a fragile relic with faint magenta static leaking out; instead it reads as an unlit toy box with placeholder vertical laser dashes that visually clutter Steve's silhouette.",
+   "fix": "Add a pulsing warm point light (#FFF6D6) inside the cube with subtle bloom/halo so it illuminates the nearby oak logs, dirt, and mist in rhythm with its heartbeat. Replace the hard vertical rectangles with wispy, soft-edged, varied glitch particles that drift slightly outward and fade out before cutting across Steve's face and torso.",
+   "category": "effects",
+   "severity": "must_fix",
+   "check": "confirmed",
+   "really_there": "At 0.40 s and 3.20 s the head inside the wireframe cube has flat, dim yellow shading with no glow and no warm light cast onto the deepslate, dirt, or oak logs behind it. Rising straight up from the cube in a narrow strip are 6-8 rigid, sharp-edged translucent magenta rectangles. While pulsing cannot be judged from stills and 6.00 s has already cut away to a close-up, the 4.10 s and 5.05 s frames also confirm the vertical magenta dashes cut across Steve's legs, torso, and head."
+  },
+  {
+   "id": "G-S1.4",
+   "shot": "S1",
+   "start": 1.4,
+   "end": 6.0,
+   "what_i_see": "Instead of dark obby pillars fading into an open abyss, the background is a flat, evenly lit Minecraft dirt-and-deepslate wall right behind the cube, with crisp focus from foreground to background. On the bridge stub at 4.1-5.9, Steve and the Noob lack twilight rim lighting, and Patch's cyan screen casts no visible blue light onto Steve's right shoulder.",
+   "why_it_fails": "Clearly below Reference 3 (Finale 1/5 v3, 5.7-13.7 s). The flat dirt wall kills the sense of height and abyss scale, and the missing rim/bounce lighting makes the characters blend flatly into the trees and wood behind them.",
+   "fix": "Push the background wall back or replace the solid cliff with dark obby pillars silhouetted in layered purple mist so the chasm feels vast. Add mild depth of field focusing on the cube during 0.4-3.5 and shifting gently to the friends at 4.0-6.0, carve Steve and the Noob out with twilight magenta/cool rim light, and add a real cyan point light on Patch spilling onto Steve's shoulder and cheek.",
+   "category": "lighting",
+   "severity": "should_fix",
+   "check": "confirmed",
+   "really_there": "At 1.40 s the background is still dark purple haze with a faint stepped silhouette, and at 6.00 s it is a heavily blurred forest close-up with no Patch visible. However, at 3.70 s (and in 3.20, 4.10, and 5.05 s) the background directly behind the cube and bridge stub is indeed a flat, evenly lit dirt-and-deepslate cliff wall in crisp focus. In the 4.10 s and 5.05 s bridge frames, Steve and the Noob show no visible twilight rim lighting, and Patch's glowing cyan screen casts no visible blue light onto Steve's adjacent right arm or shoulder."
+  },
+  {
+   "id": "G-S1.5",
+   "shot": "S1",
+   "start": 3.5,
+   "end": 6.0,
+   "what_i_see": "At 3.5-3.8 the bottom edge of the wireframe cube nearly touches the bottom frame border. When the camera stops at 4.1, the bridge stub reads as a tidy, intact 3x2 oak log column with neat fence posts rather than a splintered edge, and the steep upward angle cuts off the characters' legs behind the plank lip while keeping their faces small and shadowed under their brows.",
+   "why_it_fails": "Tight bottom framing nearly clips the hero prop mid-move, the neat rectangular column undercuts the continuity of a broken/splintered bridge stub, and the steep upward angle hides the characters' worried reactions.",
+   "fix": "Widen or tilt the camera slightly higher/back during 3.5-6.0 to keep clean margin under the cube and bring Steve's and the Noob's faces slightly larger and better angled toward the lens. Dress the bridge front with irregular broken planks and splintered ends instead of a neat intact 3x2 box.",
+   "category": "framing",
+   "severity": "should_fix",
+   "check": "confirmed",
+   "really_there": "At 3.50 s the bottom-right corner of the white wireframe cube nearly touches the bottom frame border. The bridge stub reads as a tidy, intact 3x2 grid of oak log end-grain blocks with neat intact fence posts on either side (consistent with the blocky style, with no splintered edge). At 4.75 s the upward angle occludes the characters' lower legs behind the plank lip and makes their faces fairly small, though Steve's white eyes and Noob's face remain visible and lit rather than heavily shadowed under brows (Noob has no brows). At 6.00 s the shot is mid-transition into a close-up."
+  },
+  {
+   "id": "G-S1.6",
+   "shot": "S1",
+   "start": 5.9,
+   "end": 6.3,
+   "what_i_see": "At the 6.0 cut from Shot 1 into Shot 2, the lighting on the Noob jumps sharply: at 5.9 he looks cooler, dimmer, and evenly lit from above, while at 6.0 his face and chest suddenly glow with strong warm amber light from below/front.",
+   "why_it_fails": "The warm glow on the Noob's face in Shot 2 implies strong light radiating upward from the cube, which is absent in Shot 1, creating a noticeable lighting discontinuity across the cut.",
+   "fix": "Match Shot 1's upward warm light from the rising cube onto the underside of the planks, Steve, and the Noob during 3.5-6.0 so the amber key light seen in Shot 2 is visibly motivated before the cut.",
+   "category": "continuity",
+   "severity": "should_fix",
+   "check": "confirmed",
+   "really_there": "Across the cut from 5.90 s to 6.10 s and 6.30 s there is a sharp jump in brightness, warmth, and saturation on the Noob (and Steve). At 5.90 s the Noob stands near the dark top vignette and appears noticeably dimmer, duller ochre-yellow, and muted blue; at 6.10 s and 6.30 s his face is bright, vivid warm yellow-orange and his torso is bright saturated blue. However, his chest does not glow amber, and a clear shadow under his chin on the blue torso with bright light on the top of his head and arms shows the light comes from the front/above rather than radiating upward from below."
+  },
+  {
+   "id": "G-S2.4",
+   "shot": "S2",
+   "start": 7.9,
+   "end": 12.4,
+   "what_i_see": "Between 7.9 and 8.2 the Noob's mouth snaps from a flat deadpan line straight into a wide beaming cartoon smile, repeating that broad open D-shape on every open syllable and holding a big cheerful smile from 11.3 to 12.4 with wide round eyes.",
+   "why_it_fails": "The shot list calls for sad brows softening into a brave half-smile with a soft open-smile mouth. A wide, bright grin makes a sacrificial goodbye feel oddly cheerful and lighthearted rather than bittersweet and courageous.",
+   "fix": "Ease the mouth transition over 6-8 frames into a smaller, softer curved half-smile instead of a wide D-grin, narrow the open-mouth height during speech, and add subtle lower-lid/brow softening or a gentle squint on the smile hold (11.3-12.4).",
+   "category": "faces",
+   "severity": "should_fix",
+   "check": "confirmed",
+   "really_there": "At 7.90 s, the Noob has a flat horizontal deadpan mouth line and wide glossy round eyes with no eyebrows. At 10.15 s (caption '...I AM A'), his mouth is open in a wide beaming D-shaped cartoon grin showing a flat white upper teeth bar, dark interior, and pink lower curve, with wide round glossy eyes. At 12.40 s, his mouth is a closed symmetrical curved upward smile line (milder than the open grin, though still cheerful rather than a half-smile) with wide round glossy eyes and no sad brows. These three stills alone do not show the exact 7.9-8.2 snap speed, every syllable, or the full 11.3-12.4 hold, but they do show the cheerful wide beaming D-grin and wide round eyes instead of a bittersweet expression."
+  },
+  {
+   "id": "G-S2.5",
+   "shot": "S2",
+   "start": 6.0,
+   "end": 12.4,
+   "what_i_see": "The warm cream-glowing wireframe cube sits right below the ledge (5.6-5.9) and Patch glows cyan beside Steve's right shoulder (5.6, 12.5), yet in S2 there is no warm upward bounce light on the Noob's chin, blue torso, or Steve's cheek, no cyan rim on Steve, and no crisp twilight rim separating the Noob's dark right edge from the trees.",
+   "why_it_fails": "Directly misses the shot blueprint (Steve in twilight with Patch's blue rim; warm cube light pulsing below) and looks flatter than Finale 1/5 v3's rim-lit twilight shots.",
+   "fix": "Add a subtle pulsing warm #FFF6D6 upward fill beneath the ledge affecting the Noob's chin/chest and Steve's lower cheek, carry Patch's cool cyan rim onto Steve's right hair/shoulder edge, and add a soft purple/cool twilight rim along the right side of the Noob's head and blue torso.",
+   "category": "lighting",
+   "severity": "should_fix",
+   "check": "confirmed",
+   "really_there": "At 6.00 s (mid-crossfade), lighting is flat with a faint diagonal cyan streak in the upper-left background left over from the transition, not a crisp rim on Steve. At 9.20 s and 12.40 s, both characters are lit evenly and somewhat flatly from the front/above: the underside of the Noob's chin is softly shaded above a dark shadow on his blue torso with no warm upward bounce light, Steve's cheek shows flat pink shading with no upward bounce light, and Steve's dark brown hair and teal shirt have no cyan rim light. The Noob's right edge shows soft shading falloff without a crisp twilight rim light, though his bright yellow head still contrasts against the blurred purple sky and green grass (there are no dark trees directly along that edge)."
+  },
+  {
+   "id": "G-S2.6",
+   "shot": "S2",
+   "start": 8.5,
+   "end": 11.2,
+   "what_i_see": "All open mouth frames share the exact same wide D-shaped grin with no vowel variety (e.g., no narrower or rounded shape for 'remember', 'Roblox', or 'player'), and during the 'REMEMBER...' caption the mouth sits completely closed in a static smile from 8.54 to 8.92 before opening once from 9.04 to 9.29.",
+   "why_it_fails": "Reads like a single blinking smile graphic toggled open and closed rather than natural speech synced to the line's syllables.",
+   "fix": "Verify mouth keyframe timing against the spoken audio waveform for 'remember...' (eliminate any lag between voice onset and mouth open), break up the open shapes to match key syllables (re-mem-ber, Ro-blox, play-er), and add narrower/rounded mouth shapes so every syllable does not hit the exact same wide grin.",
+   "category": "faces",
+   "severity": "should_fix",
+   "check": "unclear",
+   "really_there": "At 8.50 s (caption 'STEVE,'), the Noob's mouth is slightly parted in a narrow shallow smile showing a thin white teeth strip and small dark gap, noticeably narrower than the wide open D-shaped grin at 9.85 s (caption '...I AM A'). At 11.20 s (caption 'ROBLOX PLAYER.'), his mouth is closed in a thin curved smile line. These frames do not include 8.54-8.92 or 9.04-9.29 during the 'REMEMBER...' caption, and there is no audio or motion to judge whether lip-sync matches the spoken syllables."
+  },
+  {
+   "id": "G-S3.1",
+   "shot": "S3",
+   "start": 12.5,
+   "end": 16.4,
+   "what_i_see": "Steve stands directly in front of the Noob facing the lens and shouting forward, never turning his head or eyes toward him.",
+   "why_it_fails": "Breaks the facing and geography set up in S2 (12.1-12.4) where they looked at each other; Steve seems to yell at empty air.",
+   "fix": "Stage them side by side in a three-quarter view so Steve turns and reaches toward the Noob.",
+   "category": "continuity",
+   "severity": "must_fix",
+   "check": "confirmed",
+   "really_there": "At 12.50 s Steve stands in front of and slightly left of the Noob facing nearly straight toward the camera while a floating white cube sits on the left. At 14.45 s (shouting \"FIND ANOTHER WAY!\") and 16.40 s Steve's head is angled slightly toward screen left looking forward-left away from the Noob behind him. He never turns his head or eyes toward the Noob in any of these frames, though his gaze is angled slightly left toward the cube/off-screen left rather than strictly dead-center into the lens. No S2 (12.1-12.4 s) frames are provided to compare earlier geography."
+  },
+  {
+   "id": "G-S3.2",
+   "shot": "S3",
+   "start": 13.0,
+   "end": 16.4,
+   "what_i_see": "Steve snaps his left arm out horizontally over two frames (13.0-13.2) and holds it frozen with no elbow bend, lunge, or settle for over 3 seconds.",
+   "why_it_fails": "Violates the dead-hold rule and lacks the weight and desperation of a panic lunge.",
+   "fix": "Animate a step and torso lean with bent elbow, speaking bounce, and gradual settle.",
+   "category": "animation",
+   "severity": "must_fix",
+   "check": "confirmed",
+   "really_there": "At 13.00 s Steve's left arm is angled roughly 45 degrees downward-right with visible motion blur, showing fast movement. By 14.70 s it is raised higher at a slight downward diagonal across the Noob's chest, completely straight with no elbow bend. Between 14.70 s and 16.40 s (1.7 s) Steve's outstretched left arm, right arm, head, and torso remain completely frozen in the exact same position with no settle or bend; only his mouth changes. Because only three timestamps are shown (13.00, 14.70, 16.40), the exact 2-frame snap at 13.0-13.2 s and whether the hold exceeds 3 full seconds cannot be measured directly, though the rigid dead-hold itself is clearly visible."
+  },
+  {
+   "id": "G-S3.3",
+   "shot": "S3",
+   "start": 12.5,
+   "end": 16.4,
+   "what_i_see": "The Noob stands jammed behind Steve; his yellow arm juts past Steve's torso at 12.5-12.8 and Steve's outstretched arm cuts across his chest from 13.1 on.",
+   "why_it_fails": "Bodies appear stacked and clipping into each other, obscuring the silhouette.",
+   "fix": "Separate both characters laterally so limbs read cleanly against the background.",
+   "category": "contact_or_clipping",
+   "severity": "must_fix",
+   "check": "confirmed",
+   "really_there": "The Noob stands tightly stacked behind Steve's left side in all three frames. At 12.50 s the Noob's yellow right arm extends diagonally behind Steve's left shoulder and upper torso edge (visually tucked behind him rather than visibly poking through Steve's front torso). At 14.45 s and 16.40 s Steve's outstretched left arm cuts diagonally straight across the front of the Noob's blue chest, overlapping and obscuring the Noob's torso silhouette. No literal mesh intersection through the front of the bodies is visible, only tight depth stacking and overlap."
+  },
+  {
+   "id": "G-S3.4",
+   "shot": "S3",
+   "start": 12.5,
+   "end": 16.4,
+   "what_i_see": "The Noob holds a frozen cheerful smile behind Steve throughout the panicked line with no blink or head turn.",
+   "why_it_fails": "Undermines the emotional beat and looks inanimate.",
+   "fix": "Add a quiet blink, slight head turn, and softened expression responding to Steve.",
+   "category": "faces",
+   "severity": "should_fix",
+   "check": "confirmed",
+   "really_there": "In all three sampled frames (12.50 s, 14.45 s, and 16.40 s) the Noob stands behind Steve facing straight forward with the exact same wide cheerful smile, open shiny oval eyes, and upright head angle, even while Steve looks worried, shouts \"FIND ANOTHER WAY!\", and frowns. Brief blinks or minor motion between the sampled frames cannot be completely ruled out, but no change in expression, eyes, or head angle appears in any provided frame."
+  },
+  {
+   "id": "G-S4.1",
+   "shot": "S4",
+   "start": 16.5,
+   "end": 20.4,
+   "what_i_see": "Noob's back/side stays toward the lens during the stand and leap; his airborne pose freezes with arms locked in a V and stiff legs.",
+   "why_it_fails": "Breaks face visibility and dynamic fall rules (no nod reads, no life or arc follow-through).",
+   "fix": "Re-angle camera to a three-quarter front view showing Noob's face, animate a clear nod and head turn, and add torso tumble/limb drag in the air.",
+   "category": "faces",
+   "severity": "must_fix",
+   "check": "confirmed",
+   "really_there": "At 16.50 s Noob stands beside Steve with his right side and yellow arm turned toward the lens and only a partial left profile of his face looking toward Steve. At 18.45 s and 20.40 s Noob is airborne leaping left toward the colorful blocks with his side/back to the camera and no face visible; his torso tilt, stiff straight olive-green legs, and raised yellow arms locked at the same V-like angle remain completely frozen between both frames."
+  },
+  {
+   "id": "G-S4.2",
+   "shot": "S4",
+   "start": 16.5,
+   "end": 20.4,
+   "what_i_see": "The glowing cube is completely absent, while bright pink/yellow obby pillars sit directly below Noob's path on the left.",
+   "why_it_fails": "Fails the shot's story goal and gap-read rule; he appears to jump across a small gap to a platform rather than into a deadly abyss toward the cube.",
+   "fix": "Remove or push back the obby pillars and frame the glowing cube clearly in the open chasm beneath his trajectory.",
+   "category": "story",
+   "severity": "must_fix",
+   "check": "not checked",
+   "really_there": ""
+  },
+  {
+   "id": "G-S4.3",
+   "shot": "S4",
+   "start": 16.5,
+   "end": 18.2,
+   "what_i_see": "Both characters hold completely still from 16.5-17.5 with no crouch build-up or plank dust; Noob launches right across Steve's space while Steve barely reacts.",
+   "why_it_fails": "Reads like a dead hold followed by a snapped clip-through jump without anticipation, weight, or emotional reaction.",
+   "fix": "Add a clear 4-frame crouch with dust on push-off, separate Noob's jump lane from Steve, and animate Steve flinching and reaching toward him.",
+   "category": "animation",
+   "severity": "must_fix",
+   "check": "confirmed",
+   "really_there": "From 16.50 s to 17.35 s Steve and Noob hold pixel-for-pixel identical poses on the wooden ledge as only the transition haze and cyan beam fade out, showing no crouch build-up or plank dust. At 18.20 s Noob is already airborne high to the left of Steve (having launched past Steve's space from behind/beside him) with no dust visible, while Steve remains frozen in the exact same pose with no reaction. Note there is a 0.85 s gap between 17.35 s and 18.20 s so exact mid-launch clipping cannot be seen."
+  },
+  {
+   "id": "G-S4.4",
+   "shot": "S4",
+   "start": 20.4,
+   "end": 20.5,
+   "what_i_see": "Cut jumps from Steve upright and Noob far left near obby pillars (20.4) to Steve moving on the planks with Noob much closer to the edge beside the cube (20.5).",
+   "why_it_fails": "Breaks spatial and pose continuity across the cut, disorienting the viewer.",
+   "fix": "Match Steve's lunge start and Noob's distance/orientation to the chasm and cube across the 20.5 cut.",
+   "category": "continuity",
+   "severity": "must_fix",
+   "check": "unclear",
+   "really_there": "At 20.20 s and 20.40 s, a low-angle wide shot shows Steve standing upright on the wooden plank ledge on the right with Patch floating to his left, while Noob falls far left near the colorful obby pillars. At 20.60 s, the shot cuts to a steep overhead angle looking down from Steve's side: the planks and Steve's bent, moving legs are on the left (upper body cropped off), the purple chasm spans the middle, the bottom edge of Patch peeks in at top center, a wireframe cube with a sphere floats far below at bottom right, and Noob (upper body cropped) is at upper right near brown cliff blocks. The cut reverses screen direction and changes Steve from upright to bent-legged, but Noob is not beside the wireframe cube and appears near the opposite-side brown blocks; with no 20.50 s frame here and both characters heavily cropped at 20.60 s, these frames don't settle whether Noob actually jumped closer in 3D space rather than shifting under the flipped overhead perspective."
+  },
+  {
+   "id": "G-S4.5",
+   "shot": "S4",
+   "start": 16.5,
+   "end": 20.4,
+   "what_i_see": "Flat twilight purple sky with muddy trees, no rim light separating Noob, no depth of field, and no airborne dust/splinters.",
+   "why_it_fails": "Falls below reference lookdev, weakening depth and silhouette clarity during the climax.",
+   "fix": "Add cool/magenta edge rim light on Noob and Steve, shallow depth of field softening the trees, and dust/debris particles off the plank edge.",
+   "category": "lighting",
+   "severity": "should_fix",
+   "check": "confirmed",
+   "really_there": "At 16.50 s, Patch shoots a glowing blue beam through hazy purple-pink fog that washes out the blocky pixel-textured trees and makes them look muddy; at 18.45 s and 20.40 s the fog disappears, leaving a plain flat purple gradient sky with dark vignette corners and darker, fairly muted trees. Across all three frames there is no bright rim light outlining Noob (though he still reads cleanly against the dark purple sky at 18.45 s and 20.40 s), no depth-of-field blur separating foreground obby pillars, characters, and background trees, and no airborne dust or splinters."
+  },
+  {
+   "id": "G-S5.1",
+   "shot": "S5",
+   "start": 20.9,
+   "end": 23.9,
+   "what_i_see": "Patch's white cube completely blocks Steve's head and face during the 'NOOB!' scream (21.0-22.7 s) and through the end of the shot.",
+   "why_it_fails": "The shot's core purpose is seeing Steve's panicked expression and scream; hiding his face breaks emotional readability.",
+   "fix": "Move Patch to the left behind Steve's shoulder and adjust the camera to clearly show Steve's eyes and screaming mouth.",
+   "category": "framing",
+   "severity": "must_fix",
+   "check": "confirmed",
+   "really_there": "At 20.90 s, Steve is dropping onto the wooden planks with his head partially cropped and occluded at the top center by Patch's cube. At 22.40 s (during the 'NOOB!' subtitle) and 23.90 s, Steve lies flat on the planks while Patch's white cube hovers directly in front of Steve's head area, completely hiding his face from view\u2014only the back of his dark brown hair and a small sliver of pink neck remain visible behind the cube."
+  },
+  {
+   "id": "G-S5.2",
+   "shot": "S5",
+   "start": 20.5,
+   "end": 23.9,
+   "what_i_see": "Steve drops from standing (20.8 s) to flat on the planks (21.0 s) and freezes there; his reaching arm lies on the plank surface rather than straight over the edge.",
+   "why_it_fails": "The sudden drop and dead hold remove weight and urgency, and the arm does not match the intended lunge down into the chasm.",
+   "fix": "Animate a clear dive arc into the planks, extend his right arm downward over the ledge with subtle follow-through and breathing.",
+   "category": "animation",
+   "severity": "must_fix",
+   "check": "confirmed",
+   "really_there": "At 20.50 s, during the transition, Steve's bent legs stand on the planks with his upper body cropped off. No frames at 20.8 s or 21.0 s are provided, so the exact 0.2 s drop speed cannot be verified from these images alone. At 22.20 s (during 'NOOB!'), Steve lies flat on the planks with his reaching right arm resting flat on the plank surface just shy of the chasm edge rather than extending straight over it. By 23.90 s, even though the camera pushes in slightly, Patch's screen face changes, and Noob falls further down, Steve remains completely frozen in that exact same flat pose and arm placement."
+  },
+  {
+   "id": "G-S5.3",
+   "shot": "S5",
+   "start": 20.5,
+   "end": 23.9,
+   "what_i_see": "Noob descends slowly in a rigid vertical pose with both arms locked in a V and his face turned away.",
+   "why_it_fails": "Breaks the falling-motion rule (rigid elevator drop) and hides his face from the camera.",
+   "fix": "Give Noob an accelerating gravity arc with slight tumbling, limb movement, and a three-quarter angle showing his face.",
+   "category": "animation",
+   "severity": "must_fix",
+   "check": "unclear",
+   "really_there": "At 20.50 s Noob is not visible at all; only Steve's legs on the wooden ledge, the hazy purple chasm, and the wireframe cell are in frame. At 22.20 s and 23.90 s, the high-angle shot looks down from behind Noob as he falls toward the wireframe cell with his face turned away and both straight yellow arms raised in a V shape. He shrinks noticeably between 22.20 s and 23.90 s and tilts slightly, so the frames do show the V-arm pose facing away, but two stills 1.7 s apart cannot settle whether the descent is slow or a rigid elevator drop."
+  },
+  {
+   "id": "G-S5.4",
+   "shot": "S5",
+   "start": 20.5,
+   "end": 24.0,
+   "what_i_see": "A foreground wooden block cuts into the bottom center edge, and at 24.0 s the cut flips to a low upward angle where Noob appears closer to the cell.",
+   "why_it_fails": "The block distracts from the drop, and the jump across the cut weakens spatial continuity.",
+   "fix": "Remove or reframe past the foreground block and match Noob's height and orientation across the 24.0 s cut.",
+   "category": "continuity",
+   "severity": "should_fix",
+   "check": "unclear",
+   "really_there": "In 20.50 s and 22.25 s, a corner wooden block pillar does stick into the bottom center edge of the frame (with the subtitle NOOB! over it at 22.25 s). At 24.00 s, the shot cuts to a low upward angle looking past the top edge of the wireframe cube up at Noob against the underside of the blocky cliff overhang, with a visible gap between his feet and the cell. Because these frames jump from 22.25 s to 24.00 s without showing the moment right before the cut (and at 23.90 s in the previous report Noob actually appears right on top of the cube rather than farther away), the continuity claim that he appears closer to the cell across the cut cannot be cleanly confirmed."
+  },
+  {
+   "id": "G-S5.5",
+   "shot": "S5",
+   "start": 20.5,
+   "end": 23.9,
+   "what_i_see": "The chasm background reads as a flat dark purple surface with little fog depth, debris, or glow from the wireframe cell.",
+   "why_it_fails": "Falls below the reference atmosphere and makes the drop look shallow instead of a deep abyss.",
+   "fix": "Add volumetric fog gradient, faint floating debris, and stronger light emission from the cell onto nearby mist.",
+   "category": "lighting",
+   "severity": "should_fix",
+   "check": "confirmed",
+   "really_there": "At 20.50 s there is some pinkish-purple atmospheric haze and a faint bluish flare streak across the chasm, though little debris or glow from the wireframe cell. By 22.20 s and 23.90 s, that haze is gone and the chasm background is a flat, uniform dark purple surface with no fog depth gradient, no falling debris, and no glow radiating from the wireframe cell onto the surrounding void (unlike the white robot, which visibly casts green light onto the wooden ledge)."
+  },
+  {
+   "id": "G-S6.1",
+   "shot": "S6",
+   "start": 28.4,
+   "end": 28.5,
+   "what_i_see": "At 28.4 both arms wrap tightly across the cube against his chest; at 28.5 his arms snap wide out away from the cube while it hovers over his shirt.",
+   "why_it_fails": "Breaks pose continuity across the cut and leaves the cube unheld at the start of S7.",
+   "fix": "Match S7's first frame to S6's final embrace pose with hands locked on the cube's outer bars before letting wind shift them.",
+   "category": "continuity",
+   "severity": "must_fix",
+   "check": "confirmed",
+   "really_there": "At 28.20 s and 28.40 s, Noob falls sideways with both straight yellow arms angled across the front and sides of the wireframe cube, holding it pressed against his blue shirt. At 28.60 s, right after the cut to a closer overhead angle, both arms snap wide out straight to his sides away from the cube, leaving the wireframe cube hovering unheld over his blue chest and lower head area."
+  },
+  {
+   "id": "G-S6.2",
+   "shot": "S6",
+   "start": 25.5,
+   "end": 28.4,
+   "what_i_see": "At 25.6-25.9 the cube covers the Noob's face, then the orbit swings past his left arm (26.0-28.4), hiding the cube face and leaving the Noob in profile.",
+   "why_it_fails": "Hides the emotional payoff: we never see the Noob's expression or the head inside closing its eyes.",
+   "fix": "Keep the camera three-quarter front and slightly lower, and hold the cube lower at chest height so both faces stay clear throughout the orbit.",
+   "category": "framing",
+   "severity": "must_fix",
+   "check": "confirmed",
+   "really_there": "At 25.50 s the Noob's smiling eyes are visible above the wireframe cube's top edge, which crosses his mouth/chin while the head inside is in profile facing right. At 26.95 s the camera has moved to his left side and his left arm blocks most of his face (only one eye peeks over) and hides the face of the head inside the cube. At 28.40 s the Noob is seen in profile from his left side with his left arm obscuring the cube interior."
+  },
+  {
+   "id": "G-S6.3",
+   "shot": "S6",
+   "start": 24.0,
+   "end": 25.6,
+   "what_i_see": "His arms stay rigid overhead in a V until 25.2 while the cube floats up over his legs and spins upside down before reaching his chest.",
+   "why_it_fails": "Reads mechanically with no anticipation, reaching arc, or sense of him pulling toward the cube.",
+   "fix": "Start arms reaching down toward the cube from 24.2, keep the cube head upright, and smoothly pull the arms inward as he meets it.",
+   "category": "animation",
+   "severity": "must_fix",
+   "check": "unclear",
+   "really_there": "At 24.00 s, 24.80 s, and 25.60 s the Noob's rigid straight arms (his character design) stay raised overhead in a V even past 25.2 s, while the cube rises from the bottom edge past his legs to his chest. No frame shows the cube or head spinning upside down (at 24.80 s the head inside faces sideways right and at 25.60 s it faces forward right-side up), and judging whether it spins upside down or moves mechanically requires motion between frames."
+  },
+  {
+   "id": "G-S6.4",
+   "shot": "S6",
+   "start": 25.9,
+   "end": 28.4,
+   "what_i_see": "As the rigid left arm crosses the cube, the white wireframe edge disappears behind and into his arm/shoulder silhouette while the cube presses into his neck.",
+   "why_it_fails": "Reads like clipping and glued contact rather than gripping the cube's outer bars.",
+   "fix": "Offset the cube slightly forward (0.32 m from chest) and align arm ends cleanly to the outer vertical bars with no edge intersection.",
+   "category": "contact_or_clipping",
+   "severity": "should_fix",
+   "check": "confirmed",
+   "really_there": "At 25.90 s the cube's lower white wireframe bars visibly intersect into the Noob's blue chest with glowing points at contact while his arms are still to the sides. At 27.15 s his left arm crosses in front of the cube, occluding the wireframe with a tiny tip peeking above the arm's top edge while the lower bar still clips straight into his blue torso; his neck is hidden by the arm. At 28.40 s his left arm overlaps the front of the cube and the white bar terminates at his blue shoulder/collar right below his chin. Rigid arms without elbows or hands to grip bars are the character's design."
+  },
+  {
+   "id": "G-S6.6",
+   "shot": "S6",
+   "start": 25.6,
+   "end": 28.4,
+   "what_i_see": "Thick lavender-white vertical dashes appear abruptly at 25.6 and drift straight past the lens.",
+   "why_it_fails": "Looks like chunky falling rain rather than rushing air or faint magenta static leaking from the cube.",
+   "fix": "Fade in thinner, softer upward-blurred wind streaks and confine subtle magenta static particles around the cube.",
+   "category": "effects",
+   "severity": "polish",
+   "check": "confirmed",
+   "really_there": "All three frames (25.60 s, 27.00 s, 28.40 s) clearly show thick, chunky lavender-white vertical rectangular dashes scattered across the foreground and background, visually resembling falling rain streaks rather than faint magenta static or rushing air. Abrupt onset at 25.6 s and drift speed cannot be verified without prior frames or motion."
+  },
+  {
+   "id": "G-S7.1",
+   "shot": "S7",
+   "start": 28.5,
+   "end": 35.5,
+   "what_i_see": "The Noob holds one rigid pose for seven seconds with straight parallel legs, fixed arms, and almost no torso or head motion beyond a slow flat drift.",
+   "why_it_fails": "Breaks weight and life rules; reads like a static model rotating rather than a character falling through wind while speaking.",
+   "fix": "Add gentle upward wind drift to the legs, slight arm tremor/sway, torso breathing, and subtle head movement tied to stressed words.",
+   "category": "animation",
+   "severity": "must_fix",
+   "check": "unclear",
+   "really_there": "The Noob keeps straight, parallel legs and blocky elbowless arms (part of the show's design) across all three frames. However, his orientation shifts from diagonal at 28.50 s to horizontal at 35.50 s, his facial expression changes (open mouth speaking at 32.00 s to closed eyes smiling at 35.50 s), and his lower arm appears shifted further in front of the torso/cube at 35.50 s (pose or camera parallax). Whether there is almost no motion beyond a slow flat drift over seven seconds cannot be judged from three still frames spaced 3.5 s apart."
+  },
+  {
+   "id": "G-S7.2",
+   "shot": "S7",
+   "start": 28.5,
+   "end": 35.5,
+   "what_i_see": "Sparse white streaks travel vertically down the frame across his body while the camera views him from overhead.",
+   "why_it_fails": "Makes the motion read as rain passing sideways over a lying character instead of plunging downward into an abyss.",
+   "fix": "Point camera slightly higher/angled and drive streaks radially toward the lens edges with soft depth-layered fog and distant falling debris.",
+   "category": "effects",
+   "severity": "must_fix",
+   "check": "confirmed",
+   "really_there": "All three overhead frames show the Noob oriented roughly horizontally across the screen while sparse lavender-white vertical streaks run straight top-to-bottom across the frame, including thick streaks crossing over his bottom arm at 32.00 s and next to/across his head at 35.50 s. Direction of travel cannot be proven from stills alone, but the vertical streaks crossing perpendicularly over his lying body clearly read like rain passing sideways rather than plunging downward."
+  },
+  {
+   "id": "G-S7.3",
+   "shot": "S7",
+   "start": 28.5,
+   "end": 35.2,
+   "what_i_see": "The head inside the cube keeps open dot eyes and a static expression throughout, even after the Noob closes his eyes at 32.6. Its surface shading looks noticeably bumpier than the Noob's head.",
+   "why_it_fails": "Contradicts the shot intent where the inner head peacefully closes its eyes and creates an uneven visual match.",
+   "fix": "Match the inner head's matte smooth shading to the Noob's and animate its eyes closing into a calm smile alongside him.",
+   "category": "faces",
+   "severity": "should_fix",
+   "check": "confirmed",
+   "really_there": "At 28.50 s, 31.85 s, and 35.20 s, the inner head inside the wireframe cube retains the same expression with two open dark square dot eyes, thin curved lines (eyebrows/lids) above them, and a curved smile. Even at 35.20 s when the outer Noob's eyes are closed curved lines, the inner head's dot eyes are still visibly open and unchanged. Its pixelated, mottled yellow-orange texture is also noticeably patchier and bumpier than the outer Noob's smooth yellow head (though pixel textures are used on the limbs as part of the show's design)."
+  },
+  {
+   "id": "G-S7.5",
+   "shot": "S7",
+   "start": 28.4,
+   "end": 28.5,
+   "what_i_see": "The steep cliff walls flanking the Noob in S6 disappear entirely on the cut to S7, leaving an empty flat purple void.",
+   "why_it_fails": "Abrupt spatial jump weakens continuity and removes scale cues showing how deep he is falling.",
+   "fix": "Keep faint distant fogged canyon walls receding along the frame edges for the first half of S7.",
+   "category": "continuity",
+   "severity": "should_fix",
+   "check": "confirmed",
+   "really_there": "At 28.20 s and 28.40 s, steep blocky cliff walls closely flank both the left and right sides of the falling Noob against a dark purple background with vertical white streaks. By 28.60 s, the shot cuts to a front view of the Noob against a dark purple gradient void with vertical white streaks, and both cliff walls have disappeared completely with no rock geometry visible even well past his head on the right."
+  },
+  {
+   "id": "G-S8.1",
+   "shot": "S8",
+   "start": 47.5,
+   "end": 47.9,
+   "what_i_see": "The shot hard-cuts from the restored valley to Steve hanging on wooden blocks along a dirt cliff, Patch floating near the treetop, and the Noob visible at the bottom left.",
+   "why_it_fails": "Breaks story and continuity directly against the shot plan, which calls for Steve alone in the restored clearing with Patch beside him.",
+   "fix": "Replace the incoming S9 footage with the clearing aftermath shot showing Steve standing in the grass with Patch.",
+   "category": "continuity",
+   "severity": "must_fix",
+   "check": "unclear",
+   "really_there": "In 47.50 s, 47.70 s, and 47.90 s, Steve hangs on wooden blocks attached to a dirt-and-stone cliff with green trees above, and Patch floats near the treetop. The Noob is visible at the bottom left at 47.50 s, lower at 47.70 s, and has exited frame by 47.90 s. No preceding frames showing a restored valley or hard cut are included, and no shot plan is provided to verify whether the shot breaks story continuity."
+  },
+  {
+   "id": "G-S8.2",
+   "shot": "S8",
+   "start": 37.4,
+   "end": 37.8,
+   "what_i_see": "A sharp, flat-white burst flashes dead center behind the clearing horizon as the terrain starts rising, while the expanding ring reads pale white against a blown-out background.",
+   "why_it_fails": "The flash looks like a rendering glitch and the ring misses its intended golden emissive look.",
+   "fix": "Tone down the white peak at 37.5 and tint the ring rim with warm gold and softer glow falloff.",
+   "category": "effects",
+   "severity": "should_fix",
+   "check": "confirmed",
+   "really_there": "At 37.40 s a pure white ring arcs across the grassy clearing against a blown-out pale peach background with bright fragments along the horizon. At 37.60 s a large, sharp-edged, flat-white jagged shape flashes dead center behind the horizon alongside similar blown-out angular shapes left and right while the ring stays pale white rather than golden. By 37.80 s stepped dirt and grass terrain rises in front of the bright white glow with the pale ring still faintly visible on the right."
+  },
+  {
+   "id": "G-S8.4",
+   "shot": "S8",
+   "start": 39.5,
+   "end": 47.4,
+   "what_i_see": "The terrain finishes rising around 40 s, leaving over 7 s of slow pull-back with no visible distant snowy peaks above the top edge.",
+   "why_it_fails": "Energy drops early in the shot and the final composition misses the planned snowy backdrop.",
+   "fix": "Stagger the outer-hill rise longer into the pull-back and tilt or widen slightly to reveal the snowy peaks.",
+   "category": "framing",
+   "severity": "polish",
+   "check": "unclear",
+   "really_there": "At 39.50 s the camera is still close on the clearing and central wooded hill with only small slivers of pale sky visible, so it does not show whether the distant terrain has finished rising yet. At 43.45 s and 47.40 s the camera pulls back to show the full valley topped by green grass, brown dirt, and bare grey stone ridges under pale sky and flat clouds, with no distant snowy peaks. Because there are no frames between 39.50 s and 43.45 s, the claim that terrain finished rising around 40 s leaving over 7 s of slow pull-back cannot be confirmed from these stills."
+  },
+  {
+   "id": "G-S8.5",
+   "shot": "S8",
+   "start": 38.5,
+   "end": 47.4,
+   "what_i_see": "Midday sunlight illuminates the distant green and grey rocky hillside evenly with minimal haze.",
+   "why_it_fails": "Leaves the background valley looking flatter and less atmospheric than the reference lighting.",
+   "fix": "Add light morning aerial haze and a slightly warmer low-angle sun to separate foreground trees from the ridge.",
+   "category": "lighting",
+   "severity": "polish",
+   "check": "confirmed",
+   "really_there": "At 38.50 s the distant rocky hillside is not yet visible. At 42.95 s and 47.40 s the wide valley and distant green-and-grey blocky ridges are brightly lit by clear directional daylight (casting distinct shadows on left-facing walls and cliffs) with virtually no atmospheric haze or fog softening or desaturating the far background blocks."
+  },
+  {
+   "id": "G-S9.2",
+   "shot": "S9",
+   "start": 47.5,
+   "end": 49.5,
+   "what_i_see": "Steve hangs completely frozen against the wooden wall with rigid knees and zero sway, breathing, or effort.",
+   "why_it_fails": "Violates weight and life rules; compared to Ep0 v8's active hang, he looks like a static prop glued to the planks.",
+   "fix": "Add subtle leg swing, shoulder strain, breathing, and a head turn looking down toward the Noob.",
+   "category": "animation",
+   "severity": "must_fix",
+   "check": "unclear",
+   "really_there": "In frames 47.50 s, 48.50 s, and 49.50 s Steve hangs on the wooden wall with straight knees and raised arms in a similar posture while the camera swings strongly upward and to the right. Three still frames spaced one second apart under heavy camera motion cannot establish whether there is subtle sway, breathing, or effort between them."
+  },
+  {
+   "id": "G-S9.3",
+   "shot": "S9",
+   "start": 47.5,
+   "end": 49.5,
+   "what_i_see": "Steve's hands rest flat against the vertical plank face below the top rim rather than wrapping over a ledge.",
+   "why_it_fails": "Violates Rule 11 (contact that isn't contact); nothing physically supports his weight on the flat wall.",
+   "fix": "Raise Steve so his hands visibly grip the top plank edge, checked from the shot camera.",
+   "category": "contact_or_clipping",
+   "severity": "must_fix",
+   "check": "confirmed",
+   "really_there": "In 47.50 s, 48.50 s, and especially the straight-on frame at 49.50 s, Steve's blocky pink arms press flat against the vertical plank wall face. His right arm tip ends clearly below the top rim with visible wood above it, his left arm ends flush near the top edge, and neither hand wraps over a top ledge."
+  },
+  {
+   "id": "G-S9.4",
+   "shot": "S9",
+   "start": 47.5,
+   "end": 52.3,
+   "what_i_see": "Shot 1 shows only Steve's back and shot 2 shows only the crown of his head, while the Noob's face is tiny and blank far below.",
+   "why_it_fails": "Violates Rule 5 (faces to the lens); the viewer cannot read either character's reaction or emotion.",
+   "fix": "Angle the first camera three-quarter front-side to show Steve's face looking down in panic as he holds on.",
+   "category": "faces",
+   "severity": "must_fix",
+   "check": "confirmed",
+   "really_there": "Frame 47.50 s shows only Steve's back against the wall and the falling Noob from behind with no faces visible. Frames 49.90 s and 52.30 s show only the top of Steve's dark brown hair and shoulders from above with no face visible, while the Noob far below is tiny and shrinks further; only very faint default neutral marks are barely perceptible on his yellow head, giving no readable expression or emotion."
+  },
+  {
+   "id": "G-S9.5",
+   "shot": "S9",
+   "start": 49.7,
+   "end": 52.3,
+   "what_i_see": "Patch hovers just off Steve's left side above the grass edge until 49.5 s, then is gone after the cut to the top-down view.",
+   "why_it_fails": "Breaks screen-space continuity across the cut with no exit or motion explaining his disappearance.",
+   "fix": "Keep Patch visible beside Steve's shoulder in the high-angle view or show him darting down toward the Noob.",
+   "category": "continuity",
+   "severity": "should_fix",
+   "check": "unclear",
+   "really_there": "All three frames (49.70, 51.00, 52.30 s) show the same top-down shot of the Noob floating above green and pink trees with Steve leaning over a wooden roof or ledge at the lower right. Patch is not visible in these frames and the space beyond Steve is near the right frame edge, but no frame from before the cut (49.5 s or earlier) is provided, so it cannot be verified whether Patch was hovering next to Steve before the cut or left/disappeared without motion."
+  },
+  {
+   "id": "G-whole.1",
+   "shot": "whole",
+   "start": 47.7,
+   "end": 52.2,
+   "what_i_see": "Instead of cutting to Steve alone in the restored cherry-blossom clearing, 47.7-49.2 cuts back to Steve hanging by both hands off the wooden plank cliff wall in daylight with Patch above-left (and a stray yellow/blue body fragment poking into the bottom-left frame at 47.7 that vanishes by 48.2). At 49.7-52.2, the cut jumps to a top-down angle looking past Steve's pink face/arms poking from the top edge of the wall down onto the Noob, who is already lying flat on his back alive across the green and pink treetops.",
+   "why_it_fails": "Breaks both the approved shot list and the entire emotional core of the episode. A stranger immediately sees the Noob alive directly underneath Steve, erasing his sacrifice. It also teleports Steve from dangling below the plank ledge (49.2) to leaning over its top (49.7), and gives zero spatial connection to Shot 8's wide sunlit clearing.",
+   "fix": "Replace Shot 9 entirely to match the blueprint: start from Shot 8's sunlit cherry-blossom clearing and descend slowly onto Steve standing alone in the center lowering his shielding arm, Patch beside his shoulder with dimmed eye, cherry petals drifting, and settle on 2 s of empty grass beside him with no Noob and no wooden cliff wall.",
+   "category": "story",
+   "severity": "must_fix",
+   "check": "not checked",
+   "really_there": ""
+  },
+  {
+   "id": "G-whole.3",
+   "shot": "whole",
+   "start": 20.7,
+   "end": 23.7,
+   "what_i_see": "Across the cut from 20.2 to 20.7, Steve jumps from standing upright behind fence posts to already collapsing onto the planks. From 21.2-23.7, Patch's large white cube hovers squarely in the center foreground blocking the line between Steve and the falling Noob, while Steve's face is shoved off the far-left border and unreadable during the NOOB! line. Behind him, the abyss reads as a flat uniform purple surface with zero mist or depth.",
+   "why_it_fails": "Violates the face-visibility rule\u2014the shot's entire job is Steve's panicked expression and desperate reach over the ledge, not Patch hovering in front of empty planks. The flat purple fill kills the sense of height and breaks continuity with the textured cliff fog in Shot 1 and Shot 6.",
+   "fix": "Start Shot 5 clearly on Steve lunging forward onto his stomach so his face and outstretched right arm dominate the frame, move Patch small and slightly soft behind Steve's left shoulder (away from the center line), and restore the 3/5 abyss fog volume and deep gradient beneath the ledge so height reads immediately.",
+   "category": "framing",
+   "severity": "must_fix",
+   "check": "confirmed",
+   "really_there": "At 20.70 s, Steve is not yet collapsed flat onto the planks\u2014his legs are bent mid-stride near the top-left edge while the Noob's legs drop top-right and the wireframe cube sits bottom-right. At 22.20 s (during the NOOB! subtitle) and 23.70 s, Steve lies face-down on the planks reaching toward the edge; his head is near the top-left (cropped at the top edge by 23.70 s), not shoved off the far-left border, though his face is completely unreadable because it is turned downward beneath his brown hair. In both 22.20 s and 23.70 s, Patch hovers prominently right between Steve's head/outstretched arm and the falling Noob, and the abyss below is a flat dark purple with no mist or fog."
+  },
+  {
+   "id": "G-whole.4",
+   "shot": "whole",
+   "start": 16.7,
+   "end": 20.2,
+   "what_i_see": "In Shot 4, the Noob stands jammed right behind Steve and the wooden fence posts (16.7-17.2) with no readable nod or crouch anticipation. At 17.7-20.2 he leaps outward to the left straight toward the colorful Roblox obby platforms visible across a narrow gap, while the glowing wireframe cube is completely missing from frame. His body holds a stiff diagonal plank angle from 18.2 to 20.2 instead of curling/arcing down.",
+   "why_it_fails": "Without the cube visible below him and with the bright obby right in front of his arc, a stranger reads this jump as hopping across to the obby rather than diving into the abyss to save the cube. Then cutting to 20.7 drops him straight beneath Steve's ledge far below, contradicting his horizontal path toward the obby.",
+   "fix": "Give the Noob clean unobstructed space at the edge for a visible 4-frame crouch and push-off, widen or re-angle the camera so the glowing wireframe cube clearly hovers down in the abyss center as his visible target, move the obby structure out of his jump line so open air shows beneath and beyond him, and ease his jump arc downward into the chasm rather than gliding stiffly toward the left wall.",
+   "category": "continuity",
+   "severity": "must_fix",
+   "check": "confirmed",
+   "really_there": "At 16.70 s, the Noob stands tightly behind Steve and the wooden fence post, with colorful Roblox obby platforms visible across a purple gap on the far left and no wireframe cube anywhere in frame. At 18.45 s and 20.20 s, the Noob leaps horizontally leftward directly toward the colorful obby platforms while holding nearly the exact same rigid diagonal plank angle (legs straight together, torso straight, straight arms held up). The glowing wireframe cube is completely absent from all three frames."
+  },
+  {
+   "id": "G-whole.5",
+   "shot": "whole",
+   "start": 6.2,
+   "end": 16.2,
+   "what_i_see": "In Shot 2 (6.2-12.2), the Noob stares straight at Steve/camera from the start rather than looking down at the cube and turning to Steve, and his right yellow arm sticks horizontally behind Steve's back. In Shot 3 (12.7-16.2), Steve's left arm locks rigidly straight across the front of the Noob's torso while the Noob stands motionless right behind him wearing a calm pleasant smile for 3.5 s while Steve screams DON'T\u2014 We can find another way!",
+   "why_it_fails": "Feels wooden and stage-blocked instead of an urgent emotional goodbye. A stranger notices both characters colliding awkwardly (arm straight across chest, flat unmoving poses) and the mismatched staging from Shot 1 (side-by-side) to Shot 3 (Noob tucked behind Steve smiling passively while panicked dialogue plays).",
+   "fix": "Open Shot 2 with the Noob glancing down at the cube before blinking and turning his head toward Steve; keep both characters separated side-by-side with relaxed arms matching Shot 1. In Shot 3, bend Steve's reaching arm naturally toward the Noob's shoulder with clear breathing, body lean, and weight shift, and animate the Noob reacting gently to Steve's panic (softening/bracing) rather than holding a frozen background smile.",
+   "category": "animation",
+   "severity": "should_fix",
+   "check": "confirmed",
+   "really_there": "At 6.20 s the Noob stands on the right with a neutral flat mouth, staring straight toward the camera rather than down, while his right yellow arm extends almost horizontally behind Steve on the left. At 11.20 s (subtitle ROBLOX PLAYER.) the Noob turns his head toward Steve smiling, with his right yellow arm still sticking straight out behind Steve's back. At 16.20 s Steve stands in the foreground looking distressed (wide worried eyes, frowning mouth) with his left arm locked rigidly straight diagonally across the front of the Noob's blue torso, while the Noob stands right behind Steve smiling calmly straight ahead. The frames confirm these stiff poses, arm placements, and mismatched expressions, though the 3.5 s stillness, screamed dialogue, and Shot 1 side-by-side comparison cannot be verified from these three stills alone."
+  },
+  {
+   "id": "G-whole.6",
+   "shot": "whole",
+   "start": 24.2,
+   "end": 28.2,
+   "what_i_see": "At 24.2-24.7 the abyss lighting shifts again from Shot 5's flat solid purple plane into sharply lit vertical dirt/stone cliffs right behind the falling Noob, and at 26.7-27.7 the bright colorful obby appears right beside him in a tight corridor.",
+   "why_it_fails": "Breaks atmospheric and spatial continuity across Shots 1, 5, 6, and 7\u2014the chasm keeps changing from vast misty void to flat purple plane to narrow brightly lit canyon.",
+   "fix": "Lock one consistent abyss environment shader, twilight exposure, and purple-black fog volume across Shots 1, 4, 5, 6, and 7, darkening the distant walls with distance haze so the fall always feels deep and cohesive.",
+   "category": "lighting",
+   "severity": "should_fix",
+   "check": "unclear",
+   "really_there": "At 24.20 s the Noob falls in front of dark, dimly lit blocky dirt and stone cliffs with a smooth purple sky visible in the lower right and a wireframe cube containing a head below. At 26.20 s he holds the wireframe cube close against the same dark dirt and stone cliff wall with falling purple streaks. At 28.20 s a narrow canyon with dark shadowed cliffs on both sides appears around him, with a small colorful blocky obby-like structure partially visible along the upper left cliff edge, dimly lit rather than brightly lit. Because no frames from Shots 1, 5, or 7 are provided, the claimed atmospheric and spatial continuity shifts from a vast misty void or flat solid purple plane cannot be verified."
+  }
+ ],
+ "rejected": [
+  {
+   "id": "G-S2.1",
+   "shot": "S2",
+   "start": 8.2,
+   "end": 12.4,
+   "what_i_see": "Once the Noob finishes turning his head at 8.1-8.2, his head, neck, shoulders, torso, and both arms freeze completely in one static pose for the entire 4.2 s through 'Steve, remember... I am a Roblox player.' and the 1.1 s beat after (only the drawn mouth moves, plus one blink at 11.8). Steve in the left third is also motionless with no visible breathing, head turn, or reaction to the goodbye.",
+   "why_it_fails": "Breaks creator Rule 3 (no dead holds while talking). For the emotional centerpiece goodbye of the finale, two statues make the line feel robotic and lifeless compared to Ep0 v8.",
+   "fix": "Add subtle alive motion across 8.2-12.4: a small chest breath and head rock/tilt on 'remember', 'I', and 'Roblox player', a gentle slow exhale/settle at 11.3-12.4, and a small forward shoulder shift and head turn on Steve reacting as the words land (around 9.5-11.0).",
+   "category": "animation",
+   "severity": "must_fix",
+   "check": "wrong",
+   "really_there": "The Noob does not freeze completely in the 8.20 s pose through 12.40 s. At 8.20 s and 10.30 s his head is turned sharply screen left with his left eye close to the left edge of his head (mouth shape changes between frames), whereas by 12.40 s his head has turned substantially back toward the camera, showing both eyes much more centered with a wide yellow margin on the left. The framing also shifts slightly from 8.20 s through 12.40 s, revealing more of the background leaves near Steve's hair and more of Noob's yellow arm at the far right edge."
+  },
+  {
+   "id": "G-S2.2",
+   "shot": "S2",
+   "start": 12.4,
+   "end": 12.6,
+   "what_i_see": "On the last frame of S2 (12.4), the Noob's head is rotated roughly 30 degrees screen left facing Steve with a wide smile. On the very next frame at the start of S3 (12.5), his head snaps back to facing straight forward toward the camera/abyss while keeping the same beaming smile right behind a panicking Steve.",
+   "why_it_fails": "Breaks creator Rule 6 (a character's facing and pose must carry across every cut). The instant head snap pops visibly and makes the Noob look disconnected from Steve's reaction.",
+   "fix": "Keep the Noob's head turned toward Steve on the opening frames of S3 (12.5-12.8) with a soft resolved expression, matching his exact orientation and shoulder angle from 12.4, then animate any turn away deliberately on camera.",
+   "category": "continuity",
+   "severity": "must_fix",
+   "check": "wrong",
+   "really_there": "At 12.20 s and 12.40 s the Noob's head is not rotated 30 degrees screen left facing Steve; unlike at 8.20 s and 10.30 s, he has already turned back nearly straight forward toward the camera, with wide yellow margins on both sides of his eyes and only a very slight angle. After the cut at 12.60 s he faces straight forward with the same smile, so there is no dramatic 30-degree snap across the cut. Also, Steve at 12.60 s has closed squinting eyes and a small frown, looking resigned or upset rather than panicking."
+  },
+  {
+   "id": "G-S2.3",
+   "shot": "S2",
+   "start": 5.6,
+   "end": 12.8,
+   "what_i_see": "Across the end of S1 (5.6-5.9), all of S2 (6.0-12.4), and the start of S3 (12.5-12.8), the Noob's right yellow arm sticks straight out horizontally behind Steve's back/shoulder at roughly 70-80 degrees out from his torso, appearing as a bright rigid yellow wedge between them with no clear resting contact.",
+   "why_it_fails": "Because the Noob has no elbows or hands, holding a straight block arm sideways behind Steve looks like a stiff T-pose glitch rather than a comforting hand on his shoulder, and dominates the tight gap between both characters for 7 seconds.",
+   "fix": "Either lower the Noob's right arm to his side so both characters stand cleanly apart before he leaps, or angle it clearly downward/forward so the visible block end rests firmly on Steve's shoulder seam and reads as deliberate contact from S1, S2, and S3 cameras.",
+   "category": "contact_or_clipping",
+   "severity": "must_fix",
+   "check": "wrong",
+   "really_there": "At 5.60 s (wide low angle), the Noob's right yellow arm hangs downward beside his torso at a small outward angle matching his left arm, ending near waist height behind Steve's pink hand, not sticking out horizontally at 70-80 degrees. At 9.20 s (close-up), the right yellow arm extends sideways almost horizontally with its top edge sloping slightly upward behind Steve's blue shoulder, filling the tight gap as a rigid yellow block while Steve's shoulder/arm hides the far end so contact cannot be seen. At 12.80 s (medium shot), the right yellow arm again hangs downward behind Steve's left arm down toward waist level at only a moderate outward angle, not 70-80 degrees horizontal. Straight block arms without elbows or hands are also part of the Noob's design."
+  },
+  {
+   "id": "G-S3.5",
+   "shot": "S3",
+   "start": 12.5,
+   "end": 16.4,
+   "what_i_see": "Steve is lit flatly with no visible blue rim from Patch, and Patch's eye icon stays dim and static.",
+   "why_it_fails": "Falls below Finale 1/5 v3's lighting contrast and misses the scripted wide-eyed Patch reaction.",
+   "fix": "Add a strong cool rim from Patch onto Steve's cheek and widen Patch's cyan eye.",
+   "category": "lighting",
+   "severity": "should_fix",
+   "check": "wrong",
+   "really_there": "At 12.50 s a hazy purple-cyan transition glow and beam pass across the frame; Steve is lit bright pink on his left arm and side facing right while shaded darker brown-red facing Patch, with no blue rim from Patch, and Patch shows a bright cyan hollow square-ring icon with four ticks. At 14.45 s and 16.40 s the haze clears, Steve still has clear pink-to-shadow contrast with no blue rim from Patch, and Patch glows bright cyan underneath while its screen icon changes to a bright cyan filled circle with a small dark plus sign (identical between 14.45 s and 16.40 s)."
+  },
+  {
+   "id": "G-S3.6",
+   "shot": "S3",
+   "start": 12.5,
+   "end": 16.4,
+   "what_i_see": "Locked static camera with sharp background trees and fence for the full 4 seconds.",
+   "why_it_fails": "Feels flat compared with the push-in and background blur in the reference close-ups.",
+   "fix": "Add a gentle push-in and stronger depth of field to focus on Steve's panic.",
+   "category": "framing",
+   "severity": "polish",
+   "check": "wrong",
+   "really_there": "At 12.50 s the framing differs from the later frames (Steve is centered, a brown trunk sits directly behind his head, and heavy transition haze blurs the scene). From 14.45 s to 16.40 s the camera stays completely static in the same framing, but the background birch tree, tall grass, and upper-left leaves show visible soft depth-of-field blur compared to Steve's crisp pixel edges; the foreground fence post at bottom left is relatively clearer but slightly soft."
+  },
+  {
+   "id": "G-S6.5",
+   "shot": "S6",
+   "start": 24.0,
+   "end": 28.4,
+   "what_i_see": "The cube casts no visible warm glow on his yellow skin or blue torso, and his figure blends into the dark brown cliff behind him.",
+   "why_it_fails": "Falls below the reference shots' clear rim separation and emotional lighting.",
+   "fix": "Boost the cube's #FFF6D6 interior light onto his face and chest and add a cool twilight rim along his head and shoulders.",
+   "category": "lighting",
+   "severity": "should_fix",
+   "check": "wrong",
+   "really_there": "At 24.00 s the Noob is dimly lit against the brown cliff while the cube barely enters at the bottom edge of the frame, too far to light him. At 26.20 s his bright yellow, blue, and green blocks stand out clearly against the dark cliff behind him, and the white wireframe cube casts visible white/cool bloom where its edges hit his blue chest. At 28.40 s he is mostly silhouetted against the purple chasm with clear separation from the dark cliff wall on the left. There is no warm orange/yellow glow, though the cube itself is a white-glowing wireframe."
+  },
+  {
+   "id": "G-S7.4",
+   "shot": "S7",
+   "start": 28.5,
+   "end": 35.2,
+   "what_i_see": "The cube renders as opaque flat white wireframe lines with no visible glass reflection, pulsing warm chest glow, or leaking magenta static before the 35.3 bloom.",
+   "why_it_fails": "Looks like a 2D overlay box instead of the glowing final piece of Null illuminating the Noob's face.",
+   "fix": "Add translucent glass faces, faint magenta static particles rising off the edges, and warm pulsing point lighting spilling onto his chin and torso.",
+   "category": "lighting",
+   "severity": "should_fix",
+   "check": "wrong",
+   "really_there": "The cube is a 3D wireframe box in perspective with glowing white edges and a smiling yellow head inside, matching the show's design. At 28.50 s it shows a warm edge glow during a transition; at 31.85 s its receding edges clearly sit in 3D perspective over the torso rather than looking like a flat 2D overlay; and at 35.20 s (before 35.3 s) a bright warm glow clearly radiates from the cube and illuminates the Noob's chest, arms, and smiling face. No magenta static is visible, and pulsing cannot be judged from three still frames."
+  },
+  {
+   "id": "G-S7.6",
+   "shot": "S7",
+   "start": 28.5,
+   "end": 35.0,
+   "what_i_see": "The bottom of the cube sits flush inside the torso plane while his straight arms press slightly outside the edges rather than clearly cradling the bars.",
+   "why_it_fails": "Undermines tactile contact and reads slightly stiff and attached.",
+   "fix": "Angle the arms slightly more inward from the shoulders so both arm ends cleanly meet and hug the cube's outer side edges.",
+   "category": "contact_or_clipping",
+   "severity": "polish",
+   "check": "wrong",
+   "really_there": "The wireframe cube sits directly against the Noob's blue torso with its receding edges stopping flush at the torso surface and no back/bottom square edges visible. The Noob's arms are straight rigid blocks without elbows or hands (the show's design), so they cannot bend to cradle the bars; in 28.50 s and 31.75 s they sit outward beside the cube edges, and in 35.00 s the lower arm is angled forward toward the camera tucked right behind the front bottom corner edge."
+  },
+  {
+   "id": "G-S8.3",
+   "shot": "S8",
+   "start": 36.7,
+   "end": 38.2,
+   "what_i_see": "Several square leaf canopies sit flush in the flat clearing grass while the hillside rises behind them.",
+   "why_it_fails": "Makes the trees look clipped into the ground rather than rising cleanly as part of the terrain wave.",
+   "fix": "Raise the clearing floor foliage together with trunks or delay their pop-in until the wave passes.",
+   "category": "contact_or_clipping",
+   "severity": "should_fix",
+   "check": "wrong",
+   "really_there": "At 36.70 s the frame is heavily washed out in a pale yellow-white flash. At 37.45 s and 38.20 s several small square green leaf clusters and a foreground pink blossom cluster sit directly on the flat clearing grass without trunks, resembling low Minecraft ground bushes rather than full trees clipped into the ground; full trunked trees appear on the rising hillside behind them, and the same clearing bushes remain flat on the grass in later wide shots."
+  },
+  {
+   "id": "G-S9.1",
+   "shot": "S9",
+   "start": 49.7,
+   "end": 52.3,
+   "what_i_see": "The Noob's body holds one static spread-eagle pose over the tree canopy with zero downward travel or limb motion.",
+   "why_it_fails": "Breaks the prompt's falling action and Rule 4: he reads as lying flat on the leaves or frozen in mid-air rather than falling.",
+   "fix": "Animate a continuous gravity drop toward the trees with tumbling rotation and windmilling limbs.",
+   "category": "animation",
+   "severity": "must_fix",
+   "check": "wrong",
+   "really_there": "Across 49.70 s, 51.00 s, and 52.30 s the Noob's limb pose remains fixed (right arm extended out, left arm close to his side, legs straight and together rather than spread-eagle), but he visibly shrinks significantly and shifts downward relative to the tree canopy beneath him from frame to frame, clearly showing downward travel away from the camera rather than zero downward travel."
+  },
+  {
+   "id": "G-whole.2",
+   "shot": "whole",
+   "start": 25.2,
+   "end": 35.2,
+   "what_i_see": "At 25.2-25.7, the wireframe cube passes straight over the Noob's face so the mini yellow head inside stacks directly onto his real head like a double face. From 26.2-28.2, the cube sinks halfway inside his blue torso while his arms wrap across it. Then across the cut into Shot 7 (28.2 to 28.7), both of his yellow arms abruptly pop straight back out sideways into a rigid spread-eagle pose and stay frozen there through 35.2 while the embedded cube stays glued inside his chest with no hands touching it.",
+   "why_it_fails": "Violates physical contact, continuity across a cut, and the creator's explicit rule that the cube must be held in front of his chest rather than embedded like a badge. The sudden arm-snap at 28.7 and double-head overlap at 25.2-25.7 look broken to any viewer.",
+   "fix": "Offset the cube cleanly 0.32 m in front of his chest along its true bounding box so none of its white bars enter his torso or overlap his head during the catch. Keep both arms angled inward gripping the cube's outer bars continuously across the cut from Shot 6 into Shot 7 (28.2-28.7) instead of resetting them to a T-pose, letting the wind gently lift them only slightly while his hands stay connected.",
+   "category": "contact_or_clipping",
+   "severity": "must_fix",
+   "check": "wrong",
+   "really_there": "At 25.20 s, the Noob's arms are raised straight up beside his head and the wireframe cube sits low over his lower blue torso and upper green legs, nowhere near his face\u2014there is no double-face overlap. No frames are provided for 26.2-28.7 s, so the claimed arm wrap and cut pop cannot be verified. At 30.20 s, the Noob's arms are spread straight out sideways and the cube floats in front of his blue chest with no hands touching it (its upper-right corner overlaps his neck edge). At 35.20 s, he is not frozen in the exact same pose: his eyes are closed in a smile and his lower arm has shifted across the lower torso behind the cube's bottom edge, still not holding it. The cube reads as floating in front of his torso rather than embedded halfway inside."
+  }
+ ],
+ "failed": [],
+ "cross": {
+  "on_b": [
+   {
+    "b_id": "C1",
+    "answer": "agree",
+    "what_i_see": "From 0.33 s to 5.83 s the head inside the wireframe cube stays turned roughly 80-90 degrees to screen right in near-profile so only the cheek and far edge of one eye show, with dim flat shading and no warm heartbeat light."
+   },
+   {
+    "b_id": "C2",
+    "answer": "partly",
+    "what_i_see": "The intact 3x2 oak log wall fills the center of the frame and the cube's bottom corner nearly touches the bottom edge around 3.58-4.08 s. However, Steve and the Noob's heads are only cropped while entering during the tilt-up at 3.83-4.08 s; once settled at 4.33-5.83 s there is a narrow margin of sky and leaves above their heads rather than touching the top border."
+   },
+   {
+    "b_id": "C3",
+    "answer": "agree",
+    "what_i_see": "From 6.08 s to 7.83 s the Noob holds a flat horizontal mouth line with wide dry eyes, even front-top lighting (casting a downward chin shadow onto his torso), no warm glow from the cube below, no violet rim light, and no breath or downward glance before speaking at 8.08 s."
+   },
+   {
+    "b_id": "C4",
+    "answer": "disagree",
+    "what_i_see": "At 12.83-16.33 s Steve's face is NOT turned away in near-profile, his hair does NOT cover his face, and neither eye is squashed at the frame edge: he faces three-quarters toward the lens with both white eyes and his shouting mouth clearly visible. The actual issue is that he shouts forward-left into empty air instead of turning toward the Noob behind him, while Patch's oversized bright cyan cube on the left pulls focus."
+   },
+   {
+    "b_id": "C5",
+    "answer": "agree",
+    "what_i_see": "Steve's left arm snaps straight out between 12.83 s and 13.08 s and locks rigid across the Noob's chest from 13.33 s to 16.33 s (three full seconds), while the Noob stands motionless behind him holding the exact same cheerful smile."
+   },
+   {
+    "b_id": "C6",
+    "answer": "agree",
+    "what_i_see": "From 16.58 s to 17.58 s the wide low shot leaves both characters small and stacked behind the wooden fence post, merging their silhouettes so no goodbye nod or crouch anticipation reads."
+   },
+   {
+    "b_id": "C7",
+    "answer": "partly",
+    "what_i_see": "From 17.83 s to 20.33 s the Noob glides across the purple sky in a frozen rigid pose with straight legs, zero arc or rotation, his face hidden, and no glowing cube in frame while bright obby pillars sit directly under his trajectory. One correction: his arms are raised in a V beside his head rather than locked over his face\u2014his face is hidden because his back/side is turned to the lens."
+   },
+   {
+    "b_id": "C8",
+    "answer": "partly",
+    "what_i_see": "Patch's white cube definitely hovers directly over Steve's head and blocks his face throughout 21.08-23.83 s, including during the 'NOOB!' line. However, the steep overhead camera tilt reads as looking down off the ledge into the abyss rather than planks reading as a ramp; the real fixes needed are clearing Patch off Steve's face, extending Steve's arm over the edge, and restoring abyss fog."
+   },
+   {
+    "b_id": "C9",
+    "answer": "partly",
+    "what_i_see": "The murky brown dirt-and-deepslate cliff wall sitting directly behind the Noob from 24.08 s to 25.58 s completely kills the sense of falling high above an open abyss. However, at 24.08 s the wireframe cube is not clipped off at the bottom\u2014its full bottom white edge sits just inside the lower border."
+   },
+   {
+    "b_id": "C10",
+    "answer": "partly",
+    "what_i_see": "Orbiting to the Noob's left side from 25.83 s to 28.33 s puts his left arm straight across the cube and hides both the inner head and the embrace. Note that by 28.33 s we see the Noob in left side profile rather than the back of his head, though the emotional payoff is still blocked."
+   },
+   {
+    "b_id": "C11",
+    "answer": "partly",
+    "what_i_see": "Orienting the Noob sideways horizontally with his head on the right side of the frame weakens the staging for the climax line. However, the cube's bar does NOT cross his mouth and his expression is not hidden: from 28.58 s to 35.33 s the wireframe cube sits lower over his chest and neck below his chin, leaving his speaking mouth and closing eyes completely unobstructed."
+   },
+   {
+    "b_id": "C12",
+    "answer": "agree",
+    "what_i_see": "Across 28.58-35.33 s both of the Noob's arms stick straight out perpendicular to his body like a starfish while the wireframe cube hovers unheld on his chest, breaking arm-grip continuity from 28.33 s."
+   },
+   {
+    "b_id": "C13",
+    "answer": "agree",
+    "what_i_see": "The background is a flat dark purple gradient with vertical rain-like streaks crossing his horizontal body, and the inner head has a blotchy mottled yellow-orange texture and keeps open dot eyes even after the Noob closes his eyes at 32.58-35.33 s."
+   },
+   {
+    "b_id": "C14",
+    "answer": "agree",
+    "what_i_see": "After the bright white flash at 37.58 s, the central clearing and hill finish rising around 40 s, leaving roughly seven seconds (40.33-47.33 s) of a slow pull-back over static landscape with no expanding ring and no continuing block or tree growth."
+   },
+   {
+    "b_id": "C15",
+    "answer": "agree",
+    "what_i_see": "From 38.58 s to 47.33 s the valley is evenly lit by clear midday sun with flat lime-green distant hills and virtually no aerial haze separating foreground trees from the far ridge."
+   },
+   {
+    "b_id": "C16",
+    "answer": "partly",
+    "what_i_see": "At 49.83-52.33 s the Noob holds one stiff spread-eagle pose and only the crown of Steve's head shows at bottom-right. However, B misses the larger continuity break across 47.5-52.4 s: at 49.83-52.33 s the Noob appears to be lying directly across the green and pink treetops below Steve (erasing the abyss height and sacrifice), 47.58-49.58 s cuts to Steve dangling flat-handed below the wooden planks with a Noob leg fragment at bottom-left, Steve teleports onto the top of the ledge at 49.83 s while Patch vanishes, and the whole scene clashes abruptly with Shot 8's restored valley."
+   }
+  ],
+  "dropped": [
+   {
+    "id": "G-S6.3",
+    "why": "Re-checking 24.08-25.58 s shows the cube's inner head never spins upside down\u2014it stays upright while turning from profile toward front. Replaced by the cleaner combined S6 framing/depth fix with C9."
+   },
+   {
+    "id": "G-S5.4",
+    "why": "The claim that Noob appears closer to the cell across the 24.0 s cut is inaccurate: at 23.83 s overhead he overlaps the cube in 2D, whereas at 24.08 s from below there is a clear vertical gap under his feet. Keep only removing the foreground block and fixing S5-to-S6 staging."
+   },
+   {
+    "id": "G-S8.1",
+    "why": "Mislabeled as shot S8 for 47.5-47.9 s, which is Shot 9, and fully redundant with G-whole.1."
+   },
+   {
+    "id": "G-S1.6",
+    "why": "Refined after checking S2 with C3: S2's lighting is flat front-top key light (with a chin shadow) rather than strong upward amber light from the cube, so the real continuity fix is matching exposure across the 6.0 s cut while adding genuine upward cube glow in both S1 and S2."
+   },
+   {
+    "id": "G-whole.3",
+    "why": "Dropped as a duplicate of G-S5.1/G-S5.2/G-S5.5, and corrected its misstatement that Steve's face was shoved off the far-left border (his head is at top-left, hidden downward by hair and Patch)."
+   },
+   {
+    "id": "G-whole.4",
+    "why": "Consolidated into the ranked S4 leap/geography entry alongside G-S4.1, G-S4.2, G-S4.3, G-S4.4, C6, and C7."
+   },
+   {
+    "id": "G-whole.5",
+    "why": "Consolidated into the ranked S2 and S3 performance entries to avoid duplicating shot-level notes."
+   }
+  ],
+  "merged": [
+   {
+    "rank": 1,
+    "shot": "S9",
+    "start": 47.5,
+    "end": 52.4,
+    "problem": "Instead of resolving Shot 8's restored sunlit valley, 47.58-49.58 s hard-cuts back to Steve dangling flat-handed against the plank wall (back to camera, Noob leg fragment popping in bottom-left 47.58-47.83 s), then 49.83-52.33 s teleports Steve onto the top of the ledge (crown of head only, Patch gone) looking down at the Noob lying spread-eagled directly on the cherry treetops, erasing the sacrifice and breaking spatial continuity.",
+    "fix": "Replace 47.5-52.4 s to match the aftermath of Shot 8: continue descending smoothly from Shot 8's wide clearing on a 50 mm lens into the sunlit grass center where Steve stands alone, lowers his shielding arm over 0.8 s, and looks toward empty grass while Patch hovers 0.6 m left of his shoulder with a soft cyan rim and cherry petals drift past; hold 2 s on the empty grass beside him with no cliff wall and no Noob visible.",
+    "from_ids": [
+     "G-whole.1",
+     "G-S9.2",
+     "G-S9.3",
+     "G-S9.4",
+     "G-S9.5",
+     "C16"
+    ],
+    "severity": "must_fix"
+   },
+   {
+    "rank": 2,
+    "shot": "S7",
+    "start": 28.5,
+    "end": 35.5,
+    "problem": "During the climax line, the Noob lies sideways horizontally with T-pose starfish arms, the cube floats unheld on his chest, thick vertical rain-like streaks cross his body over a flat violet void (S6's canyon walls vanish), and the inner head stays blotchy and open-eyed after the Noob closes his eyes.",
+    "fix": "Rotate the camera 90 degrees so the Noob's head sits upright in the upper-center frame (35-50 mm lens pushing slowly from medium to chest-up close-up over 7 s); bring both elbowless arms forward and inward ~35 degrees along the cube's sides so their ends meet gripping the front outer bars (matching S6's embrace); keep the cube 0.32 m in front of his upper chest below his chin with a warm #FFF6D6 point light (1.2 m radius) lighting his chin; animate chest breathing, slow 1 Hz wind drift on legs, a subtle nod on 'everything back to normal', and smooth eye closure on both the Noob and a matched matte-yellow inner head at 32.6 s; retain fogged receding canyon walls (28.5-31.5 s) and drive thin air wisps radially past the lens edges.",
+    "from_ids": [
+     "G-S7.1",
+     "G-S7.2",
+     "G-S7.3",
+     "G-S7.5",
+     "C11",
+     "C12",
+     "C13"
+    ],
+    "severity": "must_fix"
+   },
+   {
+    "rank": 3,
+    "shot": "S5",
+    "start": 20.5,
+    "end": 24.0,
+    "problem": "Patch's white cube blocks Steve's head and face completely during 'NOOB!', Steve freezes flat with his arm resting on the planks instead of over the edge, a foreground post clips the bottom-center border, the Noob drops in a rigid V-arm back-to-camera pose, and the abyss reads as a flat dark purple plane.",
+    "fix": "Place a 35 mm camera low and level just off the chasm lip looking three-quarters up at Steve diving forward onto his stomach (20.5-20.95 s dive arc with plank dust) so his panicked eyes, screaming mouth, and right arm reaching straight downward over the plank edge lead the frame; scale Patch to 0.7x and offset him 0.8 m behind/left of Steve's shoulder; clear the bottom-center foreground block; after 'NOOB!' (22.7 s), pan/tilt smoothly down to show the Noob accelerating in a gravity arc (slight tumble, three-quarter face visible) through layered purple abyss fog with subtle glow around the cell.",
+    "from_ids": [
+     "G-S5.1",
+     "G-S5.2",
+     "G-S5.3",
+     "G-S5.5",
+     "C8"
+    ],
+    "severity": "must_fix"
+   },
+   {
+    "rank": 4,
+    "shot": "S4",
+    "start": 16.5,
+    "end": 20.4,
+    "problem": "Characters merge behind the fence post so the goodbye nod is invisible, then with zero crouch anticipation the Noob glides across the sky in one frozen V-arm plank pose with his face hidden, aiming straight toward colorful obby pillars while the glowing cube is absent, and screen direction flips across the 20.5 s cut.",
+    "fix": "Start at 16.5 s in a 50 mm medium two-shot clear of the fence post (characters separated 0.5 m laterally) so the Noob's sad nod reads clearly (16.5-17.4 s); move the left obby pillars out of his jump path and place the glowing #FFF6D6 wireframe cube visibly below-center in the open chasm as his target; animate a 4-frame crouch with plank dust (17.4-17.6 s), widening to a 28-35 mm low three-quarter front angle as he arcs downward (arms opening forward/outward, chest/face angled three-quarters toward lens, trailing legs kicking, slight torso rotation) while Steve lunges toward the ledge to match S5's 20.5 s cut.",
+    "from_ids": [
+     "G-S4.1",
+     "G-S4.2",
+     "G-S4.3",
+     "G-S4.4",
+     "C6",
+     "C7"
+    ],
+    "severity": "must_fix"
+   },
+   {
+    "rank": 5,
+    "shot": "S1",
+    "start": 0.4,
+    "end": 6.0,
+    "problem": "Inside the rising cube, the Noob's old head faces right in near-profile with flat unlit shading (unreadable as a sad face), rigid vertical pink rectangles slice across Steve's torso, cube framing nearly clips the bottom edge against a large empty 3x2 log wall, and Steve and the Noob hold statue-still A-poses for nearly two seconds.",
+    "fix": "Rotate the inner head ~30 degrees toward the lens into a clean three-quarter front view with softly sad eyes and mouth throughout 0.4-6.0 s; frame closer on a 35-40 mm lens (cube filling ~1/3 frame height during 0.4-3.2 s), then tilt/pull back to hold the cube on the lower-left third and trio on the upper-right third with clean margin above and below; add a pulsing warm #FFF6D6 point light inside the cube casting bounce onto the logs and characters; replace hard pink rectangles with soft outward-drifting wisps clear of Steve; lower arms out of A-poses (keeping Noob's arm clear of Steve's torso) and add 0.5-1 Hz breathing, blink, downward head tracking, and smooth Patch hover.",
+    "from_ids": [
+     "G-S1.1",
+     "G-S1.2",
+     "G-S1.3",
+     "C1",
+     "C2"
+    ],
+    "severity": "must_fix"
+   },
+   {
+    "rank": 6,
+    "shot": "S3",
+    "start": 12.5,
+    "end": 16.4,
+    "problem": "Steve stares forward-left into empty air instead of turning toward the Noob, snaps his straight left arm across the Noob's chest and freezes for 3 s, Patch's oversized bright cyan cube pulls focus, and the Noob stands jammed behind Steve holding a static cheerful smile.",
+    "fix": "Separate Steve and the Noob laterally by ~0.45 m in a 50 mm three-quarter two-shot; shrink Patch to 0.7x and place him higher/left behind Steve's right shoulder; turn Steve's torso, head, and gaze ~40 degrees toward the Noob; animate two active beats\u2014a bent-elbow step/reach toward Noob's shoulder on 'DON'T\u2014' (12.9-13.4 s) and a second pull with a desperate head shake on 'find another way!' (14.0-15.2 s) before settling; have the Noob drop his wide smile, blink, lower his eyes sadly, and subtly ease out of Steve's grip.",
+    "from_ids": [
+     "G-S3.1",
+     "G-S3.2",
+     "G-S3.3",
+     "G-S3.4",
+     "C4",
+     "C5"
+    ],
+    "severity": "must_fix"
+   },
+   {
+    "rank": 7,
+    "shot": "S6",
+    "start": 24.0,
+    "end": 28.5,
+    "problem": "A murky brown cliff wall 4 m behind the Noob kills mid-air abyss depth, the camera orbits to his left side so his arm covers both his face and the cube, wireframe bars clip into his chest, thick lavender dashes read as rain, and at 28.5 s his arms snap wide open across the cut into S7.",
+    "fix": "Shoot along the open chasm axis on a 35 mm lens with deep purple fog and the far bridge high behind instead of a close cliff wall; keep both the Noob and upright cube clearly framed from 24.0 s closing smoothly together; orbit strictly across his front (camera slightly below chin level) so both faces stay visible as his cheek meets the cube; place the cube 0.32 m off his chest with arm ends aligned cleanly to its outer vertical bars, and carry that exact locked embrace across the 28.4->28.5 s cut; swap chunky dashes for thin radial air wisps and subtle cube static.",
+    "from_ids": [
+     "G-S6.1",
+     "G-S6.2",
+     "G-S6.4",
+     "G-S6.6",
+     "C9",
+     "C10"
+    ],
+    "severity": "must_fix"
+   },
+   {
+    "rank": 8,
+    "shot": "S8",
+    "start": 37.4,
+    "end": 47.4,
+    "problem": "A flat white jagged flash peaks at 37.6 s and the restoration ends around 40 s, leaving over 7 seconds of slow drone pull-back over static flat-lit lime hills with no expanding golden ring, no ongoing block/tree growth, and minimal aerial haze.",
+    "fix": "Replace the blown-out white flash at 37.6 s with a soft translucent golden (#FFD97D) shockwave ring; keep the ring expanding from 37.0 s to 45.0 s while a wide 28-35 mm camera chases and rises with it, progressively popping up grass, terraced terrain, oak/cherry trees, and drifting petals along the ring's edge until it reaches the outer ridges around 45 s; tilt slightly to reveal distant snowy peaks, lower the sun angle for warm raking rays, and add blue-gold distance haze separating foreground trees from the ridges.",
+    "from_ids": [
+     "G-S8.2",
+     "G-S8.4",
+     "G-S8.5",
+     "C14",
+     "C15"
+    ],
+    "severity": "must_fix"
+   },
+   {
+    "rank": 9,
+    "shot": "S2",
+    "start": 6.0,
+    "end": 12.4,
+    "problem": "The Noob opens with a blank deadpan stare and flat front-top lighting (no sad realization, cube glow, or rim), then snaps into an overly cheerful wide D-grin held frozen across multiple words (9.58-11.08 s) with no syllable articulation, plus an exposure jump across the 6.0 s cut.",
+    "fix": "Begin 6.0-7.8 s with the Noob glancing down toward the cube with softened sad brows/eyes, taking a visible breath and blinking before turning to Steve at 7.9 s; ease over 6-8 frames into a smaller bittersweet half-smile instead of a wide D-grin, animate varied narrower and rounded mouth shapes synced to 're-mem-ber', 'I am a', and 'Ro-blox play-er', and soften the 11.3-12.4 s hold with a gentle lower-lid squint; match exposure across the 6.0 s cut and add warm #FFF6D6 upward cube bounce under his chin/torso plus a violet rim and cyan Patch rim on Steve.",
+    "from_ids": [
+     "G-S2.4",
+     "G-S2.5",
+     "G-S2.6",
+     "C3"
+    ],
+    "severity": "should_fix"
+   },
+   {
+    "rank": 10,
+    "shot": "whole",
+    "start": 0.4,
+    "end": 28.4,
+    "problem": "Abyss lookdev and environment continuity shift repeatedly across S1, S4, S5, S6, and S7\u2014alternating between an evenly lit dirt wall, neat intact 3x2 oak logs, a flat purple sheet, and tight canyon walls\u2014while characters lack twilight rim lights, Patch cyan bounce, and shallow depth-of-field separation.",
+    "fix": "Lock one cohesive twilight abyss shader and volumetric purple-black fog gradient across S1 and S4-S7; push S1's dirt cliff back into misted obby pillars and dress the bridge stub front with irregular splintered planks; add consistent cool/magenta twilight rim lighting carving Steve and the Noob from dark backgrounds, real cyan point-light spill from Patch onto Steve's shoulder/cheek, and subtle shallow depth of field softening background walls and trees.",
+    "from_ids": [
+     "G-S1.4",
+     "G-S1.5",
+     "G-S4.5",
+     "G-whole.6"
+    ],
+    "severity": "should_fix"
+   }
+  ],
+  "overall": "Both supervisors agree closely on the core storytelling and animation failures: S1 hides the cube head's face in profile and freezes in A-poses, S3 locks Steve's arm for 3 s while the Noob smiles passively, S4's leap looks like a rigid horizontal hop toward obby pillars without the cube in frame, S5 lets Patch cover Steve's face during 'NOOB!', S6 orbits to the wrong side against a close dirt wall, S7 turns the Noob sideways with starfish arms, and S8 flashes white and dies after 40 s. Checking the frames directly settled our disagreements honestly: I refuted B's C4 claim that Steve's face is in near-profile/covered by hair and B's C11 claim that the cube bar crosses the Noob's mouth in S7, caught B missing S9's teleport and treetop Noob continuity break in C16, and dropped my own overstated claims about S6's inner head flipping upside down, S5's 24 s cut distance, and S2's upward amber chest glow. Executing the 10-item ranked plan above fixes the ending emotional payoff first, then restores readable acting, abyss scale, and lookdev consistency across the entire chapter."
+ },
+ "status": "ok",
+ "minutes": 49.6,
+ "gemini": {
+  "calls": 25,
+  "in": 451375,
+  "out": 29037,
+  "thinking": 214703
+ }
+}

@@ -1,0 +1,202 @@
+[
+ {
+  "label": "shot S1",
+  "key": 1,
+  "seconds": 91.8,
+  "in": 20948,
+  "out": 1882,
+  "thinking": 7109
+ },
+ {
+  "label": "shot S2",
+  "key": 1,
+  "seconds": 181.9,
+  "in": 21472,
+  "out": 2325,
+  "thinking": 11898
+ },
+ {
+  "label": "shot S4",
+  "key": 1,
+  "seconds": 45.6,
+  "in": 20128,
+  "out": 925,
+  "thinking": 2941
+ },
+ {
+  "label": "shot S3",
+  "key": 1,
+  "seconds": 225.3,
+  "in": 20131,
+  "out": 1069,
+  "thinking": 2909
+ },
+ {
+  "label": "shot S5",
+  "key": 1,
+  "seconds": 35.8,
+  "in": 19828,
+  "out": 995,
+  "thinking": 2109
+ },
+ {
+  "label": "shot S6",
+  "key": 1,
+  "seconds": 236.5,
+  "in": 20431,
+  "out": 1166,
+  "thinking": 4313
+ },
+ {
+  "label": "shot S7",
+  "key": 1,
+  "seconds": 103.2,
+  "in": 22558,
+  "out": 1137,
+  "thinking": 4150
+ },
+ {
+  "label": "shot S8",
+  "key": 1,
+  "seconds": 208.9,
+  "in": 24358,
+  "out": 968,
+  "thinking": 2261
+ },
+ {
+  "label": "whole chapter",
+  "key": 2,
+  "seconds": 131.6,
+  "in": 26401,
+  "out": 2461,
+  "thinking": 6692
+ },
+ {
+  "label": "shot S9",
+  "key": 1,
+  "seconds": 29.2,
+  "in": 20289,
+  "out": 919,
+  "thinking": 2473
+ },
+ {
+  "label": "verify",
+  "key": 2,
+  "seconds": 171.9,
+  "in": 14347,
+  "out": 673,
+  "thinking": 13142
+ },
+ {
+  "label": "verify",
+  "key": 2,
+  "seconds": 111.5,
+  "in": 14349,
+  "out": 771,
+  "thinking": 17940
+ },
+ {
+  "label": "verify",
+  "key": 3,
+  "seconds": 180.4,
+  "in": 14348,
+  "out": 763,
+  "thinking": 9450
+ },
+ {
+  "label": "verify",
+  "key": 2,
+  "seconds": 94.9,
+  "in": 14077,
+  "out": 734,
+  "thinking": 9446
+ },
+ {
+  "label": "verify",
+  "key": 2,
+  "seconds": 84.7,
+  "in": 14063,
+  "out": 611,
+  "thinking": 12005
+ },
+ {
+  "label": "verify",
+  "key": 2,
+  "seconds": 111.6,
+  "in": 14063,
+  "out": 613,
+  "thinking": 8657
+ },
+ {
+  "label": "verify",
+  "key": 2,
+  "seconds": 102.3,
+  "in": 14079,
+  "out": 625,
+  "thinking": 8614
+ },
+ {
+  "label": "verify",
+  "key": 2,
+  "seconds": 207.2,
+  "in": 14100,
+  "out": 803,
+  "thinking": 16079
+ },
+ {
+  "label": "verify",
+  "key": 2,
+  "seconds": 93.8,
+  "in": 14066,
+  "out": 620,
+  "thinking": 9237
+ },
+ {
+  "label": "verify",
+  "key": 3,
+  "seconds": 126.1,
+  "in": 14069,
+  "out": 630,
+  "thinking": 11941
+ },
+ {
+  "label": "verify",
+  "key": 3,
+  "seconds": 135.5,
+  "in": 14035,
+  "out": 523,
+  "thinking": 8343
+ },
+ {
+  "label": "verify",
+  "key": 3,
+  "seconds": 122.1,
+  "in": 14461,
+  "out": 692,
+  "thinking": 10069
+ },
+ {
+  "label": "verify",
+  "key": 3,
+  "seconds": 239.7,
+  "in": 14077,
+  "out": 514,
+  "thinking": 14655
+ },
+ {
+  "label": "verify",
+  "key": 3,
+  "seconds": 70.6,
+  "in": 7436,
+  "out": 429,
+  "thinking": 4385
+ },
+ {
+  "label": "cross-critique",
+  "key": 1,
+  "seconds": 101.6,
+  "in": 43261,
+  "out": 6189,
+  "thinking": 13885
+ }
+]
