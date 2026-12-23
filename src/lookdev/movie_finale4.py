@@ -313,7 +313,21 @@ def _motes(E):
     em = nt.nodes.new("ShaderNodeEmission")
     em.inputs["Color"].default_value = hexc("#B89BE8")
     em.inputs["Strength"].default_value = 1.4
-    nt.links.new(em.outputs[0], nt.nodes["Material Output"].inputs["Surface"])
+    # a wisp, not a dash of rain: bright in its middle, gone at its ends and sides
+    co = nt.nodes.new("ShaderNodeTexCoord")
+    ln = nt.nodes.new("ShaderNodeVectorMath")
+    ln.operation = "LENGTH"
+    mr = nt.nodes.new("ShaderNodeMapRange")
+    mr.interpolation_type = "SMOOTHERSTEP"
+    for k, v in (("From Min", 0.5), ("From Max", 0.0), ("To Min", 0.0), ("To Max", 0.6)):
+        mr.inputs[k].default_value = v
+    tr, mx = nt.nodes.new("ShaderNodeBsdfTransparent"), nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(co.outputs["Object"], ln.inputs[0])
+    nt.links.new(ln.outputs["Value"], mr.inputs["Value"])
+    nt.links.new(mr.outputs["Result"], mx.inputs["Fac"])
+    nt.links.new(tr.outputs[0], mx.inputs[1])
+    nt.links.new(em.outputs[0], mx.inputs[2])
+    nt.links.new(mx.outputs[0], nt.nodes["Material Output"].inputs["Surface"])
     rng = random.Random(9)
     E.motes = []
     for i in range(70):
@@ -1164,6 +1178,8 @@ def motes(E, t, shot):
         return
     c = E.N.torso.matrix_world @ Vector((0, 0, 1.2))
     cq = E.cam.matrix_world.to_quaternion()
+    eye, look = E.cam.matrix_world.translation, cq @ Vector((0, 0, -1))
+    near = (c - eye).dot(look) + 0.3
     for ob, ox, oy, ph, sz, sp_ in E.motes:
         k = (ph + t * 0.55 * sp_) % 1.0
         set_hidden(ob, False)
@@ -1171,7 +1187,11 @@ def motes(E, t, shot):
         ob.rotation_mode = "QUATERNION"
         ob.rotation_quaternion = cq
         f = math.sin(math.pi * k)                           # fade in and out along the stream
-        ob.scale = (sz * f, sz * f * 7.0, 1.0)
+        d = ob.location - eye                                # never across him: nothing between the lens and his body
+        along = d.dot(look)
+        if along < near and (d - look * along).length < 1.1 * along / near:
+            f = 0.0
+        ob.scale = (sz * f, sz * f * 26.0, 1.0)
 
 
 # ---- the world restored
