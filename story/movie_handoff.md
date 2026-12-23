@@ -47,7 +47,7 @@
 >    episode.mp4, `tools/rebuild_published_voices.py`, the bed cross-correlated and the lag padded), one chapter
 >    build (`episodes/movie_finale4.json`, beats prefixed per part), dialogue balanced to the published loudness.
 >    A re-worded line is a `new_take` (the voices-only CI run records it). Patch speaks through `fx: patch`.
-> 4. **The seam with 3/5 (decide it first, write it in the shot list).** 3/5 v6 ends (49.3 s) on the trio standing
+> 4. **The seam with 3/5 (decide it first, write it in the shot list).** 3/5 v7b (`preview-movie_finale3_v7b`, same timing as v6) ends (49.3 s) on the trio standing
 >    on the bridge stub's planks at the splintered edge (3/5's `EDGE`: Steve (3.55, -27.4, 11), the Noob on Steve's
 >    RIGHT (3.55, -25.88, 11), 0.3 m apart, looking down; Patch at Steve's left over the chasm, 3/4 to it), then
 >    Null's head sinking into purple-black mist, the last 0.7 s pure mist; the `abyss` drone runs open into 4/5; twilight light; REALITY 12% (meter hidden). The published P10
@@ -57,7 +57,7 @@
 >    then P10's cell comes rolling in. Nobody appears from nowhere: the freed cell must be seen coming out of Null's
 >    remains in the void. Steve has no pickaxe; the Noob has his BTools (back since 2/5's P0, put away).
 > 5. **The review gate**, every piece: `python tools/review_part.py <out> <media> --timeline <timeline> --aspect 16:9
->    --join <3/5's episode.mp4 from preview-movie_finale3>`, then the `part-reviewer` agent with the creator's
+>    --join <3/5's episode.mp4 from preview-movie_finale3_v7b>`, then the `part-reviewer` agent with the creator's
 >    request word for word; fix until PASS; send with its summary.
 >
 > **Open notes carried from 3/5** (the creator may answer them in their 3/5 notes; they can change 4/5's opening):
@@ -952,7 +952,7 @@ him down (a yaw on a lying body sweeps his head through whoever is beside him); 
 island's violet light whatever the lights do (his face plate's colour is corrected toward tan in this chapter only);
 the Noob's matte skin here vs 1/5's pixel skin must be matched.
 
-## FINALE 3/5: how it was made (2026-11-30, preview sent 2026-12-01)
+## FINALE 3/5: how it was made (2026-11-30, preview sent 2026-12-01; v7b after the creator's notes sent 2026-12-23)
 
 **State.** Branch `claude/movie-finale3` (cut from `claude/movie-finale2`). The creator's 3/5 blueprint (2026-11-30: a
 continuity lock at the end of 2/5, 13 shots in ~52 s, technical fixes, acting, sound) is the spec; every note and its
@@ -965,6 +965,17 @@ VO "...you left them behind.", voices run 46397211109, kept in the folder with i
 the island, Null, the soul), the three of them standing on the stub (`POS`), Null moved to 12-15 m (`NULL_ROOT`).
 The 2/5 seam: `src/lookdev/movie_finale3_seam.py` (2/5's renderer with Steve getting up and the Noob moving to his
 left), rendered by range over 2/5's preview run to `preview-movie_finale2_seam` (run 46413854221, 34.8-38.33 on 46284841075; sent 2026-11-30). 3/5 CI preview: `prep_dir=movie/finale3`, `new_look=src/lookdev/movie_finale3.py`, `parts=new`, `res=720`, `new_samples=20`, `movie_end=52.0`, `movie_id=movie_finale3` -> `preview-movie_finale3` (runs: v1 46416438893, v2 46462378539, v3 46501231653 full, **v4 46536616524** = ranges 0-5, 8-30.5, 35-36.5, 41.5-44 over v3). v4 passed the review gate (after FIX FIRST on v1-v3) and was sent to the creator 2026-12-01 with the reviewer's summary; awaiting notes. Open notes from the reviewer: 2/5's seam file ends in 0.5 s of digital silence (2/5's audio: the joined film must not have a hole there); the ledge (shot 12) shows the island blocks more than the abyss; the head's fade in shot 13 is quick; the shield forearm sits beside the forehead, not across it; Steve stands on grass at the stub's root in shot 1; the cells' heads a little darker since the lamps stopped mirroring.
+
+**The creator's notes on v4 (2026-12-18, "a 360p is enough for now")** were worked in as v5-v7 (every note and its fix
+in `story/movie/finale3_shots.md`). Re-staged to 2/5 v2's new ending (the Noob on Steve's right, on the grass; the
+seam file is obsolete); watermark, captions and vignette off (assembly-only switch; 2/5 v2 keeps them: flagged to the
+creator); chapter 49.3 s (`movie/finale3`). 360p runs, `movie_end=49.3`: v5 50414117342 (full), v5b 51201298259
+(47.5-50.4 over v5), v6 51210109142 (full, the retime), v7 51233594226 (0-5, 8-10.5, 23.2-23.8, 33.6-42.6 over v6),
+**v7b 51238238062** (23.2-24.4 over v7) -> `preview-movie_finale3_v7b`. The reviewer: FIX FIRST on v5b, v6 and v7,
+**PASS on v7b**; sent to the creator 2026-12-23 (640x360 copy) with its summary. Still open for the creator: the
+watermark/captions mismatch at the 2/5 join; 2/5 v2b's file ends in ~1 s of digital silence (2/5's chat must fix it
+before the film is joined); full 360p re-renders for v5/v6 instead of shot reuse; footsteps' level, the line
+deliveries, the 0.2 s flash silence.
 
 **Sound additions (shared, added only).** Cues `lament` (felt piano, D minor, `chord_at`), `tension_rise`, `abyss`
 (`src/music.py`); sfx `sonar`, `buried_chorus` (the cells' chorus cut into stuttered, muffled giggles), `overload`,
@@ -992,6 +1003,19 @@ options, refs resolved).
 - Steve's rig: `arm_sl` is HIS right arm (screen-left when he faces the camera), `arm_sr` his left. Check in a
   still before staging a gesture the creator described by hand.
 - Patch's screen faces his local -y: the yaw that turns it along a direction w is `atan2(w.x, -w.y)`.
+- Flat lilac "cut-outs" in the canopy came from the haze, not the sky: `grade.haze` leaves depth > 0.995 unhazed,
+  so pale hazed far leaves meet raw deep-violet sky in a hard step, and a mist pass that isn't blurred like the lens
+  prints sharp edges over a soft background. Clamp the mist just under 0.995 (the haze runs into the sky) and blur it
+  like the depth of field (MinFilter first on wides, so the figures don't halo).
+- Steve's arm is too short to reach in front of his upright face (the face's front is farther from the shoulder
+  than the arm is long). To shield his eyes he must duck into the forearm (head turned and nodded into it). In
+  `pose.py` "out" lifts the arm sideways and "twist" swings it about the vertical; probe the bone positions before
+  guessing from stills.
+- Blinks: `both_open` 0.0, not 0.05 (0.05 shows a white slit).
+- A shockwave read as a solid tube until it was additive (Transparent + Emission).
+- Stills rendered out of time order leak state (`aim_eye` is cumulative): render them in order.
+- A range re-render must cover everything the fix touches: the tear's glint lived 0.4 s past the range and popped
+  back from the reused frames.
 - The Noob's oval eyes: the bottom-lid keys (`both_bo/bm/bi`) make the V point and the flat bottom; zero them.
 - The ending shot: a fixed camera on a falling head loses it (it falls 100 m+); track it, then hold and let it sink
   away into the fog, and fade the frame to the mist's own colour (`look["sink"]`).
