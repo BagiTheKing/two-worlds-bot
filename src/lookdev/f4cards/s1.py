@@ -27,7 +27,7 @@ def stage(st, t, h):
     cu["quat"] = h.lie((0.02 * math.sin(t * 0.9), 0.03 * math.cos(t * 0.7), 1.0), Vector((-0.82, -0.57, 0.0)).normalized())
     # Controlled glow that preserves facial contrast without washing out
     cu["glow"] = lerp(2.0, 1.3, ss(2.5, 4.5, t)) + 0.12 * math.sin(t * 2.2)
-    cu["static"] = lerp(0.20, 0.10, ss(0.8, 3.0, t))
+    cu["static"] = 0.85 * ss(0.4, 1.4, t)                      # the magenta leaks up to the sky: the last piece of Null
 
     # Timing curves for acting
     br_s = math.sin(t * 2.1)

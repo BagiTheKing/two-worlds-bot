@@ -27,12 +27,13 @@ def stage(st, t, h):
     n["quat"] = q
     n["loc"] = h.feet_for(c0, q, 1.2)
     r = ss(T["s6"] + 0.2, T["catch"] - 0.15, t)               # the arms stretch out to it
-    k = ss(T["catch"], T["catch"] + 0.75, t) if t < CUTS[0] else lerp(0.8, 1.0, ss(CUTS[0], CUTS[0] + 0.6, t))    # and close round it
+    k = ss(T["catch"], T["catch"] + 0.75, t) if t < CUTS[0] else 1.0    # and close round it: he has it when we cut close
     give = math.sin(math.pi * ss(T["catch"], T["catch"] + 0.55, t))
     up = q @ Vector((0, 0, 1))
     f = q @ Vector((0, -1, 0))
     fwd = lerp(lerp(95, 138, r), 57, k)
-    out = lerp(lerp(26, 6, r), -9, k)
+    shut_ = ss(T["catch"] + 0.22, T["catch"] + 0.72, t) if t < CUTS[0] else 1.0
+    out = lerp(lerp(26, 6, r) + 16 * ss(T["catch"] - 0.2, T["catch"] + 0.1, t), -9, shut_)    # open first: the cube comes in between them
     flow = math.sin(t * 3.1)
     n["pose"] = {"chest_lean": lerp(-10, 7, k) + 7 * give, "head_nod": lerp(-34, 20, k) + 6 * give, "head_tilt": 8 * k,
                  "head_turn": lerp(16, 6, k),

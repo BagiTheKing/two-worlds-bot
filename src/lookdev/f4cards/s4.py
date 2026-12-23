@@ -39,11 +39,13 @@ def stage(st, t, h):
         up = ss(0, 0.28, tt)
         op = ss(0.35, 1.3, tt)
         fl = math.sin(t * 2.3)
+        kick = ss(0.7, 1.5, tt)                        # the arms and legs swim: he falls, he is not parked
+        sw = math.sin(tt * 4.6)
         p.clear()
         p.update({"head_nod": lerp(-6, 6, op), "chest_lean": lerp(16, -8, up) + 6 * op,
-                  "arm_sl": {"fwd": lerp(lerp(-45, 128, up), 62, op) + 5 * fl, "out": lerp(12, 58, op)},
-                  "arm_sr": {"fwd": lerp(lerp(-45, 118, up), 50, op) - 5 * fl, "out": lerp(12, 64, op)},
-                  "leg_sl": {"fwd": lerp(lerp(34, -28, up), 34, op) + 4 * fl, "out": 6}, "leg_sr": {"fwd": lerp(lerp(6, -8, up), -24, op) - 4 * fl, "out": 6}})
+                  "arm_sl": {"fwd": lerp(lerp(-45, 128, up), 62, op) + 5 * fl + 20 * kick * sw, "out": lerp(12, 58, op)},
+                  "arm_sr": {"fwd": lerp(lerp(-45, 118, up), 50, op) - 5 * fl - 20 * kick * sw, "out": lerp(12, 64, op)},
+                  "leg_sl": {"fwd": lerp(lerp(34, -28, up), 34, op) + 4 * fl - 24 * kick * sw, "out": 6}, "leg_sr": {"fwd": lerp(lerp(6, -8, up), -24, op) - 4 * fl + 24 * kick * sw, "out": 6}})
         n["face"].update({"m_arch": -0.36, "both_ps": 0.9, "both_h": 1.75})
     s, sp = st["steve"], st["steve"]["pose"]
     see = ss(T["push"] + 0.12, T["push"] + 0.5, t)
@@ -57,7 +59,10 @@ def stage(st, t, h):
                "foot_sl": {"x": -0.1, "y": 0.14}, "foot_sr": {"x": 0.12, "y": -0.14, "yaw": 10}})
     s["face"].update({"bb_raise": 1.2, "bb_tilt": -1.0, "both_ps": 0.4, "m_o": 0.25 + 0.4 * see, "m_arch": 0.4})
     pt = st["patch"]
-    pt["loc"] = Vector((3.9, -25.5, 12.7 + 0.05 * math.sin(t * 3)))
+    fly = ss(T["push"] + 0.15, T["push"] + 0.7, t)           # Patch shoots up over Steve's head to see
+    pt["loc"] = Vector((3.9, -25.5, 12.7)).lerp(Vector((3.35, -26.2, 13.55)), fly) + Vector((0, 0, 0.05 * math.sin(t * 3)))
+    pt["yaw"] = -90 - 25 * fly
+    pt["eye"].update({"open": 1.0, "wide": fly})
     st["fx"]["key"] = 0.45
     c = Vector((3.4, -27.4, 12.6)).lerp(h.path(t) + Vector((0, 0, 1.4)), ss(T["push"], T["push"] + 0.6, t))
     st["lamps"] = [{"loc": c + Vector((-1.9, -1.1, -1.2)), "to": c, "energy": 95, "color": "#FFD9A0", "size": 1.0},

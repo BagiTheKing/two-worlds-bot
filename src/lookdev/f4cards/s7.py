@@ -24,7 +24,7 @@ def stage(st, t, h):
     up = q @ Vector((0, 0, 1))
     g = ss(T["s7"] + 1.0, T["s8"] - 0.4, t)
     cu["glow"] = 1.4 + 1.6 * g
-    st["fx"].update({"key": 0.32, "motes": True, "debris": 0.5, "fog": 0.012})
+    st["fx"].update({"key": 0.32, "motes": True, "debris": 0.0, "fog": 0.012})
     st["lamps"] = [{"loc": c + f * 1.15 + up * 0.15, "to": c + up * 0.95, "energy": 75 + 85 * g, "color": "#FFE2B0", "size": 0.5},
                    {"loc": c + Vector((1.6, -2.2, 1.9)), "to": c + up * 0.4, "energy": 260, "color": "#8FA8FF", "size": 1.2}]
 

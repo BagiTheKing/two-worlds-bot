@@ -1104,6 +1104,8 @@ def cell(E, t, shot):
     N = E.N
     world = shot in ("S8", "S9")
     hide = world
+    for ob, *_ in getattr(E, "cell_tears", []):              # part 9's black pixel tears still hang on this head
+        set_hidden(ob, True)
     set_hidden(E.cell, hide)
     set_hidden(E.cell_head, hide)
     set_hidden(E.cell_glow, hide)
