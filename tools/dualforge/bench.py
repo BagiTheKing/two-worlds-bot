@@ -176,6 +176,26 @@ def sheet(files, times, dst, cols=3, w=640):
     S.save(dst, quality=90)
 
 
+def describe(E, F):
+    """The stage and the camera as plain numbers (what a card's author starts from)."""
+    from mathutils import Quaternion, Vector
+
+    def plain(v):
+        if isinstance(v, dict):
+            return {k: plain(x) for k, x in v.items()}
+        if isinstance(v, (Vector, Quaternion, tuple, list)):
+            return [plain(x) for x in v]
+        return round(v, 3) if isinstance(v, float) else v
+    h, cam = F.helper(E), E.cam
+    st = plain(E.st)
+    st["measured"] = plain({"noob_head": h.head("noob"), "noob_faces": h.face_dir("noob"), "noob_chest": h.chest(),
+                            "steve_head": h.head("steve"), "steve_faces": h.face_dir("steve"), "cube": h.cube, "patch": h.patch})
+    st["camera"] = plain({"loc": cam.matrix_world.translation, "aims_along": cam.matrix_world.to_3x3() @ Vector((0, 0, -1)),
+                          "picture_up": cam.matrix_world.to_3x3() @ Vector((0, 1, 0)), "lens": cam.data.lens,
+                          "fstop": cam.data.dof.aperture_fstop, "focus": cam.data.dof.focus_distance})
+    return st
+
+
 def do(E, F, job):
     import sandbox
     t0 = time.time()
@@ -199,6 +219,8 @@ def do(E, F, job):
         for f in frames:
             F.apply(E, (f - 1) / F.FPS)
             res["measures"][f"{(f - 1) / F.FPS:.2f}"] = measures(E, F)
+            if job.get("describe"):
+                res.setdefault("stage", {})[f"{(f - 1) / F.FPS:.2f}"] = describe(E, F)
     if job.get("render", True):
         F.render_frames(E, out, frames)
         files = [os.path.join(out, f"{f:04d}.png") for f in frames]

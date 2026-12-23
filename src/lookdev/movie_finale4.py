@@ -611,6 +611,12 @@ def card(shot):
     return CARDS[shot]
 
 
+def segment(t):
+    """The shot and which of its camera set-ups t is in (a card may cut inside its shot): the shutter never spans two."""
+    s = which(t)[0]
+    return s, sum(t >= c - 1e-6 for c in getattr(card(s), "CUTS", ()))
+
+
 class helper:
     """What a card may ask about the stage: the clock (T), easing, and measured world points."""
     T, POS, FPS, SLOW = T, POS, FPS, SLOW
@@ -630,9 +636,12 @@ class helper:
     def face_dir(self, who):
         """The way a face looks (unit vector, world)."""
         o = self.E.N.face if who == "noob" else self.E.S.face
+        if not hasattr(self.E, "face_out"):
+            self.E.face_out = {}
+        if who not in self.E.face_out:                       # the plate's own outward side (each rig hangs it its own way)
+            self.E.face_out[who] = sum((p.normal * p.area for p in o.data.polygons), Vector()).normalized()
         m = o.matrix_world if who == "noob" else self.E.S.holder.matrix_world @ o.matrix_world
-        q = (self.E.N.neck.matrix_world if who == "noob" else m).to_quaternion()
-        return (q @ Vector((0, -1, 0))).normalized()
+        return (m.to_3x3() @ self.E.face_out[who]).normalized()
 
     def chest(self, up=1.15):
         """A point on the Noob's torso axis."""
@@ -1483,7 +1492,7 @@ def render_frames(E, out, frames, skip_done=False):
 
     def handler(scene, depsgraph=None):
         ts = (scene.frame_current + scene.frame_subframe - 1) / FPS
-        if which(ts)[0] != which(clock["t"])[0]:             # the shutter never reaches across a cut
+        if segment(ts) != segment(clock["t"]):               # the shutter never reaches across a cut
             ts = clock["t"]
         if ts != clock["at"]:                                # (Blender asks several times for the same instant)
             clock["at"], clock["look"] = ts, dict(apply(E, ts))

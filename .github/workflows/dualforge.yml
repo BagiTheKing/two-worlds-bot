@@ -43,6 +43,7 @@ jobs:
         run: |
           if grep -lq '"kind": *"build"' ${{ steps.which.outputs.files }}; then
             pip install -q bpy soundfile
+            sudo useradd -r -M forge && sudo chmod o+rx /home/runner   # who runs the model's cards: no key, no token, no sudo
             for i in 1 2 3 4; do
               curl -sSL -o /tmp/mcprep.zip "https://drive.usercontent.google.com/download?id=19RXVH0N1BIs_4OxtOooqqLpZ5jK_F1ZC&export=download&confirm=t" && unzip -tq /tmp/mcprep.zip && break
               sleep $((2 ** i))
@@ -63,6 +64,7 @@ jobs:
           GEMINI_API_KEY_4: ${{ secrets.GEMINI_API_KEY_4 }}
           DUALFORGE_CACHE: /tmp/dfcache
           DUALFORGE_ASSETS: /tmp/assets
+          DUALFORGE_USER: forge
         run: |
           for f in ${{ steps.which.outputs.files }}; do python -u tools/dualforge/forge.py run "$f" --out /tmp/reply/$(basename "$f" .json) || echo "FAILED $f"; done
       - name: Publish each reply
@@ -70,7 +72,8 @@ jobs:
         run: |
           for d in /tmp/reply/*/; do
             [ -d "$d" ] || continue
-            j=$(basename "$d"); rm -rf "$d/cache" "$d/media"; cd "$d"; git init -q -b "preview-dualforge-$j"
+            j=$(basename "$d"); sudo rm -rf "$d/cache" "$d/media" "$d/box"; sudo find "$d" -name "_mist" -prune -exec rm -rf {} +
+            sudo find "$d" -name "*.png" -delete; sudo chown -R "$(id -u)" "$d"; cd "$d"; git init -q -b "preview-dualforge-$j"
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add -A && git commit -q -m "DualForge reply from run ${{ github.run_id }}"
