@@ -47,6 +47,9 @@ def main(src, out):
     tl["id"] = "movie_finale3"
     tl["overlays"] = [{"type": "watermark", "text": "@GLITCHBOUND2469", "start": 0.0, "end": round(L + 0.4, 3)},
                       {"type": "hud", "text": "REALITY: 12%", "alert": True, "start": 0.0, "end": round(L + 0.4, 3)}]
+    # the creator's notes on the 3/5 preview (2026-12-18), section 3, "repeat global export violations": no
+    # watermark, no burned-in captions, no vignette (the assembler's; the renderer's frames carry none either)
+    tl["assemble"] = {"vignette": [[0.0, round(L + 0.4, 3), 0.0]], "watermark": False, "captions": False}
     json.dump(tl, open(os.path.join(out, "timeline.json"), "w"), indent=1)
     print(f"wrote {out}: {L:.3f} s")
 

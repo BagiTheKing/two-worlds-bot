@@ -86,3 +86,31 @@ right elbow on the stub's top, feet toward the void, facing Null; the Noob on hi
 their side over the edge (his beam shoved off Null by Steve). P7 opened with both hanging from the stub's face, and
 P10-P11 hang from it too (Episode 0's hang): 3/5 must put them back over the edge (Null erasing the stub's top under
 them, say) before P7's first shot. Null's drone runs to the end.
+
+## The creator's notes on the preview (2026-12-18), and what was done
+
+Times are this chapter's (v1 preview, `preview-movie_finale2`); v2 adds 0.45 s to the core cutaway (from 32.8) and
+0.6 s to the final hold, so everything after 33.0 is ~0.45 s later in v2 (38.97 s in all).
+
+| Note | Cause found | Fix |
+|---|---|---|
+| Levitating over empty air 25.3-26.0 | `ep10_p6_fall.block()`: this Blender's `transform_apply(scale=True)` also bakes the location into the mesh, then the piece is placed there again: every plank, post, rail and splinter sat at twice its position (the planks floated ~27 m off). The published P6 hid it under the violet reach part. | The moved blocks' meshes re-centred in `build_p6`: the oak bridge and its fences are under their feet; the planks crack and fall in P6's own wave, the last ones under their heels at the leap. |
+| Steve lands through the fence, delivers the ending lying sideways | They came down on the stub's top between its fence rails. | They clear the stub and land on the grass beyond the fences (x = chasm edge + 3.6 / 4.3). Steve on his back, props on his elbow; during the core cutaway he gets up (a sit-up into a crouch, then up: no board pivot) and stands tall facing the void and Null for both lines; the left arm shoves Patch's beam aside on "I've seen enough", the right flings at Null on "DELETE US"; breathing on the held smirk. The Noob gets up from his knees as Steve stands, looks to Steve, then back at Null, blinks, mouth closed (no frozen open-mouth sit). |
+| Rigid wooden-soldier Noob on the jump | P6's run kept his arms down as the strides started. | His run leans in 28 degrees with pumping arms; the last 0.3 s before the leap he reaches ahead, knees bent; in the air a dive (arms forward, one knee up). |
+| Patch on the Noob's head like a hat (4.6) | It is the BTools' glass cube: P4 held the tool straight up through 4B. | The tool stays forward through 4B; the dragged parts come from his far side. |
+| The arch blocks the camera (5.3) | | 4B2's camera 1.4 m higher, aimed down through the arch. |
+| Dead sky behind Patch (10.6) | He looks at the islands, so they are behind the camera. | A 3/4 view from above, small debris drifting below and behind him, the void's glow (the note allows debris instead of the islands). |
+| Solid white stick for the scan beam | The emission material saturated to white. | A thin translucent cyan beam, brighter at its edges (facing mix), pulses travelling along it into Null, a cyan glow light at his core in the cutaway (held +0.45 s). |
+| Caption bleed 14.0 | The slowed "running" rings on to 14.77. | `caption_end` (new, `src/movie_assemble.py`) at the cut (14.0). |
+| Pink circles in the chasm 15.3-16.0 | 2/5's mist cards seen up close. | Mist only in P4's aerial (it was praised there); the falling Noob flails (arms and legs, tumbling). |
+| Happy :) on the horror flashback (18.0) | Ep0's old Noob has a printed smile. | That flash runs the plastic make of him with a terrified faceplate. |
+| Unreadable bush flash (19.3) | | Ambient and moonlight lifted, the memory grade's vignette down to a light edge. |
+| Blank-stare pop 21.3 | P5's published "stunned" pose at the snap. | One continuous shot and pose from the wince to the cut: hands slide down on "412 times", the head keeps bowing, guilty brows, through "I built a trap"; the camera drifts round to his side and down. |
+| Watermark and burned-in captions | | **Kept** (the creator's decision of 2026-12-04, chapter 1 v10: "the watermark and captions stay, in every chapter"). Switchable for the whole chapter by the timeline's `assemble` block (`"captions": false`, `"watermark": false`): an assembly-only change, no re-render. |
+| Heavy black vignette | The part finishes' vignettes (0.25-0.38) plus the assembler's. | None: the frames carry none; the assembler's is off (`assemble.vignette` 0). |
+| Hard flat horizon line | The island's void floor fades to dark violet at its far edge, against the pink sky. | Its far edge fades into the sky's horizon pink (a B-spline ramp). |
+| Null's thin grey orbit curves | The motion-trail curves behind his orbiting blocks. | Not rendered (the blocks still orbit). |
+| Noob's faceted/glossy yellow head | The "pixel" Noob skin (noob.py's chosen finish) plus shine. | His yellow, blue and green are solid matte Roblox plastic in this chapter (1/5 still has the pixel skin: match it there if this is kept). |
+| Steve's salmon-red face wash | The warm camera key and Null's pink rim; the grade's saturation 1.18. | A cooler key at 60%, Null's pink rim halved on Steve's shots, grade saturation 1.0. |
+| Ghosting / double exposure at cuts | Motion blur's shutter spanned two shots. | No motion blur on frames at a cut. |
+| Confession pauses | The timing already held 0.6 s before "I built a trap" and 0.95 s after it; the pop was the pose. | Kept; the continuous bow fills them. |

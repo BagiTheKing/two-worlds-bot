@@ -747,7 +747,7 @@
   },
   {
    "beat": "p6_scan",
-   "dur": 0.75
+   "dur": 1.2
   },
   {
    "line": "steve",
@@ -772,7 +772,7 @@
   },
   {
    "beat": "p6_end",
-   "dur": 0.5
+   "dur": 1.1
   }
  ],
  "skip_render": [

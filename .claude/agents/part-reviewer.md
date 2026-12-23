@@ -81,7 +81,48 @@ review against the notes alone; never guess what the creator asked.
        weight and life (anticipation, follow-through, secondary motion);
        stiff or mechanical motion and dead holds are must fix;
      - **a fix keeps what was good**: compare with `--previous`; anything
-       that changed but wasn't part of the fix is a must fix.
+       that changed but wasn't part of the fix is a must fix. Mark only the
+       seconds the creator asked to change as `--changed` (and compare
+       with the version the creator last saw, not only the last round):
+       a whole range marked "changed" hides a regression inside it.
+   - **the textbook** (`story/creator_notes.md`, "The textbook: our
+     mistakes"): check every entry that applies to the piece, each one a
+     must fix if it fails. Step through every action **at full frame rate,
+     from the shot's own camera** (`ffmpeg -ss <t> -t <d> -i <media>
+     -vf fps=24 ...`), and write down what each limb does frame to frame:
+     - runs: arms swing forward/back only (no sideways flapping as seen
+       from this camera), a held prop low and never across a face;
+     - stops and landings: a brake (lean back), a slide that eases out,
+       dust or sparks during the slide, a settle; no pose snapped in a frame;
+     - falls: a gravity arc, a tumbling body, live limbs; never a rigid
+       vertical drop with frozen arms; the fall's first frame continues the
+       standing frame before it (no jump off the spot, no spin or turnover
+       in place), every body falls the moment what holds it goes (nobody
+       stands on air), and the stand -> fall -> grab hand-overs are stepped
+       through at full rate;
+     - scale: a character's on-screen size changes only with distance (no
+       shrinking or growing, no foreshortened "toy" read); props are sized
+       for the characters who use them;
+     - appear/vanish: over ~10 frames with anticipation and a burst; never
+       in a frame;
+     - across every cut: facing, side and pose carry over (no 180° flip);
+     - faces: no back to the camera in any frame of an action;
+     - music: continuous under every line (a riser crossfades into a held
+       bed; nothing stops cold as a line starts; look at a spectrogram of
+       the stretch, not only the loudness); a character's music enters
+       ONCE and builds (measure the level above 150 Hz every 0.25 s across
+       the entrance: no fall back to the ambience, no second entrance); on
+       the FULL mix (not only the music stem), measure below 70 Hz every
+       0.1 s across each line spoken over music: it must not jump when a
+       line starts or ends (a take lifted from an old mix carries that mix's
+       rumble, which stops with the line and sounds like the music changing);
+     - holds (hangs, idles, talking poses): track a body part over 8-12
+       consecutive frames and measure its frame-to-frame jerk; any
+       vibration, popping or flicking of a limb is a must fix (fast
+       trembles alias at 24 fps; stepped collision fixes pop);
+     - the creator's complaint itself: confirm the fault they described is
+       gone where THEY saw it, not only at the times their note gives (a
+       note's timestamps can point at the wrong shot).
 6. Things you cannot check (how a voice sounds, a joke's timing, whether a
    whisper sounds like a whisper) are not passes: list them for the creator
    to judge, with the times.

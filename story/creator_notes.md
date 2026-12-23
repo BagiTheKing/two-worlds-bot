@@ -24,6 +24,155 @@ the note wins. Add to it whenever the creator gives a new standing note.
 - **Honest work:** the scenes are real 3D, built and animated; the voices are
   AI and we say so. Never claim "no AI" for anything that used it.
 
+## The textbook: our mistakes, never to repeat (2026-12-06)
+
+The creator: "your errors and i need you to update the textbook so when im
+fixing the rest of the movie i won't repeat them each time." Each entry is a
+fault that reached the creator (or the reviewer) in a movie chapter, what
+caused it, and the rule that prevents it. **Before building any shot, read
+the rules for what it contains (a run, a stop, a fall, a portal, music under
+a line, a fix to one shot); before sending, check each one.** Add to it every
+time a fault gets through.
+
+**Movement**
+1. **Arms flapping on a run (Ep0 v7, 21.0-22.0).** The Noob's run swung his
+   arms ±75° forward/back. Seen from the front (the camera behind Steve, him
+   running at us) a big forward swing foreshortens into arms snapping in and
+   out sideways. Rule: a sprint swings forward/back only, about ±35°, no
+   sideways flare (`out` near 0); a held prop stays low and forward; judge a
+   cycle **from the shot's own camera**, frame by frame, not from the side.
+2. **Stops that snap (Ep0 v7, 22.25).** The skid lasted 0.3 s, then he was
+   bolt upright; the dust popped after he stopped. Rule: every stop is
+   brake (heels forward, spine back ~15°, arms back for balance), a slide
+   that eases out (quadratic), the effect (dust, sparks) **during** the
+   slide, then a settle upright with a small knee recoil. ~10 frames. Never
+   switch from one pose to another in a frame.
+3. **Dead holds while talking (Ep0 v7, E2).** He held one pose for 2.5 s;
+   only the mouth moved. Rule: a character speaking a line moves with it (a
+   bounce, the head rocking, a gesture on each stressed word), then settles.
+4. **Stiff falls (Ep0 v7, 53.25-53.75).** A rigid vertical "elevator" drop
+   with the arms frozen in a V. Rule: a fall is a gravity arc (ease-in on Z),
+   the body tumbling, arms windmilling, legs kicking.
+5. **Faces to the lens.** A camera moved to fix one thing turned the Noob's
+   back to us again (Ep0 v7 shot C, twice; the portal drop). Rule: after
+   **any** camera or path change, check every frame of the shot for faces;
+   a falling or leaping character shows the chest and face (three-quarter).
+
+**Continuity**
+6. **A 180° flip across a cut (Ep0 v7, 54.0).** He fell with his back to
+   the camera, then landed facing it in the next shot. Rule: a character's
+   facing, side and pose carry across every cut; plan both shots' cameras
+   so the same orientation reads in both.
+7. **A fix that moved a shot the creator loved (Ep0 v7, the 0:49 toast).**
+   Moving the fall clear of the wall used a function shared by two shots, so
+   the approved shot moved too. Rule: scope every change to the shot it is
+   for; compare **every** shot outside the fix with the previous version
+   frame by frame (`review_part.py --previous`, with only the fixed seconds
+   marked as changed: never mark a whole range to make a check pass).
+8. **The cause of a fault, not the symptom.** v6's wall check measured the
+   mesh in the rig's own space and never moved anything; we "fixed" the
+   wall twice before finding it. Rule: when a fix doesn't show in the
+   picture, probe the numbers (ray casts, world positions) before tuning.
+
+**Scale and props**
+9. **Never scale a character to fit a prop (Ep0 v7 portal).** The portal was
+   too small for the Noob, and he left it tilted 60° to the lens, so he read
+   as a toy (40% size) growing to 100% in the air. Rule: size the prop for
+   the character (a portal a full-size character fits through); a character
+   is always at full scale; beware foreshortening (a body tilted toward or
+   away from the lens reads as shrunk); characters come through a portal by
+   passing through its surface, not by appearing in front of it.
+10. **Props that vanish in a frame (Ep0 v7, 53.0-53.25).** Rule: a prop
+    leaves over ~10 frames with anticipation (1.0 -> 1.1 over 2 frames,
+    then -> 0 over 8, easing in) and a burst (embers, sparks) as it goes;
+    things that appear do the reverse. Check every appear/vanish frame by
+    frame.
+11. **Contact that isn't contact (the hang grip).** A hand placed by a rig's
+    axis point sat 30 cm off the arm's visible end. Rule: place contact by
+    the visible mesh (its bounding box), then check it from the lens.
+12. **A gap that reads as a floor (Ep0 v7, shot C).** Other tiles at the
+    same height behind and beside him made the leap read as a hop. Rule:
+    for a gap, a fall or a height, look at what the lens actually sees
+    under and behind the character; clear it or move the camera until open
+    air shows.
+13. **"Translucent" that was solid (the shockwave).** Rule: an effect asked
+    to be see-through must show the background through it at its brightest
+    frame; check it at full size.
+
+**Sound**
+14. **Music that cuts off cold under a line (Ep0 v7, 40.5).** A swell
+    peaked and stopped as Null began to speak; the drone under him was all
+    sub-bass and was masked, so the floor fell out until the shockwave.
+    Rule: a riser crossfades (~1 s) into a sustained bed that starts
+    **before** the line and holds steady under it; the bed carries mid-low
+    content, not only sub (phones don't play sub), carved (-3 dB at
+    180-600 Hz) so the voice cuts through, never ducked word by word; check
+    the bed is continuous under every line on a spectrogram.
+15. **Sound and picture on one clock.** When a picture event moves (the
+    portal's collapse, a skid), move its sound with it.
+
+**Checking**
+16. **The creator watches every 0.25 s; we must check every frame.** Every
+    fault above was visible at 4 frames a second. Rule: step through every
+    action (runs, stops, leaps, falls, appear/vanish, cuts) at full frame
+    rate from the shot's own camera before sending, and write down what each
+    limb does; "it looks fine in the contact sheet" is not a check.
+
+**Added after the v8 preview (2026-12-06, round 2: two faults sent as "fixed" that weren't)**
+17. **Vibration in a held pose (Ep0 hang, 26-37: "glitching and vibrating
+    weirdly, not a normal movement caused by the wind").** Three causes:
+    a 7.3 Hz "tremble" (anything faster than ~3 Hz aliases at 24 fps into a
+    frame-to-frame shake, and whoever hangs from that hand shakes too); a
+    collision fix that pushed bodies out of a wall in 3-degree steps (the
+    step count flips between frames as they swing: the bodies pop); a leg
+    kick with a hard corner solved through the knee each frame. Rule: every
+    idle, sway or tremble is slow (under ~1.5 Hz) and smooth; corrections
+    are solved continuously, never in steps; measure a hold's frame-to-frame
+    jerk (track a body part over 8-12 consecutive frames) before sending.
+    Two more found in review (r3): a correction solved per frame still
+    jumps when what it measures changes shape (the swinging legs): measure
+    it over the whole shot once and smooth it in time; and a pose value
+    switched on mid-shot (a head turn set from 0) snaps away from the base
+    pose's own value (Steve's head at 28.54): start every animated value
+    from what the base pose already gives.
+18. **A character's music enters once (Ep0, Null, 35-41: "the soundtrack
+    of null comes two times before and after he appeared").** A sting at the
+    darkening, near-silence as he appeared (a swell that was all sub-bass,
+    inaudible on a phone), then a second entrance (a braam and a drone).
+    Rule: one cue that starts once and builds without a break into the
+    line; check the level above 150 Hz (what a phone plays) every 0.25 s
+    across the whole entrance; no stretch may fall back to the ambience.
+19. **When a note's words don't match what we can find, ask.** The
+    creator's notes for v8 placed the shaking at 21.0-22.25 (the run); the
+    shaking the creator meant was the hang. We fixed the run and called the
+    shaking fixed. Rule: if the described fault isn't visible where the note
+    puts it, or a note could mean two things, show what we see and ask
+    (one short question with options) before building.
+
+**Added after the v8 r4 preview (2026-12-09)**
+20. **A lifted take carries the old mix under it (Ep0, 36.4-38.3: "the music
+    ... changed, like cut with some weird transition ... not the same one",
+    "exactly after Steve finished his sentence").** "What... is that?" was
+    lifted from the published Short's mix with that mix's sub still in it (a
+    36-38 Hz rumble, as loud as our drone, loudest in the pause between the
+    words). It played only while the take played: when he finished, a layer
+    of "music" stopped. Our music stem alone was steady, so the stem check
+    passed; the fault was in the voice. Rule: high-pass every lifted take
+    under the voice (70 Hz, steep) and check the full mix, not only the
+    music stem: measure below 70 Hz every 0.1 s across each line over the
+    music; it must not move when a line starts or ends.
+21. **A fall starts where the body stands, from rest, under gravity (Ep0,
+    26.6-27.2: "Steve turned in his place before falling ... What was that
+    turnabout? The physics needs to be corrected").** The fall's first frame
+    jumped Steve off his spot (a different placement code took over), then
+    blended him toward the hang while a collision fix and a hand-to-ledge
+    pull fought: he tumbled, rose, turned over. The Noob stood on air for
+    0.1 s after his planks went. Rule: a fall begins from the exact pose and
+    place of the frame before it (no new placement), accelerates from rest,
+    drifts only toward where it lands, turns only as much as the landing
+    needs; every body falls when what holds it goes. Step through the first
+    and last frames of every hand-over (stand -> fall -> grab) at full rate.
+
 ## How we work together
 
 - **Don't waste renders (2026-11-23):** "Please don't render the whole episode
@@ -199,6 +348,23 @@ the note wins. Add to it whenever the creator gives a new standing note.
   "bom bom" for each POV, in silence.
 - **Reuse the original audio** when a moment returns (Episode 0's "Noob,
   RUN!").
+- **The mix (the movie's Episode 0 notes, 2026-12-04: "the pain in your
+  ears"):**
+  - **No sidechain ducking, ever:** the music never dips word by word. One
+    flat, steady gain structure: the dialogue on top (a gentle 2:1
+    compressor only), the music bed about 11 dB under it, and one slow
+    manual ramp (0.8–1.2 s) when a scene goes from talk to pure action.
+  - **An ambience floor under every shot** (room tone or breeze, about
+    22 dB under the dialogue): a cut never snaps into sterile digital
+    silence.
+  - **One musical spine per chapter, in one key:** cues that belong
+    together, not a new disconnected track per scene. No rattling clicks,
+    bouncy pops or harsh static; no loud white-noise hiss beds.
+  - A chase drops once under its dialogue, and the music stops cleanly
+    on a downbeat for the gag.
+  - The chapters are mastered to -15 LUFS: the creator's dB figures are
+    kept as the spacing between the stems (see
+    `story/movie/ep00_v7_plan.md`).
 
 ## Picture and animation
 

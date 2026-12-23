@@ -1,7 +1,7 @@
 {
  "id": "movie_finale3",
  "fps": 24,
- "length": 52.0,
+ "length": 49.3,
  "beats": {
   "s1_a": [
    0.0,
@@ -57,31 +57,31 @@
   ],
   "s8": [
    27.0,
-   30.5
+   29.1
   ],
   "s9": [
-   30.5,
-   35.0
+   29.1,
+   33.6
   ],
   "s10": [
-   35.0,
-   36.5
+   33.6,
+   35.1
   ],
   "s11": [
-   36.5,
-   41.5
+   35.1,
+   40.1
   ],
   "s12": [
-   41.5,
-   44.0
+   40.1,
+   42.6
   ],
   "s13": [
-   44.0,
-   45.4
+   42.6,
+   44.0
   ],
   "null_survive": [
-   45.4,
-   48.305
+   44.0,
+   46.905
   ]
  },
  "impacts": [],
@@ -138,8 +138,8 @@
    "text": "You weren't supposed to survive.",
    "vo": false,
    "caption": true,
-   "start": 45.4,
-   "end": 48.305
+   "start": 44.0,
+   "end": 46.905
   }
  ],
  "cast": {
@@ -195,14 +195,25 @@
    "type": "watermark",
    "text": "@GLITCHBOUND2469",
    "start": 0.0,
-   "end": 52.4
+   "end": 49.7
   },
   {
    "type": "hud",
    "text": "REALITY: 12%",
    "alert": true,
    "start": 0.0,
-   "end": 52.4
+   "end": 49.7
   }
- ]
+ ],
+ "assemble": {
+  "vignette": [
+   [
+    0.0,
+    49.7,
+    0.0
+   ]
+  ],
+  "watermark": false,
+  "captions": false
+ }
 }
