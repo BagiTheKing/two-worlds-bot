@@ -29,8 +29,24 @@ def stage(st, t, h):
     st["lamps"] = [
         {"loc": face + Vector((-1.6, -1.2, -1.4)), "to": face, "energy": 70, "color": "#FFD9A0", "size": 0.8},
         {"loc": face + Vector((1.2, 1.6, 1.8)), "to": face, "energy": 160, "color": "#7FA8FF", "size": 1.0}]
-    if t > CUTS[1]:
+    if t > CUTS[1]:                                          # what he sees: past his hand, the Noob falling to the light
         st["patch"]["hide"] = True
+        n = st["noob"]
+        u = ss(CUTS[1], T["s6"], t)
+        q = h.lie((-0.75, 0.15, 0.30 - 0.25 * u), (-0.25 + 0.2 * u, 0.45, 0.85 - 0.5 * u))
+        c = h.path(t) + Vector((0.3, 0, 1.2))
+        n["quat"], n["loc"] = q, h.feet_for(c, q, 1.2)
+        fl = math.sin(t * 4.0)
+        n["pose"] = {"head_nod": -4, "head_tilt": 5 * fl, "arm_sl": {"fwd": 70 + 6 * fl, "out": 52}, "arm_sr": {"fwd": 58 - 6 * fl, "out": 60},
+                     "leg_sl": {"fwd": 34 + 6 * fl, "out": 8}, "leg_sr": {"fwd": -12 - 6 * fl, "out": 8}}
+        n["face"].update({"m_arch": -0.3, "both_ps": 0.95})
+        cu = st["cube"]
+        cu["loc"] = c + Vector((-1.9, 0.5, -2.6))
+        cu["head_quat"] = h.lie((0, 0.5, 0.8), (0.5, 0.2, 0.9))
+        cu["glow"], cu["static"] = 5.0, 0.0
+        st["fx"].update({"motes": True, "debris": 0.5, "fog": 0.02, "key": 0.45})
+        st["lamps"] = [{"loc": cu["loc"] + Vector((0.3, 0, 0.7)), "to": c, "energy": 260, "color": "#FFDFA0", "size": 0.8},
+                       {"loc": c + Vector((1.2, 1.2, 3.2)), "to": c, "energy": 260, "color": "#9FB0FF", "size": 1.5}]
 
 
 def camera(st, t, h):
@@ -43,5 +59,6 @@ def camera(st, t, h):
         d = Vector((-0.80, -0.34, -0.55)).normalized()
         return {"loc": f + d * (1.75 + 0.45 * u), "look": f + Vector((-0.05, 0, 0.0)), "lens": 35, "fstop": 2.8, "yaw": y, "pitch": p}
     n = h.chest()
-    loc = Vector((2.5, -25.4, 12.0))
-    return {"loc": loc, "look": n.lerp(h.cube, 0.4), "lens": 32, "fstop": 5.6, "yaw": y, "pitch": p}
+    u = h.ss(CUTS[1], h.T["s6"], t)
+    loc = Vector((2.35, -26.1, 12.3)) + Vector((-0.25, 0, -0.35)) * u
+    return {"loc": loc, "look": n.lerp(h.cube, 0.42), "lens": 40 + 8 * u, "fstop": 4, "focus": (n - loc).length, "yaw": y, "pitch": p}
