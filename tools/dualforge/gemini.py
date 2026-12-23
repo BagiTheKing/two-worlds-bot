@@ -236,6 +236,6 @@ class Gemini:
             t["calls"] += 1
             for k in ("in", "out", "thinking"):
                 t[k] += e[k]
-        with open(os.path.join(self.out, "ledger.json"), "w") as f:
-            json.dump({"by_model": tot, "calls": self.ledger}, f, indent=1)
+        with open(os.path.join(self.out, "ledger.json"), "w") as f:      # (no model names in a published file)
+            json.dump([{k: v for k, v in e.items() if k != "model"} for e in self.ledger], f, indent=1)
         return tot

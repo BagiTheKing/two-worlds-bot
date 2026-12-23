@@ -1,0 +1,93 @@
+{
+ "kind": "review",
+ "title": "FINALE 4/5, last version (v2 + the new ending)",
+ "media": "preview:preview-movie_finale4_seam",
+ "fps": 8,
+ "parallel": 2,
+ "references": [
+  {
+   "name": "Episode 0 v8",
+   "media": "preview:preview-ep00_v8_r5c",
+   "clips": [
+    [
+     27,
+     37
+    ],
+    [
+     47,
+     56
+    ]
+   ]
+  },
+  {
+   "name": "Finale 1/5 v3",
+   "media": "preview:preview-movie_finale1",
+   "clips": [
+    [
+     3,
+     14
+    ]
+   ]
+  }
+ ],
+ "spec": [
+  "story/movie/finale4_shots.md"
+ ],
+ "shots": [
+  {
+   "id": "S1",
+   "start": 0,
+   "end": 6,
+   "about": "The last cell (a cube with one of the Noob's old heads) rises out of the abyss; the three friends look down from the broken bridge."
+  },
+  {
+   "id": "S2",
+   "start": 6,
+   "end": 12.5,
+   "about": "The Noob watches it, understands, turns to Steve: 'Steve, remember... I am a Roblox player.'"
+  },
+  {
+   "id": "S3",
+   "start": 12.5,
+   "end": 16.5,
+   "about": "Steve panics and reaches for him: 'DON'T- We can find another way!'"
+  },
+  {
+   "id": "S4",
+   "start": 16.5,
+   "end": 20.5,
+   "about": "A last nod to Steve, then the leap off the bridge toward the cube."
+  },
+  {
+   "id": "S5",
+   "start": 20.5,
+   "end": 24,
+   "about": "Steve dives flat on the planks and screams 'NOOB!' as he falls."
+  },
+  {
+   "id": "S6",
+   "start": 24,
+   "end": 28.5,
+   "about": "In mid-air the Noob reaches the cube and embraces it."
+  },
+  {
+   "id": "S7",
+   "start": 28.5,
+   "end": 36.5,
+   "about": "Falling on his back with the cube: 'Now I can bring everything back to normal.' He closes his eyes, smiles, and light swallows everything."
+  },
+  {
+   "id": "S8",
+   "start": 36.5,
+   "end": 47.5,
+   "about": "The world restored: a ring of light races out and the valley rises back block by block."
+  },
+  {
+   "id": "S9",
+   "start": 47.5,
+   "end": 52.4,
+   "about": "Steve hangs from the bridge's ledge in the morning sun; far below the Noob's body falls toward the cherry trees. (The next chapter opens on the next frame: this hand-over is fixed.)"
+  }
+ ],
+ "claude_findings": "dualforge/notes/finale4_v2_claude.json"
+}

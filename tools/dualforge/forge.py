@@ -70,7 +70,8 @@ def probe(g, job, out):
             r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent", timeout=90,
                               headers={"x-goog-api-key": k}, json={"contents": [{"parts": [{"text": "Reply with OK."}]}]})
             res.setdefault(m, []).append("ok" if r.ok else f"HTTP {r.status_code}" + (" no quota" if "limit: 0" in r.text else ""))
-    return {"keys": len(g.keys), "models": g.models(), "status": res}
+    print(json.dumps(res, indent=1))                                # (names stay in the run's log, never in what is pushed)
+    return {"keys": len(g.keys), "per_key": [sum(v[i] == "ok" for v in res.values()) for i in range(len(g.keys))]}
 
 
 def review(g, job, out):
@@ -201,8 +202,9 @@ def main():
         reply = {"error": str(e), "trace": traceback.format_exc()[-3000:]}
         print(reply["trace"], file=sys.stderr)
     tot = g.save_ledger()
+    use = {k: sum(t[k] for t in tot.values()) for k in ("calls", "in", "out", "thinking")}
     with open(os.path.join(a.out, "reply.json"), "w") as f:
-        json.dump({"job": job, "status": status, "minutes": round((time.time() - t0) / 60, 1), "gemini": tot, **reply}, f, indent=1)
+        json.dump({"job": job, **reply, "status": status, "minutes": round((time.time() - t0) / 60, 1), "gemini": use}, f, indent=1)
     print(status, json.dumps(tot))
     sys.exit(status != "ok")
 
