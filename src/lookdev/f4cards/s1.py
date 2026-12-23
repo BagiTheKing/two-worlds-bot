@@ -116,14 +116,17 @@ def stage(st, t, h):
         "look_y": -0.35,
     })
 
+    # 3/5 ends on plain purple: the light is born out of it, so nothing pops at the cut
+    born = ss(0.0, 1.0, t)
     # Mist clears smoothly, bloom controlled so sad face remains crisp
     st["fx"].update({
         "key": 0.28,
         "fog": lerp(0.014, 0.007, ss(0.0, 2.5, t)),
     })
     st["look"].update({
-        "bloom": lerp(0.28, 0.12, ss(2.5, 4.2, t)),
+        "bloom": born * lerp(0.28, 0.12, ss(2.5, 4.2, t)),
         "glow": lerp(0.28, 0.12, ss(2.5, 4.2, t)),
+        "glow_gain": born,
     })
 
     # Dedicated soft lamps: focused warm light on head, crisp rim, clear separation

@@ -1408,7 +1408,7 @@ def finish(E, path, mist_path, look, t):
         gl = np.exp(-(r / R) ** 2)[..., None] * (0.25 + 0.9 * g ** 1.3)
         gl = gl + 0.45 * np.exp(-(r / (R * 2.4)) ** 2)[..., None] * g ** 2
         warm = np.array([1.0, 0.95, 0.82], np.float32)
-        a = 1 - (1 - a) * (1 - np.clip(gl, 0, 1) * warm)
+        a = 1 - (1 - a) * (1 - np.clip(gl, 0, 1) * look.get("glow_gain", 1.0) * warm)
     if look.get("white"):                                    # the cream-white fill over the last 10 frames
         w = look["white"]
         a = a + (np.array([1.0, 0.992, 0.96], np.float32) - a) * w
