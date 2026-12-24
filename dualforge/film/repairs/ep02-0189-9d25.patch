@@ -1,8 +1,8 @@
 diff --git a/src/lookdev/movie_ep02.py b/src/lookdev/movie_ep02.py
-index 7783133..e93511d 100644
+index 7783133..8bb0917 100644
 --- a/src/lookdev/movie_ep02.py
 +++ b/src/lookdev/movie_ep02.py
-@@ -1298,6 +1298,50 @@ def _cling_state(E, st, p0, t):
+@@ -1298,6 +1298,64 @@ def _cling_state(E, st, p0, t):
      return st
  
  
@@ -20,26 +20,40 @@ index 7783133..e93511d 100644
 +    return lerp(-2.0 if k == 0 else -1.3, 0.8, u)
 +
 +
++APART = (-0.36, -0.13, -0.36)                # in that shot: clear of the frame's right side and of each other's arms
++
++
++def _rising(k, t):
++    return k < 3 and b("pour_out") <= t < b("pour_out") + 1.3 - 1e-6
++
++
++def _edge_at(k):
++    """When zombie k's feet reach the edge of the frame's foot."""
++    a, z = z_out(k) - 0.6, z_out(k) + 2.6
++    for _ in range(24):
++        m = 0.5 * (a + z)
++        a, z = (m, z) if _through(k, m) < SILL_EDGE else (a, m)
++    return a
++
++
 +def _over_sill(k, t, p, pz):
 +    """In the wide shot of them coming out ("rise") they walk ON the frame's foot, not through it, and step down off its
 +    edge: tipping over it, a short heavy drop, the knees giving. Only that shot: before and after it nothing changes."""
-+    if k > 2 or not b("pour_out") <= t < b("pour_out") + 1.3 - 1e-6:
++    if not _rising(k, t):
 +        return p
-+    a, z = z_out(k) - 0.6, z_out(k) + 2.6
-+    for _ in range(24):                      # when its feet reach the edge
-+        m = 0.5 * (a + z)
-+        a, z = (m, z) if _through(k, m) < SILL_EDGE else (a, m)
-+    s = t - a
++    s = t - _edge_at(k)
 +    sgn = 1 if k % 2 else -1                 # which leg goes first
-+    tip = ss(-0.22, 0.0, s) * (1 - ss(FALL - 0.05, FALL + 0.06, s))
-+    air = ss(0.0, 0.10, s) * (1 - ss(FALL - 0.02, FALL + 0.05, s))
++    tip = ss(-0.34, 0.0, s) * (1 - ss(FALL - 0.05, FALL + 0.06, s))
++    air = ss(-0.07, 0.17, s) * (1 - ss(FALL - 0.02, FALL + 0.05, s))
 +    hit = ss(FALL - 0.03, FALL + 0.05, s) * (1 - 0.7 * ss(FALL + 0.08, FALL + 0.42, s))
 +    pz["chest_lean"] = pz.get("chest_lean", 0) + 9 * tip - 6 * air + 20 * hit
 +    pz["head_nod"] = pz.get("head_nod", 0) + 5 * tip - 14 * air + 4 * hit
 +    pz["root_roll"] = pz.get("root_roll", 0) + sgn * 3.0 * tip
 +    for key, d in (("arm_r", 1), ("arm_l", -1)):
 +        f = pz.get(key, {})
-+        pz[key] = dict(f, fwd=f.get("fwd", 0) + (34 + 6 * d * sgn) * air - (34 + 8 * d * sgn) * hit, out=f.get("out", 0) + 13 * air + 5 * hit)
++        near = (k, key) in ((0, "arm_l"), (1, "arm_r"), (2, "arm_l"), (2, "arm_r"))      # beside another one, or the frame
++        pz[key] = dict(f, fwd=f.get("fwd", 0) + (34 + 6 * d * sgn) * air - (34 + 8 * d * sgn) * hit,
++                       out=min(f.get("out", 0), 1.0) if near else f.get("out", 0) + 13 * air + 5 * hit)
 +    w = ss(0.0, 0.09, s)
 +    if w > 0:                                # off the edge: the legs leave the walk, reach for the ground, take the weight
 +        rp = pz.get("root_pitch", 0.0)
@@ -47,13 +61,31 @@ index 7783133..e93511d 100644
 +            f = pz.get(key, {})
 +            pz[key] = dict(f, fwd=lerp(f.get("fwd", rp), rp + (14 if d == sgn else 2) * (1 - 0.3 * hit), w), out=lerp(f.get("out", 3), 3 + 5 * air + 5 * hit, w))
 +    fall = _clamp(s / FALL, 0.0, 1.0)
-+    return p + Vector((0, -0.16 * ss(0.0, FALL * 0.6, s), SILL * (1 - fall * fall)))
++    return p + Vector((APART[k], (0.15 if k == 2 else 0.0) - 0.16 * ss(0.0, FALL * 0.6, s), SILL * (1 - fall * fall)))
 +
 +
  def zombies(E, t):
      from mob import pose_mob, zombie_pose
      pers = _personas()
-@@ -1328,6 +1372,7 @@ def zombies(E, t):
+@@ -1321,6 +1379,17 @@ def zombies(E, t):
+         p, yaw = st["p"], st["yaw"]
+         lk = st["look"] - (p + Vector((0, 0, 1.6)))
+         look = max(-55.0, min(55.0, _wrap(_yaw(lk) - yaw)))
++        if _rising(k, t):                    # one even walk through the shot, and the head comes round only once it is down
++            t_f = z_out(k) + (2.6 if k == 0 else 1.0)
++            if t >= t_f:
++                if st["phase"] is not None:
++                    st["phase"] *= 0.55
++                if k == 0:
++                    st["glow"] = lerp(7.0, st["glow"], ss(t_f, t_f + 0.4, t))
++                    Z.glow.outputs[0].default_value = st["glow"]
++                    if Z.eye_light:
++                        Z.eye_light.data.energy = 0.5 * st["glow"] / 3.0
++            look *= ss(_edge_at(k) + FALL + 0.03, _edge_at(k) + FALL + 0.60, t)
+         pz, bob = zombie_pose(pers[k], t, st["phase"], st["arms_up"], st["lean"], look, st["lunge"], st["flail"])
+         pz["root_yaw"] = yaw
+         pz["head_nod"] = pz.get("head_nod", 0) - 0.8 * st["lean"]          # hunched, but its face up: it looks at you
+@@ -1328,6 +1397,7 @@ def zombies(E, t):
              # planted feet (the gait): the legs from the distance walked, the hips riding up and down over them
              pz["root_roll"] *= 0.35
              bob = gait_rigid(E, f"Z{k}", t, pz, ("leg_l", "leg_r"), pitch=pz["root_pitch"])
@@ -61,3 +93,12 @@ index 7783133..e93511d 100644
          s = 1.0
          if st["lift"] > 0:
              u = st["lift"]
+@@ -2789,7 +2859,7 @@ def _cam(E, t, shot, t0, t1):
+         return loc, look, 32, 4.5, None, 0.05
+     if shot == "rise":
+         # medium, a little low, steady: it steps out of the swirl, the frame around it, towering over the grass
+-        z = E.Z[0].root.location
++        z = zombie_state(E, 0, t)["p"]
+         loc = _g(E, -2.2, -3.6, 1.1) + Vector((0.25 * u, 0.3 * u, 0))
+         look = Vector((z.x, z.y, 0)).lerp(gp(E, PORTAL), 0.3) + Vector((0, 0, E.ground(z.x, z.y) + 1.9))
+         return loc, look, 26, 64.0, None, 0.03

@@ -119,14 +119,14 @@ async function decide(d) {
 /** A fix that was repaired by hand in the repository (dualforge/film/repairs.json) takes the place of the one here; what was built upon the old one is built again. */
 async function adopt() {
   for (const p of list.length ? await cloud.repairs() : []) {
-    const x = list.find((y) => y.id === p.id); if (!x || x.repair === p.version || !['ready', 'stopped'].includes(x.stage) || x.at > Date.parse(p.date)) continue;
+    const x = list.find((y) => y.id === p.id); if (!x || x.repair === p.version || ['understand', 'choose', 'final', 'kept'].includes(x.stage) || x.at > Date.parse(p.date)) continue;
     const w = place(x, 'code'), it = { ...x, ...p, id: x.id }; await cloud.workspace(w, p.base, p.branch, PARTS(it)); await cli.hide(w);
     fs.writeFileSync(place(x, 'repair.patch'), p.patch); await git(w, 'apply', '--cached', '--whitespace=nowarn', place(x, 'repair.patch')); await git(w, 'checkout', '--', `src/lookdev/${x.look}`);
     if ((await check(it, w)).length) throw new Error('The repair does not fit.');
     await push(it, w, 'repaired by Claude'); const { c } = await chapter(x.chapter);
     const late = list.filter((y) => y !== x && (y.over || []).includes(x.id) && !['final', 'kept'].includes(y.stage));
     Object.assign(x, { marked: x.marked || [x.from, x.to], from: p.from, to: p.to, sha: it.sha, base: p.base, from0: c.sha0, over: [], video: p.video, at0: p.at, version: p.version, result: p.result, repair: p.version, stage: 'ready', built: Date.now(), since: Date.now(), passed: true, open: [], todo: null, summary: p.summary, verdicts: [...(x.verdicts || []), { verdict: 'pass', mark: p.mark, problems: [] }] });
-    delete x.why; delete x.back; delete x.retryAt; say(x, 'claude', p.summary);
+    for (const k of ['why', 'back', 'retryAt', 'next', 'inLine', 'machines', 'unjoined', 'began']) delete x[k]; say(x, 'claude', p.summary);
     for (const y of late) { Object.assign(y, { stage: 'line', since: Date.now(), looks: 0, judges: 0, verdicts: [], session: null, base: null, built: 0, pct: 11 }); for (const k of ['next', 'back', 'why', 'retryAt', 'plan', 'todo', 'error', 'sha', 'version', 'began', 'machines', 'passed', 'open', 'unjoined']) delete y[k]; say(y, 'machine', `The fix before this one (${clock(x.from)}) was repaired, so this one is built again upon it.`); }
   }
 }
