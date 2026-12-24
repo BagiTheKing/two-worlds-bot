@@ -4,6 +4,7 @@ Filmed on the plan, from the Studio.
 
 - 1_shard: 1_shard.mp4
 - 2_jump: 2_jump.mp4
+- 2a_omni: 2a_omni.mp4
 - 2a_quick: 2a_quick.mp4
 - 3_absorb: 3_absorb.mp4
 - 5_fall: 5_fall.mp4

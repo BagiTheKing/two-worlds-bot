@@ -18,6 +18,13 @@
    "seconds_to_make": 343
   },
   {
+   "id": "2a_omni",
+   "rev": "8efa21bdd6",
+   "file": "2a_omni.mp4",
+   "seconds_to_make": 374,
+   "model": "Omni 1.2 Flash"
+  },
+  {
    "id": "2a_quick",
    "rev": "598dc1dbc5",
    "file": "2a_quick.mp4",
