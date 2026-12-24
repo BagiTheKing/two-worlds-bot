@@ -1,0 +1,15 @@
+{
+ "job": {
+  "kind": "flowtest",
+  "title": "The Studio films on the plan: the guards before credits are spent"
+ },
+ "passed": true,
+ "status": "ok",
+ "minutes": 19.6,
+ "gemini": {
+  "calls": 0,
+  "in": 0,
+  "out": 0,
+  "thinking": 0
+ }
+}
