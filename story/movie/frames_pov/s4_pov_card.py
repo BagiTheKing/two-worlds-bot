@@ -80,7 +80,7 @@ def stage(st, t, h):
     will = {"both_to": 0.05, "both_ti": -0.85 if t < 18.2 else -1.2, "both_tm": -0.40, "both_ps": 1.0, "both_h": 1.6, "both_px": 0.0, "m_arch": 0.18, "m_o": 0.0 if t < 18.2 else 0.3, "m_w": 1.5}
     if t < h.T["push"]:                                     # far: both see it coming
         sp.update({"chest_lean": -16, "head_turn": 4, "head_nod": -4, "head_tilt": -6, "chest_twist": 0,
-                   "arm_sr": {"fwd": 96, "out": 24, "elbow": 40}, "arm_sl": {"fwd": 84, "out": 30, "elbow": 50}, "leg_sr": {"fwd": -18}})
+                   "arm_sr": {"fwd": 96, "out": 24, "elbow": 40}, "arm_sl": {"fwd": 104, "out": 12, "elbow": 62}, "leg_sr": {"fwd": -18}})
         s["yaw"] = -92
         n["yaw"] = -92
         p.clear(); p.update({"hips_drop": 0.30, "chest_lean": 20, "head_nod": -14, "arm_sl": {"fwd": -26, "out": 18}, "arm_sr": {"fwd": 34, "out": 14}, "leg_sl": {"fwd": 26}, "leg_sr": {"fwd": -28}})
@@ -93,7 +93,7 @@ def stage(st, t, h):
         pt["loc"] = Vector((4.4, -25.1, 13.9))
     s["face"].update(fear); n["face"].update(will)
     st["cube"]["loc"] = Vector((-60, -80, -40))
-    st["fx"].update({"key": 0.42, "fog": 0.005, "debris": 1.0 if t < h.T["push"] else 0.5, "motes": True})
+    st["fx"].update({"key": 0.42, "fog": 0.005, "debris": 0.0 if t < h.T["push"] else 0.5, "motes": True})
     if t < h.T["push"]:
         e = Vector((3.4, -27.2, 12.4))
         st["lamps"] = [{"loc": Vector((-13.0, -28.0, 14.5)), "to": e, "energy": 5200, "color": "#FF4FE0", "size": 1.6},   # the blast behind us
