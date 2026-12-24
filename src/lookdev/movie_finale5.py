@@ -54,7 +54,9 @@ CLEAR_L = Vector((0.0, -12.0))                # the world's open clearing (its o
 VOID_AT = Vector((0.0, 0.0, -2600.0))
 CATCH_Z = -29.0                               # the Noob's root at the catch (clear above the canopy, top ~ -35)
 SUN = (205.0, 28.0)                           # the morning sun from -y (the island's shadow falls away behind it)
-SUN_GOLD = (95.0, 19.0)                       # shot 6: golden hour (a time cut), from +x, low (over the hills)
+SUN_GOLD = (125.0, 24.0)                      # shot 6: golden hour (a time cut), low over the valley they look at
+LOOK_AZ = 55.0                                # on the hill they look at the lake (degrees from +y toward +x)
+HILL = Vector((-21.5, -103.6))                # the bare top of the big hill south of the meadow, 26 m over the valley
 
 
 def lin(c):
@@ -87,8 +89,9 @@ def yaw_to(w):
 # ------------------------------------------------------------------ shots
 def shots():
     return [("S0A", T["seam_b"]), ("S0B", T["s1"]), ("S1", T["s2"]), ("S2A", T["s2b"]), ("S2B", T["s3"]),
-            ("S3A", T["s3b"]), ("S3B", T["s4"]), ("S4", T["s5"]), ("S5A", T["s5_hug"]), ("S5B", T["s6"]),
-            ("S6", T["s7"]), ("S7", T["s8"]), ("S8", T["credits"]), ("CR", 1e9)]
+            ("S3A", T["s3b"]), ("S3B", T["s3c"]), ("S3C", T["s4"]), ("S4", T["s5"]), ("S5A", T["s5_hug"]),
+            ("S5B", T["s5c"]), ("S5C", T["s6"]),
+            ("S6A", T["s6b"]), ("S6B", T["s6c"]), ("S6C", T["s7"]), ("S7", T["s8"]), ("S8", T["credits"]), ("CR", 1e9)]
 
 
 def which(t):
@@ -136,7 +139,24 @@ def noob_fall_pos(t):
 def fall_quat(t):
     """Falling on his back, tilted (50 deg back from upright, his front up toward the ledge), turning slowly."""
     yaw = 20 + 4 * t
-    return Quaternion((0, 0, 1), math.radians(yaw)) @ Quaternion((1, 0, 0), math.radians(-50 + 3 * math.sin(t * 0.7)))
+    w = ss(3.0, 4.6, t)                                       # (from shot 2 on: the air turns and rocks him, limp)
+    yaw += w * (22 * math.sin((t - 6.5) * 0.9) + 14)
+    return Quaternion((0, 0, 1), math.radians(yaw)) @ \
+        Quaternion((1, 0, 0), math.radians(-50 + 3 * math.sin(t * 0.7) + w * 9 * math.sin(t * 2.1))) @ \
+        Quaternion((0, 1, 0), math.radians(w * 12 * math.sin(t * 1.5 + 0.6)))
+
+
+def fall_pose(t):
+    """Limp in the wind: his arms and legs pushed up and fluttering."""
+    w = ss(3.0, 4.6, t)
+    p = json.loads(json.dumps(FALL_N))
+    p["arm_sl"] = {"fwd": 28 + w * (34 + 12 * math.sin(t * 6.3)), "out": 22 + w * 10 * math.sin(t * 4.1)}
+    p["arm_sr"] = {"fwd": 34 + w * (22 + 12 * math.sin(t * 5.7 + 1.3)), "out": 18 + w * 10 * math.sin(t * 4.7 + 2.0)}
+    p["leg_sl"] = {"fwd": 16 + w * 13 * math.sin(t * 5.1), "out": 4 + 4 * w}
+    p["leg_sr"] = {"fwd": 4 + w * (10 + 13 * math.sin(t * 5.1 + 2.2)), "out": 4 + 4 * w}
+    p["head_nod"] = -14 - w * 6 * math.sin(t * 3.0)
+    p["head_tilt"] = w * 10 * math.sin(t * 1.9)
+    return p
 
 
 FALL_N = {"chest_lean": -4, "head_nod": -14, "arm_sl": {"fwd": 28, "out": 22}, "arm_sr": {"fwd": 34, "out": 18},
@@ -199,6 +219,63 @@ def _place_world(E):
 def world_pt(lx, ly):
     """The restored world's own (x, y) -> world (x, y)."""
     return Vector((WORLD5.x - lx, WORLD5.y - ly))
+
+
+def hill(x, y, z=0.0):
+    """An offset on the hill in their own frame: +y is where they look (the lake), +x their right."""
+    return rz(-LOOK_AZ) @ Vector((x, y, z))
+
+
+def _open_view(E):
+    """Shot 6's hilltop with its view open: copies of the leaves, trunks and plants without the bushes round the three of
+    them and without the trees that stand taller than the lens's view down to the valley. Only seen in shots 6 and 7."""
+    if getattr(E, "_view", None):
+        return
+    c, zc = E.hill, E.hill.z
+    E._view = []
+    for nm, near in (("leaves", 5.0), ("logs", 5.0), ("plants", 2.1)):
+        ob = getattr(E.W, nm, None) or next((o for o in E.world_objs if o.name == nm), None)
+        if ob is None or ob.type != "MESH":
+            continue
+        me = ob.data
+        n = len(me.polygons)
+        ce = np.empty(n * 3, np.float32)
+        me.polygons.foreach_get("center", ce)
+        M = np.array(ob.matrix_world)
+        p = ce.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3]
+        a, wx, wy = math.radians(LOOK_AZ), p[:, 0] - c.x, p[:, 1] - c.y
+        dx, dy = wx * math.cos(a) - wy * math.sin(a), wx * math.sin(a) + wy * math.cos(a)
+        kill = np.hypot(dx, dy) < near
+        if nm != "plants":
+            col = np.floor(p[:, 0]).astype(int) * 4096 + np.floor(p[:, 1]).astype(int)
+            fwd = dy + 7.0                                     # from the wide shot's lens, 7 m behind them
+            over = (np.abs(dx) < 0.95 * fwd + 2) & (dy > 0) & (dy < 75) & (p[:, 2] > zc + 1.9 - 0.21 * fwd)
+            kill |= np.isin(col, np.unique(col[over]))
+        else:
+            kill |= (np.abs(dx) < 2.6) & (dy > 0) & (dy < 6.5)   # (the front lens looks through here)
+        import bmesh
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        bm.faces.ensure_lookup_table()
+        bmesh.ops.delete(bm, geom=[bm.faces[i] for i in np.nonzero(kill)[0]], context="FACES")
+        m2 = bpy.data.meshes.new(nm + "_view")
+        bm.to_mesh(m2)
+        bm.free()
+        for mt in me.materials:
+            m2.materials.append(mt)
+        o2 = ob.copy()
+        o2.data = m2
+        o2.name = nm + "_view"
+        E.sc.collection.objects.link(o2)
+        E._view.append((ob, o2))
+        print("VIEW", nm, "faces out", int(kill.sum()), "of", n, flush=True)
+
+
+def open_view(E, on):
+    if on:
+        _open_view(E)
+    for ob, o2 in getattr(E, "_view", None) or []:
+        ob.hide_render, o2.hide_render = on, not on
 
 
 def _emit_mat(name, col, strength):
@@ -330,40 +407,55 @@ def _key6(E):
 
 
 def key6(E, t, shot):
-    on = shot in ("S6", "S7")
-    E.key6.data.energy = 900.0 * (1 - ss(T["s7"] + 1.0, T["s7"] + 2.4, t)) if on else 0.0
-    if on:
-        m0 = 0.5 * (E.sit_s + E.sit_n) + Vector((0, 0, 0.9))
-        E.key6.location = m0 + Vector((5.0, 2.6, 2.4))
-        E.key6.rotation_euler = (m0 - E.key6.location).to_track_quat("-Z", "Y").to_euler()
+    """The soft key: the low sun's bounce on the hill; on the meadow a warm fill on the face the lens is on."""
+    import ep10_p6_fall as P6
+    L, W = E.key6, 0.0
+    if shot in ("S6B", "S6C", "S7"):
+        to, off = 0.5 * (E.sit_s + E.sit_n) + Vector((0, 0, 0.9)), hill(5.0, 2.6, 2.4)
+        W = 620.0 * (1 - ss(T["s7"] + 1.0, T["s7"] + 2.4, t))
+    elif shot == "S4" and s4_part(t) == "4B":
+        to, off, W = P6._head(E.S.face, E.S.holder), Vector((1.2, -3.0, 1.2)), 210.0
+    elif shot == "S4":
+        to, off, W = P6._head(E.N.face), Vector((-2.4, -2.6, 1.2)), 110.0
+    elif shot == "S5A":
+        to, off, W = E.duck.location.copy(), Vector((-1.6, -2.6, 1.8)), 190.0
+    elif shot in ("S5B", "S5C"):
+        to, off, W = 0.5 * (E.spot_s + E.spot_n) + Vector((0, 0, 1.5)), Vector((-0.6, -5.0, 1.6)), 420.0
+    elif shot == "S3C":
+        to, off, W = E.clear + Vector((0, 0, 1.6)), Vector((0.8, -6.0, 2.0)), 620.0
+    elif shot == "S1":
+        to, off, W = E.Pt.root.location.copy(), Vector((-2.4, -2.0, 1.8)), 90.0
+    L.data.energy = W
+    L.data.size = 4.0 if shot in ("S6B", "S6C", "S7") else 2.2
+    if W:
+        L.location = to + off
+        L.rotation_euler = (-off).to_track_quat("-Z", "Y").to_euler()
 
 
 def _crack(E):
     """Shot 7: a hairline magenta-black pixel crack in the grass, under one cherry petal."""
     import bmesh
     m, E.crack_em = _emit_mat("grass_crack", hexc("#FF2BD6"), 6.0)
-    md = bpy.data.materials.new("grass_crack_dark")
-    md.use_nodes = True
-    md.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.01, 0.0, 0.012, 1)
+    # a tear in the grass, centred on its own origin: the void's violet inside, glowing jagged pixel edges
+    mv, _ = _emit_mat("grass_crack_void", (0.0137, 0.0028, 0.0331, 1), 1.0)
     bm = bmesh.new()
     rng = random.Random(5)
-    x, y = 0.0, 0.0
-    pts = [(x, y)]
-    for i in range(14):
-        x += 0.05
-        y += rng.choice((-0.025, 0.0, 0.025))
-        pts.append((x, y))
-    for i, (a, b) in enumerate(zip(pts[:-1], pts[1:])):
-        w = 0.006 if i % 3 else 0.009
-        v = [bm.verts.new((a[0], a[1] - w, 0)), bm.verts.new((b[0], b[1] - w, 0)), bm.verts.new((b[0], b[1] + w, 0)),
-             bm.verts.new((a[0], a[1] + w, 0))]
-        f = bm.faces.new(v)
-        f.material_index = i % 2
+    n, mid, hw = 14, [], []
+    for i in range(n + 1):
+        x = -0.35 + 0.7 * i / n
+        mid.append((x, rng.choice((-0.014, 0.0, 0.014)) * (1 - abs(x) / 0.5)))
+        hw.append(0.034 * max(0.0, 1 - (x / 0.36) ** 2) ** 0.8 * rng.uniform(0.8, 1.15))
+    for i in range(n):
+        x0, x1, y, h = mid[i][0], mid[i + 1][0], 0.5 * (mid[i][1] + mid[i + 1][1]), 0.5 * (hw[i] + hw[i + 1])
+        for ya, yb, mi, z in ((y - h, y + h, 1, 0.0), (y - h - 0.007, y - h, 0, 0.001), (y + h, y + h + 0.007, 0, 0.001)):
+            f = bm.faces.new([bm.verts.new((x0, ya, z)), bm.verts.new((x1, ya, z)), bm.verts.new((x1, yb, z)),
+                              bm.verts.new((x0, yb, z))])
+            f.material_index = mi
     me = bpy.data.meshes.new("grass_crack")
     bm.to_mesh(me)
     bm.free()
     me.materials.append(m)
-    me.materials.append(md)
+    me.materials.append(mv)
     E.crack5 = bpy.data.objects.new("grass_crack", me)
     E.sc.collection.objects.link(E.crack5)
     E.crack5.location = (0, 0, -900)
@@ -383,8 +475,8 @@ def _void(E):
     bg = w.node_tree.nodes["Background"]
     bg.inputs["Color"].default_value = (0.014, 0.004, 0.028, 1)
     bg.inputs["Strength"].default_value = 1.0
-    w.mist_settings.start = 6.0
-    w.mist_settings.depth = 70.0
+    w.mist_settings.start = 15.0
+    w.mist_settings.depth = 45.0
     E.void_world = w
     bm_ = bpy.data.materials.new("void_bit5")
     bm_.use_nodes = True
@@ -586,22 +678,10 @@ def prepare(E):
     # where they land: 2 x 0.98 m apart (the claws), centred on the clearing, facing +y (the island)
     E.land_s = E.clear + Vector((-0.98, 0.0, 0.0))
     E.land_n = E.clear + Vector((0.98, 0.0, 0.0))
-    # the hill for shot 6: a grass spot a few metres up from the clearing, looking back over the valley (+y)
-    E.hill = E.clear + Vector((0.0, -7.0, 0.0))
-    hbest = None
-    for dy in (-6, -8, -10, -12, -14, -16, -18):
-        for dx in (0, 3, -3, 6, -6):
-            x, y = E.clear.x + dx, E.clear.y + dy
-            z, nm = ground(x, y)
-            if z is None or nm != E.W.terrain.name:
-                continue
-            zs_ = [ground(x + ox, y + oy) for ox, oy in ((1.6, 0), (-1.6, 0), (0, 1.6), (0, -1.6))]
-            if any(a is None or n != E.W.terrain.name or abs(a - z) > 1.1 for a, n in zs_):
-                continue
-            if hbest is None or z > hbest.z + 0.4:
-                hbest = Vector((x, y, z))
-    if hbest is not None:
-        E.hill = hbest
+    # the hill for shot 6: the bare top of the big hill, looking back over the valley (+y): the meadow, the lake, the
+    # island in the sky
+    z, nm = ground(HILL.x, HILL.y)
+    E.hill = Vector((HILL.x, HILL.y, z if z is not None else -20.0))
     print("PREPARE clear", tuple(round(v, 2) for v in E.clear), "hill", tuple(round(v, 2) for v in E.hill),
           "cl_l", tuple(round(v, 3) for v in E.cl_l), flush=True)
     # where his hands come down to the duck (crouching), the duck's start (behind flowers, out at +x -y)
@@ -637,11 +717,13 @@ def patch_path(E, t):
     meadow and down; set down; hovering with them."""
     P0 = Vector((1.75, -25.35, DECK + 0.75))
     H0 = yaw_to(Vector((0.35, 0.94, 0)))                     # 3/4 to shot 1's lens (it looks out at the sky)
+    if t >= 0:                                               # from the cut: he faces the chasm and the Noob below
+        H0 = yaw_to(Vector((-0.62, -0.78, 0))) - 14
     if t < 2.45:
         b = Vector((0.0, 0.0, 0.06 * math.sin(t * 2.8)))
         if t < 0:
             b = b + Vector((0.0, 0.0, 0.0))
-        return P0 + b, H0 + 14 * ss(0.4, 1.4, t), lerp(-4.0, -12.0, ss(0.0, 1.0, t)) + lerp(0, -40, ss(2.1, 2.45, t))
+        return P0 + b, H0 + (14 if t < 0 else -8) * ss(0.4, 1.4, t), lerp(-4.0, -12.0, ss(0.0, 1.0, t)) + lerp(0, -40, ss(2.1, 2.45, t))
     tu, tw, tc = T["s2b"] + 0.1, T["s2b"] + 1.3, T["s2_catch"]
     nf = noob_fall_pos
     side = Vector((1.5, -1.3, 1.3))
@@ -668,7 +750,7 @@ def patch_path(E, t):
         u = ss(tc, tg, t)
         p = bez(C, C + Vector((-1.2, -2.4, 1.0)), G + Vector((-1.9, -0.6, -6.0)), G, u)
         pit = lerp(-8.0, 0.0, ss(tc, tc + 0.4, t)) + lerp(0, 8, math.sin(math.pi * u))   # (the dive's -8 eased out)
-        return p, E.h_catch + wrap(E.h_grab - E.h_catch) * ss(tc + 0.8, tg - 0.3, t), pit
+        return p, E.h_catch + wrap(E.h_grab - E.h_catch) * ss(tg - 1.35, tg - 0.15, t), pit
     L = E.land_pc
     tl_ = E.t_land
     if t < tl_:
@@ -749,7 +831,7 @@ def noob_turn(E, t):
     back, seen side-on by the tracking cameras); hanging from the collar he swivels round to Patch's facing over the
     last of the descent (0), so he touches down facing the way he hung (then turns to Steve over 10 frames)."""
     tl_ = getattr(E, "t_land", T["s3_land"])
-    return 90.0 * (1 - ss(tl_ - 2.2, tl_ - 0.9, t))
+    return 38.0 * (1 - ss(tl_ - 2.2, tl_ - 0.9, t))
 
 
 def cast(E, t, shot):
@@ -800,7 +882,7 @@ def cast(E, t, shot):
     if shot in ("S8", "CR"):
         N.root.location = Vector((5, 0, -500))
     elif t < tc:
-        noob_set(E, FALL_N, noob_fall_pos(t), fall_quat(t))
+        noob_set(E, fall_pose(t), noob_fall_pos(t), fall_quat(t))
         bpy.context.view_layer.update()
         tgt = P13.REST["r"]
         if t >= tc - 0.9:                                     # reaching for the back of his collar
@@ -812,7 +894,7 @@ def cast(E, t, shot):
         q_fall = fall_quat(tc)
         qh = noob_q_hang(E, t)
         q = q_fall.slerp(qh, whip)
-        pz = F4_mix(FALL_N, noob_carry_pose(t), ss(tc, tc + 0.5, t))
+        pz = F4_mix(fall_pose(tc), noob_carry_pose(t), ss(tc, tc + 0.5, t))
         pz = F4_mix(pz, STAND_N, ss(tl_ - 0.6, tl_, t))
         claw = carry_pt(E, t, "r")
         root = claw - q @ E.collar
@@ -862,11 +944,13 @@ def noob_carry_pose(t):
     """Hanging from the collar: arms and legs trailing back in the wind, swinging, alive (not a plank)."""
     s = t - T["s2_catch"]
     w = 1 - ss(T["s3_land"] - 1.5, T["s3_land"] - 0.4, t)
-    return {"chest_lean": 6 + 4 * math.sin(s * 2.2), "head_nod": 10 + 6 * math.sin(s * 1.7),
-            "arm_sl": {"fwd": -28 * w + 8 * math.sin(s * 3.1), "out": 18 + 6 * math.sin(s * 2.3)},
-            "arm_sr": {"fwd": -24 * w + 8 * math.sin(s * 3.1 + 1.0), "out": 18 + 6 * math.sin(s * 2.1 + 0.4)},
-            "leg_sl": {"fwd": -18 * w + 14 * math.sin(s * 2.6), "out": 6},
-            "leg_sr": {"fwd": -10 * w + 14 * math.sin(s * 2.6 + 1.9), "out": 6}}
+    out = 1 - ss(T["s3"] + 0.1, T["s3"] + 1.0, t)              # still asleep: his head and arms hang; then he stirs
+    return {"chest_lean": 6 + 8 * out + 4 * math.sin(s * 2.2), "head_nod": 8 + 24 * out + 6 * math.sin(s * 1.7),
+            "head_tilt": 10 * out * math.sin(s * 1.9 + 0.5),
+            "arm_sl": {"fwd": -20 * w + 34 * out + 14 * math.sin(s * 3.1), "out": 10 + 5 * math.sin(s * 2.3)},
+            "arm_sr": {"fwd": -16 * w + 30 * out + 14 * math.sin(s * 3.1 + 1.0), "out": 10 + 5 * math.sin(s * 2.1 + 0.4)},
+            "leg_sl": {"fwd": -18 * w + 18 * math.sin(s * 2.6), "out": 6},
+            "leg_sr": {"fwd": -10 * w + 18 * math.sin(s * 2.6 + 1.9), "out": 6}}
 
 
 def steve_hang(E, t):
@@ -971,7 +1055,7 @@ def steve_meadow(E, t, shot):
     steve_set(E, sit_pose, E.sit_s, Quaternion((0, 0, 1), math.radians(SIT_YAW - 14)))   # cheated to the lens
 
 
-SIT_YAW = 180.0                 # sitting on the hill facing +y (the valley, the island)
+SIT_YAW = 180.0 - LOOK_AZ       # sitting on the hill, facing the lake
 
 
 def noob_meadow(E, t, shot):
@@ -996,8 +1080,8 @@ def noob_meadow(E, t, shot):
             dn = ss(T["s4"] + 0.1, T["s4"] + 0.5, t)
             pz["head_nod"] = 6 + 24 * dn
             hands = ss(T["s4"] + 0.2, T["s4"] + 0.6, t)
-            pz["arm_sl"] = {"fwd": lerp(4, 40, hands), "out": lerp(7, -6, hands)}
-            pz["arm_sr"] = {"fwd": lerp(4, 40, hands), "out": lerp(7, -6, hands)}
+            pz["arm_sl"] = {"fwd": lerp(4, 66, hands) + 4 * math.sin(t * 2.4) * hands, "out": lerp(7, -9, hands)}
+            pz["arm_sr"] = {"fwd": lerp(4, 66, hands) + 4 * math.sin(t * 2.4 + 1.1) * hands, "out": lerp(7, -9, hands)}
         elif t < T["noob_back"] + 1.1:
             pat = math.sin(math.pi * ((t - T["noob_back"]) / 0.32) % math.pi)
             pz["head_nod"] = 24 - 8 * ss(T["noob_back"] + 0.5, T["noob_back"] + 1.1, t)
@@ -1019,8 +1103,8 @@ def noob_meadow(E, t, shot):
             bend = ss(nd - 1.1, nd - 0.5, t) * (1 - ss(nd - 0.15, nd + 0.35, t))
             hug = ss(nd - 0.2, nd + 0.35, t)
             hold = {"chest_lean": 4 - 3 * hug, "head_nod": 14 - 18 * hug,
-                    "arm_sl": {"fwd": lerp(6, 48, hug), "out": lerp(8, -20, hug)},     # both arms in under it:
-                    "arm_sr": {"fwd": lerp(6, 48, hug), "out": lerp(8, -20, hug)}}     # cradled, not glued
+                    "arm_sl": {"fwd": lerp(6, 40, hug), "out": lerp(8, -17, hug)},     # both arms in under it:
+                    "arm_sr": {"fwd": lerp(6, 40, hug), "out": lerp(8, -17, hug)}}     # cradled, not glued
             pz = F4_mix(F4_mix(pz, hold, ss(nd - 0.6, nd, t)), PICKUP_N, bend)
             if hug > 0.5:                                     # a squeeze (a little rock side to side)
                 pz["chest_side"] = 5 * math.sin((t - nd) * 6.0) * (1 - ss(T["patch_did"], T["patch_did"] + 0.5, t))
@@ -1081,15 +1165,15 @@ def noob_face_at(E, t, f_render):
     import ep10_p6_fall as P6
     from ep09_new import NF
     asleep = {"both_open": 0.0, "both_h": 1.5, "m_arch": -0.3, "m_w": 1.5, "m_o": 0.0}
-    daze = {"both_h": 1.5, "both_ps": 0.9, "both_open": 0.75, "both_to": 0.05, "m_arch": -0.05, "m_w": 1.45, "m_o": 0.1}
+    daze = {"both_h": 1.5, "both_ps": 0.95, "both_open": 0.95, "both_to": -0.2, "both_ti": 0.05, "m_arch": -0.05, "m_w": 1.45, "m_o": 0.1}
     relief = {"both_h": 1.55, "both_ps": 1.0, "both_open": 1.0, "both_to": 0.15, "both_tm": 0.1, "m_arch": -0.35,
               "m_w": 1.75, "m_o": 0.15}
-    half = {"both_h": 1.6, "both_ps": 1.0, "both_open": 1.0, "both_to": 0.1, "m_arch": -0.28, "m_w": 1.6}
+    half = {"both_h": 1.6, "both_ps": 1.0, "both_open": 1.0, "both_to": -0.08, "both_ti": 0.08, "m_arch": -0.28, "m_w": 1.6}
     cheeky = {"both_h": 1.5, "both_ps": 1.0, "both_open": 0.0, "both_to": 0.35, "m_arch": -0.6, "m_w": 1.95}
     joy = dict(NF["happy"])
     joy.update({"both_ps": 1.0, "m_arch": -0.6})
-    quiet = {"both_h": 1.55, "both_ps": 1.0, "both_open": 0.85, "both_to": 0.0, "both_tm": 0.0, "both_ti": -0.12,
-             "m_arch": 0.0, "m_w": 1.3}
+    quiet = {"both_h": 1.55, "both_ps": 1.0, "both_open": 0.95, "both_to": -0.22, "both_tm": -0.06, "both_ti": 0.1,
+             "m_arch": -0.04, "m_w": 1.3}
     f = dict(asleep)
     f = P6._mixf(f, daze, ss(T["s3"] + 0.2, T["s3"] + 1.0, t))
     f = P6._mixf(f, relief, ss(T["s3b"] + 0.4, T["s3b"] + 1.4, t))
@@ -1108,6 +1192,8 @@ def noob_face_at(E, t, f_render):
                    T["noob_void"] - 0.5):
             if 0 <= t - tb < 3 / FPS and f.get("both_open", 1.0) > 0.5:
                 f["both_open"] = 0.06
+    if T["s4"] + 0.2 <= t < T["noob_back"] + 0.9:             # down at his own hands: real, whole
+        f["both_py"] = -0.55
     if T["s5"] <= t < T["noob_duck"] - 0.5:                   # eyes on the duck
         f["both_px"] = 0.9
     if T["noob_void"] - 0.6 <= t < T["s7"]:                   # the question: solemn, soft (no smile, no frown)
@@ -1123,8 +1209,10 @@ def noob_face_quiet(E, face, mouth):
     from movie_finale2 import face_dict
     fn = face_dict(NOOB_EYE_DEFAULTS, NOOB_EYES, face, (MOUTH_DEFAULTS, NOOB_MOUTH))
     talk(fn, mouth)
-    fn["m_arch"] = max(-0.06, min(fn.get("m_arch", 0.0), 0.04))
-    fn["m_w"] = min(fn.get("m_w", 1.5), 1.3)
+    fn["m_arch"] = -0.09
+    fn["m_up"] = min(fn.get("m_up", 0.7), 0.4)
+    fn["m_r"] = max(fn.get("m_r", 0.3), 0.55)
+    fn["m_w"] = min(fn.get("m_w", 1.5), 1.15)
     fn["m_o"] = 0.6 * fn.get("m_o", 0.0)
     fn["m_vee"] = 0.0
     set_face(E.N.face, fn)
@@ -1136,10 +1224,13 @@ def patch_hover(E, t):
     if t < T["s6"]:
         c = 0.5 * (E.spot_s + E.spot_n) + Vector((0.0, 0.55, 2.05))
         fwd = ss(T["patch_did"] - 0.7, T["patch_did"] - 0.1, t)
+        if t >= T["s4"]:                                      # (over the close-ups' frames; down again for the hug)
+            c.z += 0.75 * (1 - ss(T["s5"] + 0.6, T["s5_hug"] - 0.1, t))
         c = c + Vector((0, -0.35 * fwd, 0.05 * math.sin(t * 2.6) + 0.06 * fwd * math.sin(t * 5.0)))
         return c, 0.0
-    c = 0.5 * (E.sit_s + E.sit_n) + Vector((-1.7, 0.9, 1.85 + 0.05 * math.sin(t * 2.2)))   # above right, clear
-    return c, 180.0 - 25.0
+    c = 0.5 * (E.sit_s + E.sit_n) + \
+        (hill(-1.7, 0.9, 1.85) if t < T["s6b"] else hill(-1.5, -0.5, 2.0)) + Vector((0, 0, 0.05 * math.sin(t * 2.2)))
+    return c, SIT_YAW - 25.0
 
 
 def exhaust(E, t, shot):
@@ -1174,7 +1265,7 @@ def duck(E, t, shot):
     """Out from behind the flowers, waddling up to him; scooped up; hugged to his chest, beak up and away; on his lap."""
     import ep10_p6_fall as P6
     N = E.N
-    vis = T["s5"] - 0.3 <= t and shot not in ("S7", "S8", "CR")
+    vis = T["s5"] - 0.3 <= t and shot not in ("S8", "CR")
     E.duck.hide_render = not vis
     for ch in E.duck_parts:
         ch.hide_render = not vis
@@ -1187,7 +1278,7 @@ def duck(E, t, shot):
     dv = (d1 - d0)
     dv.z = 0
     dv = dv.normalized()
-    yaw_walk = math.atan2(dv.y, dv.x) - (0.0 if E.duck_len_axis == "x" else math.pi / 2)
+    yaw_walk = math.atan2(dv.y, dv.x) + (0.0 if E.duck_len_axis == "x" else math.pi / 2)
     if t < grab:
         u = ss(T["s5"] + 0.35, nd - 0.55, t)                  # hidden behind the flowers first, then out
         wad = math.sin(t * 13.0) * (1 - ss(0.95, 1.0, u)) * (u > 0) * (u < 1)
@@ -1207,12 +1298,12 @@ def duck(E, t, shot):
         front = tq @ Vector((0, -1, 0))
         hl, hr = P6._noob_hand(N, "sl"), P6._noob_hand(N, "sr")
         # resting on his forearms where his hands meet, a little out from his chest (never inside it)
-        held = 0.5 * (hl + hr) + Vector((0, 0, E.duck_h * 0.55)) + front * 0.06
+        held = 0.5 * (hl + hr) + Vector((0, 0, E.duck_h * 0.62)) - front * 0.02
         lift = ss(grab, nd + 0.35, t)
         p = (0.5 * (hl + hr) + Vector((0, 0, E.duck_h * 0.25))).lerp(held, lift)
         E.duck.location = p
         fyaw = math.atan2(front.y, front.x)
-        qd = Quaternion((0, 0, 1), fyaw + 1.15 - (0.0 if E.duck_len_axis == "x" else math.pi / 2)) @ \
+        qd = Quaternion((0, 0, 1), fyaw + 1.4 + (0.0 if E.duck_len_axis == "x" else math.pi / 2)) @ \
             Quaternion((0, 1, 0), math.radians(-20 * lift))      # beak turned sideways and up (its profile to us)
         E.duck.rotation_quaternion = Quaternion((0, 0, 1), yaw_walk).slerp(qd, lift)
         return
@@ -1224,7 +1315,7 @@ def duck(E, t, shot):
         N.pelvis.matrix_world.translation + front * 0.42 + Vector((0, 0, 0.1))
     E.duck.location = lap
     fyaw = math.atan2(front.y, front.x)
-    E.duck.rotation_quaternion = Quaternion((0, 0, 1), fyaw + 0.3 - (0.0 if E.duck_len_axis == "x" else math.pi / 2))
+    E.duck.rotation_quaternion = Quaternion((0, 0, 1), fyaw + 0.3 + (0.0 if E.duck_len_axis == "x" else math.pi / 2))
 
 
 # ------------------------------------------------------------------ the void and Null
@@ -1332,7 +1423,7 @@ def null_face(E, t):
         state = ("frown", step, sh)
     px = null_face_px(state, rnd)
     rgba = np.zeros((38, 31, 4), np.float32)
-    rgba[..., 0] = px
+    rgba[..., :3] = px[..., None]                             # (all three: red alone mixed in at 21%, the checker through his eyes)
     rgba[..., 3] = 1.0
     im.pixels.foreach_set(rgba[::-1].ravel())
     im.update()
@@ -1352,7 +1443,8 @@ def null_face(E, t):
     if state[0] != "frown":
         fl = 1.3
     if es is not None:
-        es.inputs[1].default_value = lerp(1.0, 3.2, fl)       # the face's whites: ~3.4 .. 5.6 with the base
+        es.inputs[1].default_value = lerp(0.9, 2.2, fl)       # the face's whites
+        es.inputs[2].default_value = 0.16 * ss(T["s8"] + 1.1, T["s8"] + 2.6, t) + (0.5 if state[0] != "frown" else 0.10 * max(0.0, fl - 0.5) * (t > T["null_fix"]))   # the checker barely glows: the side lights shape it
     return state
 
 
@@ -1365,7 +1457,7 @@ def void(E, t):
     ax = (hc - cam).normalized()
     state = null_face(E, t)
     # the cubes: drifting in depth, kept out of a sphere 1.35 R round his head and out of the lens-to-head cylinder
-    for ob, s, d, r0, ph, w in E.void_bits:
+    for i, (ob, s, d, r0, ph, w) in enumerate(E.void_bits):
         p = hc + d * r0 + Vector((math.sin(t * 0.21 + ph), math.cos(t * 0.17 + ph), 0.5 * math.sin(t * 0.13 + ph))) * 2.2
         v = p - hc
         if v.length < 1.35 * R + s:
@@ -1378,14 +1470,19 @@ def void(E, t):
             if perp.length < lim:
                 pn = perp.normalized() if perp.length > 1e-4 else Vector((1, 0, 0))
                 p = cam + ax * along + pn * lim
+        if i in (3, 11, 17, 29, 37):                           # close to the lens, out of focus: depth
+            sx = -1 if i % 4 == 3 else 1
+            v_ = (t * 0.05 + ph / 6.28) % 1.0
+            p = cam + ax * (3.2 + 0.35 * (i % 5)) + Vector((sx * (1.35 + 0.1 * (i % 7)), 0, lerp(-1.3, 1.3, v_)))
         ob.location = p
         ob.rotation_euler = tuple(w * (t * 0.6 + ph))
         ob.scale = (s, s, s)
         ob.hide_render = False
-    E.void_rim5.location = hc + Vector((-11.0, 9.0, 8.0))
-    E.void_fill5.location = hc + Vector((9.0, -12.0, -3.0))
-    E.void_rim5.data.energy = 9000.0
-    E.void_fill5.data.energy = 2400.0
+    E.void_rim5.location = hc + Vector((-9.0, 1.5, 6.0))       # raking round him from behind on the left; a cold graze
+    E.void_fill5.location = hc + Vector((9.5, -3.5, -5.0))     # low on the right: the middle of his face falls to dark
+    rise = ss(T["s8"] + 1.1, T["s8"] + 2.6, t)                # his eyes first, alone in the dark; then the head round them
+    E.void_rim5.data.energy = 7500.0 * rise
+    E.void_fill5.data.energy = 1500.0 * rise
     # the cracks behind his eyes: flickering on stepped frames while he speaks (and on the flip)
     talking = any(T[k] <= t < T[k + "_end"] for k in ("null_fix", "null_back", "null_finish")) or t >= T["s8_flip"] - 2 / FPS
     f = int(round(t * FPS))
@@ -1408,16 +1505,19 @@ def apply(E, t, shot=None):
     prepare(E)
     plan(E)
     inside = shot == "S8"
+    vm = E.void_world.mist_settings                          # (linear: an edge blends exactly)
+    vm.start, vm.depth, vm.falloff = 15.0, 45.0, "LINEAR"
     E.sc.world = E.void_world if inside else E.morning_world
     E.W.sun.hide_render = inside
     E.I.void.hide_render = True
     E.fog.hide_render = True
     E.sc.cycles.blur_glossy = 0.0
     from world import set_sun
-    if shot == "S6":
+    if shot in ("S6A", "S6B", "S6C", "S7"):
         set_sun(E.W, SUN_GOLD[0], SUN_GOLD[1], 6.2, (1.0, 0.74, 0.45))
     else:
         set_sun(E.W, SUN[0], SUN[1], 5.5, (1.0, 0.88, 0.7))
+    open_view(E, shot in ("S6A", "S6B", "S6C", "S7"))
     cast(E, t, shot)
     if inside:
         void(E, t)
@@ -1429,6 +1529,10 @@ def apply(E, t, shot=None):
     look = camera(E, t, shot)
     bpy.context.view_layer.update()
     petals(E, t, shot)
+    ms = E.morning_world.mist_settings
+    if not hasattr(E, "_mist0"):
+        E._mist0 = (ms.start, ms.depth, ms.falloff)
+    ms.start, ms.depth, ms.falloff = (12.0, 230.0, "LINEAR") if look.get("air") else E._mist0
     return look
 
 
@@ -1437,9 +1541,19 @@ def petals(E, t, shot):
     if shot in ("S0A", "S0B", "S1"):
         c = Vector((1.5, -25.5, DECK + 0.2))
         span = 5.0
-    elif shot in ("S3B", "S4", "S5A", "S5B", "S6", "S7"):
-        c = E.clear if shot != "S6" else 0.5 * (E.sit_s + E.sit_n)
+    elif shot in ("S3C", "S4", "S5A", "S5B", "S5C", "S6A", "S6B", "S6C", "S7"):
+        c = E.clear if shot in ("S3C", "S4", "S5A", "S5B", "S5C") else 0.5 * (E.sit_s + E.sit_n)
         span = 9.0
+    elif shot in ("S2A", "S2B"):                              # torn off the grove: rushing up past them as they fall
+        c, tc = E.N.root.location + Vector((0.6, -0.8, 1.0)), T["s2_catch"]
+        for i, (ob, p0, ph, sw, fall) in enumerate(E.petals):
+            ob.hide_render = False
+            z = (p0.z * 3.1 + (7.0 + 3.0 * (i % 3)) * (min(t, tc) + 0.25 * max(0.0, t - tc)) + ph) % 9.0 - 4.5
+            ob.location = c + Vector((p0.x * 0.42 + 0.1 * math.sin(t * sw + ph), p0.y * 0.42, z))
+            ob.rotation_euler = (t * sw * 5 + ph, t * sw * 4, ph)
+            if (ob.location - E.cam.location).length < 1.6:
+                ob.hide_render = True
+        return
     else:
         for ob, *_ in E.petals:
             ob.hide_render = True
@@ -1460,7 +1574,7 @@ def petals(E, t, shot):
 
 
 def flowers(E, t, shot):
-    vis = shot in ("S3B", "S4", "S5A", "S5B")
+    vis = shot in ("S3C", "S4", "S5A", "S5B", "S5C")
     for ob in E.flower_parts:
         ob.hide_render = not vis
 
@@ -1476,8 +1590,8 @@ def crack(E, t, shot):
     p = E.crack_at
     E.crack5.location = p + Vector((0, 0, 0.012))
     E.crack5.rotation_euler = (0, 0, 0.6)
-    op = 1.0 + 2.2 * ss(T["s8"] - 1.7, T["s8"] - 0.5, t)         # it opens under the lens
-    E.crack5.scale = (0.2 * op * op, 0.2 * op * op, 1.0)       # a hairline the one petal hides, opening under the lens
+    op = ss(T["s8"] - 2.3, T["s8"] - 0.9, t)                  # a hairline the one petal hides, tearing open under the lens
+    E.crack5.scale = (lerp(0.17, 1.15, op), lerp(0.10, 2.6, op ** 1.3), 1.0)
     # the petal lies on the crack, hiding most of it; it lifts off in the breeze as the lens comes down to it
     lift = ss(T["s8"] - 2.0, T["s8"] - 0.9, t)
     E.crack_petal.location = p + Vector((0.03 + 0.5 * lift, 0.02 + 0.3 * lift, 0.02 + 0.005 * math.sin(t * 3) + 0.4 * lift))
@@ -1501,7 +1615,7 @@ def camera(E, t, shot):
     E.sc.render.motion_blur_shutter = 0.3
     if abs(t - (T["s2_catch"] + 0.1)) < 0.25:                 # the 6-frame whip: a short shutter (no yellow smear)
         E.sc.render.motion_blur_shutter = 0.1
-    E.cam.data.clip_start = 0.05
+    E.cam.data.clip_start = 0.02
     E.cam.data.clip_end = 6000
     E.cam.data.dof.use_dof = True
     if shot == "S0A":                                          # 28 mm: up the stub's cliff to Steve hanging
@@ -1521,14 +1635,15 @@ def camera(E, t, shot):
         set_cam(E, loc, tgt, 35, 11.0, (hs - loc).length, yaw=handheld(t, 0.05)[0], pitch=handheld(t, 0.05)[1])
         look["clean"] = True
         return look
-    if shot == "S1":                                           # 50 mm MCU on Patch, the sky and petals behind
-        w = Vector((0.5, 0.87, 0.0)).normalized()
-        loc = Vector((1.75, -25.35, DECK + 0.75)) + w * 1.7 + Vector((0, 0, -0.75))   # low: the blue sky behind him
-        tgt = pc + Vector((0, 0, 0.02))
+    if shot == "S1":                                           # 36 mm: Patch over the drop, Steve behind him
+        # from over the drop: Patch, and behind him the splintered ledge with Steve hanging from it; pushing in on him
+        p0, k = Vector((1.75, -25.35, DECK + 0.75)), ss(0.0, 2.3, t)
+        loc = Vector((-1.35, -28.5, DECK + 0.1)).lerp(p0 + Vector((-1.35, -1.55, -0.18)), 0.62 * k)
+        tgt = (p0 + Vector((0.55, -0.35, -0.3))).lerp(pc + Vector((0, 0, 0.02)), k)
         if t > 2.3:                                            # he banks away down: the lens follows a little
             tgt = tgt.lerp(pc + Vector((0, 0, -0.2)), ss(2.3, 3.0, t))
         y1, p1, r1 = handheld(t, 0.05)
-        set_cam(E, loc, tgt, 50, 2.8, (pc - loc).length, yaw=y1, pitch=p1)
+        set_cam(E, loc, tgt, 36, 2.8, (pc - loc).length, yaw=y1, pitch=p1)
         look["clean"] = True
         return look
     if shot == "S2A":                                          # 28 mm high follow-cam: past Steve, down into the valley
@@ -1539,15 +1654,21 @@ def camera(E, t, shot):
         g = ss(T["s2"] + 0.45, T["s2b"] - 0.1, t)
         loc = anchor.lerp(follow, g)
         tgt = pc.lerp(hs, 0.35).lerp(pc.lerp(hn, 0.08 + 0.12 * k), g)
-        set_cam(E, loc, tgt, 28, 9.0, (pc - loc).length, yaw=handheld(t, 0.08)[0])
+        set_cam(E, loc, tgt, lerp(28, 36, k), 9.0, (pc - loc).length, yaw=handheld(t * 1.6, 0.2)[0], pitch=handheld(t * 1.6, 0.2)[1])
         look["clean"] = True
         return look
     if shot == "S2B":                                          # 35 mm side-tracking beside them
         mid = pc.lerp(N.root.location + Vector((0, 0, 1.2)), 0.5 if t < T["s2_catch"] else 0.62)
-        side = Vector((-0.35, -1.0, 0.0)).normalized()
         k = ss(T["s2b"], T["s3"], t)
-        loc = mid + side * lerp(4.4, 5.6, k) + Vector((0, 0, lerp(0.4, -0.2, k)))
-        set_cam(E, loc, mid, 35, 5.0, (mid - loc).length, yaw=handheld(t, 0.05)[0])
+        sw = 1 - ss(T["s2b"], T["s2_catch"] - 0.4, t)            # the lens comes round and down with them: a chase
+        side = rz(-19 + 62 * sw - 14 * ss(T["s2_catch"] + 0.4, T["s3"], t)) @ Vector((0.0, -1.0, 0.0))
+        tc, hit = T["s2_catch"], math.exp(-max(0.0, t - T["s2_catch"]) * 3.0) * (t >= T["s2_catch"])
+        loc = mid + side * (lerp(4.3, 6.4, k) + 2.0 * ss(tc - 1.0, tc - 0.6, t) * (1 - ss(tc - 0.3, tc + 0.05, t)) - 0.7 * ss(tc - 0.3, tc, t) * (1 - ss(tc + 0.9, tc + 2.0, t))) \
+            + Vector((0, 0, lerp(1.3 + 1.9 * sw, -0.9, ss(tc - 0.6, tc + 1.4, t))))
+        y1, p1, r1 = handheld(t * 2.2, 0.35 * (1 - ss(tc + 0.4, tc + 1.4, t)) + 0.05)   # the air shakes the lens
+        set_cam(E, loc, mid, 32, 4.0, (mid - loc).length, yaw=y1, pitch=p1 + 1.6 * hit * math.sin(t * 40.0),
+                roll=r1 + 3.0 * math.sin(t * 0.9))
+        E.sc.render.motion_blur_shutter = max(E.sc.render.motion_blur_shutter, 0.45 if t < tc - 0.2 else 0.1)
         look["clean"] = True
         return look
     if shot == "S3A":                                          # 32 mm low at the stub: Patch rockets up past it
@@ -1558,23 +1679,28 @@ def camera(E, t, shot):
         set_cam(E, loc, tgt, 32, 8.0, (tgt - loc).length, yaw=handheld(t, 0.05)[0])
         look["clean"] = True
         return look
-    if shot == "S3B":                                          # 28 mm wide orbit with them out to the clearing
-        k = ss(T["s3b"], T["s3_land"], t)
-        tl_ = E.t_land
-        pcam, h, _ = patch_path(E, min(t, tl_))
-        a = math.radians(lerp(2, 24, k))                      # from the open side (-y), once they are out of the chasm:
-        r = lerp(16.0, 7.4, k ** 0.7)                         # never by the obby builds (-x) or over the island (+y)
-        c = pcam + Vector((0, 0, -1.2))
-        loc = c + Vector((math.sin(a) * r, -math.cos(a) * r, lerp(1.6, 0.3, k)))    # over the grove's canopy
-        set_cam(E, loc, c, 28, 8.0, None, yaw=handheld(t, 0.04)[0])
+    if shot == "S3B":                                          # 24 mm behind and above them: out over the whole valley
+        k = ss(T["s3b"], T["s3c"] + 0.3, t)
+        c = pc + Vector((0, 0, -0.9))
+        loc = c + Vector((3.4 - 1.2 * k, 5.4 - 0.6 * k, 2.4 - 0.3 * k))
+        set_cam(E, loc, c + Vector((-1.8, -5.0, -1.1)), 24, 8.0, (c - loc).length, yaw=handheld(t, 0.06)[0])
+        look["clean"] = look["air"] = True
+        return look
+    if shot == "S3C":                                          # 30 mm from the grass: they come down out of the sky
+        c = E.clear + Vector((0, 0, 1.15))
+        k = ss(T["s3c"], T["s3_land"], t)
+        loc = E.clear + Vector((1.9, -6.6 + 0.5 * ss(T["s3_land"], T["s4"], t), 0.62))
+        tgt = c.lerp(pc + Vector((0, 0, -0.9)), 1 - ss(T["s3_land"] - 0.9, T["s3_land"] + 0.2, t))
+        set_cam(E, loc, tgt, lerp(30, 34, k), 5.6, (tgt - loc).length, yaw=handheld(t, 0.05)[0], pitch=handheld(t, 0.05)[1])
         look["clean"] = True
         return look
     if shot == "S4":
         part = s4_part(t)
         if part in ("4A", "4A2"):                              # 55 mm on the Noob, Steve's shoulder soft at the edge
             loc = hn + Vector((-1.9, -1.55, -0.05))
-            tgt = hn + Vector((0.12, 0.0, -0.12))
-            set_cam(E, loc, tgt, 55, 2.4, (hn - loc).length, yaw=handheld(t, 0.04)[0], pitch=handheld(t, 0.04)[1])
+            low = 1 - ss(T["noob_back"] - 0.2, T["noob_back"] + 1.2, t) if part == "4A" else 0.0
+            tgt = hn + Vector((0.12, 0.0, -0.12 - 0.10 * low))
+            set_cam(E, loc, tgt, lerp(52, 42, low), 2.4, (hn - loc).length, yaw=handheld(t, 0.04)[0], pitch=handheld(t, 0.04)[1])
         else:                                                  # 55 mm on Steve
             loc = hs + Vector((1.55, -2.05, -0.05))
             tgt = hs + Vector((-0.05, 0.12, -0.15))
@@ -1586,46 +1712,63 @@ def camera(E, t, shot):
         loc = E.duck0 + Vector((-1.6, -2.2, 0.0))
         gz, _ = E.ground(loc.x, loc.y)                        # the lens 0.32 m over the grass under it, never in it
         loc.z = max(gz if gz is not None else loc.z, E.duck0.z) + 0.32
-        tgt = dk.lerp(E.spot_n + Vector((0, 0, 1.0)), 0.18)
-        set_cam(E, loc, tgt, 35, 3.2, (dk - loc).length, yaw=handheld(t, 0.03)[0])
+        tgt = dk.lerp(E.spot_n + Vector((0, 0, 1.0)), 0.14) + Vector((0, 0, 0.12))
+        set_cam(E, loc, tgt, 40, 3.2, (dk - loc).length, yaw=handheld(t, 0.03)[0])
         look["clean"] = True
         return look
-    if shot == "S5B":                                          # 32 mm three-shot: Steve left, the Noob centre-right
+    if shot == "S5B":                                          # 45 mm: he scoops it up; his whole joy
+        c = E.spot_n + Vector((0.0, 0.0, 1.35))
+        loc = c + Vector((-0.75, -3.5 + 0.45 * u, 0.0))
+        set_cam(E, loc, c + Vector((-0.3, 0, lerp(-0.12, 0.2, ss(T["noob_duck"] - 0.6, T["noob_duck"] + 0.3, t)))), 40, 2.8,
+                (hn - loc).length, yaw=handheld(t, 0.04)[0], pitch=handheld(t, 0.04)[1])
+        look["clean"] = True
+        return look
+    if shot == "S5C":                                          # 34 mm three-shot: Steve left, the Noob centre-right
         m0 = 0.5 * (E.spot_s + E.spot_n) + Vector((0.15, 0, 1.25))
-        loc = m0 + Vector((0.2, -5.0 + 0.4 * u, 0.1))
-        set_cam(E, loc, m0 + Vector((0.12, 0, 0.05)), 32, 5.0, (m0 - loc).length, yaw=handheld(t, 0.03)[0])
+        loc = m0 + Vector((0.2, -5.0 + 0.9 * u, 0.1))
+        set_cam(E, loc, m0 + Vector((0.12, 0, 0.12)), 34, 4.0, (m0 - loc).length, yaw=handheld(t, 0.03)[0])
         look["clean"] = True
         return look
-    if shot == "S6":                                           # 35 mm golden two-shot on the hill
+    if shot == "S6A":                                          # 26 mm from behind them: what they saved
+        m0 = 0.5 * (E.sit_s + E.sit_n)
+        loc = m0 + hill(-1.5 + 0.5 * u, -4.9 + 0.8 * u, 3.3 - 0.35 * u)
+        set_cam(E, loc, m0 + hill(-0.7, 6.0, 2.0), 24, 8.0, (m0 - loc).length, yaw=handheld(t, 0.02)[0])
+        look["clean"] = look["golden"] = look["air"] = True
+        return look
+    if shot == "S6B":                                          # 38 mm two-shot, the low sun on their faces
         m0 = 0.5 * (E.sit_s + E.sit_n) + Vector((0, 0, 0.75))
-        loc = m0 + Vector((1.5 - 0.15 * u, 4.4 - 0.25 * u, 0.25))  # in front, a little to the sun's side (+x): both
-        set_cam(E, loc, m0 + Vector((-0.1, 0, 0.3)), 35, 4.0, (m0 - loc).length, yaw=handheld(t, 0.02)[0])   # faces
-        look["clean"] = True
-        look["golden"] = True
+        loc = m0 + hill(1.2 - 0.25 * u, 4.6 - 0.5 * u, -0.05)
+        set_cam(E, loc, m0 + hill(-0.1, 0, 0.35), 38, 3.2, (m0 - loc).length, yaw=handheld(t, 0.02)[0])
+        look["clean"] = look["golden"] = True
+        return look
+    if shot == "S6C":                                          # 50 mm on the Noob, Steve listening behind him
+        loc = hn + hill(-0.75, 2.5 - 0.35 * u, 0.02)
+        set_cam(E, loc, hn + hill(0.28, 0, -0.16), 50, 2.4, (hn - loc).length, yaw=handheld(t, 0.02)[0])
+        look["clean"] = look["golden"] = True
         return look
     if shot == "S7":                                           # the crane down by them, into the crack, the void
         p = E.crack_at
-        trio = 0.5 * (E.sit_s + E.sit_n) + Vector((0, 0, 0.55))
+        trio = 0.5 * (E.sit_s + E.sit_n) + Vector((0, 0, 0.8))
         k = ss(T["s7"], T["s8"] - 0.7, t)
         tilt = ss(T["s7"] + 0.2, T["s7"] + 2.0, t)
-        start = p + Vector((0.55, 1.9, 1.35))                  # in front of them (the S6 side), at their eye level
-        end = p + Vector((0.02, 0.1, 0.09))                    # just over the petal, looking straight down
+        start = p + hill(0.85, 3.0, 1.1)                  # in front of them (the S6 side), at their eye level
+        end = p + hill(0.0, 0.012, 0.055)                    # just over the petal, looking straight down
         loc = start.lerp(end, k ** 1.25)
-        tgt = trio.lerp(p + Vector((0.0, 0.0, -0.3)), tilt)
+        tgt = trio.lerp(p + Vector((0.0, 0.0, -0.02)), tilt)
         lens = lerp(35, 40, k)
-        set_cam(E, loc, tgt, lens, 6.0, max(0.12, (p - loc).length), yaw=handheld(t, 0.012)[0])
-        look["descend"] = ss(T["s8"] - 1.5, T["s8"] - 0.45, t)
+        set_cam(E, loc, tgt, lens, 6.0, max(0.05, (p - loc).length), yaw=handheld(t, 0.012)[0])
+        look["descend"] = ss(T["s8"] - 1.2, T["s8"] - 0.7, t)
         look["clean"] = True
         look["golden"] = True
         return look
     if shot == "S8":                                           # 45 mm dead-centred slow push-in on Null's head
         hc = E.null_c
         k = ss(T["s8"], T["s8_flip"], t)
-        d = lerp(17.0, 10.5, k ** 0.85)
+        d = lerp(17.0, 11.6, k ** 0.85)
         loc = hc + Vector((0.0, -d, 0.6 + 0.4 * (1 - k)))
-        set_cam(E, loc, hc + Vector((0, 0, 0.3)), 45, 8.0, d, yaw=handheld(t, 0.012)[0])
+        set_cam(E, loc, hc + Vector((0, 0, -0.12)), 45, 8.0, d, yaw=handheld(t, 0.012)[0])
         look["void"] = True
-        look["emerge"] = 1 - ss(T["s8"], T["s8"] + 2.6, t)
+        look["emerge"] = 1 - ss(T["s8"], T["s8"] + 1.3, t)
         return look
     look["black"] = True
     return look
@@ -1670,25 +1813,70 @@ def credits_frame(path, t, w, h):
     im.save(path)
 
 
+def air(im, mist_path, most):
+    """The far air glows (golden hour), the valley in layers. The mist pass itself is the amount (apply() sets its start
+    and depth for these shots), so an edge between near and far blends exactly: no pale rings round the grass."""
+    from PIL import Image
+    if not (mist_path and os.path.exists(mist_path)):
+        return im
+    d = np.asarray(Image.open(mist_path).resize(im.size, Image.BILINEAR), np.float32)
+    d = d[..., 0] if d.ndim == 3 else d
+    d = d / (65535.0 if d.max() > 255 else 255.0)
+    a = np.asarray(im, np.float32) / 255.0
+    yy = np.linspace(0, 1, a.shape[0])[:, None, None]
+    col = np.array((186, 186, 226), np.float32) / 255 * (1 - yy) + np.array((255, 214, 178), np.float32) / 255 * yy
+    k = (most * d)[..., None]
+    return Image.fromarray((np.clip(a * (1 - k) + col * k, 0, 1) * 255).astype(np.uint8))
+
+
+def abyss(im, mist_path, look):
+    """The void's fog: far pieces sink into violet; a slow glow hangs behind his head (his shape stands against it); the
+    corners close in."""
+    from PIL import Image
+    a = np.asarray(im, np.float32) / 255.0
+    h, w = a.shape[:2]
+    d = np.ones((h, w), np.float32)
+    if mist_path and os.path.exists(mist_path):
+        d = np.asarray(Image.open(mist_path).resize(im.size, Image.BILINEAR), np.float32)
+        d = d[..., 0] if d.ndim == 3 else d
+        d = d / (65535.0 if d.max() > 255 else 255.0)
+    x, y = np.meshgrid((np.arange(w) + 0.5) / w - 0.5, (np.arange(h) + 0.5) / h - 0.48)
+    r2 = (x * w / h) ** 2 + (y * 1.05) ** 2
+    t = look.get("t", 0.0)
+    swirl = 0.5 + 0.5 * np.sin(7 * x + 3.1 * np.sin(5 * y + 0.35 * t) + 0.4 * t) * np.cos(6 * y - 2.2 * np.sin(4 * x - 0.3 * t))
+    glow = np.exp(-r2 / 0.30) * (0.72 + 0.28 * swirl) + 0.10 * swirl
+    fog = np.array((0.36, 0.075, 0.55), np.float32) * glow[..., None]
+    k = (0.85 * d)[..., None]
+    a = a * (1 - k) + (fog + np.array((0.035, 0.012, 0.06), np.float32)) * k
+    a *= (1 - 0.62 * np.clip((r2 - 0.28) / 0.75, 0, 1))[..., None]
+    rng = np.random.default_rng(int(t * 24) + 1)              # (a breath of grain: the fog never bands)
+    a += rng.normal(0, 0.006, a.shape).astype(np.float32) * k
+    return Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8))
+
+
 def finish(E, path, mist_path, look, t):
     from PIL import Image
     F3 = E.F4.F3 if hasattr(E.F4, "F3") else None
     shot = look.get("shot")
+    look["t"] = t
     if os.environ.get("F5_RAW"):
         return
-    if mist_path and os.path.exists(mist_path) and F3 is not None:
+    if mist_path and os.path.exists(mist_path) and F3 is not None and not look.get("air") and not look.get("void"):
         F3.smooth_mist(mist_path)
     import grade as G
     import assemble
     im = Image.open(path).convert("RGB")
     assemble.W, assemble.H = im.size
     if look.get("void"):
-        if mist_path and os.path.exists(mist_path):
-            im = G.haze(im, mist_path, None, {"L": 160, "start": 8, "max": 0.4})
+        im = abyss(im, mist_path, look)
         assemble.grade(im, {"saturation": 1.1, "glow": 0.55, "threshold": 0.7, "tint": [1.02, 0.94, 1.06]}, 0, 0, None)
     elif look.get("golden"):
-        assemble.grade(im, {"saturation": 1.12, "glow": 0.5, "threshold": 0.76, "tint": [1.05, 0.99, 0.92]}, 0, 0, None)
+        if look.get("air"):
+            im = air(im, mist_path, 0.42)
+        assemble.grade(im, {"saturation": 1.14, "glow": 0.5, "threshold": 0.76, "tint": [1.08, 1.0, 0.87]}, 0, 0, None)
     else:                                                      # the reborn world: no haze, no vignette
+        if look.get("air"):
+            im = air(im, mist_path, 0.4)
         assemble.grade(im, {"saturation": 1.1, "glow": 0.42, "threshold": 0.8, "tint": [1.02, 1.0, 0.98]}, 0, 0, None)
     a = np.asarray(im, np.float32) / 255.0
     void_col = np.array([0.12, 0.035, 0.2], np.float32)       # dark purple, visibly violet (not black)
@@ -1716,13 +1904,17 @@ def align(tl):
     if b:
         T["length"] = tl["length"]
     T["s2b"] = T["s2"] + 1.3
+    T["s6b"] = T["s6"] + 2.2                     # the view first, then their faces
+    T["s6c"] = T["steve_null_end"] + 0.35        # his answer: closer
+    T["s3c"] = T["s3"] + 3.8                    # over the valley from behind them; then from the grass as they land
+    T["s5c"] = T["patch_did"] - 0.75             # the hug close; then all three
     T["s3b"] = T["s3"] + 2.6                     # 3A holds until they are out of the chasm
 
 
 def setup_after_prepare(E):
     """The hill spots and the crack (from measurements)."""
-    E.sit_s = E.hill + Vector((0.8, 0.0, 0.0))              # 1.6 m apart: his arms and the duck clear of Steve
-    E.sit_n = E.hill + Vector((-0.8, 0.05, 0.0))
+    E.sit_s = E.hill + hill(0.8, 0.0)              # 1.6 m apart: his arms and the duck clear of Steve
+    E.sit_n = E.hill + hill(-0.8, 0.05)
     for nm in ("sit_s", "sit_n"):
         p = getattr(E, nm)
         z, _ = E.ground(p.x, p.y)
@@ -1733,7 +1925,7 @@ def setup_after_prepare(E):
     fl = E.duck0 + (cam5a - E.duck0).normalized() * 0.55
     z, _ = E.ground(fl.x, fl.y)
     E.flowers.location = Vector((fl.x, fl.y, z if z is not None else E.duck0.z))
-    E.crack_at = 0.5 * (E.sit_s + E.sit_n) + Vector((0.0, 1.4, 0.0))
+    E.crack_at = 0.5 * (E.sit_s + E.sit_n) + hill(0.0, 1.4)
     z, _ = E.ground(E.crack_at.x, E.crack_at.y)
     if z is not None:
         E.crack_at.z = z

@@ -17,7 +17,7 @@ import traceback
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path[:0] = [HERE, os.path.join(ROOT, "src", "lookdev"), os.path.join(ROOT, "src")]
-CHAPTERS = {"finale4": ("movie_finale4", "movie/finale4")}
+CHAPTERS = {"finale4": ("movie_finale4", "movie/finale4"), "finale5": ("movie_finale5", "movie/finale5")}
 
 
 # ------------------------------------------------------------------ the client
@@ -235,6 +235,36 @@ def overlaps(E, dg):
     return out
 
 
+def do_live(E, F, job, tl):
+    """A chapter without shot cards (finale5): its renderer is read again for every request, the built scene is kept."""
+    import importlib
+    import py_compile
+    t0 = time.time()
+    py_compile.compile(F.__file__, doraise=True)
+    F = importlib.reload(F)
+    F.align(tl)
+    if job.get("fresh", True):                                    # measured again: the positions come from the code
+        E._prep = E._planned = False
+        for _, o in getattr(E, "_view", None) or []:
+            o.hide_render = True
+        E._view = None
+        F.prepare(E)
+        F.setup_after_prepare(E)
+        F.plan(E)
+    r = E.sc.render
+    r.resolution_y = job.get("res", 360)
+    r.resolution_x = int(round(r.resolution_y * 16 / 9 / 2)) * 2
+    E.base_samples = E.sc.cycles.samples = job.get("samples", 16)
+    r.use_motion_blur = bool(job.get("blur"))
+    out = job["out"]
+    os.makedirs(out, exist_ok=True)
+    items = [(int(round(t * F.FPS)) + 1, t) for t in job["times"]]
+    F.render_frames(E, out, items)
+    files = [os.path.join(out, f"{f:04d}.png") for f, _ in items]
+    sheet(files, job["times"], os.path.join(out, "sheet.jpg"), job.get("cols", 3), job.get("w", 640))
+    return {"ok": True, "measures": {}, "files": files, "sheet": os.path.join(out, "sheet.jpg"), "seconds": round(time.time() - t0, 1)}
+
+
 # ------------------------------------------------------------------ the server
 def sheet(files, times, dst, cols=3, w=640):
     from PIL import Image, ImageDraw
@@ -348,7 +378,7 @@ def serve(a):
                     exec(compile(f.read(), job["py"], "exec"), ns)
                 res = ns["res"]
             else:
-                res = do(E, F, job)
+                res = do_live(E, F, job, tl) if a.chapter == "finale5" else do(E, F, job)
         except Exception as e:
             tb = traceback.extract_tb(e.__traceback__)
             at = [f"{os.path.basename(x.filename)}:{x.lineno} {x.line}" for x in tb if job.get("cards") and job["cards"] in x.filename]

@@ -179,6 +179,40 @@ def keep_under(voice, bg, margin_db=15.0, cap_db=-26.0, sr=SR, loud=None, free=N
     return bg * g
 
 
+def flat_under(voice, bg, margin_db=12.0, cap_db=-26.0, sr=SR, loud=None, free=None, join_s=1.8, ramp_s=0.8):
+    """keep_under without the ducking (the creator's mix rules, 2026-12-04; an episode asks for it with "bed": "flat"):
+    lines closer than join_s are one exchange, and the bed holds ONE level under all of it, margin_db under its voices,
+    with a slow ramp in before the first word and out after the last. Big moments are still held at their cap."""
+    step = int(0.01 * sr)
+    ev, eb = _env(voice, int(0.05 * sr))[::step], _env(bg, int(0.05 * sr))[::step] + 1e-9
+    speaking = ev > 10 ** (-45 / 20)
+    for f0_, f1_ in (free or []):
+        speaking[max(0, f0_) // step:max(0, f1_) // step] = False
+    at = np.nonzero(speaking)[0]
+    g = np.zeros(len(ev))                                    # (dB)
+    if len(at):
+        cuts = np.nonzero(np.diff(at) > join_s * 100)[0]
+        for a, b in zip(np.r_[at[0], at[cuts + 1]], np.r_[at[cuts], at[-1]]):
+            v = ev[a:b + 1]
+            lvl = np.sqrt(np.mean(v[v > v.max() * 10 ** (-20 / 20)] ** 2))
+            bed = np.sqrt(np.mean(eb[a:b + 1] ** 2))
+            d = min(0.0, 20 * np.log10(lvl / bed) - margin_db)
+            r_ = int(ramp_s * 100)
+            x = np.arange(len(g))
+            k = np.clip(np.minimum((x - (a - r_)) / r_, ((b + r_) - x) / r_), 0, 1)
+            g = np.minimum(g, d * (k * k * (3 - 2 * k)))
+    gs = 10 ** (g / 20)
+    cap = np.full(len(gs), 10 ** (cap_db / 20))
+    for l0, l1, cdb in (loud or []):
+        cap[max(0, l0) // step:max(0, l1) // step] = 10 ** (cdb / 20)
+    now = eb * gs
+    hold = np.where(now > cap, (cap / now) ** (2 / 3), 1.0)   # (3:1 over the cap, eased over 0.4 s: no pumping)
+    from numpy.lib.stride_tricks import sliding_window_view
+    hold = sliding_window_view(np.pad(hold, (6, 5), mode="edge"), 12).min(axis=1)
+    hold = np.convolve(np.pad(hold, (20, 19), mode="edge"), np.ones(40) / 40, "valid")
+    return bg * np.interp(np.arange(len(bg)), np.arange(len(gs)) * step, gs * hold)
+
+
 def place(mix, clip, at, gain=1.0):
     i = int(at * SR)
     if i >= len(mix):
@@ -2782,8 +2816,11 @@ def build(episode_path, out_dir, keep=None):
     if free_:                                   # (5/5) no ducking there either (the voice is only a tail)
         for f0_, f1_ in free_:
             duck[max(0, f0_):max(0, f1_)] = 0.0
-    out = voice + keep_under(voice, mix * (1 - 0.45 * duck) + score * (1 - 0.75 * duck), loud=loud_ or None,
-                             free=free_ or None)
+    if ep.get("bed") == "flat":                 # one steady bed under each exchange, never word by word
+        out = voice + flat_under(voice, mix + score, loud=loud_ or None, free=free_ or None)
+    else:
+        out = voice + keep_under(voice, mix * (1 - 0.45 * duck) + score * (1 - 0.75 * duck), loud=loud_ or None,
+                                 free=free_ or None)
     if ep.get("voice_hall"):
         # a wide digital hall on the dialogue (Ep7's Memory Grid: an infinite hollow archive): a dense noise tail
         # falling 60 dB over `decay` s after a 25 ms pre-delay, fed the voices high-passed at `hp`; `wet` is the

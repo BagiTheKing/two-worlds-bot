@@ -31,7 +31,7 @@ def stage(st, t, h):
     q["head_nod"] = 5 + 7 * ss(15.3, 15.9, t)
     q["chest_side"] = -2.5 * tug
     q["chest_twist"] = -7 * look
-    fade = ss(d0 + 0.05, d0 + 0.55, t)                       # the smile of shot 2 goes as Steve grabs him
+    fade = ss(d0 + 0.05, d0 + 0.55, t) * (1 - ss(15.95, 16.42, t))   # the smile of shot 2 goes as Steve grabs him; it is back as he turns to the edge (shot 4 opens on it)
     n["face"].update({"both_ps": 0.95, "m_arch": lerp(-0.4, 0.08, fade), "m_w": lerp(1.8, n["face"].get("m_w", 1.85), fade), "both_to": lerp(0.05, -0.4, fade), "both_ti": 0.1 * fade, "both_px": -1.1 * ss(d0 + 0.1, d0 + 0.3, t) * (1 - ss(15.6, 15.9, t))})
     pt = st["patch"]
     pt["loc"] = Vector((3.5, -24.85, 12.8 + 0.05 * math.sin(t * 3)))
