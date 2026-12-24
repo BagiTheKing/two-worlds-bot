@@ -246,7 +246,7 @@ def _open_view(E):
         a, wx, wy = math.radians(LOOK_AZ), p[:, 0] - c.x, p[:, 1] - c.y
         dx, dy = wx * math.cos(a) - wy * math.sin(a), wx * math.sin(a) + wy * math.cos(a)
         kill = np.hypot(dx, dy) < near
-        if nm == "leaves":                                     # (their cut insides are black from up here)
+        if nm in ("leaves", "logs"):                           # (their cut insides are black from up here)
             kill |= (dy > 0) & (np.hypot(dx, dy) < 11.0)
         if nm != "plants":
             col = np.floor(p[:, 0]).astype(int) * 4096 + np.floor(p[:, 1]).astype(int)
@@ -1155,7 +1155,7 @@ def noob_meadow(E, t, shot):
             pz["head_nod"] -= 5 * math.exp(-((t - nb - 1.75) / 0.14) ** 2)
             # "...Technically," one arm up to make the point, his eyes on Steve; "a bridge": the cheeky tilt and a rock
             br_, be_ = T["noob_bridge"], T["noob_bridge_end"]
-            pt = ss(br_ - 0.15, br_ + 0.3, t) * (1 - ss(be_ - 0.45, be_ + 0.15, t))
+            pt = ss(br_ - 0.25, br_ + 0.4, t) * (1 - ss(be_ - 0.55, be_ + 0.25, t))
             pz["arm_sl"] = {"fwd": lerp(pz["arm_sl"]["fwd"], 152 + 7 * math.sin((t - br_) * 7.0), pt), "out": lerp(pz["arm_sl"]["out"], 16, pt)}
             tilt = ss(br_ + 0.9, br_ + 1.3, t) * (1 - ss(T["s5"] - 0.3, T["s5"] + 0.2, t))
             lean = ss(br_ - 0.2, br_ + 0.3, t) * (1 - ss(be_ + 0.1, be_ + 0.6, t))
@@ -1183,7 +1183,7 @@ def noob_meadow(E, t, shot):
     # shot 6: sitting beside Steve, the duck on his lap; looking at his hands, then the horizon
     hold = {"arm_sl": {"fwd": 52, "out": -12}, "arm_sr": {"fwd": 52, "out": -12}}
     down = ss(T["steve_null"] + 1.6, T["steve_null"] + 2.4, t) * (1 - ss(T["noob_void"] - 0.6, T["noob_void"], t))
-    sit_n = {"hips_drop": 1.0, "chest_lean": 6 + 1.0 * br, "head_nod": lerp(-2, 22, down), "head_turn": -30 * lk_n(t) - 52 * ss(T["s6"] + 0.8, T["s6"] + 1.3, t) * (1 - ss(T["s6b"] - 0.35, T["s6b"], t)),
+    sit_n = {"hips_drop": 1.0, "chest_lean": 6 + 1.0 * br, "head_nod": lerp(-2, 22, down), "head_turn": -30 * lk_n(t) - 86 * ss(T["s6"] + 0.55, T["s6"] + 1.1, t) * (1 - ss(T["s6b"] - 0.25, T["s6b"] + 0.02, t)),
              "leg_sl": {"fwd": 80}, "leg_sr": {"fwd": 80}, **hold}
     noob_set(E, sit_n, E.sit_n, Quaternion((0, 0, 1), math.radians(SIT_YAW)))
 
@@ -1305,8 +1305,8 @@ def patch_hover(E, t):
         c = c + Vector((0, -0.35 * fwd, 0.05 * math.sin(t * 2.6) + 0.06 * fwd * math.sin(t * 5.0)))
         return c, 0.0
     c = 0.5 * (E.sit_s + E.sit_n) + \
-        (hill(-0.1, 2.3, 1.55) if t < T["s6b"] else hill(-1.5, -0.5, 2.0)) + Vector((0, 0, 0.05 * math.sin(t * 2.2)))
-    return c, SIT_YAW + 180.0 + 12.0 if t < T["s6b"] else SIT_YAW - 25.0    # (first facing them: his screen to us)
+        (hill(-0.9, 2.6, 1.6) if t < T["s6b"] else hill(-1.5, -0.5, 2.0)) + Vector((0, 0, 0.05 * math.sin(t * 2.2)))
+    return c, SIT_YAW + 180.0 - 20.0 if t < T["s6b"] else SIT_YAW - 25.0    # (first facing them: his screen to us)
 
 
 def exhaust(E, t, shot):
@@ -1812,10 +1812,10 @@ def camera(E, t, shot):
         return look
     if shot == "S6A":                                          # 26 mm from behind them: what they saved
         m0 = 0.5 * (E.sit_s + E.sit_n)
-        loc = m0 + hill(-2.5 + 0.35 * u, -3.1 + 0.3 * u, 2.3 - 0.12 * u)
-        set_cam(E, loc, m0 + hill(0.1, 1.2, 0.98), 24, 8.0, (m0 - loc).length, yaw=handheld(t, 0.02)[0])
+        loc = m0 + hill(2.0 - 0.3 * u, -3.0 + 0.35 * u, 2.95 - 0.15 * u)
+        set_cam(E, loc, m0 + hill(-0.55, 1.6, 0.72), 22, 8.0, (m0 - loc).length, yaw=handheld(t, 0.02)[0])
         look["clean"] = look["golden"] = look["air"] = True    # (the low sun is off to their right)
-        look.update({"sun_at": (1.12, -0.22), "sun_k": 0.60, "sun_gain": 1.06})
+        look.update({"sun_at": (1.0, -0.2), "sun_k": 0.78, "sun_gain": 1.10})
         return look
     if shot == "S6B":                                          # 38 mm two-shot, the low sun on their faces
         m0 = 0.5 * (E.sit_s + E.sit_n) + Vector((0, 0, 0.75))
