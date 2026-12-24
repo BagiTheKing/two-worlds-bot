@@ -32,6 +32,13 @@
    "model": "Omni 1.2 Flash"
   },
   {
+   "id": "2a_veo",
+   "rev": "20bd26b74a",
+   "file": "2a_veo.mp4",
+   "seconds_to_make": 380,
+   "model": "Veo 3.1 - Lite"
+  },
+  {
    "id": "3_absorb",
    "rev": "c6fcda06c7",
    "file": "3_absorb.mp4",
