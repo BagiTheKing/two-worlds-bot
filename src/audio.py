@@ -2928,20 +2928,25 @@ def sfx_puff(seed=52):
 
 def sfx_horror_slam(seed=53):
     """The stinger (5/5's last frame): a sharp metallic glitch snap (a bit-crushed ring), then a chest-rattling
-    sub-bass slam (a 34 Hz body falling to 26 Hz under a dull low thud), its tail cut by the black."""
+    sub-bass slam (a 34 Hz body falling to 26 Hz), its body carried up through the low mids by a saturated growl and a
+    torn-metal clang so a phone plays it too; the tail cut by the black."""
     r = np.random.default_rng(seed)
     out = np.zeros(int(2.5 * SR))
-    x = t(0.12)
+    x = t(0.30)
     ring = (np.sin(2 * np.pi * 2350 * x) + 0.7 * np.sin(2 * np.pi * 3710 * x) + 0.5 * np.sign(np.sin(2 * np.pi * 517 * x)))
-    ring = np.round(ring * 4) / 4 * np.exp(-x / 0.04)
-    place(out, ring, 0.0, 0.45)
-    place(out, band(r.standard_normal(int(0.06 * SR)), 2000, 10000) * np.exp(-t(0.06) / 0.012), 0.0, 0.6)
+    ring = np.round(ring * 4) / 4 * np.exp(-x / 0.075)
+    place(out, ring, 0.0, 0.42)
+    place(out, band(r.standard_normal(int(0.08 * SR)), 1500, 10000) * np.exp(-t(0.08) / 0.016), 0.0, 0.7)
     x = t(2.4)
     f = 26 + 14 * np.exp(-x * 2.5)
-    sub = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.minimum(1, x / 0.006) * np.exp(-x / 0.9)
-    thud = band(r.standard_normal(len(x)), 40, 220) * np.exp(-x / 0.12)
-    place(out, sub * 1.0 + thud * 0.7, 0.03, 1.0)
-    return norm(out, 0.95)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    sub = np.sin(ph) * np.minimum(1, x / 0.006) * np.exp(-x / 0.9)
+    thud = band(r.standard_normal(len(x)), 60, 420) * np.exp(-x / 0.16)
+    growl = band(np.tanh(6 * (np.sin(ph * 4) + 0.6 * np.sin(ph * 4 * 1.498) + 0.5 * np.sin(ph * 8 * 1.06))), 130, 1500) * np.exp(-x / 0.42)
+    clang = sum(g * np.sin(2 * np.pi * h * x) * np.exp(-x / d) for h, g, d in
+                ((311, 1.0, 0.5), (467, 0.8, 0.4), (742, 0.6, 0.28), (1183, 0.4, 0.2)))
+    place(out, sub * 0.75 + thud * 0.7 + growl * 0.55 + clang * 0.22, 0.03, 1.0)
+    return norm(np.tanh(1.5 * out / np.max(np.abs(out))), 0.95)
 
 
 def sfx_void_static(dur=4.0, seed=54):

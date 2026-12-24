@@ -246,6 +246,8 @@ def _open_view(E):
         a, wx, wy = math.radians(LOOK_AZ), p[:, 0] - c.x, p[:, 1] - c.y
         dx, dy = wx * math.cos(a) - wy * math.sin(a), wx * math.sin(a) + wy * math.cos(a)
         kill = np.hypot(dx, dy) < near
+        if nm == "leaves":                                     # (their cut insides are black from up here)
+            kill |= (dy > 0) & (np.hypot(dx, dy) < 11.0)
         if nm != "plants":
             col = np.floor(p[:, 0]).astype(int) * 4096 + np.floor(p[:, 1]).astype(int)
             fwd = dy + 7.0                                     # from the wide shot's lens, 7 m behind them
@@ -322,7 +324,15 @@ def _duck(E):
     from roblox import make_part, plastic_material
     col = bpy.data.collections.new("duck5")
     E.sc.collection.children.link(col)
-    mat = plastic_material()
+    # the plastic without its studs: half-hidden under the wings they drew a second sleeping face on its back
+    mat = plastic_material().copy()
+    mat.name = "duck5_plastic"
+    for n_ in mat.node_tree.nodes:
+        if n_.type == "BSDF_PRINCIPLED":
+            for ln_ in list(n_.inputs["Normal"].links) + list(n_.inputs["Base Color"].links):
+                mat.node_tree.links.remove(ln_)
+            oi = mat.node_tree.nodes.new("ShaderNodeObjectInfo")
+            mat.node_tree.links.new(oi.outputs["Color"], n_.inputs["Base Color"])
     names = {"yellow": "Bright yellow", "orange": "Bright orange", "black": "Really black"}
     E.duck = bpy.data.objects.new("duck5_root", None)
     col.objects.link(E.duck)
@@ -410,6 +420,12 @@ def key6(E, t, shot):
     """The soft key: the low sun's bounce on the hill; on the meadow a warm fill on the face the lens is on."""
     import ep10_p6_fall as P6
     L, W = E.key6, 0.0
+    # the other island's edge hung into the climb's and the flight's frames, close to the lens: out of those two shots
+    if not hasattr(E, "rbx_edge"):
+        E.rbx_edge = [o for o in E.sc.objects if o.name.startswith("rbx_") and not o.hide_render and not o.name.startswith("rbx_obby_")]
+        print("EDGE", sorted({o.name.rsplit("_", 1)[0] for o in E.rbx_edge}), flush=True)
+    for o in E.rbx_edge:
+        o.hide_render = shot in ("S3A", "S3B")
     if shot in ("S6B", "S6C", "S7"):
         to, off = 0.5 * (E.sit_s + E.sit_n) + Vector((0, 0, 0.9)), hill(5.0, 2.6, 2.4)
         W = 620.0 * (1 - ss(T["s7"] + 1.0, T["s7"] + 2.4, t))
@@ -422,9 +438,11 @@ def key6(E, t, shot):
     elif shot in ("S5B", "S5C"):
         to, off, W = 0.5 * (E.spot_s + E.spot_n) + Vector((0, 0, 1.5)), Vector((-0.6, -5.0, 1.6)), 420.0
     elif shot == "S3B":                                       # the valley's light back up on them, from the lens's side
-        to, off, W = E.Pt.root.location + Vector((0, 0, -1.0)), Vector((3.0, 4.2, 2.4)), 330.0
+        to, off, W = E.Pt.root.location + Vector((0, 0, -1.0)), Vector((-2.6, -4.6, 2.0)), 420.0
     elif shot == "S3C":
         to, off, W = E.clear + Vector((0, 0, 1.6)), Vector((lerp(0.8, 3.4, ss(E.t_land, E.t_land + 0.5, t)), -5.4, 1.8)), 900.0    # (round to his face as he turns)
+    elif shot == "S3A":                                       # (the Noob was dull against the bright sky)
+        to, off, W = E.Pt.root.location + Vector((0, 0, -0.9)), Vector((-3.0, 3.4, -1.0)), 260.0
     elif shot == "S1":
         to, off, W = E.Pt.root.location.copy(), Vector((-2.4, -2.0, 1.8)), 90.0
     L.data.energy = W
@@ -772,8 +790,8 @@ def patch_path(E, t):
     if t < tl_:
         u = ss(tg + 0.05, tl_, t)
         p = bez(G, G + Vector((-1.2, -6.0, 3.0)), L + Vector((6.0, 10.0, 16.0)), L, u)
-        h = E.h_grab - 180.0 * ss(tg + 0.1, tg + 0.65, t)          # (turning by its right: through +90 world)
-        h = h if t < tg + 0.65 else E.h_land
+        h = E.h_grab - 180.0 * ss(tg + 0.1, tg + 1.7, t)           # (a wide turn by its right, through +90 world:
+        h = h if t < tg + 1.7 else E.h_land                    # it was a half-second spin)
         return p, h, 6.0 * math.sin(math.pi * u)
     # set down; up a little once he lets go; then hovering by them (between them, above)
     up = ss(tl_ + 0.2, tl_ + 1.0, t)
@@ -1055,15 +1073,23 @@ def steve_meadow(E, t, shot):
     if t < T["s6"]:
         pz = json.loads(json.dumps(STAND_S))
         pz["chest_lean"] = 2 + 1.3 * br
-        # 4B: brows up, a shaky laugh-sigh (shoulders), pointing back at the cliff (his right arm)
-        if T["steve_jumped"] - 0.8 <= t < T["noob_bridge"]:
-            pt = ss(T["steve_jumped"] - 0.5, T["steve_jumped"] + 0.2, t) * (1 - ss(T["steve_jumped_end"] + 0.2,
-                                                                                      T["noob_bridge"] - 0.2, t))
-            sigh = math.exp(-((t - (T["steve_jumped"] - 0.35)) / 0.25) ** 2)
-            pz["arm_sr"] = {"fwd": lerp(6, 28, pt), "out": lerp(12, 74, pt), "elbow": lerp(16, 10, pt)}
-            pz["chest_lean"] = pz["chest_lean"] + 5 * sigh
-            pz["head_nod"] = 2 - 6 * sigh
-            pz["head_turn"] = -6 * pt
+        # 4B: a shaky laugh-sigh (shoulders), then "You JUMPED off a CLIFF.": a head shake, both hands up at it, a thumb
+        # over his shoulder at the cliff
+        sj, se = T["steve_jumped"], T["steve_jumped_end"]
+        if sj - 0.8 <= t < T["noob_bridge"]:
+            sigh = math.exp(-((t - (sj - 0.25)) / 0.22) ** 2)
+            up_ = ss(sj + 0.05, sj + 0.45, t) * (1 - ss(se - 0.15, se + 0.5, t))         # hands up: "what were you..."
+            pt = ss(sj + 1.0, sj + 1.35, t) * (1 - ss(se + 0.1, se + 0.6, t))              # back at the cliff
+            talk = ss(sj, sj + 0.2, t) * (1 - ss(se, se + 0.3, t))
+            hit = math.exp(-((t - sj - 0.5) / 0.13) ** 2) + math.exp(-((t - sj - 1.55) / 0.13) ** 2)
+            pz["arm_sr"] = {"fwd": lerp(6, lerp(46, 30, pt), up_), "out": lerp(12, lerp(26, 62, pt), up_),
+                            "elbow": lerp(16, lerp(78, 105, pt), up_)}
+            pz["arm_sl"] = {"fwd": lerp(pz["arm_sl"]["fwd"], 44, up_ * (1 - 0.7 * pt)), "out": lerp(pz["arm_sl"]["out"], 24, up_ * (1 - 0.7 * pt)),
+                            "elbow": lerp(pz["arm_sl"]["elbow"], 74, up_ * (1 - 0.7 * pt))}
+            pz["chest_lean"] += 6 * sigh + 4 * talk * (1 - pt) + 3 * hit
+            pz["head_nod"] = 2 - 7 * sigh + 5 * hit
+            pz["head_turn"] = 9 * math.sin((t - sj) * 7.5) * ss(sj + 0.1, sj + 0.3, t) * (1 - ss(sj + 0.9, sj + 1.2, t)) - 9 * pt
+            pz["head_tilt"] = 6 * pt + 2 * math.sin(t * 2.1)
         if t >= T["s5"]:                                      # watching the duck, then laughing
             laugh = ss(T["noob_duck"] + 0.2, T["noob_duck"] + 0.6, t)
             pz["head_nod"] = 8 * (1 - laugh) - 6 * laugh + 3 * laugh * math.sin(t * 9.0) * (t < T["patch_did"])
@@ -1076,8 +1102,9 @@ def steve_meadow(E, t, shot):
     sit_pose = {"hips_drop": 0.93, "chest_lean": -14, "arm_sl": {"fwd": -30, "out": 16, "elbow": 4},
                 "arm_sr": {"fwd": -30, "out": 16, "elbow": 4},
                 "leg_sl": {"fwd": 78, "out": 4}, "leg_sr": {"fwd": 66, "out": 6}}   # legs out in front: sitting
-    lk = ss(T["s6"] + 1.6, T["s6"] + 2.3, t)                  # 34.6: he turns his head to them (the Noob at -x)
-    sit_pose["head_turn"] = -6 + 22 * lk                       # (3/4 to the lens: his face reads as it fades)
+    lk = ss(T["steve_null"] - 0.05, T["steve_null"] + 0.75, t)   # on his question he turns to the Noob (at -x, his left)
+    side = ss(T["s6"] + 0.5, T["s6"] + 1.1, t) * (1 - ss(T["s6b"] - 0.45, T["s6b"], t))    # (a look at his friends first)
+    sit_pose["head_turn"] = -10 + 46 * lk + 54 * side
     sit_pose["head_nod"] = lerp(-6, 4, lk) + 1.2 * br
     sit_pose["chest_lean"] = -10 + 1.0 * br
     steve_set(E, sit_pose, E.sit_s, Quaternion((0, 0, 1), math.radians(SIT_YAW - 14)))   # cheated to the lens
@@ -1105,26 +1132,37 @@ def noob_meadow(E, t, shot):
     if t < T["s6"]:
         pz = json.loads(json.dumps(STAND_N))
         pz["chest_lean"] = 3 + 1.5 * br
-        # 4A: he looks down at his hands, pats his chest, looks up at Steve
-        if t < T["noob_back"]:
-            dn = ss(T["s4"] + 0.1, T["s4"] + 0.5, t)
-            pz["head_nod"] = 6 + 24 * dn
-            hands = ss(T["s4"] + 0.2, T["s4"] + 0.6, t)
-            pz["arm_sl"] = {"fwd": lerp(4, 66, hands) + 4 * math.sin(t * 2.4) * hands, "out": lerp(7, -9, hands)}
-            pz["arm_sr"] = {"fwd": lerp(4, 66, hands) + 4 * math.sin(t * 2.4 + 1.1) * hands, "out": lerp(7, -9, hands)}
-        elif t < T["noob_back"] + 1.1:
-            pat = math.sin(math.pi * ((t - T["noob_back"]) / 0.32) % math.pi)
-            pz["head_nod"] = 24 - 8 * ss(T["noob_back"] + 0.5, T["noob_back"] + 1.1, t)
-            pz["arm_sl"] = {"fwd": 52 + 8 * pat, "out": -16}
-            pz["arm_sr"] = {"fwd": 14, "out": 7}
-        else:
-            up = ss(T["noob_back"] + 1.0, T["noob_back"] + 1.5, t)
-            pz["head_nod"] = lerp(16, 2, up)
-            pz["arm_sl"] = {"fwd": lerp(52, 4, up), "out": lerp(-16, 7, up)}
-        if t >= T["noob_bridge"] - 0.4:                       # the cheeky tilt
-            tilt = ss(T["noob_bridge"] - 0.4, T["noob_bridge"] + 0.2, t) * (1 - ss(T["s5"] - 0.3, T["s5"] + 0.2, t))
-            pz["head_tilt"] = 14 * tilt
-            pz["head_nod"] = -4 * tilt
+        # 4A: he looks down at his hands, pats his chest twice, looks up at Steve. Every arm move is one eased curve
+        # (the right arm used to drop in a single frame at "...So.")
+        nb = T["noob_back"]
+        if t < T["s5"]:
+            hands = ss(T["s4"] + 0.2, T["s4"] + 0.65, t)
+            r_up = hands * (1 - ss(nb - 0.05, nb + 0.55, t))   # the right hand lowers while the left goes to his chest
+            l_up = hands * (1 - ss(nb + 1.0, nb + 1.55, t))
+            chest = ss(nb - 0.15, nb + 0.25, t)
+            pat = chest * (math.exp(-((t - nb - 0.34) / 0.08) ** 2) + math.exp(-((t - nb - 0.68) / 0.08) ** 2))
+            pz["arm_sl"] = {"fwd": lerp(4, lerp(66 + 4 * math.sin(t * 2.4), 74, chest), l_up),
+                            "out": lerp(7, lerp(-9, -25, chest) - 9 * pat, l_up)}
+            pz["arm_sr"] = {"fwd": lerp(4, 66 + 4 * math.sin(t * 2.4 + 1.1), r_up), "out": lerp(7, -9, r_up)}
+            dn = ss(T["s4"] + 0.1, T["s4"] + 0.5, t) * (1 - ss(nb + 0.75, nb + 1.25, t))
+            pz["head_nod"] = lerp(2, 30, dn) + 5 * pat
+            pz["chest_lean"] += 3 * pat
+            # "I'm back?": a small bounce, both arms open in a shrug, his head cocked at it
+            sh = ss(nb + 1.45, nb + 1.75, t) * (1 - ss(nb + 2.5, nb + 3.0, t))
+            for a_ in ("arm_sl", "arm_sr"):
+                pz[a_] = {"fwd": lerp(pz[a_]["fwd"], 30, sh), "out": lerp(pz[a_]["out"], 30, sh)}
+            pz["head_tilt"] = 7 * sh + 2.0 * math.sin(t * 1.9)
+            pz["head_nod"] -= 5 * math.exp(-((t - nb - 1.75) / 0.14) ** 2)
+            # "...Technically," one arm up to make the point, his eyes on Steve; "a bridge": the cheeky tilt and a rock
+            br_, be_ = T["noob_bridge"], T["noob_bridge_end"]
+            pt = ss(br_ - 0.15, br_ + 0.3, t) * (1 - ss(be_ - 0.45, be_ + 0.15, t))
+            pz["arm_sl"] = {"fwd": lerp(pz["arm_sl"]["fwd"], 152 + 7 * math.sin((t - br_) * 7.0), pt), "out": lerp(pz["arm_sl"]["out"], 16, pt)}
+            tilt = ss(br_ + 0.9, br_ + 1.3, t) * (1 - ss(T["s5"] - 0.3, T["s5"] + 0.2, t))
+            lean = ss(br_ - 0.2, br_ + 0.3, t) * (1 - ss(be_ + 0.1, be_ + 0.6, t))
+            pz["head_tilt"] += -5 * lean * (1 - tilt) + (14 + 3.5 * math.sin((t - br_) * 5.2)) * tilt
+            pz["head_nod"] += -4 * tilt + 3.5 * lean * math.sin((t - br_) * 6.4) * (t < be_)
+            pz["chest_lean"] += 5 * lean
+            pz["chest_side"] = 3.0 * tilt * math.sin((t - br_) * 5.2)
         # the duck: eyes on it; he crouches, scoops it up, hugs it
         nd = T["noob_duck"]
         if t >= T["s5"]:
@@ -1145,7 +1183,7 @@ def noob_meadow(E, t, shot):
     # shot 6: sitting beside Steve, the duck on his lap; looking at his hands, then the horizon
     hold = {"arm_sl": {"fwd": 52, "out": -12}, "arm_sr": {"fwd": 52, "out": -12}}
     down = ss(T["steve_null"] + 1.6, T["steve_null"] + 2.4, t) * (1 - ss(T["noob_void"] - 0.6, T["noob_void"], t))
-    sit_n = {"hips_drop": 1.0, "chest_lean": 6 + 1.0 * br, "head_nod": lerp(-2, 22, down), "head_turn": 18 * lk_n(t),
+    sit_n = {"hips_drop": 1.0, "chest_lean": 6 + 1.0 * br, "head_nod": lerp(-2, 22, down), "head_turn": -30 * lk_n(t) - 52 * ss(T["s6"] + 0.8, T["s6"] + 1.3, t) * (1 - ss(T["s6b"] - 0.35, T["s6b"], t)),
              "leg_sl": {"fwd": 80}, "leg_sr": {"fwd": 80}, **hold}
     noob_set(E, sit_n, E.sit_n, Quaternion((0, 0, 1), math.radians(SIT_YAW)))
 
@@ -1163,7 +1201,7 @@ def steve_face_at(E, t):
               "bb_raise": 1.25, "bb_arch": 0.5, "m_arch": 0.4, "m_w": 1.5, "m_o": 0.35}
     relief = {**rest, "both_to": 0.1, "both_tm": 0.05, "both_ti": 0.05, "both_ps": 0.75, "bb_tilt": -0.4,
               "bb_raise": 0.5, "m_arch": -0.25, "m_w": 1.9, "m_o": 0.2}
-    exasp = {**rest, "both_to": 0.28, "both_tm": 0.22, "both_ps": 0.75, "bb_tilt": -0.6, "bb_raise": 1.05,
+    exasp = {**rest, "both_to": -0.15, "both_tm": -0.1, "both_ps": 0.72, "bb_tilt": -0.75, "bb_raise": 0.6, "bb_arch": 0.25,
              "m_arch": -0.32, "m_w": 1.9}                     # brows up (inner ends up), a crooked relieved smile
     laugh = {**rest, "both_to": 0.3, "both_tm": 0.3, "both_ti": 0.25, "both_ps": 0.8, "bb_tilt": -0.35,
              "bb_raise": 0.35, "m_arch": -0.6, "m_w": 2.05, "m_o": 0.25}
@@ -1179,10 +1217,17 @@ def steve_face_at(E, t):
             f = P6._mixf(exasp, calm, ss(T["noob_bridge_end"], T["s5"], t))
         if t >= T["s5"]:
             f = P6._mixf(calm, laugh, ss(T["noob_duck"] + 0.2, T["noob_duck"] + 0.6, t))
+            if t < T["patch_did"] + 0.4:                      # a real laugh: ha, ha, ha (his mouth and his lids with it)
+                ha = max(0.0, math.sin((t - T["noob_duck"]) * 13.0)) * ss(T["noob_duck"] + 0.5, T["noob_duck"] + 0.8, t) * (1 - ss(T["patch_did"] - 0.2, T["patch_did"] + 0.4, t))
+                f["m_o"] = f.get("m_o", 0.0) + 0.45 * ha
+                f["both_ti"] = f.get("both_ti", 0.0) + 0.15 * ha
         if t >= T["s6"]:
             f = P6._mixf(calm, thought, ss(T["s6"] + 1.8, T["steve_null"], t))
-    for tb in (-3.6, -1.2, 1.9, 4.6, E.t_grab + 1.4, T["s3_land"] + 0.6, T["s4"] + 1.2, T["steve_jumped"] - 1.1,
-               T["steve_jumped_end"] + 0.25, T["noob_bridge"] + 1.3, T["s5"] + 1.0, T["patch_did"] + 1.1,
+            lk = ss(T["steve_null"] + 0.0, T["steve_null"] + 0.35, t)    # his eyes: the valley, then the Noob (never the lens)
+            f["both_px"] = lerp(-0.55, 0.85, lk)
+            f["both_py"] = -0.05 * lk
+    for tb in (-3.6, -1.2, 1.9, 4.6, E.t_grab + 1.4, T["s3_land"] + 0.6, T["s4"] + 1.2, T["steve_jumped"] - 0.2,
+               T["steve_jumped"] + 0.95, T["steve_jumped_end"] + 0.1, T["noob_bridge"] + 1.3, T["s5"] + 1.0, T["patch_did"] + 1.1,
                T["s6"] + 1.3, T["s6"] + 2.75, T["steve_null_end"] + 1.0, T["noob_void"] + 1.4):
         if 0 <= t - tb < 3 / FPS:
             f["both_open"] = 0.05
@@ -1211,7 +1256,7 @@ def noob_face_at(E, t, f_render):
     if t >= T["s4"]:
         f = P6._mixf(daze, half, ss(T["noob_back"] + 1.0, T["noob_back"] + 1.6, t))
         if t >= T["noob_bridge"] - 0.4:
-            f = P6._mixf(half, cheeky, ss(T["noob_bridge"] - 0.4, T["noob_bridge"] + 0.1, t))
+            f = P6._mixf(half, cheeky, ss(T["noob_bridge"] + 0.95, T["noob_bridge"] + 1.2, t))    # ^ ^ on "a bridge"
         if t >= T["s5"]:
             f = P6._mixf(half, joy, ss(T["noob_duck"] - 0.9, T["noob_duck"] - 0.5, t))
         if t >= T["s6"]:
@@ -1219,7 +1264,7 @@ def noob_face_at(E, t, f_render):
     for kk in ("both_bo", "both_bm", "both_bi"):
         f[kk] = 0.0
     if T["s4"] <= t:
-        for tb in (T["s4"] + 0.9, T["noob_back"] + 1.3, T["steve_jumped"] + 0.8, T["s5"] + 0.6, T["s6"] + 1.0,
+        for tb in (T["s4"] + 0.9, T["noob_back"] + 1.3, T["noob_back"] + 2.3, T["noob_bridge"] + 0.3, T["s5"] + 0.6, T["s6"] + 1.0,
                    T["noob_void_end"] + 0.25):
             if 0 <= t - tb < 3 / FPS and f.get("both_open", 1.0) > 0.5:
                 f["both_open"] = 0.06
@@ -1260,8 +1305,8 @@ def patch_hover(E, t):
         c = c + Vector((0, -0.35 * fwd, 0.05 * math.sin(t * 2.6) + 0.06 * fwd * math.sin(t * 5.0)))
         return c, 0.0
     c = 0.5 * (E.sit_s + E.sit_n) + \
-        (hill(-1.7, 0.9, 1.85) if t < T["s6b"] else hill(-1.5, -0.5, 2.0)) + Vector((0, 0, 0.05 * math.sin(t * 2.2)))
-    return c, SIT_YAW - 25.0
+        (hill(-0.1, 2.3, 1.55) if t < T["s6b"] else hill(-1.5, -0.5, 2.0)) + Vector((0, 0, 0.05 * math.sin(t * 2.2)))
+    return c, SIT_YAW + 180.0 + 12.0 if t < T["s6b"] else SIT_YAW - 25.0    # (first facing them: his screen to us)
 
 
 def exhaust(E, t, shot):
@@ -1329,7 +1374,7 @@ def duck(E, t, shot):
         front = tq @ Vector((0, -1, 0))
         hl, hr = P6._noob_hand(N, "sl"), P6._noob_hand(N, "sr")
         # resting on his forearms where his hands meet, a little out from his chest (never inside it)
-        held = 0.5 * (hl + hr) + Vector((0, 0, E.duck_h * 0.62)) - front * 0.02
+        held = 0.5 * (hl + hr) + Vector((0, 0, E.duck_h * 0.70)) + front * 0.13
         lift = ss(grab, nd + 0.35, t)
         # (up from the grass where it stood into his arms: it used to jump 0.4 m to his hands in one frame)
         stood = Vector((d1.x, d1.y, E.spot_n.z + E.duck_z0))
@@ -1412,7 +1457,7 @@ def null_face_px(state, rnd):
         for r, row in enumerate(SMILE_WIDE):
             for c, ch in enumerate(row):
                 if ch == "#":
-                    cell(4 + r, c)
+                    cell(6 + r, c)
         return px
     o, sh = state[1], int(state[2])
     # the frown: an arch, its corners down; open: a lower edge drops away from it (the mouth's dark inside between)
@@ -1672,7 +1717,7 @@ def camera(E, t, shot):
     if shot == "S1":                                           # 36 mm: Patch over the drop, Steve behind him
         # from over the drop: Patch, and behind him the splintered ledge with Steve hanging from it; pushing in on him
         p0, k = Vector((1.75, -25.35, DECK + 0.75)), ss(0.0, 2.3, t)
-        loc = Vector((-1.35, -28.5, DECK + 0.1)).lerp(p0 + Vector((-1.35, -1.55, -0.18)), 0.62 * k)
+        loc = Vector((-1.35, -28.5, DECK + 0.1)).lerp(p0 + Vector((-1.35, -1.55, -0.18)), 0.2 + 0.5 * k)
         tgt = (p0 + Vector((0.55, -0.35, -0.3))).lerp(pc + Vector((0, 0, 0.02)), k)
         if t > 2.3:                                            # he banks away down: the lens follows a little
             tgt = tgt.lerp(pc + Vector((0, 0, -0.2)), ss(2.3, 3.0, t))
@@ -1713,13 +1758,14 @@ def camera(E, t, shot):
         set_cam(E, loc, tgt, 32, 8.0, (tgt - loc).length, yaw=handheld(t, 0.05)[0])
         look["clean"] = True
         return look
-    if shot == "S3B":                                          # 24 mm behind and above them: out over the whole valley
-        k = ss(T["s3b"], T["s3c"] + 0.3, t)
-        c = pc + Vector((0, 0, -0.9))
-        loc = c + Vector((3.4 - 1.2 * k, 5.4 - 0.6 * k, 2.4 - 0.3 * k))
-        set_cam(E, loc, c + Vector((lerp(1.5, -1.8, ss(T["s3b"] + 0.1, T["s3b"] + 1.0, t)), -5.0, -1.1)), 24, 8.0, (c - loc).length, yaw=handheld(t, 0.06)[0])
-        look["clean"] = look["air"] = True                     # (they fly toward the morning sun)
-        look.update({"sun_at": (0.56, -0.28), "sun_k": 0.62, "sun_gain": 1.16})
+    if shot == "S3B":                                          # 30 mm in front of them, flying backwards: their faces,
+        k = ss(T["s3b"], T["s3c"] + 0.3, t)                    # the chasm and the islands falling away behind
+        c = pc + Vector((0, 0, -0.95))
+        loc = c + Vector((-2.3 + 1.7 * k, -5.7 + 0.5 * k, 0.4 - 0.6 * k))
+        set_cam(E, loc, c + Vector((0.05, 0, -0.42)), 30, 5.6, (c - loc).length, yaw=handheld(t * 1.4, 0.12)[0],
+                pitch=handheld(t * 1.4, 0.12)[1], roll=2.0 * math.sin(t * 1.1))
+        look["clean"] = look["air"] = True
+        look.update({"sun_at": (1.15, -0.25), "sun_k": 0.30, "sun_gain": 1.04})
         return look
     if shot == "S3C":                                          # 30 mm from the grass: they come down out of the sky
         c = E.clear + Vector((0, 0, 1.15))
@@ -1753,8 +1799,8 @@ def camera(E, t, shot):
         return look
     if shot == "S5B":                                          # 45 mm: he scoops it up; his whole joy
         c = E.spot_n + Vector((0.0, 0.0, 1.35))
-        loc = c + Vector((-0.75, -3.5 + 0.45 * u, 0.0))
-        set_cam(E, loc, c + Vector((-0.3, 0, lerp(-0.12, 0.2, ss(T["noob_duck"] - 0.6, T["noob_duck"] + 0.3, t)))), 40, 2.8,
+        loc = c + Vector((-0.65, -3.9 + 0.35 * u, -0.05))
+        set_cam(E, loc, c + Vector((-0.68, 0, lerp(-0.42, -0.12, ss(T["noob_duck"] + 0.1, T["noob_duck"] + 0.9, t)))), 33, 2.8,
                 (hn - loc).length, yaw=handheld(t, 0.04)[0], pitch=handheld(t, 0.04)[1])
         look["clean"] = True
         return look
@@ -1766,8 +1812,8 @@ def camera(E, t, shot):
         return look
     if shot == "S6A":                                          # 26 mm from behind them: what they saved
         m0 = 0.5 * (E.sit_s + E.sit_n)
-        loc = m0 + hill(-1.5 + 0.5 * u, -4.9 + 0.8 * u, 3.3 - 0.35 * u)
-        set_cam(E, loc, m0 + hill(-0.7, 6.0, 1.45), 24, 8.0, (m0 - loc).length, yaw=handheld(t, 0.02)[0])
+        loc = m0 + hill(-2.5 + 0.35 * u, -3.1 + 0.3 * u, 2.3 - 0.12 * u)
+        set_cam(E, loc, m0 + hill(0.1, 1.2, 0.98), 24, 8.0, (m0 - loc).length, yaw=handheld(t, 0.02)[0])
         look["clean"] = look["golden"] = look["air"] = True    # (the low sun is off to their right)
         look.update({"sun_at": (1.12, -0.22), "sun_k": 0.60, "sun_gain": 1.06})
         return look
@@ -1779,7 +1825,7 @@ def camera(E, t, shot):
         return look
     if shot == "S6C":                                          # 50 mm on the Noob, Steve listening behind him
         loc = hn + hill(-0.75, 2.5 - 0.35 * u, 0.02)
-        set_cam(E, loc, hn + hill(0.28, 0, -0.16), 50, 2.4, (hn - loc).length, yaw=handheld(t, 0.02)[0])
+        set_cam(E, loc, hn + hill(0.52, 0, -0.2), 42, 2.4, (hn - loc).length, yaw=handheld(t, 0.02)[0])
         look["clean"] = look["golden"] = True
         return look
     if shot == "S7":                                           # the crane down by them, into the crack, the void
@@ -2031,6 +2077,15 @@ def setup_after_prepare(E):
         z, _ = E.ground(p.x, p.y)
         if z is not None:
             p.z = z
+    # his legs down on the grass: they floated above it (the lowest point of his sitting pose, measured)
+    E.t_land = getattr(E, "t_land", T["s3_land"])
+    noob_meadow(E, T["s6"] + 2.6, "S6B")
+    bpy.context.view_layer.update()
+    zs = [(o.matrix_world @ Vector(v)).z for o in E.N.root.children_recursive if o.type == "MESH" and not o.hide_render
+          for v in o.bound_box]
+    gap = min(zs) - E.sit_n.z if zs else 0.0
+    print("SIT noob gap", round(gap, 3), flush=True)
+    E.sit_n.z -= min(0.6, max(-0.3, gap)) + 0.02
     # the flowers: between shot 5A's low lens and the duck's start, the duck hidden behind them at 25.0
     cam5a = E.duck0 + Vector((-1.6, -2.2, 0.0))
     fl = E.duck0 + (cam5a - E.duck0).normalized() * 0.55

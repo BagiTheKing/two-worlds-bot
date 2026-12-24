@@ -90,8 +90,11 @@
    "cue": "abyss",
    "from": "s7",
    "to": "s8_flip",
-   "gain": 0.26,
+   "gain": 0.4,
    "seed": 5,
+   "cue_kw": {
+    "body": 7.0
+   },
    "hard_end": true
   },
   {
@@ -280,19 +283,19 @@
    "kind": "void_static",
    "at": "s7+1.6",
    "dur": 14.0,
-   "gain": 0.12
+   "gain": 0.30
   },
   {
    "kind": "horror_slam",
    "at": "s8_flip",
    "cut": "credits",
-   "gain": 0.9
+   "gain": 2.0
   },
   {
    "kind": "pressure",
    "at": "s7+0.3",
    "dur": 6.0,
-   "gain": 0.5
+   "gain": 0.25
   },
   {
    "kind": "air_rush",

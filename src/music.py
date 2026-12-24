@@ -680,7 +680,7 @@ def tension_rise(sec, seed=0):
     return reverb(out, 2.6, 0.35, seed)[:int(sec * SR)]
 
 
-def abyss(sec, seed=0):
+def abyss(sec, seed=0, body=0.0):
     """The bottomless pit (3/5's end, carried into 4/5): a low dark sub-drone, a slow beating between two subs, a
     hollow wind tone far above it. Pass open_tail when the next chapter carries it on."""
     x = _t(sec + 2)
@@ -689,6 +689,12 @@ def abyss(sec, seed=0):
     air = lowpass(np.random.default_rng(seed).standard_normal(len(x)), 900) * 0.05
     air *= 0.6 + 0.4 * np.sin(2 * np.pi * 0.13 * x)
     out = (0.6 * sub + mid + air) * np.minimum(1, x / 1.2)
+    if body:                                                  # (5/5) a hollow low-mid moan and wind, so a phone hears it
+        moan = sum(g * np.sin(2 * np.pi * hz(m) * x + 1.6 * np.sin(2 * np.pi * 0.21 * x + k)) for k, (m, g) in
+                   enumerate(((D - 2, 1.0), (D - 1.94, 0.8), (D + 5, 0.45), (D + 5.92, 0.4), (D + 11, 0.2))))
+        nz = np.random.default_rng(seed + 9).standard_normal(len(x))
+        wind = lowpass(nz, 900) - lowpass(nz, 240)
+        out = out + body * (0.16 * moan * (0.75 + 0.25 * np.sin(2 * np.pi * 0.17 * x)) + 0.5 * wind * (0.6 + 0.4 * np.sin(2 * np.pi * 0.31 * x + 1)))
     return reverb(out, 3.5, 0.3, seed)[:int(sec * SR)]
 
 
