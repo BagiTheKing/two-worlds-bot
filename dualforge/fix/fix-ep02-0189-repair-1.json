@@ -1,0 +1,13 @@
+{
+ "id": "ep02-0189-repair",
+ "round": 1,
+ "kind": "motion",
+ "sha": "296252f66998628b768cdc6821dc8863585e1700",
+ "look": "movie_ep02.py",
+ "prep": "movie/ep02_v9",
+ "video": "preview-movie_ep02_v9",
+ "at": "e16e978b77b49d081703c25b0a9330af2945a945",
+ "from": 18.958333333333332,
+ "to": 20.25,
+ "times": []
+}
