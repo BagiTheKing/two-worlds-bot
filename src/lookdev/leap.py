@@ -673,3 +673,48 @@ def install(F, E):
         halo(E_, path, t - T0)
         flash(path, t - T0)
     F.apply, F.finish = apply, finish
+
+
+def main():
+    """The chapter renderer's own command line, so the render workflow can run it as a chapter (timeline: movie/leap)."""
+    import argparse
+    import json
+    import os
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    ap = argparse.ArgumentParser()
+    for x in ("timeline", "voice", "tex_dir", "assets", "out_dir"):
+        ap.add_argument(x)
+    ap.add_argument("--shard", default="0/1")
+    ap.add_argument("--res", type=int, default=1080)
+    ap.add_argument("--samples", type=int, default=32)
+    ap.add_argument("--times")
+    a = ap.parse_args()
+    import leap
+    import movie_finale4 as F
+    root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
+    with open(os.path.join(root, "movie", "finale4", "timeline.json")) as f:
+        F.align(json.load(f))
+    with open(a.timeline) as f:
+        tl = json.load(f)
+    n = int(round(tl["length"] * 24)) + 1
+    if a.times:
+        frames = [int(round(float(x) * 24)) + 1 for x in a.times.split(",")]
+    else:
+        k, m = (int(x) for x in a.shard.split("/"))
+        frames = list(range(1, n + 1))[k::m]                 # dealt out in turn: every machine gets light and heavy ones
+    if not frames:
+        return
+    a.voice = ""
+    with open(os.path.join(root, "movie", "finale4", "timeline.json")) as f:
+        E = F.open_scene(json.load(f), a)
+    leap.install(F, E)
+    E.sc.render.use_motion_blur = True
+    off = int(round(T0 * 24))
+    F.render_frames(E, a.out_dir, [f + off for f in frames])
+    for f in frames:
+        os.replace(os.path.join(a.out_dir, f"{f + off:04d}.png"), os.path.join(a.out_dir, f"{f:04d}.png"))
+
+
+if __name__ == "__main__":
+    main()
