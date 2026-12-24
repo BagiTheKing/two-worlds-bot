@@ -1255,7 +1255,7 @@ def steve_face_at(E, t):
         if t >= T["s6"]:
             f = P6._mixf(calm, thought, ss(T["s6"] + 1.8, T["steve_null"], t))
             lk = ss(T["steve_null"] + 0.0, T["steve_null"] + 0.35, t)    # his eyes: the valley, then the Noob (never the lens)
-            f["both_px"] = lerp(-0.55, 0.85, lk)
+            f["both_px"] = lerp(-0.55 if t >= T["s6b"] else 0.4, 0.85, lk)    # (each set-up: past the lens, at the valley)
             f["both_py"] = -0.05 * lk
     for tb in (-3.6, -1.2, 1.9, 4.6, E.t_grab + 1.4, T["s3_land"] + 0.6, T["s4"] + 1.2, T["steve_jumped"] - 0.2,
                T["steve_jumped"] + 0.95, T["steve_jumped_end"] + 0.1, T["noob_bridge"] + 1.3, T["s5"] + 1.0, T["patch_did"] + 1.1,
@@ -1832,7 +1832,7 @@ def camera(E, t, shot):
     if shot == "S5B":                                          # 45 mm: he scoops it up; his whole joy
         c = E.spot_n + Vector((0.0, 0.0, 1.35))
         loc = c + Vector((-0.65, -3.9 + 0.35 * u, -0.05))
-        set_cam(E, loc, c + Vector((-0.68, 0, lerp(-0.62, -0.12, ss(T["noob_duck"] + 0.1, T["noob_duck"] + 0.9, t)))), 33, 2.8,
+        set_cam(E, loc, c + Vector((-0.68, 0, lerp(-0.47, -0.12, ss(T["noob_duck"] + 0.1, T["noob_duck"] + 0.9, t)))), 33, 2.8,
                 (hn - loc).length, yaw=handheld(t, 0.04)[0], pitch=handheld(t, 0.04)[1])
         look["clean"] = True
         return look
@@ -2097,7 +2097,7 @@ def align(tl):
     T["s6c"] = T["steve_null_end"] + 0.35        # his answer: closer
     T["s3c"] = T["s3"] + 3.8                    # over the valley from behind them; then from the grass as they land
     T["s5c"] = T["patch_did"] - 0.75             # the hug close; then all three
-    T["s3b"] = T["s3"] + 2.1                     # 3A: the grab and the turn (their faces to it); then from the front
+    T["s3b"] = T["s3"] + 1.9                     # 3A: the grab and the turn (their faces to it); then from the front
 
 
 def setup_after_prepare(E):
