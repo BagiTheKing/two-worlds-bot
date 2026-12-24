@@ -1,4 +1,4 @@
-DUALFORGE STUDIO 3.3
+DUALFORGE STUDIO 3.4
 Gemini does the heavy work, Claude does the thinking. You say what you want, once.
 
 START
@@ -47,12 +47,21 @@ PICTURES & VIDEO
 
   What it costs:
     Pictures    your Gemini plan, nothing extra.
-    Videos      Google has no free door for programs here. Two ways:
-      Use Flow       copies the words and opens Google's own page, which uses the monthly video credits of your plan.
-                     Bring the clip back with "Add a picture or a clip".
+    Videos      Two ways:
+      On my plan     Gemini works Google's Flow page for you, with the video credits of your plan. Nothing is charged.
+                     Once: press "Sign in to Flow", sign in to Google in the window that opens, close that window.
+                     That window belongs to the Studio alone. Gemini can't see your other tabs, and the Studio refuses
+                     to press anything that buys, publishes or deletes. A used-up plan is waited out.
+                     It needs Google Chrome, and the computer on. The Flow page can change: a clip that did not work
+                     says why, and nothing is lost.
       Film it        needs a Google key with billing (Settings). About $0.07 a second at 720p. The price is shown first,
                      and nothing is made past your monthly limit ($5 until you change it).
   The key stays in one file on this computer (data/google.key) and is sent only to Google.
+
+CLAUDE ASKS, GEMINI FILMS
+  Tick "Film what Claude asks for" on the Pictures & video page. Claude writes the shots and pictures into the
+  repository (dualforge/film), your Studio finds them, Gemini films them on your plan, one after the other, and the
+  clips go back to GitHub, where Claude looks at them. You do nothing in between.
 
 ON YOUR PHONE
   Settings, "Link a phone", point the phone's camera at the code. Your computer has to be on, with the Studio open.

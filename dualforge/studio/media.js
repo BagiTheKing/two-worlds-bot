@@ -1,6 +1,6 @@
 'use strict';
-// Pictures and videos by Gemini. Pictures: first with your own plan (through `agy`), else with your Google key. Videos: with the key,
-// or on Google's Flow page with your plan, with the words written here. Everything lands in data/media and stays on this computer.
+// Pictures and videos by Gemini. Pictures: first with your own plan (through `agy`), else with your Google key. Videos: on
+// your own plan (Gemini works Google's Flow page in a window of the Studio's own: flow.js), or with the key. Everything lands in data/media and stays on this computer.
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -8,19 +8,20 @@ const https = require('https');
 const crypto = require('crypto');
 const { EventEmitter } = require('events');
 const cli = require('./cli');
+const flow = require('./flow');
 
 const API = 'https://generativelanguage.googleapis.com';
 const TYPE = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm' };
 const SECOND = { '360p': 0.023, '720p': 0.07, '1080p': 0.105, '4k': 0.21 }, PICTURE = 0.07;   // dollars, about; shown as "about"
 const SHAPES = ['16:9', '9:16', '1:1', '4:3', '3:4'];
 const bus = new EventEmitter();
-let DIR, KF, LF, settings, items = [], busy = 0, call = request;
+let DIR, KF, LF, settings, items = [], busy = 0, filming = null, stop = false, needs = '', call = request, brain;
 
 function start(dir, getSettings) {
-  DIR = path.join(dir, 'media'); KF = path.join(dir, 'google.key'); LF = path.join(DIR, 'list.json'); settings = getSettings;
+  DIR = path.join(dir, 'media'); KF = path.join(dir, 'google.key'); LF = path.join(DIR, 'list.json'); settings = getSettings; flow.init(dir);
   fs.mkdirSync(DIR, { recursive: true });
   try { items = JSON.parse(fs.readFileSync(LF, 'utf8')); } catch { items = []; }
-  for (const x of items) if (['making', 'waiting'].includes(x.state)) { x.state = 'failed'; x.why = 'The Studio was closed while this was being made.'; }
+  for (const x of items) if (['making', 'waiting'].includes(x.state)) if (x.from || x.with === 'plan') { x.state = 'waiting'; delete x.doing; } else { x.state = 'failed'; x.why = 'The Studio was closed while this was being made.'; }
 }
 function save() { fs.writeFileSync(LF + '.tmp', JSON.stringify(items)); fs.renameSync(LF + '.tmp', LF); bus.emit('media'); }
 const key = () => { try { return fs.readFileSync(KF, 'utf8').trim(); } catch { return process.env.GEMINI_API_KEY || ''; } };
@@ -116,12 +117,32 @@ async function make(x) {
     try { await viaKey(x); } catch (e) { pay(-usd); throw e; }
     x.usd = usd; x.by = 'key';
   };
+  if (x.kind === 'video' && x.with === 'plan') { put(x, await flow.film(x, { refs: x.refs.map((f) => path.join(DIR, f)), settings: settings(), brain, quick: !!brain, stopped: () => stop, hold: (c) => { filming = c; }, say: (t) => { x.doing = t.slice(0, 90); bus.emit('media'); } })); x.by = 'plan'; return; }
   if (x.kind === 'video' || how === 'key') return paid();
   try { await viaPlan(x); x.by = 'plan'; } catch (e) { if (how !== 'both' || !key()) throw e; await paid(); }
 }
+// clips on the plan have a line of their own: one window, one clip at a time. A used-up plan is waited out; a sign-in waits for you.
+async function filmTurn() {
+  if (filming || needs) return;
+  const x = items.filter((y) => y.state === 'waiting' && y.with === 'plan' && !(y.notBefore > Date.now())).sort((a, b) => a.at - b.at)[0];
+  if (!x) return;
+  filming = true; stop = false; x.state = 'making'; x.began = Date.now(); delete x.why; delete x.notBefore; save();
+  try { await make(x); x.state = 'ready'; } catch (e) {
+    x.why = e.message;
+    if (e.kind === 'signin') { needs = e.message; x.state = 'waiting'; }
+    else if (e.kind === 'limit') { x.state = 'waiting'; const t = Date.now() + 3600000; for (const y of items) if (y.state === 'waiting' && y.with === 'plan') { y.notBefore = t; y.why = 'Your plan has no videos left for now. I try again every hour.'; } }
+    else if (e.kind !== 'stopped' && !x.tries) { x.tries = 1; x.state = 'waiting'; } else x.state = 'failed';
+  }
+  filming = null; delete x.doing; x.took = Math.round((Date.now() - x.began) / 1000); save(); filmTurn();
+}
+setInterval(() => { if (DIR) filmTurn(); }, 60000).unref();
+const signedIn = () => { needs = ''; save(); filmTurn(); };
+const signIn = () => flow.signIn(settings(), signedIn);
+function stopFilm() { stop = true; if (filming?.pid) cli.kill(filming); }
 async function turn() {
+  filmTurn();
   if (busy >= 2) return;
-  const x = items.filter((y) => y.state === 'waiting').sort((a, b) => a.at - b.at)[0];
+  const x = items.filter((y) => y.state === 'waiting' && y.with !== 'plan').sort((a, b) => a.at - b.at)[0];
   if (!x) return;
   busy++; x.state = 'making'; x.began = Date.now(); save(); turn();
   try { await make(x); x.state = 'ready'; } catch (e) { x.state = 'failed'; x.why = e.message; }
@@ -132,7 +153,7 @@ function add(o) {
   const prompt = String(o.prompt || '').trim();
   if (prompt.length < 5) throw new Error('Say what you want to see.');
   const x = { id: crypto.randomBytes(6).toString('hex'), kind: o.kind === 'video' ? 'video' : 'image', title: String(o.title || prompt).slice(0, 80), prompt: prompt.slice(0, 8000), motion: String(o.motion || '').slice(0, 3000), shape: SHAPES.includes(o.shape) ? o.shape : '16:9',
-    seconds: Math.min(15, Math.max(3, Math.round(+o.seconds) || 8)), quality: SECOND[o.quality] ? o.quality : '720p', start: !!o.start, refs: (o.refs || []).map(own).filter((f) => f && /\.(png|jpe?g|webp)$/.test(f)).slice(0, 5), set: o.set || null, state: 'waiting', at: Date.now() };
+    seconds: Math.min(15, Math.max(3, Math.round(+o.seconds) || 8)), quality: SECOND[o.quality] ? o.quality : '720p', start: !!o.start, refs: (o.refs || []).map(own).filter((f) => f && /\.(png|jpe?g|webp)$/.test(f)).slice(0, 5), set: o.set || null, ...(o.kind === 'video' && o.with === 'plan' ? { with: 'plan' } : {}), ...(o.from ? { from: o.from } : {}), state: 'waiting', at: Date.now() };
   const last = x.set ? items.map((y) => y.set).lastIndexOf(x.set) : -1;               // a storyboard reads in order; everything else is newest first
   items.splice(last + 1, 0, x); save(); turn();
   return x;
@@ -179,6 +200,11 @@ Describe every person, place and object again in full in each shot, in the same 
   return { shots: j.shots.slice(0, n).map((s) => ({ title: String(s.title || ''), picture: String(s.picture || ''), motion: String(s.motion || ''), seconds: +s.seconds || 8 })), use: r.usage };
 }
 const file = (f) => (own(f) ? { path: path.join(DIR, f), type: TYPE[path.extname(f).slice(1)] } : null);
-const state = () => ({ items: items.slice(0, 200), key: !!key(), spent: spent(), cap: +settings().moneyCap || 0, prices: { second: SECOND, picture: PICTURE } });
+/** A clip Claude asked for in the repository: its pictures come along. */
+function fromClaude(job, clip, rev, pics) {
+  const refs = pics.map(({ name, data }) => { const f = 'ref_' + crypto.createHash('sha1').update(data).digest('hex').slice(0, 14) + path.extname(name).toLowerCase(); fs.writeFileSync(path.join(DIR, f), data); return f; });
+  return add({ kind: 'video', with: 'plan', title: clip.title || clip.id, prompt: clip.prompt, seconds: clip.seconds, shape: clip.shape, start: clip.start, refs, set: 'film_' + job, from: { job, clip: clip.id, rev } });
+}
+const state = () => ({ items: items.slice(0, 200), filming: !!filming, needs, signing: flow.signing(),  key: !!key(), spent: spent(), cap: +settings().moneyCap || 0, prices: { second: SECOND, picture: PICTURE } });
 
-module.exports = { busy: () => busy > 0, start, bus, state, setKey, add, bring, drop, toProject, direct, forTeam, file, priceOf, _test: (f) => { call = f; } };
+module.exports = { signIn, stopFilm, fromClaude, save, all: () => items, busy: () => busy > 0 || !!filming, start, bus, state, setKey, add, bring, drop, toProject, direct, forTeam, file, priceOf, _test: (f, b) => { call = f || call; brain = b; } };

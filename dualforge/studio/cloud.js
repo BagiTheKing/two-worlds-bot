@@ -108,13 +108,13 @@ async function commit(parent, files, message, second, tree) {
   const ix = path.join(DATA, 'index_' + crypto.randomBytes(4).toString('hex')), env = { GIT_INDEX_FILE: ix };
   try {
     if (!tree) {
-      await git(['read-tree', parent], { env });
+      await git(parent ? ['read-tree', parent] : ['read-tree', '--empty'], { env });
       for (const [p, t] of Object.entries(files)) { const blob = await git(['hash-object', '-w', '--stdin'], { input: t }); await git(['update-index', '--add', '--cacheinfo', `100644,${blob},${p}`], { env }); }
       tree = await git(['write-tree', '--missing-ok'], { env });
     }
   } finally { fs.rmSync(ix, { force: true }); }
   const n = { GIT_AUTHOR_NAME: 'DualForge Studio', GIT_AUTHOR_EMAIL: 'studio@localhost', GIT_COMMITTER_NAME: 'DualForge Studio', GIT_COMMITTER_EMAIL: 'studio@localhost' };
-  return git(['commit-tree', tree, '-p', parent, ...(second ? ['-p', second] : [])], { input: message, env: (await git(['config', 'user.email'], { ok: true })) ? {} : n });
+  return git(['commit-tree', tree, ...(parent ? ['-p', parent] : []), ...(second ? ['-p', second] : [])], { input: message, env: (await git(['config', 'user.email'], { ok: true })) ? {} : n });
 }
 async function send(name, job) {
   if (!NAME.test(name)) throw new Error('The job\'s name: small letters, numbers and dashes only.');
@@ -128,6 +128,34 @@ async function send(name, job) {
   await git(['push', '-q', 'origin', `${sha}:refs/heads/studio/${name}`]);
   delete memos.heads; delete memos.runs;
   return { sent: name };
+}
+// ---- clips Claude asks for: dualforge/film/<job>.json in the tools branch; the clips go back on preview-dualforge-<job>
+async function films() {
+  const b = await tools(); await fetchB(b);
+  const L = (await git(['ls-tree', '--name-only', `refs/studio/${b}`, 'dualforge/film/'], { ok: true })).split('\n').filter((f) => /^dualforge\/film\/[a-z0-9][a-z0-9._-]*\.json$/.test(f)), H = await heads(), out = [];
+  for (const f of L) {
+    const name = path.basename(f, '.json'), job = parse(await show(b, f)), r = 'preview-dualforge-' + name;
+    if (!job?.clips || job.closed) continue;
+    let made = [];
+    if (H[r]) { await fetchB(r); made = parse(await show(r, 'reply.json'))?.clips || []; }
+    out.push({ name, title: String(job.title || name), made, clips: job.clips.filter((c) => /^[a-z0-9_-]{1,40}$/i.test(c.id || '') && typeof c.prompt === 'string').slice(0, 30).map((c) => ({ seconds: job.seconds, shape: job.shape, ...c, rev: crypto.createHash('sha1').update(JSON.stringify(c)).digest('hex').slice(0, 10) })) });
+  }
+  return out;
+}
+async function filmPictures(paths) {
+  const b = await tools(), out = [];
+  for (const p of (paths || []).slice(0, 5)) { if (!/^dualforge\/film\/[\w./-]+\.(jpe?g|png|webp)$/i.test(p) || p.includes('..')) throw new Error('This clip names a picture I may not use: ' + p); const data = await show(b, p, true); if (!data.length) throw new Error('This picture is missing: ' + p); out.push({ name: p, data }); }
+  return out;
+}
+async function filmBack(name, title, clip, data, ext) {
+  delete memos.heads;
+  const r = 'preview-dualforge-' + name, H = await heads();
+  let old = [], tip = null;
+  if (H[r]) { tip = await fetchB(r); old = parse(await show(r, 'reply.json'))?.clips || []; }
+  const clips = [...old.filter((c) => c.id !== clip.clip), { id: clip.clip, rev: clip.rev, file: `${clip.clip}.${ext}`, seconds_to_make: clip.took }].sort((a, b) => a.id.localeCompare(b.id));
+  const files = { [`${clip.clip}.${ext}`]: data, 'reply.json': JSON.stringify({ job: { title, kind: 'film' }, status: 'ok', clips }, null, 1), 'report.md': `# ${title}\n\nFilmed on the plan, from the Studio.\n\n${clips.map((c) => `- ${c.id}: ${c.file}`).join('\n')}\n` };
+  await git(['push', '-q', 'origin', `${await commit(tip, files, `Clip ${clip.clip}`)}:refs/heads/${r}`]);
+  delete memos.heads;
 }
 async function accept(branch, into) {
   if (!branch.startsWith('gemini/') || /^(gemini\/|studio\/|preview-)/.test(into)) throw new Error('Choose a branch of yours to bring it into.');
@@ -153,4 +181,4 @@ async function update(dir, names) {
   names.forEach((f, i) => { const p = path.join(dir, f), now = fs.existsSync(p) ? fs.readFileSync(p) : null; if (L[i].length && (!now || same(now) !== same(L[i]))) { if (now) fs.writeFileSync(p + '.old', now); fs.writeFileSync(p, L[i]); done.push(f); } });
   return { changed: done };
 }
-module.exports = { start, state, read, send, accept, picture, update, forget: () => { for (const k of Object.keys(memos)) delete memos[k]; } };
+module.exports = { films, filmPictures, filmBack, start, state, read, send, accept, picture, update, forget: () => { for (const k of Object.keys(memos)) delete memos[k]; } };

@@ -9,7 +9,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { execFile, execFileSync, spawn } = require('child_process');
 // an older Studio that updates itself does not know the files that are new in this one: get them now
-for (const f of ['media.js', 'phone.js', 'icon.png']) if (!fs.existsSync(path.join(__dirname, f))) {
+for (const f of ['media.js', 'phone.js', 'flow.js', 'icon.png']) if (!fs.existsSync(path.join(__dirname, f))) {
   try { execFileSync(process.execPath, ['-e', 'fetch(process.argv[1]).then(async (r) => { if (!r.ok) throw new Error(r.status); require("fs").writeFileSync(process.argv[2], Buffer.from(await r.arrayBuffer())); }).catch((e) => { console.error(String(e)); process.exit(1); })', 'https://raw.githubusercontent.com/BagiTheKing/two-worlds-bot/claude/elegant-archimedes-wszq7r/dualforge/studio/' + f, path.join(__dirname, f)], { timeout: 60000, stdio: ['ignore', 'ignore', 'inherit'] }); }
   catch { console.log(`The new file ${f} could not be fetched. Check the internet and start again, or use the newest zip.`); if (f.endsWith('.js')) process.exit(1); }
 }
@@ -20,16 +20,16 @@ const media = require('./media');
 const phone = require('./phone');
 
 const SERVER = process.env.DUALFORGE_SERVER === '1';
-const VERSION = '3.3', HERE = __dirname, DATA = process.env.DUALFORGE_DATA || path.join(HERE, 'data');
+const VERSION = '3.4', HERE = __dirname, DATA = process.env.DUALFORGE_DATA || path.join(HERE, 'data');
 const PORT = +process.env.DUALFORGE_PORT || 4321, KEY = crypto.randomBytes(18).toString('base64url');
-const OWN = ['server.js', 'cli.js', 'team.js', 'cloud.js', 'media.js', 'phone.js', 'ctl.js', 'icon.png', 'index.html', 'presets.json', 'READ ME FIRST.txt', 'Start_DualForge.bat'];
+const OWN = ['server.js', 'cli.js', 'team.js', 'cloud.js', 'media.js', 'flow.js', 'phone.js', 'ctl.js', 'icon.png', 'index.html', 'presets.json', 'READ ME FIRST.txt', 'Start_DualForge.bat'];
 fs.mkdirSync(DATA, { recursive: true });
 
 const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8').replace(/^\uFEFF/, '')); } catch { return d; } };
 function writeJson(f, v) { fs.writeFileSync(f + '.tmp', JSON.stringify(v, null, 1)); fs.renameSync(f + '.tmp', f); }
 const SF = path.join(DATA, 'settings.json');
 const list = readJson(path.join(HERE, 'models.json'), {});                         // (names of models live only here, on your computer)
-let S = { repo: 'BagiTheKing/two-worlds-bot', toolsBranch: 'claude/elegant-archimedes-wszq7r', level: 'balanced', folder: '', folders: [], check: '', minutes: 30, handsFree: true, autoPush: false, pictures: 'plan', teamPictures: true, moneyCap: 5, phone: false, projects: [], home: path.join(os.homedir(), 'DualForge Projects'), claudeCap: 0, claudeEffort: '', geminiEffort: '', claudePath: '', geminiPath: '', ...readJson(SF, {}) };
+let S = { repo: 'BagiTheKing/two-worlds-bot', toolsBranch: 'claude/elegant-archimedes-wszq7r', level: 'balanced', folder: '', folders: [], check: '', minutes: 30, handsFree: true, autoPush: false, pictures: 'plan', filmForClaude: false, teamPictures: true, moneyCap: 5, phone: false, projects: [], home: path.join(os.homedir(), 'DualForge Projects'), claudeCap: 0, claudeEffort: '', geminiEffort: '', claudePath: '', geminiPath: '', ...readJson(SF, {}) };
 S.models = { claudeBig: '', claudeLight: '', geminiRead: '', geminiBuild: '', geminiImage: '', geminiVideo: '', ...list.start, ...S.models };
 if (SERVER) S.phone = true;
 const getS = () => S;
@@ -41,6 +41,25 @@ if (SERVER && !list.claude) cli.info('claude', S).then((I) => {                 
   if (list.claude.length > 1 && !S.models.claudeLight && !S.models.claudeBig) { S.models.claudeBig = list.claude[list.claude.length - 2]; S.models.claudeLight = list.claude[list.claude.length - 1]; writeJson(SF, S); }
 }).catch(() => {});
 phone.start(DATA);
+
+// ---- what Claude asks for in the repository is filmed on your plan and sent back, without you (Settings: filmForClaude)
+let filmsNow = { at: 0, trouble: '', jobs: [] }, looking = false;
+async function lookForFilms() {
+  if (!S.filmForClaude || looking) return;
+  looking = true;
+  try {
+    const J = await cloud.films(), has = (j, c) => media.all().some((x) => x.from?.job === j && x.from.clip === c.id && x.from.rev === c.rev);
+    for (const j of J) for (const c of j.clips) if (!has(j.name, c) && !j.made.some((m) => m.id === c.id && m.rev === c.rev)) media.fromClaude(j.name, c, c.rev, await cloud.filmPictures(c.refs));
+    for (const x of media.all().filter((y) => y.from && y.state === 'ready' && !y.sent)) {
+      const j = J.find((y) => y.name === x.from.job);
+      await cloud.filmBack(x.from.job, j?.title || x.from.job, { ...x.from, took: x.took }, fs.readFileSync(media.file(x.file).path), path.extname(x.file).slice(1));
+      x.sent = true; media.save();
+    }
+    filmsNow = { at: Date.now(), trouble: '', jobs: J.map((j) => ({ name: j.name, title: j.title, clips: j.clips.length, made: j.clips.filter((c) => media.all().some((x) => x.from?.job === j.name && x.from.clip === c.id && x.from.rev === c.rev && x.state === 'ready') || j.made.some((m) => m.id === c.id && m.rev === c.rev)).length })) };
+  } catch (e) { filmsNow = { ...filmsNow, at: Date.now(), trouble: e.message }; }
+  looking = false; push('media', {});
+}
+setInterval(() => { if (Date.now() - filmsNow.at > (media.all().some((x) => x.from && x.state === 'ready' && !x.sent) ? 20000 : 180000)) lookForFilms(); }, 10000).unref();
 
 // ---- talking to one of them (or both), in your folder
 const CF = path.join(DATA, 'chats.json');
@@ -144,7 +163,7 @@ const GET = {
   '/api/chat': async (q) => chats.find((c) => c.id === q.get('id')) || { msgs: [] },
   '/api/repos': repos,
   '/api/models': async () => cli.models(S),
-  '/api/media': async () => media.state(),
+  '/api/media': async () => ({ ...media.state(), films: { on: S.filmForClaude, ...filmsNow } }),
   '/api/phone': async () => ({ on: !!phoneServer, port: PORT + 1, addresses: doors(), phones: phone.list() }),
   '/api/quota': async () => ({ text: await cli.quota(S) }),
   '/api/lessons': async () => ({ list: S.folder && fs.existsSync(S.folder) ? team.lessons((await team.folderInfo(S.folder)).root || S.folder).list : [] }),
@@ -165,6 +184,7 @@ const POST = {
   '/api/chat/forget': async (d) => { chats = chats.filter((c) => c.id !== d.id); writeJson(CF, chats); },
   '/api/media/make': async (d) => media.add(d), '/api/media/direct': async (d) => { if (String(d.idea || '').trim().length < 5) throw new Error('Write your idea first.'); return media.direct(d); },
   '/api/media/drop': async (d) => media.drop(d.id), '/api/media/project': async (d) => { const f = d.folder || S.folder; if (!f || !fs.existsSync(f)) throw new Error('Choose a project first.'); return media.toProject(d.id, f); },
+  '/api/film/signin': async () => media.signIn(), '/api/film/stop': async () => media.stopFilm(), '/api/film/claude': async (d) => { S.filmForClaude = !!d.on; writeJson(SF, S); filmsNow.at = 0; if (d.on) { cloud.forget(); lookForFilms(); } },
   '/api/key': async (d) => { media.setKey(d.key); return media.state(); },
   '/api/phone/on': async (d) => { if (SERVER && !d.on) throw new Error('On your server the phone is the only way in, so this door stays open. Unlink a phone instead.'); S.phone = !!d.on; writeJson(SF, S); await phoneDoor(); },
   '/api/phone/code': async () => { await phoneDoor(); const ips = doors(); if (!ips.length) throw new Error(SERVER ? 'Tailscale is not connected on the server. Type there:  sudo studio signin tailscale' : 'This computer is not on a network right now.'); const c = phone.newCode(); return { code: c, doors: ips.map((x) => { const at = `http://${x.ip}:${PORT + 1}`; return { at, away: x.away, qr: phone.qr(at + '/pair?c=' + c) }; }) }; },
@@ -183,7 +203,7 @@ function give(res, code, body, type = 'application/json; charset=utf-8') {
   res.end(b);
 }
 // what a phone may not do: anything that runs a program it names, moves money, or changes who may come in
-const NOT_BY_PHONE = new Set(['/api/pick', '/api/update', '/api/key', '/api/history', '/api/repo/link', '/api/repo/unlink', '/api/phone', '/api/phone/on', '/api/phone/code', '/api/phone/forget']);
+const NOT_BY_PHONE = new Set(['/api/film/signin', '/api/film/claude', '/api/pick', '/api/update', '/api/key', '/api/history', '/api/repo/link', '/api/repo/unlink', '/api/phone', '/api/phone/on', '/api/phone/code', '/api/phone/forget']);
 function phoneRule(p, d) {
   if (SERVER) { if (p === '/api/pick') throw new Error('Link the repository under Projects, or write the folder.'); return; }     // your own server: the linked phone is its owner
   if (NOT_BY_PHONE.has(p)) throw new Error('This can only be done on the computer.');

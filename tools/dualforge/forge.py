@@ -213,6 +213,21 @@ def compare(g, job, out):
     return {"compare": v}
 
 
+def flowtest(g, job, out):
+    """The Studio's filming, worked by the real Gemini, on a stand-in of the Flow page."""
+    import subprocess
+    import imageio_ffmpeg
+    clip = "/tmp/flowtest.mp4"
+    subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc=s=1280x720:d=8", "-pix_fmt", "yuv420p", clip], check=True)
+    r = subprocess.run(["node", os.path.join(os.path.dirname(os.path.abspath(__file__)), "flowtest", "run.js"), "gemini"], capture_output=True, text=True, timeout=1500,
+                       env={**os.environ, "CLIP": clip, "DUALFORGE_CHROME_ARGS": "--headless=new --no-sandbox"})
+    with open(os.path.join(out, "report.md"), "w") as f:
+        f.write("# Filming test\n\n```\n" + r.stdout[-12000:] + "\n" + r.stderr[-2000:] + "\n```\n")
+    if r.returncode:
+        raise RuntimeError("the filming test failed")
+    return {"passed": True}
+
+
 def report(job, r):
     L = [f"# {job['title']}", "", "Scores (references = 9): " + ", ".join(f"{k} {v:g}" for k, v in sorted(r["scores"].items())), ""]
     if r.get("cross"):
@@ -243,7 +258,7 @@ def main():
     g = Gemini(a.out, os.environ.get("DUALFORGE_CACHE"))
     t0, status = time.time(), "ok"
     try:
-        kinds = {"probe": probe, "review": review, "ask": ask, "compare": compare}
+        kinds = {"flowtest": flowtest, "probe": probe, "review": review, "ask": ask, "compare": compare}
         if job["kind"] in ("build", "task", "video"):
             reply = __import__(job["kind"]).run(g, job, a.out)
         elif job["kind"] in kinds:
