@@ -158,7 +158,7 @@ async function film(x, o) {
       if (k === 'wait') { const s = Math.min(90, Math.max(1, +a.seconds || 10)); for (let i = 0; i < s && !ready(); i++) await sleep(1000); return `waited ${s} s`; }
       if (k === 'open') { await link.ask('Page.navigate', { url: HOME }, sid); await sleep(4000); return 'opened the first page of Flow'; }
       if (k === 'key') { const key = ['Enter', 'Escape', 'Tab', 'ArrowDown', 'ArrowUp', 'Backspace'].find((y) => y === a.key); if (!key) return 'that key is not allowed'; if (key === 'Enter' && wrote && ++made > 2) return 'REFUSED: it was already started. Wait for it.'; const c = { Enter: 13, Escape: 27, Tab: 9, ArrowDown: 40, ArrowUp: 38, Backspace: 8 }[key]; for (const type of ['keyDown', 'keyUp']) await link.ask('Input.dispatchKeyEvent', { type, key, code: key, windowsVirtualKeyCode: c, ...(key === 'Enter' && type === 'keyDown' ? { text: '\r' } : {}) }, sid); await sleep(900); return 'pressed ' + key; }
-      const b = await run(`(async () => { const e = ${el}; if (!e || !e.isConnected) return null; if (!e.matches('input[type=file]')) { e.scrollIntoView({ block: 'center', inline: 'center' }); await new Promise((y) => setTimeout(y, 250)); } const r = e.getBoundingClientRect(), v = e.tagName === 'A' ? e.href : ''; return { x: r.x + r.width / 2, y: r.y + r.height / 2, w: [e.getAttribute('aria-label'), e.innerText, e.title].filter(Boolean).join(' ').replace(/[_\\s]+/g, ' ').slice(0, 160), href: v, off: !!e.disabled, file: e.matches('input[type=file]'), video: e.tagName === 'VIDEO' }; })()`);
+      const b = await run(`(async () => { const e = ${el}; if (!e || !e.isConnected) return null; if (!e.matches('input[type=file]')) { e.scrollIntoView({ block: 'center', inline: 'center' }); await new Promise((y) => setTimeout(y, 250)); } const r = e.getBoundingClientRect(), v = e.tagName === 'A' ? e.href : ''; return { x: r.x + r.width / 2, y: r.y + r.height / 2, w: [e.getAttribute('aria-label'), e.innerText, e.title].filter(Boolean).join(' ').replace(/[_\\s]+/g, ' ').slice(0, 160), href: v, off: !!e.disabled, file: e.matches('input[type=file]'), over: (() => { const t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return t && t !== e && !e.contains(t) && !t.contains(e) && !(e.shadowRoot && e.shadowRoot.contains(t)); })(), video: e.tagName === 'VIDEO' }; })()`);
       if (!b) return `number ${a.n} is not on the page any more; look again`;
       if (k === 'pictures') {
         if (!refs.length) return 'there are no pictures for this clip';
@@ -175,6 +175,7 @@ async function film(x, o) {
       if (b.href && !HOSTS.test(new URL(b.href, HOME).hostname)) return 'REFUSED: that link leaves Flow';
       const text = k === 'prompt' ? x.prompt : k === 'type' ? String(a.text || '').slice(0, 300) : null;
       if (b.off) return `"${b.w.slice(0, 50)}" is disabled now`;
+      if (b.over && k === 'click' && wrote && MAKES.test(b.w) && !NOT_MAKES.test(b.w) && ++over <= 2) return `"${b.w.slice(0, 50)}" is covered by something that is open over it (a menu or a panel), so it was NOT pressed. Close that first: Escape, or press the button that opened it`;
       if (k === 'click' && wrote && MAKES.test(b.w) && !NOT_MAKES.test(b.w) && ++made > 2) return 'REFUSED: it was already started. Wait for it.';
       for (const [type, extra] of [['mouseMoved', {}], ['mousePressed', { button: 'left', clickCount: 1 }], ['mouseReleased', { button: 'left', clickCount: 1 }]]) await link.ask('Input.dispatchMouseEvent', { type, x: b.x, y: b.y, ...extra }, sid);
       await sleep(k === 'pictures' ? 5000 : 1200);
@@ -185,7 +186,7 @@ async function film(x, o) {
       }
       return k === 'pictures' ? (files.length ? 'pressed it, but the page did not ask for a file yet' : 'pressed it and gave the picture(s)') : `pressed "${b.w.slice(0, 50)}"`;
     };
-    let until = Date.now() + (o.minutes || 25) * 60000, more = false;
+    let over = 0, until = Date.now() + (o.minutes || 25) * 60000, more = false;
     const ask = async (q) => {                                                       // an overloaded Google is waited out; a started clip is never left behind for it
       for (let n = 0; ; n++) try { return await (o.brain || think)(q); } catch (e) {
         if (o.stopped?.() || e.kind === 'login' || e.kind === 'missing' || (e.kind === 'limit' && !made) || n >= 6) throw e.kind === 'login' ? why('failed', 'Gemini itself is signed out on this computer: type  agy  in a terminal and sign in. ' + e.message.slice(0, 200)) : e;

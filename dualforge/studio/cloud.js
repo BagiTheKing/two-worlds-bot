@@ -150,11 +150,13 @@ async function filmPictures(paths) {
 async function filmBack(name, title, clip, data, ext) {
   delete memos.heads;
   const r = 'preview-dualforge-' + name, H = await heads();
-  let old = [], tip = null;
-  if (H[r]) { tip = await fetchB(r); old = parse(await show(r, 'reply.json'))?.clips || []; }
-  const clips = [...old.filter((c) => c.id !== clip.clip), { id: clip.clip, rev: clip.rev, file: `${clip.clip}.${ext}`, seconds_to_make: clip.took, model: clip.model }].sort((a, b) => a.id.localeCompare(b.id));
-  const files = { [`${clip.clip}.${ext}`]: data, 'reply.json': JSON.stringify({ job: { title, kind: 'film' }, status: 'ok', clips }, null, 1), 'report.md': `# ${title}\n\nFilmed on the plan, from the Studio.\n\n${clips.map((c) => `- ${c.id}: ${c.file}`).join('\n')}\n` };
-  await git(['push', '-q', 'origin', `${await commit(tip, files, `Clip ${clip.clip}`)}:refs/heads/${r}`]);
+  let old = [], bad = [], tip = null;
+  if (H[r]) { tip = await fetchB(r); const was = parse(await show(r, 'reply.json')); old = was?.clips || []; bad = was?.troubles || []; }
+  bad = bad.filter((c) => c.id !== clip.clip);
+  if (clip.why) bad.push({ id: clip.clip, rev: clip.rev, model: clip.model, why: clip.why });
+  const clips = clip.why ? old : [...old.filter((c) => c.id !== clip.clip), { id: clip.clip, rev: clip.rev, file: `${clip.clip}.${ext}`, seconds_to_make: clip.took, model: clip.model }].sort((a, b) => a.id.localeCompare(b.id));
+  const files = { ...(clip.why ? {} : { [`${clip.clip}.${ext}`]: data }), 'reply.json': JSON.stringify({ job: { title, kind: 'film' }, status: 'ok', clips, troubles: bad }, null, 1), 'report.md': `# ${title}\n\nFilmed on the plan, from the Studio.\n\n${[...clips.map((c) => `- ${c.id}: ${c.file}`), ...bad.map((c) => `- ${c.id}: NOT MADE. ${c.why}`)].join('\n')}\n` };
+  await git(['push', '-q', 'origin', `${await commit(tip, files, `${clip.why ? 'Not made:' : 'Clip'} ${clip.clip}`)}:refs/heads/${r}`]);
   delete memos.heads;
 }
 async function accept(branch, into) {

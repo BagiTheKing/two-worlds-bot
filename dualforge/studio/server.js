@@ -20,7 +20,7 @@ const media = require('./media');
 const phone = require('./phone');
 
 const SERVER = process.env.DUALFORGE_SERVER === '1';
-const VERSION = '3.5', HERE = __dirname, DATA = process.env.DUALFORGE_DATA || path.join(HERE, 'data');
+const VERSION = '3.5.1', HERE = __dirname, DATA = process.env.DUALFORGE_DATA || path.join(HERE, 'data');
 const PORT = +process.env.DUALFORGE_PORT || 4321, KEY = crypto.randomBytes(18).toString('base64url');
 const OWN = ['server.js', 'cli.js', 'team.js', 'cloud.js', 'media.js', 'flow.js', 'phone.js', 'ctl.js', 'icon.png', 'index.html', 'presets.json', 'READ ME FIRST.txt', 'Start_DualForge.bat'];
 fs.mkdirSync(DATA, { recursive: true });
@@ -56,11 +56,12 @@ async function lookForFilms() {
       await cloud.filmBack(x.from.job, j?.title || x.from.job, { ...x.from, took: x.took, model: x.model_used }, fs.readFileSync(media.file(x.file).path), path.extname(x.file).slice(1));
       x.sent = true; media.save();
     }
+    for (const x of media.all().filter((y) => y.from && y.state === 'failed' && !y.sent && J.some((j) => j.name === y.from.job))) { await cloud.filmBack(x.from.job, J.find((j) => j.name === x.from.job).title, { ...x.from, model: x.model_used, why: String(x.why || '').replace(/[\w.+-]+@[\w.-]+/g, '(address)').slice(0, 700) }); x.sent = true; media.save(); }   // so Claude knows why, without you
     filmsNow = { at: Date.now(), trouble: '', jobs: J.map((j) => ({ name: j.name, title: j.title, clips: j.clips.length, made: j.clips.filter((c) => media.all().some((x) => x.from?.job === j.name && x.from.clip === c.id && x.from.rev === c.rev && x.state === 'ready') || j.made.some((m) => m.id === c.id && m.rev === c.rev)).length })) };
   } catch (e) { filmsNow = { ...filmsNow, at: Date.now(), trouble: e.message }; }
   looking = false; push('media', {});
 }
-setInterval(() => { if (Date.now() - filmsNow.at > (media.all().some((x) => x.from && x.state === 'ready' && !x.sent) ? 20000 : 180000)) lookForFilms(); }, 10000).unref();
+setInterval(() => { if (Date.now() - filmsNow.at > (media.all().some((x) => x.from && ['ready', 'failed'].includes(x.state) && !x.sent) ? 20000 : 180000)) lookForFilms(); }, 10000).unref();
 
 // ---- talking to one of them (or both), in your folder
 const CF = path.join(DATA, 'chats.json');

@@ -5,7 +5,7 @@
 <script>
 const $=s=>document.querySelector(s), S=window.S={refs:[],video:false,shape:'16:9',n:4,secs:4,made:0,prompt:'',bought:false}; let pop;
 const close=()=>{pop?.remove();pop=null}, open=(at,html)=>{close();pop=document.createElement('div');pop.className='pop';pop.innerHTML=html;const r=at.getBoundingClientRect();pop.style.left=r.x+'px';pop.style.top=Math.max(5,r.y-190)+'px';document.body.append(pop)};
-up.onclick=()=>{S.bought=true}; ok.onclick=()=>cookie.remove();
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()}); up.onclick=()=>{S.bought=true}; ok.onclick=()=>cookie.remove();
 $('#new').onclick=()=>setTimeout(()=>{m.innerHTML='<h2>Dec 24, project</h2><div id=grid>Start creating or drop media</div>';const b=document.createElement('div');b.className='bar';b.innerHTML='<div id=chips></div><div id=box contenteditable=true role=textbox aria-label="What do you want to create?"></div><button id=add aria-label="Add ingredients"><span class=i>add_2</span></button><button id=set></button><button id=go disabled><span class=i>arrow_forward</span> Create</button>';document.body.append(b);
  const label=()=>$('#set').innerHTML=(S.video?'Video':'Image')+' <span class=i>crop_'+S.shape.replace(':','_')+'</span> x'+S.n+(S.video?' '+S.secs+'s':'');label();
  const box=$('#box');box.oninput=()=>{S.prompt=box.innerText;$('#go').disabled=!S.prompt.trim()};
