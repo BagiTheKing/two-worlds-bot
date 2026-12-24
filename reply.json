@@ -1,0 +1,15 @@
+{
+ "job": {
+  "title": "FINALE 4/5 and 5/5, the redo: a video of each beat",
+  "kind": "film"
+ },
+ "status": "ok",
+ "clips": [
+  {
+   "id": "2_jump",
+   "rev": "2ff665a767",
+   "file": "2_jump.mp4",
+   "seconds_to_make": 343
+  }
+ ]
+}
