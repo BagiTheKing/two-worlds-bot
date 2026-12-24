@@ -21,7 +21,7 @@ const phone = require('./phone');
 const fix = require('./fix');
 
 const SERVER = process.env.DUALFORGE_SERVER === '1';
-const VERSION = '4.2', HERE = __dirname, DATA = process.env.DUALFORGE_DATA || path.join(HERE, 'data');
+const VERSION = '4.3', HERE = __dirname, DATA = process.env.DUALFORGE_DATA || path.join(HERE, 'data');
 const PORT = +process.env.DUALFORGE_PORT || 4321, KEY = crypto.randomBytes(18).toString('base64url');
 const OWN = ['server.js', 'cli.js', 'team.js', 'cloud.js', 'media.js', 'flow.js', 'fix.js', 'phone.js', 'ctl.js', 'icon.png', 'index.html', 'presets.json', 'READ ME FIRST.txt', 'Start_DualForge.bat'];
 fs.mkdirSync(DATA, { recursive: true });

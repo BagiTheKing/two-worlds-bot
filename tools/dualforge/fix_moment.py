@@ -4,7 +4,7 @@
     fix_moment.py publish ORDER.json FRAMES CHAPTER OUT   -> run.json, sheet.jpg, moment.mp4, episode.mp4
 
 ORDER: {id, round, kind: stills|motion|final, sha, look, prep, video, from, to, times}. `video` is the preview branch
-that holds the chapter as it is now; its sound is kept exactly. Only text and numbers are read from the order.
+that holds the chapter as it is now (at: its exact commit); its sound is kept exactly. Only text and numbers are read from the order.
 """
 import glob
 import json
@@ -26,6 +26,8 @@ def read(path):
     for k, rx in ok.items():
         if not re.fullmatch(rx, str(o.get(k, ""))):
             sys.exit(f"This order has a wrong {k}.")
+    if not re.fullmatch(r"[0-9a-f]{40}", str(o.get("at") or "0" * 40)):
+        sys.exit("This order has a wrong commit.")
     o["from"], o["to"] = float(o["from"]), float(o["to"])
     if not 0 <= o["from"] < o["to"] <= 600 or o["to"] - o["from"] > 20:
         sys.exit("The marked moment is too long or has no length.")
@@ -98,8 +100,12 @@ def join(o, got, chapter, out):
     moment = os.path.join(out, "moment.mp4")
     run(sys.executable, os.path.join(HERE, "..", "..", "src", "movie_assemble.py"), os.path.join(prep, "timeline.json"), got, "/tmp/moment.wav", moment, "--start", a, "--end", b)
     old = "/tmp/chapter.mp4"
-    url = "https://raw.githubusercontent.com/%s/%s/episode.mp4" % (os.environ.get("GITHUB_REPOSITORY", "BagiTheKing/two-worlds-bot"), o["video"])
-    run("curl", "-sSfL", "--retry", "4", "-o", old, url)
+    for ref in [o.get("at"), o["video"]]:                              # the exact version first: a branch's newest file can be some minutes late there
+        url = "https://raw.githubusercontent.com/%s/%s/episode.mp4" % (os.environ.get("GITHUB_REPOSITORY", "BagiTheKing/two-worlds-bot"), ref)
+        if ref and subprocess.run(["curl", "-sSfL", "--retry", "4", "-o", old, url]).returncode == 0:
+            break
+    else:
+        raise RuntimeError("the chapter's video could not be fetched")
     whole = os.path.join(out, "episode.mp4")
     for crf in (19, 23, 27):                                          # GitHub takes files up to 100 MB
         run("ffmpeg", "-y", "-loglevel", "error", "-i", old, "-i", moment, "-filter_complex",

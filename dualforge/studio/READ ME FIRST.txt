@@ -1,4 +1,4 @@
-DUALFORGE STUDIO 4.2
+DUALFORGE STUDIO 4.3
 Gemini does the heavy work, Claude does the thinking. You say what you want, once.
 
 START
@@ -28,7 +28,9 @@ FIX THE FILM (the first page)
      puts it in. "Change it like this" sends it back with your words. Only the marked seconds change; the sound stays.
   At the top of the page, "Who does what": which Gemini writes the code, which Claude plans, marks and corrects it, and how
   long each thinks. They always work together; choosing a Gemini does not send Claude away.
-  Several fixes can wait at once; two in the same episode are built one after the other.
+  Many fixes at once: "Build them all in Blender" starts every mark that waits for you. Those of one episode are built one
+  after the other, each on top of the one before, without waiting for you. At the end watch the episode with all of them,
+  then keep all, or keep, change or throw away each one. Throwing one away does not harm the others.
 
 THE TEAM (its own page)
   Choose your project folder, write the goal, press the button. Then, without you:

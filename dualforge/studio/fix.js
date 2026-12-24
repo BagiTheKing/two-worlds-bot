@@ -11,7 +11,8 @@ const cloud = require('./cloud');
 const media = require('./media');
 
 const bus = new EventEmitter();
-const AT_WORK = ['understand', 'scout', 'plan', 'answer', 'build', 'look', 'judge', 'hand'];      // one of the two is busy with it, on this computer
+const AT_WORK = ['understand', 'line', 'scout', 'plan', 'answer', 'build', 'look', 'judge', 'hand'];      // one of the two is busy with it, on this computer
+const MID = ['plan', 'answer', 'build', 'stills', 'look', 'motion', 'judge', 'hand'];               // its code is being changed: one at a time in each chapter
 const LOOKS = 3, JUDGES = 3, AGAIN = [0.3, 2, 10, 30];                                             // minutes until it tries by itself again
 const REFUSED = /auto-denied|no output produced|headless mode cannot prompt/i;
 let DIR, F, settings, list = [], talking = null, run = cli.run, every = 15000;
@@ -24,10 +25,21 @@ function start(dir, getSettings) {
   setInterval(tick, every).unref(); setTimeout(tick, 2000).unref();
 }
 function save() { fs.writeFileSync(F + '.tmp', JSON.stringify(list)); fs.renameSync(F + '.tmp', F); bus.emit('fix'); }
+// how far a fix is, in per cent: every step has its share, and inside a step the clock (or GitHub's machines) moves it. It never goes back,
+// also when the two send it round once more.
+const SHARE = { understand: [2, 8, 2], choose: [10, 10, 1], line: [10, 10, 1], scout: [11, 20, 4], plan: [20, 30, 4], answer: [30, 38, 4], build: [38, 54, 8], stills: [54, 64, 7], look: [64, 69, 3], motion: [69, 84, 12], judge: [84, 90, 3], hand: [90, 93, 5], final: [2, 99, 25] };
+function progress(x) {
+  if (x.stage === 'ready' || x.stage === 'kept') return 100;
+  let [a, b, mins] = SHARE[x.stage] || [0, 0, 1];
+  if (x.judges && ['build', 'motion', 'judge', 'hand', 'stills', 'look'].includes(x.stage)) { const n = Math.min(3, x.judges); a = 84 + n * 4; b = a + 4; }   // a round after Claude's mark
+  if (x.queued || x.inLine) return Math.max(a, x.pct || 0);
+  const M = x.machines, k = M?.of ? 0.1 + 0.8 * M.done / M.of : 1 - Math.exp(-(Date.now() - x.since) / 60000 / mins);
+  return Math.min(99, Math.round(Math.max(x.pct || 0, a + (b - a) * k)));
+}
 const get = (id) => { const x = list.find((y) => y.id === id); if (!x) throw new Error('I can\'t find that fix.'); return x; };
 const place = (x, ...p) => path.join(DIR, x.id, ...p);
 const say = (x, who, text) => { x.talk.push({ who, text: String(text).slice(0, 4000), at: Date.now() }); save(); };
-const to = (x, stage) => { x.stage = stage; x.since = Date.now(); delete x.why; delete x.retryAt; save(); setTimeout(tick, 50); };
+const to = (x, stage) => { x.pct = progress(x); if (stage === 'understand') x.pct = 0; delete x.machines; x.stage = stage; x.since = Date.now(); if (stage === 'ready') { x.built = x.since; if (x.began) { x.took = x.since - x.began; delete x.began; } } if (stage === 'plan' || stage === 'build') x.began ||= x.since; delete x.why; delete x.retryAt; save(); setTimeout(tick, 50); };
 const bullets = (L) => [].concat(L || []).map((y) => '- ' + (typeof y === 'string' ? y : y.what + (y.fix ? ' -> ' + y.fix : ''))).join('\n');
 
 // ---- the film
@@ -35,8 +47,12 @@ async function film() {
   const f = await cloud.chapters();
   return { ...f, chapters: f.chapters.map((c) => ({ ...c, ...now(c) })) };
 }
-/** The chapter as it stands now: the newest fix of it that was kept, else the published one. */
-function now(c) { const k = list.filter((x) => x.chapter === c.id && x.stage === 'kept' && x.from0 === c.sha).sort((a, b) => b.since - a.since)[0]; return { sha0: c.sha, ...(k ? { video: k.result, sha: k.sha, branch: 'fix/' + k.id, kept: true } : {}) }; }
+/** The chapter as it stands now: every final render goes into the last kept episode, so the last one put in is the episode. */
+function now(c) { const K = list.filter((x) => x.chapter === c.id && x.stage === 'kept' && x.from0 === c.sha), v = [...K].sort((a, b) => b.since - a.since)[0], k = [...K].sort(newer)[0]; return { sha0: c.sha, ...(v ? { video: v.result, at: v.version, sha: k.sha, branch: 'fix/' + k.id, kept: true } : {}) }; }
+const age = (x) => x.built || x.since, newer = (a, b) => age(b) - age(a);
+/** The fixes of a chapter stand on each other, in a row: the newest that is built holds the code of all before it. The person may judge them later. */
+const tip = (x, c) => list.filter((y) => y !== x && y.chapter === x.chapter && ['ready', 'final', 'kept'].includes(y.stage) && y.sha && y.version && y.from0 === c.sha0).sort(newer)[0];
+const upon = (x, t) => ({ base: t.sha, video: t.result, at0: t.version, branch: 'fix/' + t.id, over: [...new Set([t.id, ...(t.over || [])])].filter((y) => y !== x.id) });
 async function chapter(id) { const f = await film(), c = f.chapters.find((y) => y.id === id); if (!c) throw new Error('I don\'t know that episode.'); return { film: f, c }; }
 /** The spoken lines and the beats round the moment, so that nobody has to guess what happens there. */
 function around(tl, a, b) {
@@ -91,10 +107,10 @@ async function decide(d) {
   const x = get(d.id), note = String(d.note || '').trim();
   if (d.what === 'drop') { if (talking === x) { x.halt = true; cli.kill(x.child); } cloud.leave(place(x, 'code')).catch(() => {}); list = list.filter((y) => y !== x); save(); fs.rmSync(place(x), { recursive: true, force: true }); return; }
   if (d.what === 'stop') { if (talking === x) { x.halt = true; cli.kill(x.child); } else if (x.stage !== 'stopped') { delete x.retryAt; x.back = x.stage; x.stage = 'stopped'; x.why = 'You stopped it.'; save(); } return; }
-  if (d.what === 'go') { if (x.stage !== 'stopped') return; delete x.halt; const b = x.back || 'scout'; if (['stills', 'motion', 'final'].includes(b)) await order(x, b); return to(x, b); }
+  if (d.what === 'go') { if (x.stage !== 'stopped') return; delete x.halt; const b = x.back || 'scout'; if (b === 'final') { x.queued = true; return to(x, b); } if (!MID.includes(b)) return to(x, b); x.next = b; return to(x, 'line'); }
   if (x.stage !== 'ready') throw new Error('The Blender version is not ready yet.');
-  if (d.what === 'keep') { to(x, 'final'); try { await order(x, 'final'); } catch (e) { x.stage = 'ready'; x.why = e.message; save(); throw e; } return; }
-  if (d.what === 'change') { if (note.length < 4) throw new Error('Say what should still change.'); say(x, 'you', note); Object.assign(x, { todo: [{ what: note }], looks: 0, judges: 0, notes: [...(x.notes || []), note] }); return to(x, 'build'); }
+  if (d.what === 'keep') { to(x, 'final'); x.pct = 0; x.queued = true; save(); return; }
+  if (d.what === 'change') { if (note.length < 4) throw new Error('Say what should still change.'); say(x, 'you', note); Object.assign(x, { todo: [{ what: note }], looks: 0, judges: 0, notes: [...(x.notes || []), note], next: 'build' }); to(x, 'line'); x.pct = 0; save(); return; }
   throw new Error('I don\'t know that button.');
 }
 
@@ -103,7 +119,7 @@ async function tick() {
   if (!DIR) return;
   for (const x of list.filter((y) => ['stills', 'motion', 'final'].includes(y.stage) && !y.checking)) { x.checking = true; Object.defineProperty(x, 'checking', { enumerable: false }); wait(x).catch((e) => { x.trouble = e.message; }).finally(() => { x.checking = false; }); }
   if (talking) return;
-  const waits = (x) => x.stage === 'scout' && list.some((y) => y !== x && y.chapter === x.chapter && !['understand', 'choose', 'kept'].includes(y.stage) && (y.stage !== 'scout' || y.at < x.at));
+  const line = (x) => ['line', 'scout'].includes(x.stage), waits = (x) => line(x) && list.some((y) => y !== x && y.chapter === x.chapter && (MID.includes(y.stage) || (line(y) && !(y.retryAt > Date.now()) && y.at < x.at)));
   for (const x of list) { const w = waits(x); if (!!x.inLine !== w) { x.inLine = w; save(); } }
   const x = list.filter((y) => AT_WORK.includes(y.stage) && !(y.retryAt > Date.now()) && !y.inLine).sort((a, b) => a.since - b.since || a.at - b.at)[0];
   if (!x) return;
@@ -139,8 +155,9 @@ const lessonsF = () => path.join(DIR, 'lessons.json');
 const lessons = () => { try { return JSON.parse(fs.readFileSync(lessonsF(), 'utf8')); } catch { return []; } };
 async function facts(x) {
   const { film: f } = await chapter(x.chapter), tl = await cloud.timeline(x.video);
-  return { cast: bullets(f.cast), rules: bullets(f.rules), text: `${x.name} of an animated movie (Minecraft meets Roblox, made in Blender). The moment is ${x.from.toFixed(2)} s to ${x.to.toFixed(2)} s of the chapter.\n\nWHAT HAPPENS ROUND THERE:\n${around(tl, x.from, x.to)}\n\nTHE PERSON SAYS IS WRONG, in their own words:\n${x.words}${x.wish ? '\nAnd then, about the AI version: ' + x.wish : ''}${x.liked ? '\nAbout the clip they chose: ' + x.liked : ''}${(x.notes || []).length ? '\nAnd about the Blender version:\n' + bullets(x.notes) : ''}` };
+  return { cast: bullets(f.cast), rules: bullets(f.rules), text: `${x.name} of an animated movie (Minecraft meets Roblox, made in Blender). The moment is ${x.from.toFixed(2)} s to ${x.to.toFixed(2)} s of the chapter.\n\nWHAT HAPPENS ROUND THERE:\n${around(tl, x.from, x.to)}\n\nTHE PERSON SAYS IS WRONG, in their own words:\n${x.words}${x.wish ? '\nAnd then, about the AI version: ' + x.wish : ''}${x.liked ? '\nAbout the clip they chose: ' + x.liked : ''}${(x.notes || []).length ? '\nAnd about the Blender version:\n' + bullets(x.notes) : ''}${both(x).length ? '\n\nEARLIER FIXES ALREADY CHANGED SOME OF THESE SECONDS. What they asked for must stay true:\n' + bullets(both(x)) : ''}` };
 }
+const both = (x) => (x.over || []).map((id) => list.find((y) => y.id === id)).filter((y) => y && y.from < x.to && y.to > x.from).map((y) => `${y.from.toFixed(2)}-${y.to.toFixed(2)} s: ${y.words}`);
 const seen = (x) => `before.jpg is the moment as it is now, six pictures in order with their seconds${x.circled ? '; the person drew a red ring round the wrong part' : ''}.`;
 
 const STEP = {
@@ -168,10 +185,21 @@ Answer with one JSON object and nothing else, and write no file:
     if (x.ai) shoot(x, false);
     to(x, 'choose');
   },
+  // its turn in the row: if others were built since, it goes on upon their code, so that nothing of theirs is lost
+  async line(x) {
+    const { c } = await chapter(x.chapter), t = tip(x, c), next = x.next || 'scout';
+    if (t && age(t) > (x.built || 0) && t.sha !== x.base) {
+      if (!(t.over || []).includes(x.id)) return to(x, 'scout');                                 // they never saw its code: it is found and planned anew
+      Object.assign(x, upon(x, t)); await cloud.workspace(place(x, 'code'), x.base, x.branch, PARTS(x)); await cli.hide(place(x, 'code'));
+    }
+    if (['stills', 'motion'].includes(next)) await order(x, next);
+    to(x, next);
+  },
   // Gemini finds the code of the moment, so that Claude only has to see those lines
   async scout(x) {
     const { c } = await chapter(x.chapter);                                        // (an earlier fix of this chapter may have been kept meanwhile)
-    if (!fs.existsSync(place(x, 'code', '.git'))) { Object.assign(x, { base: c.sha, from0: c.sha0, video: c.video, branch: c.branch, look: c.look, prep: c.prep }); await cloud.workspace(place(x, 'code'), x.base, c.branch, ['/src/', '/tools/', '/story/', '/CLAUDE.md', `/${x.prep}/timeline.json`]); await cli.hide(place(x, 'code')); }
+    const t = tip(x, c), on = t ? upon(x, t) : { base: c.sha, video: c.video, at0: c.at, branch: c.branch, over: [] };
+    if (!fs.existsSync(place(x, 'code', '.git')) || x.base !== on.base) { Object.assign(x, on, { from0: c.sha0, look: c.look, prep: c.prep, session: null }); await cloud.workspace(place(x, 'code'), x.base, x.branch, PARTS(x)); await cli.hide(place(x, 'code')); }
     const w = place(x, 'code'), f = await facts(x);
     const j = await askJson(x, 'gemini', `You are the scout of a two-person team. The Blender code of this chapter is src/lookdev/${x.look} (it uses the other files in src/lookdev). Find everything that makes the pictures between ${x.from.toFixed(2)} s and ${x.to.toFixed(2)} s: the shot, its camera, the poses and faces of everyone in it, what moves, the light, and how one frame is asked for. Change nothing.
 
@@ -330,6 +358,7 @@ Say in one sentence what you changed.`, { cwd: w, mode: 'edit' });
     x.todo = null; say(x, 'claude', 'I corrected the last points by hand: ' + r.text); await push(x, w, 'last corrections by Claude'); await order(x, 'motion'); to(x, 'motion');
   }
 };
+const PARTS = (x) => ['/src/', '/tools/', '/story/', '/CLAUDE.md', `/${x.prep}/timeline.json`];
 const times = (x, L) => { const n = [...new Set([].concat(L || []).map(Number).filter((t) => t >= x.from - 0.01 && t <= x.to + 0.01).map((t) => Math.round(t * 24) / 24))].sort((a, b) => a - b).slice(0, 8); return n.length >= 3 ? n : [0.04, 0.23, 0.42, 0.6, 0.78, 0.96].map((k) => Math.round((x.from + (x.to - x.from) * k) * 24) / 24); };
 function pictures(x, w) { const d = path.join(w, '.dualforge'); fs.mkdirSync(d, { recursive: true }); for (const n of ['before.jpg', 'wish.jpg', 'now.jpg']) if (fs.existsSync(place(x, n))) fs.copyFileSync(place(x, n), path.join(d, n)); }
 const git = async (w, ...a) => { const r = await cli.execP('git', [...(cli.WIN ? ['-c', 'core.longpaths=true'] : []), '-C', w, ...a], { timeout: 180000, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } }); if (r.code) throw new Error('git: ' + (r.err || r.out).replace(/:\/\/[^@/\s]*@/g, '://').trim().slice(-400)); return r.out.trim(); };
@@ -372,28 +401,47 @@ async function push(x, w, by) {
   x.sha = await git(w, 'rev-parse', 'HEAD'); await cloud.pushCode(w, x.sha, 'fix/' + x.id);
 }
 async function order(x, kind) {
-  x.round++; x.result = 'preview-fix-' + x.id; x.ordered = Date.now(); delete x.trouble; save();
-  await cloud.order(`fix-${x.id}-${x.round}`, { id: x.id, round: x.round, kind, sha: x.sha, look: x.look, prep: x.prep, video: x.video, from: x.from, to: x.to, times: x.plan?.stills || [] });
+  let { sha, video, at0 } = x;
+  if (kind === 'final') {                                                                        // into the episode as it is kept now, with the newest code that holds this fix
+    const { c } = await chapter(x.chapter); video = c.video; at0 = c.at;
+    const z = list.filter((y) => y.chapter === x.chapter && y !== x && ['final', 'kept'].includes(y.stage) && (y.over || []).includes(x.id) && age(y) > age(x)).sort(newer)[0]; if (z) sha = z.sha;
+  }
+  x.round++; x.result = 'preview-fix-' + x.id; x.ordered = Date.now(); delete x.trouble; delete x.machines; save();
+  await cloud.order(`fix-${x.id}-${x.round}`, { id: x.id, round: x.round, kind, sha, look: x.look, prep: x.prep, video, ...(at0 ? { at: at0 } : {}), from: x.from, to: x.to, times: x.plan?.stills || [] });
 }
 async function wait(x) {
+  if (x.queued) {                                                                                // one at a time goes into an episode, else the second would undo the first
+    if (list.some((y) => y !== x && y.chapter === x.chapter && y.stage === 'final' && (!y.queued || y.since < x.since))) return;
+    delete x.queued; try { await order(x, 'final'); } catch (e) { x.queued = true; throw e; } return;
+  }
   if (Date.now() - x.ordered < 45000 && every > 5000) return;
-  const r = await cloud.answer(x.result, x.round), stage = x.stage;
+  const stage = x.stage, r0 = x.round, r = await cloud.answer(x.result, r0);
   if (!list.includes(x) || !['stills', 'motion', 'final'].includes(stage)) return;
-  if (!r) { if (Date.now() - x.ordered > 4 * 3600000) { Object.assign(x, { back: stage, stage: 'stopped', why: 'GitHub gave no answer for four hours. “Carry on” asks it again.' }); save(); } return; }
+  if (!r) {
+    const name = `fix-${x.id}-${x.round}`, M = await cloud.machines(name); if (M && x.stage === stage && x.round === r0) { x.pct = progress(x); x.machines = M; bus.emit('fix'); }
+    if (M?.over && (x.over0 = (x.over0 || 0) + 1) > 10 && (x.lost = (x.lost || 0) + 1) < 3) { x.over0 = 0; say(x, 'machine', 'GitHub ended without giving the pictures back. I ask it again.'); return order(x, stage); }   // nobody has to press anything
+    if (Date.now() - x.ordered > 4 * 3600000) { Object.assign(x, { back: stage, stage: 'stopped', why: 'GitHub gave no answer for four hours. “Carry on” asks it again.' }); save(); } return; }
   cloud.done(`fix-${x.id}-${x.round}`).catch(() => {});
   if (r.sheet?.length) fs.writeFileSync(place(x, 'now.jpg'), r.sheet);
   if (!r.run.ok) {
-    if (stage === 'final' || r.run.machine) { Object.assign(x, { stage: x.passed !== undefined ? 'ready' : 'stopped', back: 'build', why: 'The render did not finish: ' + String(r.run.error || '').slice(-600) }); return save(); }
+    if (stage === 'final' || r.run.machine) { Object.assign(x, { stage: x.passed !== undefined ? 'ready' : 'stopped', back: 'build', since: Date.now(), why: 'The render did not finish: ' + String(r.run.error || '').slice(-600) }); return save(); }
     x.error = String(r.run.error || 'No pictures came back.'); x.crashes = (x.crashes || 0) + 1; say(x, 'machine', 'The code stopped on the render machine. Gemini repairs it.');
     if (x.crashes > 5) { Object.assign(x, { crashes: 0, back: 'build', stage: 'stopped', why: 'The code stopped five times in a row:\n' + x.error.slice(-600) }); return save(); }
     return to(x, 'build');
   }
-  x.crashes = 0; if (stage !== 'stills') x.version = r.sha;
+  x.crashes = x.lost = x.over0 = 0; if (stage !== 'stills') x.version = r.sha;
   if (stage === 'stills') return to(x, 'look');
   if (stage === 'motion') { x.moment = true; return to(x, 'judge'); }
   await cloud.leave(place(x, 'code')).catch(() => {}); say(x, 'machine', 'It is in the episode now, in full quality.'); to(x, 'kept');
 }
 
-const brief = ({ map, session, base, from0, sha, ...x }) => ({ ...x, doing: x.doing, shot: x.plan?.shot, plan: undefined });
-const state = () => ({ list: list.map((x) => ({ ...brief(x), doing: x.doing })), writer: settings().models?.geminiFix || '' });
+const brief = ({ map, session, base, from0, sha, ...x }) => ({ ...x, code: !!sha, doing: x.doing, shot: x.plan?.shot, plan: undefined });
+/** What is left, learnt from the fixes that went through already. */
+function left() {
+  const T = list.filter((x) => x.took).map((x) => x.took), W = list.filter((x) => AT_WORK.includes(x.stage) || ['stills', 'motion'].includes(x.stage)).filter((x) => x.stage !== 'understand');
+  if (!T.length || !W.length) return null;
+  const one = T.reduce((a, b) => a + b, 0) / T.length, by = {}; for (const x of W) by[x.chapter] = (by[x.chapter] || 0) + one * (1 - progress(x) / 100);
+  return Math.max(...Object.values(by));
+}
+const state = () => ({ left: left(), list: list.map((x) => ({ ...brief(x), doing: x === talking ? x.doing : undefined, pct: progress(x) })), writer: settings().models?.geminiFix || '' });
 module.exports = { start, bus, film, mark, again, choose, decide, state, busy: () => !!talking, file: (id, n) => { const p = /^[a-z0-9-]+$/.test(id) && ['before.jpg', 'wish.jpg', 'now.jpg'].includes(n) ? path.join(DIR, id, n) : ''; return p && fs.existsSync(p) ? { path: p, type: 'image/jpeg' } : null; }, _test: (o) => { run = o.run || run; every = o.every || every; }, tick };

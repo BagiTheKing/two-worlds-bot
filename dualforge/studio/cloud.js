@@ -213,6 +213,20 @@ async function order(name, job) {
   const sha = await commit(await fetchB(await tools()), { [`dualforge/fix/${name}.json`]: JSON.stringify(job, null, 1) }, `Fix the film: render ${name}`);
   await git(['push', '-q', 'origin', `${sha}:refs/heads/studio/${name}`]); delete memos.heads;
 }
+/** How far GitHub's machines are with an order. The repository is public, so this needs no key; without an answer the Studio just waits. */
+const watched = new Map();
+async function machines(name) {
+  const r = /([\w.-]+)\/([\w.-]+?)(?:\.git)?\/?$/.exec(settings().repo || ''), w = watched.get(name) || { at: 0 }; watched.set(name, w);
+  if (!r || /^\/|^\w:/.test(settings().repo) || Date.now() - w.at < 120000) return w.now || null;
+  w.at = Date.now();
+  const get = async (p) => { const a = await fetch(`https://api.github.com/repos/${r[1]}/${r[2]}/actions/${p}`, { headers: { 'User-Agent': 'DualForge-Studio', Accept: 'application/vnd.github+json' }, signal: AbortSignal.timeout(15000) }); if (!a.ok) throw new Error(String(a.status)); return a.json(); };
+  try {
+    if (!w.id) { const run = (await get(`runs?branch=${encodeURIComponent('studio/' + name)}&per_page=1`)).workflow_runs?.[0]; if (!run) return null; w.id = run.id; w.url = run.html_url; }
+    const J = (await get(`runs/${w.id}/jobs?per_page=60`)).jobs || [], R = J.filter((j) => /^render/.test(j.name)), over = J.length && J.every((j) => j.status === 'completed');
+    w.now = { url: w.url, of: R.length, done: R.filter((j) => j.status === 'completed').length, busy: R.filter((j) => j.status === 'in_progress').length, over: !!over };
+  } catch { /* no network, or asked too often: the next time */ }
+  return w.now || null;
+}
 const done = (name) => (/^fix-[a-z0-9-]+$/.test(name) ? git(['push', '-q', 'origin', '--delete', `refs/heads/studio/${name}`], { ok: true }) : null);
 async function answer(b, round) {
   if (!(await heads())[b]) return null;
@@ -231,4 +245,4 @@ async function update(dir, names) {
   names.forEach((f, i) => { const p = path.join(dir, f), now = fs.existsSync(p) ? fs.readFileSync(p) : null; if (L[i].length && (!now || same(now) !== same(L[i]))) { if (now) fs.writeFileSync(p + '.old', now); fs.writeFileSync(p, L[i]); done.push(f); } });
   return { changed: done };
 }
-module.exports = { chapters, timeline, video, workspace, leave, pushCode, order, done, answer, films, filmPictures, filmBack, start, state, read, send, accept, picture, update, forget: () => { for (const k of Object.keys(memos)) delete memos[k]; } };
+module.exports = { chapters, timeline, video, workspace, leave, pushCode, order, machines, done, answer, films, filmPictures, filmBack, start, state, read, send, accept, picture, update, forget: () => { for (const k of Object.keys(memos)) delete memos[k]; } };

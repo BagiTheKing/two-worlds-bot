@@ -39,7 +39,7 @@ dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);bord
 #toast{position:fixed;right:20px;bottom:20px;max-width:440px;display:none;pointer-events:none;z-index:9;box-shadow:0 8px 30px #0006}
 .made{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}.made figure{margin:0;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden;display:flex;flex-direction:column}.made img,.made video{width:100%;display:block;background:#000;max-height:340px;object-fit:contain}.made figcaption{padding:10px 12px;font-size:13.5px;display:flex;flex-direction:column;gap:6px;flex:1}.made .row{margin:4px 0 0;gap:6px}.made button{padding:5px 9px;font-size:13px}.made .wait{aspect-ratio:16/9;display:grid;place-items:center;background:var(--side);color:var(--dim)}
 .shot{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:4px 14px 12px;margin:10px 0}.refs{display:flex;gap:8px;flex-wrap:wrap}.refs img{height:64px;border-radius:8px;cursor:pointer;border:2px solid transparent}.refs img.sel{border-color:var(--two)}
-.hint,h1{overflow-wrap:anywhere}#film,.still{width:100%;border-radius:12px;background:#000;display:block;max-height:70vh}.still{height:auto;max-height:none;cursor:crosshair;touch-action:none}.big{font-size:17px;padding:12px 20px}.chips button{padding:6px 12px}.fix.yours{border-color:var(--c)}button.link{border:0;background:none;padding:0;text-decoration:underline;color:inherit;font:inherit}.fix .made{margin:10px 0;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.bar{height:8px;border-radius:6px;background:#8883;overflow:hidden}.bar i{display:block;height:100%;width:0;border-radius:6px;background:var(--two);transition:width .8s}.prog{margin:6px 0 4px}.prog a{font-size:13px}.all{margin:14px 0}.all .bar{height:12px}@media (prefers-reduced-motion:reduce){.bar i{transition:none}}.hint,h1{overflow-wrap:anywhere}#film,.still{width:100%;border-radius:12px;background:#000;display:block;max-height:70vh}.still{height:auto;max-height:none;cursor:crosshair;touch-action:none}.big{font-size:17px;padding:12px 20px}.chips button{padding:6px 12px}.fix.yours{border-color:var(--c)}button.link{border:0;background:none;padding:0;text-decoration:underline;color:inherit;font:inherit}.fix .made{margin:10px 0;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
 @media(max-width:760px){body{display:flex;flex-direction:column;height:auto;min-height:100vh}aside{display:contents}.brand{padding:12px 16px 8px}.brand small{display:none}nav{display:flex;overflow-x:auto;position:sticky;top:0;z-index:5;background:var(--side);padding:6px 10px;gap:4px;scrollbar-width:none}nav button{white-space:nowrap;padding:10px 12px}main{overflow:visible;padding:16px 16px 24px;order:2}#list{order:3;max-height:none;overflow:visible;padding:0 10px 60px;border-top:1px solid var(--line)}#list:empty{display:none}.foot{display:none}input,textarea,select{font-size:16px}button{min-height:42px}.step{grid-template-columns:78px minmax(0,1fr)}.step>small{grid-column:2}.meter{grid-template-columns:62px minmax(0,1fr)}.meter span:last-child,.meter>span:nth-child(3n){grid-column:2}.pair{grid-template-columns:1fr}#toast{left:14px;right:14px;bottom:14px}}
 </style></head><body>
 <aside><div class="brand">DualForge Studio<small id="ver"></small></div>
@@ -436,7 +436,7 @@ function tileOf(x, k) {
 }
 
 // ---- fix the film: watch, mark, say it; the two do the rest
-const STAGE = {understand: "Gemini is looking at this moment", choose: "Your turn: choose the version you like", scout: "Gemini is finding the code of this moment", plan: "Claude is planning the shot", answer: "Gemini is checking Claude's plan", build: "Gemini is writing the Blender code", stills: "Test pictures are being rendered", look: "Gemini is looking at its own pictures", motion: "The moving shot is being rendered", judge: "Claude is marking the shot", hand: "Claude is correcting the last points", ready: "Your turn: the Blender version is ready", final: "Full quality, and into the episode", kept: "It is in the episode", stopped: "Stopped"};
+const STAGE = {understand: "Gemini is looking at this moment", choose: "Your turn: choose the version you like", line: "Waits for its turn in this episode", scout: "Gemini is finding the code of this moment", plan: "Claude is planning the shot", answer: "Gemini is checking Claude's plan", build: "Gemini is writing the Blender code", stills: "Test pictures are being rendered", look: "Gemini is looking at its own pictures", motion: "The moving shot is being rendered", judge: "Claude is marking the shot", hand: "Claude is correcting the last points", ready: "Your turn: the Blender version is ready", final: "Full quality, and into the episode", kept: "It is in the episode", stopped: "Stopped"};
 const mmss = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, "0")}`, keyed = u => u + (u.includes("?") ? "&" : "?") + "k=" + encodeURIComponent(KEY), drafts = {};
 const videoOf = async (b, f = "episode.mp4", at = "") => keyed((await api(`/api/fix/video?b=${encodeURIComponent(b)}&f=${f}${at ? "&at=" + at : ""}`)).url);
 const slug = m => (m.toLowerCase().match(/\b[a-z0-9]+(?:-[a-z0-9.]+)+\b/) || [m])[0];
@@ -462,7 +462,7 @@ const spread = (a, b, n) => Array.from({length: n}, (_, i) => a + (b - a) * (0.0
 async function fixHome() {
   page.oninput = page.onchange = null; marking = null;
   page.replaceChildren(el("h1", {}, "Fix the film"), el("p", {className: "hint"}, "Watch an episode. When something is wrong, press the button and say it in your own words. Gemini films a better version, you choose, then Gemini and Claude build it in Blender and put it back in the episode."),
-    el("div", {id: "writer"}), el("div", {className: "row chips", id: "chaps"}), el("div", {id: "watch"}), el("div", {id: "fixes"}));
+    el("div", {id: "writer"}), el("div", {className: "row chips", id: "chaps"}), el("div", {id: "watch"}), el("div", {id: "overall"}), el("div", {id: "together"}), el("div", {id: "fixes"}));
   await Promise.all([fixes(), (async () => { film = await api("/api/fix/film"); chips(); if (chap && film.chapters.some(c => c.id === chap)) await watch(chap); else $("#watch").replaceChildren(el("p", {className: "note"}, "Choose an episode.")) })(), writer()]);
 }
 function chips() { $("#chaps")?.replaceChildren(...film.chapters.map(c => { const n = X.list.filter(x => x.chapter === c.id && x.stage !== "kept").length; return el("button", {...(c.id === chap ? {ariaPressed: "true", className: "go"} : {}), onclick: busy(() => watch(c.id))}, c.name + (n ? ` (${n})` : "")) })) }
@@ -524,15 +524,58 @@ async function fixes() {
   const box = $("#fixes"); if (view !== "fix" || !box) return;
   if (X.list.some(x => x.stage === "kept" && before.has(x.id) && before.get(x.id) !== "kept")) film = await api("/api/fix/film");
   if (film) chips();
-  const have = new Map([...box.children].map(n => [n.dataset.k, n])), rank = x => ["choose", "ready", "stopped"].includes(x.stage) ? 0 : x.stage === "kept" ? 2 : 1;
-  const L = [...X.list].sort((a, b) => rank(a) - rank(b) || b.at - a.at).map(x => { const C = X.clips.filter(m => m.fix === x.id), k = JSON.stringify([x.id, x.stage, x.why, x.version, x.trouble, x.inLine, x.talk.length, x.prompt, C.map(m => [m.id, m.state, m.why]), X.needs, X.signing]), n = have.get(k) || card(x, C); n.dataset.k = k; const d = n.querySelector(".doing"); if (d) d.textContent = x.doing || C.find(m => m.state === "making")?.doing || ""; return n });
+  const have = new Map([...box.children].map(n => [n.dataset.k, n])), rank = x => ["choose", "ready", "stopped"].includes(x.stage) ? 0 : x.stage === "kept" ? 3 : x.inLine || x.queued ? 2 : 1;
+  const L = [...X.list].sort((a, b) => rank(a) - rank(b) || (rank(a) === 3 ? b.at - a.at : a.at - b.at)).map(x => { const C = X.clips.filter(m => m.fix === x.id), k = JSON.stringify([x.id, x.stage, x.why, x.version, x.code, x.trouble, x.inLine, x.queued, x.talk.length, x.prompt, C.map(m => [m.id, m.state, m.why]), X.needs, X.signing]), n = have.get(k) || card(x, C); n.dataset.k = k; moveBar(n, x, C.find(m => m.state === "making")?.doing); return n });
   const same = L.length === box.children.length && L.every((n, i) => box.children[i] === n); if (!same) box.replaceChildren(...(L.length ? [el("h3", {}, "Your fixes")] : []), ...L);
+  together();
+}
+/** What is happening, in plain words: who, which step, how long already, how far. */
+const STEPS = [["scout", "Gemini finds the code"], ["plan", "Claude plans the shot"], ["answer", "Gemini checks the plan"], ["build", "Gemini writes the Blender code"], ["stills", "GitHub renders test pictures"], ["look", "Gemini looks at them"], ["motion", "GitHub renders the moving shot"], ["judge", "Claude marks it"]];
+const ago = t => { const m = Math.floor((Date.now() - t) / 60000); return m < 1 ? "just now" : m < 60 ? `for ${m} min` : `for ${Math.floor(m / 60)} h ${m % 60} min` }, about1 = ms => { const m = ms / 60000; return m < 8 ? "a few minutes" : m < 55 ? `about ${Math.round(m / 5) * 5} minutes` : `about ${Math.max(1, Math.round(m / 30) / 2)} h` };
+function barOf(x) { return el("div", {className: "prog"}, el("div", {className: "bar", role: "progressbar", ariaLabel: "How far this fix is"}, el("i")), el("div", {className: "row", style: "margin:4px 0 0"}, el("b", {className: "pc"}), el("span", {className: "sp doing hint", style: "margin:0"}), x.code && /^[\w.-]+\/[\w.-]+$/.test(S.repo) && el("a", {href: `https://github.com/${S.repo}/commits/fix/${x.id}`, target: "_blank", rel: "noopener"}, "The code on GitHub"), el("a", {className: "gh", target: "_blank", rel: "noopener", hidden: true}, "The render on GitHub"))) }
+function moveBar(n, x, filming) {
+  const p = n.querySelector(".prog"); if (!p) return;
+  p.querySelector(".bar i").style.width = x.pct + "%"; p.querySelector(".bar").setAttribute("aria-valuenow", x.pct); p.querySelector(".pc").textContent = x.pct + "%";
+  const i = STEPS.findIndex(s => s[0] === x.stage), M = x.machines, still = ["choose", "stopped"].includes(x.stage) || x.inLine || x.queued, t = [];
+  if ((i >= 0 || x.stage === "hand") && !x.inLine) t.push(x.judges ? `Correction round ${x.judges}` : `Step ${i + 1} of ${STEPS.length}`);
+  if (!still) t.push(ago(x.since)); if (x.doing && !still) t.push(x.doing); if (x.stage === "choose" && filming) t.push("AI clip: " + filming);
+  if (M?.of) t.push(M.done >= M.of ? "all machines are done, it is being put together" : `${M.done} of ${M.of} machines done` + (M.busy ? `, ${M.busy} rendering` : ", waiting for a free machine"));
+  if (x.retryAt > Date.now()) t.push("tries again by itself at " + new Date(x.retryAt).toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"}));
+  p.querySelector(".doing").textContent = t.join(" · "); const g = p.querySelector(".gh"); g.hidden = !M?.url; if (M?.url) g.href = M.url;
+}
+setInterval(() => { if (view === "fix" && !document.hidden && X.list.some(x => !["choose", "ready", "kept", "stopped"].includes(x.stage))) fixes().catch(() => {}) }, 10000);
+/** All at once: start every mark that waits for a choice, see the episode with everything that is built, keep them all. */
+let togetherKey = "";
+function together() {
+  const box = $("#together"); if (!box) return;
+  const sum = $("#overall"), A = X.list.filter(x => x.stage !== "kept");
+  if (sum) if (!A.length) sum.replaceChildren(); else {
+    const now = A.filter(x => STEPS.some(s => s[0] === x.stage) && !x.inLine || x.stage === "hand" || x.stage === "understand" || x.stage === "final" && !x.queued), pct = Math.round(A.reduce((n, x) => n + (x.stage === "final" ? 100 : x.pct), 0) / A.length), n = f => A.filter(f).length, stop = n(x => x.stage === "stopped");
+    sum.replaceChildren(el("div", {className: "prog all"}, el("div", {className: "row", style: "margin:0 0 4px"}, el("b", {className: "pc"}, `${pct}%`), el("span", {className: "sp"}, `of all ${A.length} fixes: ` + [[n(x => x.stage === "ready" || x.stage === "final"), "built"], [now.filter(x => x.stage !== "final").length, "being worked on"], [n(x => x.inLine || x.stage === "line"), "in line"], [n(x => x.stage === "choose"), "waiting for your choice"], [stop, "stopped"]].filter(y => y[0]).map(y => y.join(" ")).join(", ") + (X.left ? `. Left: ${about1(X.left)}, going by the fixes so far` : ""))), el("div", {className: "bar"}, el("i", {style: `width:${pct}%`})),
+      ...now.slice(0, 4).map(x => el("p", {className: "hint", style: "margin:6px 0 0"}, `Now: ${x.name}, ${mmss(x.from)}: ${STAGE[x.stage]} (${ago(x.since)})`))));
+  }
+  const wait = X.list.filter(x => x.stage === "choose").sort((a, b) => a.at - b.at), ready = X.list.filter(x => x.stage === "ready" && x.version), work = X.list.filter(x => !["choose", "ready", "kept", "stopped", "final"].includes(x.stage)).length, k = JSON.stringify([wait.map(x => [x.id, X.clips.filter(m => m.fix === x.id && m.file).length]), ready.map(x => [x.id, x.version]), work]);
+  if (k === togetherKey && box.children.length) return; togetherKey = k;
+  const rows = [];
+  if (wait.length) {
+    const clips = wait.filter(x => X.clips.some(m => m.fix === x.id && m.file)).length;
+    rows.push(el("div", {className: "row"}, el("span", {className: "sp"}, `${wait.length} ${wait.length === 1 ? "fix waits" : "fixes wait"} for your choice.` + (clips ? ` ${clips} of them ${clips === 1 ? "has" : "have"} an AI clip: the newest one is used.` : "")), el("button", {className: "go", onclick: busy(async () => {
+      for (const [i, x] of wait.entries()) { const m = X.clips.filter(m => m.fix === x.id && m.file).at(-1); say(`${i + 1} of ${wait.length}…`); const sheet = m && await sheetOf(src(m.file), d => spread(0, d, 12), {cols: 4, w: 480}).catch(() => null); await api("/api/fix/choose", sheet ? {id: x.id, clip: m.id, sheet, words: drafts[x.id + "like"]} : {id: x.id, words: drafts[x.id + "like"]}) }
+      await fixes(); say("They are built one after the other now, by themselves. Leave the Studio open.") })}, "Build them all in Blender")));
+  }
+  for (const id of new Set(ready.map(x => x.chapter))) {
+    const R = ready.filter(x => x.chapter === id), last = [...R].sort((a, b) => (b.built || b.since) - (a.built || a.since))[0], whole = el("div");
+    rows.push(el("div", {className: "row"}, el("span", {className: "sp"}, `${R[0].name}: ${R.length} new ${R.length === 1 ? "version is" : "versions are"} ready for you.`), el("button", {onclick: busy(async () => { say("Bringing the episode."); whole.replaceChildren(el("video", {src: await videoOf(last.result, "episode.mp4", last.version), controls: true, playsInline: true, style: "width:100%;border-radius:12px"})) })}, R.length === 1 ? "Watch it in the episode" : "Watch the episode with all of them"), el("button", {className: "go", onclick: busy(async () => { for (const x of [...R].sort((a, b) => (a.built || a.since) - (b.built || b.since))) await api("/api/fix/decide", {id: x.id, what: "keep"}); await fixes(); say("They go into the episode in full quality, one after the other.") })}, R.length === 1 ? "Keep it" : `Keep all ${R.length}`)), whole);
+  }
+  if (work && rows.length) rows.push(el("p", {className: "hint", style: "margin:6px 0 0"}, `${work} more ${work === 1 ? "is" : "are"} being worked on.`));
+  box.replaceChildren(...(rows.length ? [el("div", {className: "note ask"}, ...rows)] : []));
 }
 function card(x, C) {
   const b = (t, f, go) => el("button", {className: go ? "go" : "", onclick: busy(f)}, t), your = ["choose", "ready", "stopped"].includes(x.stage), on = !your && x.stage !== "kept", box = el("div", {className: "shot fix" + (your ? " yours" : "")});
   const field = (n, ph, rows = 2) => el("textarea", {rows, value: drafts[x.id + n] || "", placeholder: ph, ariaLabel: ph, oninput: e => { drafts[x.id + n] = e.target.value }}), did = async n => { delete drafts[x.id + n]; await fixes() };
   const act = async (what, note) => { await api("/api/fix/decide", {id: x.id, what, note}); await fixes() }, clip = (url, cap, ...more) => el("figure", {}, el("video", {src: url, controls: true, playsInline: true, loop: true, preload: "metadata"}), el("figcaption", {}, el("b", {}, cap), ...more));
-  box.append(el("div", {className: "row", style: "margin:8px 0 2px"}, el("b", {}, `${x.name}, ${mmss(x.from)} to ${mmss(x.to)}`), el("span", {className: "sp" + (on ? " on" : "")}, el("span", {className: on ? "t" : ""}, x.inLine ? "Waits: first finish the other fix of this episode" : STAGE[x.stage])), on ? b("Stop", () => act("stop")) : ""), on ? el("small", {className: "doing hint"}) : "", el("p", {style: "margin:4px 0"}, "“" + x.words + "”"));
+  box.append(el("div", {className: "row", style: "margin:8px 0 2px"}, el("b", {}, `${x.name}, ${mmss(x.from)} to ${mmss(x.to)}`), el("span", {className: "sp" + (on ? " on" : "")}, el("span", {className: on ? "t" : ""}, x.queued ? "Waits: another shot is being put into the episode" : x.inLine ? "In line: built by itself after the one before it" : STAGE[x.stage])), on ? b("Stop", () => act("stop")) : ""), el("p", {style: "margin:4px 0"}, "“" + x.words + "”"));
+  if (!["kept", "ready"].includes(x.stage)) box.append(barOf(x));
   if (x.understood) box.append(el("p", {className: "hint"}, "Gemini understood: " + x.understood));
   if (x.why) box.append(el("p", {className: "note" + (x.stage === "stopped" ? " bad" : "")}, x.why));
   const vids = el("div", {className: "made"}); box.append(vids);
