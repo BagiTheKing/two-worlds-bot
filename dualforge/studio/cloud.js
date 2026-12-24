@@ -138,7 +138,7 @@ async function films() {
     if (!job?.clips || job.closed) continue;
     let made = [];
     if (H[r]) { await fetchB(r); made = parse(await show(r, 'reply.json'))?.clips || []; }
-    out.push({ name, title: String(job.title || name), made, clips: job.clips.filter((c) => /^[a-z0-9_-]{1,40}$/i.test(c.id || '') && typeof c.prompt === 'string').slice(0, 30).map((c) => ({ seconds: job.seconds, shape: job.shape, ...c, rev: crypto.createHash('sha1').update(JSON.stringify(c)).digest('hex').slice(0, 10) })) });
+    out.push({ name, title: String(job.title || name), made, clips: job.clips.filter((c) => /^[a-z0-9_-]{1,40}$/i.test(c.id || '') && (typeof c.prompt === 'string' || Array.isArray(c.prompt))).slice(0, 30).map((c) => ({ seconds: job.seconds, shape: job.shape, ...c, prompt: [].concat(c.prompt).join('\n'), rev: crypto.createHash('sha1').update(JSON.stringify(c)).digest('hex').slice(0, 10) })) });
   }
   return out;
 }
@@ -152,7 +152,7 @@ async function filmBack(name, title, clip, data, ext) {
   const r = 'preview-dualforge-' + name, H = await heads();
   let old = [], tip = null;
   if (H[r]) { tip = await fetchB(r); old = parse(await show(r, 'reply.json'))?.clips || []; }
-  const clips = [...old.filter((c) => c.id !== clip.clip), { id: clip.clip, rev: clip.rev, file: `${clip.clip}.${ext}`, seconds_to_make: clip.took }].sort((a, b) => a.id.localeCompare(b.id));
+  const clips = [...old.filter((c) => c.id !== clip.clip), { id: clip.clip, rev: clip.rev, file: `${clip.clip}.${ext}`, seconds_to_make: clip.took, model: clip.model }].sort((a, b) => a.id.localeCompare(b.id));
   const files = { [`${clip.clip}.${ext}`]: data, 'reply.json': JSON.stringify({ job: { title, kind: 'film' }, status: 'ok', clips }, null, 1), 'report.md': `# ${title}\n\nFilmed on the plan, from the Studio.\n\n${clips.map((c) => `- ${c.id}: ${c.file}`).join('\n')}\n` };
   await git(['push', '-q', 'origin', `${await commit(tip, files, `Clip ${clip.clip}`)}:refs/heads/${r}`]);
   delete memos.heads;

@@ -481,3 +481,12 @@ What it means for every session:
 
 - So: first the block's own view, flying at them until the Noob jumps at the lens; then the jump from outside.
 - For every shot of the finale: the camera is alive (inside the action, carried and knocked by it), never a side view that only follows.
+
+### On the quality of the AI clips (2026-12-24), word for word
+
+> it is good that we are optimizing the credits but the results we are getting are not as good as i want they are at the level
+> of what we have today so maybe we should use a better model of gemini? I am afraid that all this work will get us nowhere and
+> we will basically have no better quality of animation
+
+- Quality before saving credits. Use the best model for shots that matter, and prove a gain on ONE shot before making the rest.
+- Every clip starts from a real frame of the film, so the characters and the look are the film's own.

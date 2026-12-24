@@ -38,3 +38,9 @@ No Blender work before the creator has picked clips.
   a smaller cell with a magenta trail; the camera must go over the edge with him, looking down, and come close once.
 - The creator (2026-12-24): make it better: the block's own view coming at them first, then this scene, with a camera that is
   alive. New clips: `2a_pov`, then `2b_jump`.
+
+**5_fall** (not good enough, not shown as a choice): he lies still on a cloud, there is no fall; only Patch's entrance in a burst of light is worth keeping.
+**7_null** (the best of the three): the face builds itself out of blocks, one eye opens, then the grin, then the jaw tears open; but the camera is still.
+
+**The test now (2026-12-24):** the same shot (the block's own view, from the frame `dock_from_block.jpg`) by the best model (`2a_best`) and
+by the quick one (`2a_quick`). The other shots wait under `later` in `dualforge/film/finale45.json` until the creator has judged this.

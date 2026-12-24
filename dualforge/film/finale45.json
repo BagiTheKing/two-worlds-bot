@@ -33,6 +33,34 @@
    "prompt": "Horror scene. Total darkness, a deep violet glow far away. Black and magenta blocks crawl out of the dark and click together piece by piece, building a huge warped head with a stretched magenta and black checkerboard skin, exactly like the creature in the reference pictures: pieces constantly breaking off and floating round it, tall narrow uneven white slit eyes. First one eye flickers on. The head twitches with broken, jerky glitch movements, tilts slowly to one side, too far. Then a jagged torn white grin rips open across the face, wider and wider, lopsided, wrong. It holds perfectly still. Suddenly it lunges at the camera, filling the frame, mouth gaping, the picture tearing with glitches. Low camera, he towers over us, harsh light from below, deeply unsettling. Style: high-end 3D animated film, blocky voxel world, cinematic lighting, strong depth, motion blur, film-quality character animation with weight, anticipation, follow-through and squash of real momentum. Match the characters and the world in the reference pictures exactly. No text, no captions, no logo, no watermark, no speech."
   },
   {
+   "id": "2a_best",
+   "title": "The block's own view, the best model",
+   "refs": [
+    "dualforge/film/pictures/dock_from_block.jpg"
+   ],
+   "start": true,
+   "prompt": [
+    "The picture is the first frame. We ARE a small glowing cube, just blasted out of an explosion, and we see through its eyes: the camera itself is the flying object, one continuous first-person shot, violent and breathless. It starts already moving at terrifying speed over a bottomless purple void, falling in a steep arc towards the wooden dock at the edge of the floating forest, tumbling, the horizon tilting hard, black and magenta blocks whipping past the lens. The brown-haired blocky man in the turquoise shirt flinches back, mouth open, screaming. The yellow figure does not flinch: he looks straight into the lens, his face hardens. He takes two heavy running steps, the planks bounce, he plants his foot on the very edge and leaps off the dock straight at us, arms reaching, body stretched, growing until his face and hands fill the whole frame. His hands slam onto both sides of the lens. A brutal jolt, the picture shakes, a burst of white and magenta sparks; and we are spinning, clutched against his chest, the dock wheeling away above us as he falls with us into the dark. Real weight, real momentum, nothing floats, nobody stands still.",
+    "Keep the characters exactly as in the picture: rigid blocky toy bodies that never bend like rubber, same faces, same colours, the same soft cinematic 3D animation look, volumetric light, motion blur, shallow focus. Sound: rushing wind, a scream, a heavy impact, then muffled silence. No music, no spoken words, no text on screen."
+   ],
+   "model": "the best quality Veo the menu offers (for example \"Veo 3.1 - Quality\"), never a Fast, Lite or Flash one"
+  },
+  {
+   "id": "2a_quick",
+   "title": "The block's own view, the quick model",
+   "refs": [
+    "dualforge/film/pictures/dock_from_block.jpg"
+   ],
+   "start": true,
+   "prompt": [
+    "The picture is the first frame. We ARE a small glowing cube, just blasted out of an explosion, and we see through its eyes: the camera itself is the flying object, one continuous first-person shot, violent and breathless. It starts already moving at terrifying speed over a bottomless purple void, falling in a steep arc towards the wooden dock at the edge of the floating forest, tumbling, the horizon tilting hard, black and magenta blocks whipping past the lens. The brown-haired blocky man in the turquoise shirt flinches back, mouth open, screaming. The yellow figure does not flinch: he looks straight into the lens, his face hardens. He takes two heavy running steps, the planks bounce, he plants his foot on the very edge and leaps off the dock straight at us, arms reaching, body stretched, growing until his face and hands fill the whole frame. His hands slam onto both sides of the lens. A brutal jolt, the picture shakes, a burst of white and magenta sparks; and we are spinning, clutched against his chest, the dock wheeling away above us as he falls with us into the dark. Real weight, real momentum, nothing floats, nobody stands still.",
+    "Keep the characters exactly as in the picture: rigid blocky toy bodies that never bend like rubber, same faces, same colours, the same soft cinematic 3D animation look, volumetric light, motion blur, shallow focus. Sound: rushing wind, a scream, a heavy impact, then muffled silence. No music, no spoken words, no text on screen."
+   ],
+   "model": "the newest Omni Flash the menu offers"
+  }
+ ],
+ "later": [
+  {
    "id": "1_shard",
    "title": "The shard of Null",
    "refs": [
