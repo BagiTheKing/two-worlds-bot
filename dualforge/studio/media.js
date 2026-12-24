@@ -129,13 +129,14 @@ async function filmTurn() {
   filming = true; stop = false; x.state = 'making'; x.began = Date.now(); delete x.why; delete x.notBefore; save();
   try { await make(x); x.state = 'ready'; } catch (e) {
     x.why = e.message;
-    if (e.kind === 'signin') { needs = e.message; x.state = 'waiting'; }
+    if (stop) { x.state = 'failed'; x.why = 'You stopped it.'; }
+    else if (e.kind === 'signin') { needs = e.message; x.state = 'waiting'; }
     else if (e.kind === 'limit') { x.state = 'waiting'; const t = Date.now() + 3600000; for (const y of items) if (y.state === 'waiting' && y.with === 'plan') { y.notBefore = t; y.why = 'Your plan has no videos left for now. I try again every hour.'; } }
     else if (e.kind !== 'stopped' && !x.tries) { x.tries = 1; x.state = 'waiting'; } else x.state = 'failed';
   }
   filming = null; delete x.doing; x.took = Math.round((Date.now() - x.began) / 1000); save(); filmTurn();
 }
-setInterval(() => { if (DIR) filmTurn(); }, 60000).unref();
+setTimeout(() => { if (DIR) filmTurn(); }, 3000).unref(); setInterval(() => { if (DIR) filmTurn(); }, 60000).unref();
 const signedIn = () => { needs = ''; save(); filmTurn(); };
 const signIn = () => flow.signIn(settings(), signedIn);
 function stopFilm() { stop = true; if (filming?.pid) cli.kill(filming); }

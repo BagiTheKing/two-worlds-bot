@@ -46,7 +46,12 @@ all this, on their computer. It does this:
 - **Pictures and video** (`media.js`). Claude directs in one small call (shots with a first frame, a movement and a length);
   Gemini draws through `agy` on the creator's plan, and the new file is picked up from the work folder or from the place where
   `agy` keeps what it made in that conversation. Videos (and pictures, if chosen) go through Google's Interactions door with
-  the creator's own paid key, inside a monthly limit that is counted before spending; or by hand on the Flow page.
+  the creator's own paid key, inside a monthly limit that is counted before spending; or on the plan, below.
+- **Videos on the plan** (`flow.js`). The Studio opens a Chrome window with a profile of its own; the creator signs in there once.
+  Gemini gets the page as a numbered list and answers with a step; the Studio does it and refuses to buy, publish, delete or leave Flow.
+- **Claude asks, Gemini films.** Push `dualforge/film/<job>.json` (`{title, seconds, shape, clips: [{id, title, prompt, refs: ["dualforge/film/pictures/x.jpg"]}]}`)
+  to the tools branch. An open Studio with that box ticked films each clip on the plan and pushes it to `preview-dualforge-<job>`
+  (`<id>.mp4`, `reply.json`). A clip whose text changes is filmed again; `"closed": true` ends a job. Test: the `flowtest` job.
   A plan of the team may list `pictures`: they are made and put in place before the building starts.
 - **The phone** (`phone.js`). A second door on the home network, closed until a phone is linked: a code good once and for ten
   minutes gives that phone its own pass, kept here only as a hash. `phoneRule` in `server.js` lists what a phone may not do.
