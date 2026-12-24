@@ -490,3 +490,11 @@ What it means for every session:
 
 - Quality before saving credits. Use the best model for shots that matter, and prove a gain on ONE shot before making the rest.
 - Every clip starts from a real frame of the film, so the characters and the look are the film's own.
+
+### The creator's own clip of the jump (2026-12-24)
+
+> "i used the normal chat that allows 3 videos a day, maybe too much details and ristuctions ruins the generated video, but it doesn't matter, you can compare the two and decide, all i need is for us to inspire so the blender comes with the ups and enhance the downs and the cinema we get at the end becomes perfect"
+
+- Short, plain prompts for the AI clips: the long, strict ones came out worse. The AI clip is the **inspiration**; the film's picture is Blender's.
+- Take each clip's ups, fix its downs. Compare the clips, decide, build; don't ask which.
+

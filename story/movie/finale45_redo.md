@@ -56,3 +56,22 @@ one to the other. These two frames are also the start of the Blender version of 
 Both frames: reviewer PASS (third round). Before the Blender version: check in 3D that Steve's arm on the Noob's side doesn't touch him.
 - **The plan's real menu (read by the Studio, 2026-12-24, in Frames mode):** only Omni 1.2 Flash and Veo 3.1 Lite (10 credits for 8 s); no Veo Quality or Fast.
   So the same shot, from our first to our last frame, is made by both: `2a_omni`, `2a_veo`.
+
+## The leap, in Blender (`src/lookdev/leap.py`, from 2026-12-24)
+
+Compared: the creator's own chat clip (the best: low behind his heels, the leap, the blow with a ring and sparks, the block nearly lost, the clutch, over his shoulder and down the well of cloud);
+`2a_omni` (one good idea: the block smashes through a brick slab on its way in; he grows fingers); `2a_veo` (no: a robot from nowhere, fingers, explosions on them).
+Taken: all of the first one's beats, the slab from the second. Fixed: the creator's block's-eye view opens it and comes back just before the blow; Steve reaches for him as he goes by;
+he falls **below** the cliff edge while he fights for the block (the rock rushes up behind him); the block is white-hot and cools once held, and shows who is inside.
+
+| u (s) | Shot |
+|---|---|
+| 0.0-1.7 | the block's own view: tumbling at them, through a loose slab (0.78) |
+| 1.7-4.3 | low behind him: the sprint, past Steve, the last plank (3.0), off the edge with him, the block coming |
+| 4.3-4.9 | the block's view again, into his hands |
+| 4.9-7.35 | the blow in profile (4.9), thrown back, it slips, he has it (6.35) |
+| 7.35-10.6 | the same shot tips over his shoulder and he drops away into the abyss |
+
+Render: `render_episode.yml` with `new_look=src/lookdev/leap.py`, `prep_dir=movie/leap`, `movie_end=10.6`, `movie_id=movie_leap` (-> `preview-movie_leap`). Sound: `tools/leap_sound.py movie/leap`.
+The far world is moved 17 m off for this sequence (`FAR`), so there is nowhere to land.
+
