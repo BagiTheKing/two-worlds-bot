@@ -121,7 +121,7 @@ async function adopt() {
   for (const p of list.length ? await cloud.repairs() : []) {
     const x = list.find((y) => y.id === p.id); if (!x || x.repair === p.version || !['ready', 'stopped'].includes(x.stage) || x.at > Date.parse(p.date)) continue;
     const w = place(x, 'code'), it = { ...x, ...p, id: x.id }; await cloud.workspace(w, p.base, p.branch, PARTS(it)); await cli.hide(w);
-    fs.writeFileSync(place(x, 'repair.patch'), p.patch); await git(w, 'apply', '--whitespace=nowarn', place(x, 'repair.patch'));
+    fs.writeFileSync(place(x, 'repair.patch'), p.patch); await git(w, 'apply', '--cached', '--whitespace=nowarn', place(x, 'repair.patch')); await git(w, 'checkout', '--', `src/lookdev/${x.look}`);
     if ((await check(it, w)).length) throw new Error('The repair does not fit.');
     await push(it, w, 'repaired by Claude'); const { c } = await chapter(x.chapter);
     const late = list.filter((y) => y !== x && (y.over || []).includes(x.id) && !['final', 'kept'].includes(y.stage));
