@@ -47,8 +47,8 @@
  "troubles": [
   {
    "id": "2a_best",
-   "rev": "136ceb08b9",
-   "why": "The model menu only offers Omni 1.2 Flash and Veo 3.1 - Lite (no non-Fast/Lite/Flash Veo Quality model is listed), and the page shows Video · 720p · 8s, Frames, 16:9, x1, and 'Generating will use 10 credits'."
+   "rev": "8f4632ab3f",
+   "why": "The Video Frames model menu only offers 'Omni 1.2 Flash' and 'Veo 3.1 - Lite' (no Quality or non-Lite/non-Flash Veo model is listed), and the page shows 'Video · 720p · 8s', '16:9', 'x1', and 'Generating will use 10 credits'."
   }
  ]
 }

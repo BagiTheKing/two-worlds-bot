@@ -8,4 +8,4 @@ Filmed on the plan, from the Studio.
 - 3_absorb: 3_absorb.mp4
 - 5_fall: 5_fall.mp4
 - 7_null: 7_null.mp4
-- 2a_best: NOT MADE. The model menu only offers Omni 1.2 Flash and Veo 3.1 - Lite (no non-Fast/Lite/Flash Veo Quality model is listed), and the page shows Video · 720p · 8s, Frames, 16:9, x1, and 'Generating will use 10 credits'.
+- 2a_best: NOT MADE. The Video Frames model menu only offers 'Omni 1.2 Flash' and 'Veo 3.1 - Lite' (no Quality or non-Lite/non-Flash Veo model is listed), and the page shows 'Video · 720p · 8s', '16:9', 'x1', and 'Generating will use 10 credits'.
