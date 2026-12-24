@@ -2,7 +2,7 @@
 
 Null has been blown to pieces and the pieces fly everywhere. One of them holds the Noob's own face.
 A  0.00 behind that block (always seen from outside: third person): over the obby among the other pieces, between the pillars,
-        through a loose slab that kicks it up into the sky; the Noob and Steve small on the ledge ahead
+        and up into the sky over their heads; the Noob and Steve small on the ledge ahead
 B  4.00 the Noob watches it: "Steve, remember... I am a Roblox player."
 C  8.45 Steve: "DON'T- We can find another way!"
 D 11.10 behind the block again: over the top of its arc and down towards the void; far below him, the Noob breaks into a run
@@ -10,7 +10,7 @@ E 12.30 low at the Noob's heels: he plants, leaps, and the dock goes under him
 F 14.30 behind the block: he comes flying up at it, both arms out
 G 14.90 in profile: he has it, and holds it (no explosion)
 H 16.60 Steve at the broken edge: "NOOB!"
-I 18.10 the Noob falls away into the abyss with it
+I 18.10 his face, and the block in his arms; then we are above him and he falls away into the abyss with it
 The block is thrown at nobody and hits nobody: it is falling into the void, and he goes out after it.
 
 Shots D-G and I play the leap on its own clock u (see `clock`). `install(F)` puts the sequence in place of the chapter's own staging: every picture
@@ -24,8 +24,8 @@ from mathutils import Matrix, Quaternion, Vector
 T0, END = 17.0, 20.95
 VB, VC, VD, VE, VF, VG, VH, VI = 4.0, 8.45, 11.1, 12.3, 14.3, 14.9, 16.6, 18.1      # the cuts, on the story clock
 CUTS = [T0 + x for x in (VB, VC, VD, VE, VF, VG, VH, VI)]
-SHIFT, SHIFT_I = 9.75, 10.95                                 # story clock - leap clock
-SAY = {"noob_remember": 4.75, "noob_player": 6.40, "steve_dont": 8.65, "steve_noob": 16.68}
+SHIFT, SHIFT_I = 9.75, 11.25                                 # story clock - leap clock
+SAY = {"noob_remember": 4.75, "noob_player": 6.40, "steve_dont": 8.65, "steve_noob": 16.43}
 OFF, CUT_C, HIT, GRAB, TIP, END_U = 3.3, 4.55, 5.15, 5.4, 6.95, 10.0                 # on the leap clock
 HUB = Vector((-3.4, -27.3, 13.55))                          # the middle of his chest as he takes it
 
@@ -55,9 +55,6 @@ def lin(a, b, x):
 
 def mix(a, b, k):
     return a + (b - a) * k
-
-
-SMASH = 2.6                                                  # (story clock) the block goes through the slab
 
 
 def lie(head, front):
@@ -125,12 +122,12 @@ TURNS = [(RS - 0.1, lie((0, 0, 1), (-1, 0, 0))), (RS + 0.25, Q_RUN), (PLANT - 0.
 
 
 def tumble(u):
-    """Down the well, seen from above: his back to us, his head up the picture, rolling with the weight in his arms."""
+    """Down the well, seen from above: on his back, his face and what he holds up at us, his head up the picture, rolling with the weight in his arms."""
     d = u - TIP
-    a = 0.42 + 0.36 * math.sin(d * 2.1 - 0.7) + 0.10 * math.sin(d * 5.3)       # the roll, in the picture
-    n = 0.42 + 0.16 * math.sin(d * 2.9 + 0.4)                                  # how far his head comes up at us
+    a = 0.30 + 0.34 * math.sin(d * 2.1 - 0.7) + 0.10 * math.sin(d * 5.3)       # the roll, in the picture
+    n = 0.50 + 0.14 * math.sin(d * 2.9 + 0.4)                                  # how far his head comes up at us
     up, right = Vector((-0.756, -0.655, 0)), Vector((-0.655, 0.756, 0))
-    return lie(up * math.cos(a) + right * math.sin(a) + Z * n, right * (0.95 + 0.25 * math.sin(d * 1.7)) - up * 0.25 - Z * 0.75)   # half turned, so what he holds is seen
+    return lie(up * math.cos(a) + right * math.sin(a) + Z * n, Z * 0.8 + right * (0.75 + 0.25 * math.sin(d * 1.7)))
 
 
 def turn(u):
@@ -207,29 +204,18 @@ def face(v, u):
 
 
 # ------------------------------------------------------------------ where the block is
-def _arc(p, q, t0, t1, g, u):
-    """Thrown from p at t0, at q at t1: nothing but gravity on the way."""
-    T, d = t1 - t0, u - t0
-    v = (Vector(q) - Vector(p) + Z * 0.5 * g * T * T) / T
-    return Vector(p) + v * d - Z * 0.5 * g * d * d
-
-
-FLY0, FLY1 = Vector((-44.0, -20.0, 13.2)), Vector((-19.5, -26.2, 14.4))
-
-
 def flight(v):
-    """The block, thrown clear by the blast that broke Null: over the obby, through the slab, up into the sky (story clock)."""
-    if v < SMASH:
-        return _arc(FLY0, FLY1, 0.0, SMASH, 3.0, v)
-    d = v - SMASH
-    return FLY1 + Vector((4.4, -0.7, 5.5)) * d - Z * 2.1 * d * d
+    """The block, thrown clear by the blast that broke Null: over the obby and up into the sky, over their heads (story clock)."""
+    return Vector((-44.0 + 10.5 * v - 0.75 * v * v, -20.0 - 1.6 * v, 11.5 + 3.6 * v - 0.40 * v * v))
 
 
 def block(u):
     """The same block on the leap clock: over the top of its arc, and down past the ledge into the void."""
     if u < HIT:                                              # (the world slows round him as he leaves the ground)
-        s = (HIT - u) * 0.55 if u > OFF else (HIT - OFF) * 0.55 + (OFF - u)
-        return Vector((HUB.x - 1.30 - 3.0 * s, HUB.y - 0.25 * s, HUB.z - 0.12 + 11.0 * s - 2.5 * s * s))
+        s = (HIT - max(u, OFF)) * 0.55
+        p = Vector((HUB.x - 1.30 - 3.0 * s, HUB.y - 0.25 * s, HUB.z - 0.12 + 11.0 * s - 2.5 * s * s))
+        d = max(0.0, OFF - u)                                # before that: up to the top of its arc (d = 1.8) and over
+        return p + Vector((-3.4 * d - 0.5 * d * d, -0.25 * d, 9.0 * d - 2.5 * d * d))
     c, q = chest(u), turn(u)
     f, h = q @ Vector((0, -1, 0)), q @ Z
     d = u - HIT                                              # it drives in, his arms give, and he has it
@@ -239,7 +225,7 @@ def block(u):
 
 
 def spin(v):
-    a = 2.9 * min(v, SMASH) + 6.0 * (1 - math.exp(-max(0, v - SMASH) / 0.8)) + 2.4 * max(0, v - SMASH)      # the slab sets it spinning
+    a = 2.9 * v
     if v >= VD:
         u = clock(v)
         a = 3.3 * min(u, HIT) + (0.0 if u < HIT else 3.3 * 0.2 * (1 - math.exp(-(u - HIT) / 0.2)))          # his hands stop it
@@ -248,16 +234,11 @@ def spin(v):
 
 # ------------------------------------------------------------------ the camera
 def chase(v):
-    """Where the lens is in shot A: on the block's own path, a little behind it and above; the slab stops the chase."""
-    s = (v - 0.02) / SMASH
-    d = max(0.0, v - SMASH)
-    if d > 0:
-        s = 1 + 0.36 * (1 - math.exp(-d / 0.36)) / SMASH
-    p = FLY0.lerp(FLY1, s)
-    p.z = _arc(FLY0, FLY1, 0.0, SMASH, 3.0, min(v, SMASH) - 0.10).z
-    go = (FLY1 - FLY0).normalized()
-    side = go.cross(Z).normalized()
-    return p - go * mix(2.3, 3.5, ss(0, 1.3, v)) + Z * (mix(0.35, 1.0, ss(0.2, 1.6, v)) + 0.55 * ss(0.1, 1.3, d)) + side * (0.9 * math.sin(v * 1.5 + 0.4) + 0.5 * ss(0.2, 1.3, d))
+    """Where the lens is in shot A: on the block's own path, a little behind it; then the block climbs away and leaves us the ledge."""
+    k = ss(1.9, VB, v)
+    p = flight(v - 0.30 - 0.55 * k)
+    side = Vector((0.15, 0.99, 0))
+    return p + Z * (mix(0.45, 1.0, ss(0.2, 1.4, v)) - 2.3 * k) + side * (0.9 * math.sin(v * 1.5 + 0.4) + 0.4 * k)
 
 
 def head_at(c):
@@ -269,12 +250,11 @@ def camera_at(v):
     u = clock(v)
     if k == "A":
         b, loc = flight(v), chase(v)
-        hit = math.exp(-max(0, v - SMASH) / 0.15) * (v >= SMASH)
-        loc += shake(v, 0.035 + 0.14 * hit, 10 + 6 * hit)
+        loc += shake(v, 0.035, 10)
         ledge = Vector((5.6, -26.6, 12.3))
-        w = mix(0.10, 0.45, ss(SMASH, 3.7, v))
+        w = mix(0.10, 0.50, ss(1.9, 3.6, v))
         look = loc + ((b - loc).normalized() * (1 - w) + (ledge - loc).normalized() * w) * 5
-        return {"loc": loc, "look": look, "lens": mix(21, 29, ss(SMASH + 0.1, 3.9, v)), "roll": 9 * math.sin(v * 1.5 + 0.4) * (1 - ss(2.6, 3.6, v)) + 9 * hit * math.sin((v - SMASH) * 26), "fstop": 9.0, "focus": (b - loc).length}
+        return {"loc": loc, "look": look, "lens": mix(21, 24, ss(2.0, 3.9, v)), "roll": 9 * math.sin(v * 1.5 + 0.4) * (1 - ss(2.4, 3.5, v)), "fstop": 9.0, "focus": (b - loc).length}
     if k == "B":                                             # close on him, low, drifting in
         h = head_at(chest(u))
         s = ss(VB, VC, v)
@@ -285,14 +265,15 @@ def camera_at(v):
         p = Vector((6.05, -25.75, 12.72))
         jolt = math.exp(-max(0, v - SAY["steve_dont"]) / 0.18) * (v >= SAY["steve_dont"])
         loc = p + Vector((mix(-2.15, -1.95, s), mix(-0.95, -0.65, s), -0.12)) + shake(v, 0.014 + 0.03 * jolt, 2.6)
-        return {"loc": loc, "look": p + Vector((0, -0.30, -0.10)), "lens": 30, "roll": mix(3, -3, s), "fstop": 2.8, "focus": (p - loc).length - 0.2}
+        return {"loc": loc, "look": p + Vector((0, -0.62, -0.10)), "lens": 26, "roll": mix(3, -3, s), "fstop": 2.8, "focus": (p - loc).length - 0.2}
     c = chest(u)
-    if k == "D":                                             # behind the block, over the top of its arc
+    if k == "D":                                             # behind the block: over the top of its arc with it, and down at them
         b = block(u)
-        s = lin(VD, VE, v)
-        loc = b + Vector((-3.0, mix(-1.45, -1.15, s), mix(0.75, 1.35, s))) + shake(v, 0.03, 8.0)
-        look = loc + ((b - loc).normalized() * 0.5 + (c - loc).normalized() * 0.5) * 6
-        return {"loc": loc, "look": look, "lens": mix(27, 31, s), "roll": mix(8, -3, s), "fstop": 9.0, "focus": (b - loc).length}
+        s = ss(VD, VE, v)
+        loc = block(u - mix(0.34, 0.46, s)) + Vector((-0.6, mix(-1.2, -0.7, s), mix(0.5, 1.3, s))) + shake(v, 0.03 + 0.03 * s, 9.0)
+        w = mix(0.25, 0.52, s)
+        look = loc + ((b - loc).normalized() * (1 - w) + (c - loc).normalized() * w) * 6
+        return {"loc": loc, "look": look, "lens": mix(24, 27, s), "roll": mix(14, -5, s), "fstop": 9.0, "focus": (b - loc).length}
     if k == "E":                                             # low at his heels, off the edge with him, looking up after it
         o = ss(OFF - 0.05, CUT_C + 0.1, u)
         w = 1 - ss(PLANT - 0.35, OFF - 0.02, u)
@@ -317,7 +298,7 @@ def camera_at(v):
         loc = p + Vector((mix(-1.75, -2.5, s ** 2), mix(-0.75, -0.95, s), mix(-0.75, -1.75, s ** 2.2))) + shake(v, 0.018, 3.0)
         return {"loc": loc, "look": p + Vector((0, -0.05, 0.05)), "lens": 25, "roll": mix(-7, 4, s), "fstop": 4.0, "focus": (p - loc).length}
     d = u - HIT                                              # square to him as he takes it, and closer; over the shoulder; down
-    o = ss(TIP - 0.35, TIP + 1.0, u) if k == "G" else 1.0
+    o = ss(TIP - 0.35, TIP + 1.0, u) if k == "G" else ss(TIP + 0.25, TIP + 1.5, u)      # (the fall opens on his face)
     at = c.lerp(block(u), 0.42 * (1 - o) + 0.12 * o)
     side = Vector((-0.10, 1.0, 0.0)).lerp(Vector((-0.50, 0.90, -0.10)), ss(HIT, GRAB, u)).normalized()
     dist = keys(u, [(HIT, 4.6), (GRAB + 0.8, 3.6), (TIP, 3.4)])
@@ -334,15 +315,6 @@ def camera_at(v):
 
 
 STEVE_H = Vector((4.42, -26.35, 11.0))                       # Steve at the brink
-SLAB_GO = (flight(SMASH) - flight(SMASH - 0.1)).normalized()     # the way it flies
-_x = SLAB_GO.cross(Z).normalized()
-_n = (Quaternion(_x, math.radians(38)) @ _x.cross(SLAB_GO)).normalized()                # its top, tipped 13 degrees up into our way
-if _n.dot(SLAB_GO) > 0:
-    _n = (Quaternion(_x, math.radians(-38)) @ _x.cross(SLAB_GO)).normalized()
-SLAB_Q = Matrix((_x, _n.cross(_x), _n)).transposed().to_quaternion()
-PIERCE = Vector((0.1, 0.1, 0))                               # it goes through near the far end: a loose chunk, coming up at us
-SLAB = flight(SMASH) + SLAB_GO * 0.45 - SLAB_Q @ PIERCE
-
 
 # ------------------------------------------------------------------ the actors, as the chapter's staging wants them
 def steve(st, v):
@@ -399,7 +371,7 @@ def inside(v, b):
     to = (camera_at(v)["loc"] - b).normalized()
     q = lie((0.22 * math.sin(v * 2.3), 0.20 * math.sin(v * 1.7 + 1), 1), to) @ Quaternion((0, 0, 1), 0.55 * math.sin(v * 1.9 + 0.5)) @ Quaternion((1, 0, 0), 0.22 * math.sin(v * 2.6))
     if k in "GI":
-        q = q.slerp(turn(u), 0.55 * ss(HIT, GRAB + 0.5, u))
+        q = q.slerp(turn(u), (0.55 if k == "G" else 0.15) * ss(HIT, GRAB + 0.5, u))
     return q
 
 
@@ -422,8 +394,10 @@ def stage(st, t, h):
     p["yaw"], p["hide"], p["by_face"] = -100, k in "GI", 0
     if k in "EF":
         p["loc"] = Vector((4.6, -24.4, 13.4)) + Z * 0.06 * math.sin(v * 5)
+    if k == "C":
+        p["loc"] = Vector((6.9, -24.75, 13.45)) + Z * 0.06 * math.sin(v * 5)
     if k == "H":
-        p["loc"] = Vector((5.3, -27.75, 13.25)) + Z * 0.05 * math.sin(v * 9)
+        p["loc"] = Vector((5.2, -24.75, 13.85)) + Z * 0.05 * math.sin(v * 9)
         p["yaw"] = -100
     p["eye"].update({"open": 1.0, "wide": 1.0})
     cu = st["cube"]
@@ -572,32 +546,6 @@ def build(E):
         x = r.uniform(3.0, 4.0)
         L["planks"].append((ob, Vector((x, -26.9 + r.choice((-1, 1)) * r.uniform(0.2, 1.1), 11.05)), Vector((r.uniform(-1.6, 1.0), r.choice((-1, 1)) * r.uniform(0.5, 2.2), r.uniform(2.0, 5.0))),
                             unit(), r.uniform(3, 11), Vector((r.uniform(.16, .5), r.uniform(.06, .13), r.uniform(.03, .06)))))
-    yl = bpy.data.materials.new("leap_brick")
-    yl.use_nodes = True
-    b = yl.node_tree.nodes["Principled BSDF"]
-    b.inputs["Base Color"].default_value, b.inputs["Roughness"].default_value = (0.90, 0.52, 0.05, 1), 0.35
-    bm = _cube("leap_brick")
-    bm.materials.append(yl)
-    bpy.ops.mesh.primitive_cylinder_add(vertices=20, radius=0.5, depth=1.0)
-    so = bpy.context.object
-    st = so.data
-    st.name = "leap_stud"
-    st.materials.append(yl)
-    bpy.data.objects.remove(so)
-    L["slab"] = []
-    n, w_ = 4, 5
-    for i in range(n):
-        for j in range(w_):
-            ob, sd = _ob(E, f"leap_brick_{i}_{j}", bm, None), _ob(E, f"leap_stud_{i}_{j}", st, None)
-            for o in (ob, sd):
-                o.visible_shadow = True
-                L["all"].append(o)
-            q = Vector(((i - n // 2) * 0.62, (j - w_ // 2) * 0.62, 0))
-            w = q - PIERCE                                   # blown forward and outward, clear of our path
-            out = SLAB_Q @ (Vector((w.x, w.y, 0)) if w.length > 0.4 else Vector((r.choice((-1, 1)), r.uniform(-1, 1), 0)))
-            out = (out - SLAB_GO * out.dot(SLAB_GO) + unit() * 0.25 + Z * r.uniform(-.4, .4)).normalized()
-            near = math.exp(-w.length / 1.3)
-            L["slab"].append((ob, sd, q, SLAB_GO * (6 * near + 1) + out * (8 * near + 2.0), unit(), r.uniform(3, 11), w.length))
     clouds(E, r)
     # the other world hangs far off across the void: nowhere to land. And his run is clear of tall grass.
     if not hasattr(E, "leap_set"):
@@ -794,7 +742,7 @@ def pieces_at(E, v):
         for q in keep:
             ray = q - eye
             at = min(1.0, max(0.0, d.dot(ray) / ray.length_squared))
-            if (d - ray * at).length < (0.9 + size) * (0.35 + 0.65 * at) + 0.25 or (p - q).length < 1.7 + size:
+            if (d - ray * at).length < (0.9 + size) * (0.35 + 0.65 * at) + (3.2 if k == "E" else 1.6 if k == "H" else 0.8 if k == "I" else 0.25) or (p - q).length < 1.7 + size:
                 bad = True
                 break
         if bad:
@@ -1020,20 +968,10 @@ def effects(E, t):
             q = (a * (1 - s) + c * s).normalized() * mix(0.55, R, s)
             q += Vector((r.uniform(-1, 1), r.uniform(-1, 1), r.uniform(-1, 1))) * 0.13
             pt.co = (*q, 1)
-    at, tilt = SLAB, SLAB_Q
-    for ob, sd, q, vl, ax, w, far in L["slab"]:                    # a loose piece of the other world, in the block's way
-        ob.hide_render = sd.hide_render = k_ != "A"
-        if k_ != "A":
-            continue
-        e = max(0.0, v - SMASH + 0.03 - far * 0.02)
-        p = at + tilt @ q + vl * e - Z * 3.2 * e * e
-        rot = Quaternion(ax, w * e) @ tilt
-        ob.location, ob.rotation_quaternion, ob.scale = p, rot, (0.615, 0.615, 0.26)
-        sd.location, sd.rotation_quaternion, sd.scale = p + rot @ (Z * 0.17), rot, (0.38, 0.38, 0.10)
     core = L["core"]
     k = 0.08 + 0.02 * math.sin(v * 9)                        # a glow round it: we see who is inside
     if k_ == "E":                                            # (far off: it has to be the one light in that sky)
-        k = 0.32
+        k = 0.55
     if k_ in "GI":
         k *= 1 - 0.85 * ss(GRAB, GRAB + 1.2, u)
     if k_ in "BCH":                                          # (out of our sight)
@@ -1080,7 +1018,7 @@ def halo(E, path, v):
     if shot(v) == "E":                                       # behind him, its light doesn't shine through him
         eye = E.cam.matrix_world.translation
         ray = (E.cell.location - eye).normalized()
-        k *= min(ss(0.45, 0.95, (q - eye - ray * (q - eye).dot(ray)).length) for q in (chest(u) + Z * h_ for h_ in (-0.9, -0.3, 0.3, 0.8)))
+        k *= min(0.45 + 0.55 * ss(0.45, 0.95, (q - eye - ray * (q - eye).dot(ray)).length) for q in (chest(u) + Z * h_ for h_ in (-0.9, -0.3, 0.3, 0.8)))
     g = 0.34 * np.exp(-(d / (R * 1.5)) ** 2)[..., None] * np.array([1.0, 0.80, 0.55], np.float32)
     g = g + 0.42 * np.exp(-d / (R * 1.9))[..., None] * np.array([1.0, 0.28, 0.62], np.float32)
     a = 1 - (1 - a) * (1 - np.clip(g * k, 0, 1))
@@ -1119,6 +1057,9 @@ def lips(E, tl, voice):
         from ep09_new import _lipsync
         o = int(round(T0 * 24))
         E.mouth = {w: {f + o: m for f, m in fr.items()} for w, fr in _lipsync(tl, voice).items()}
+        for fr, m in E.mouth.get("steve", {}).items():       # he shouts it across the abyss
+            if fr / 24 - T0 >= VH - 0.1 and m.get("m_o", 0) > 0.12:
+                m.update({"m_o": min(1.0, 1.5 * m["m_o"] + 0.25), "m_w": 1.25 * m["m_w"]})
         print("LEAP lips", {w: len(fr) for w, fr in E.mouth.items()}, flush=True)
 
 
