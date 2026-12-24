@@ -1,7 +1,7 @@
 {
  "id": "movie_leap",
  "fps": 24,
- "length": 10.6,
+ "length": 9.8,
  "lines": [],
  "cast": {},
  "overlays": [
@@ -9,14 +9,21 @@
    "type": "watermark",
    "text": "@GLITCHBOUND2469",
    "start": 0.0,
-   "end": 11.0
+   "end": 10.200000000000001
   }
  ],
- "impacts": [
-  4.9
- ],
+ "impacts": [],
  "fx_times": {},
  "vignette_off": [],
+ "assemble": {
+  "vignette": [
+   [
+    0,
+    99,
+    0.45
+   ]
+  ]
+ },
  "beats": {
   "block_view": [
    0,
@@ -34,17 +41,13 @@
    4.3,
    4.9
   ],
-  "blow": [
+  "catch": [
    4.9,
-   6.35
-  ],
-  "clutch": [
-   6.35,
-   7.35
+   6.75
   ],
   "dive": [
-   7.35,
-   10.6
+   6.75,
+   9.8
   ]
  }
 }

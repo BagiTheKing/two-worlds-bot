@@ -1,8 +1,8 @@
 """The leap (finale 4/5, redone after the creator's own clip): one sequence on the film's set, with its own clock u.
 
 A 0.0  the block's own view, hurtling at the Noob and Steve       B 1.7  behind him: the sprint, the leap, off the edge with him
-C 4.3  the block's view again, into his hands                     D 4.9  the impact in profile, thrown back, nearly lost, clutched
-E 7.3  (same shot) over his shoulder and straight down into the abyss
+C 4.3  the block's view again, into his hands                     D 4.9  in profile: he has it, and holds it (no explosion: the creator found it confusing)
+E 6.7  (same shot) over his shoulder and straight down into the abyss
 
 `install(F)` puts it in place of the chapter's own staging: every picture is then F.render_frames at t = T0 + u."""
 import math
@@ -11,8 +11,8 @@ import random
 import bpy
 from mathutils import Matrix, Quaternion, Vector
 
-T0, END = 17.0, 10.6
-CUT_B, OFF, CUT_C, HIT, GRAB, TIP = 1.7, 3.0, 4.3, 4.9, 6.35, 7.35
+T0, END = 17.0, 9.8
+CUT_B, OFF, CUT_C, HIT, GRAB, TIP = 1.7, 3.0, 4.3, 4.9, 5.15, 6.75
 CUTS = [T0 + CUT_B, T0 + CUT_C, T0 + HIT]
 HUB = Vector((-0.55, -27.3, 13.55))                         # the middle of his chest when it hits him
 UP = 1.45                                                    # his chest above his feet
@@ -34,7 +34,7 @@ def mix(a, b, k):
     return a + (b - a) * k
 
 
-SMASH = 0.78
+SMASH = 0.62
 
 
 def lie(head, front):
@@ -77,8 +77,8 @@ def chest(u):
         s = lin(OFF, HIT, u)
         e = 1 - (1 - s) ** 1.7
         return Vector((mix(3.05, HUB.x, e), mix(-26.9, HUB.y, e), 11.0 + UP + (HUB.z - 11.0 - UP) * e + 0.75 * math.sin(math.pi * min(1, s * 1.05))))
-    d = u - HIT                                              # thrown back, then the fall takes him
-    p = HUB + X * 1.55 * (1 - math.exp(-d / 0.42)) + Z * (0.25 * (1 - math.exp(-d / 0.2)) - 2.2 * d ** 1.6)
+    d = u - HIT                                              # its weight carries him back, then the fall takes him
+    p = HUB + X * 0.9 * (1 - math.exp(-d / 0.55)) - Z * 2.2 * d ** 1.6
     if u > TIP - 0.5:
         g = u - (TIP - 0.5)
         p = p + Vector((-0.35 * ss(0, 1.5, g), -0.5 * ss(0, 2, g), -0.55 * g ** 2.0 - 0.95 * max(0, g - 0.7) ** 2.35))
@@ -87,9 +87,8 @@ def chest(u):
 
 Q_RUN = lie((-0.24, 0, 0.97), (-1, 0, -0.24))
 TURNS = [(OFF - 0.05, Q_RUN), (OFF + 0.45, lie((-0.08, 0.05, 1), (-1, 0, 0.0))), (HIT, lie((-0.34, 0.0, 0.94), (-0.94, 0.12, -0.34))),
-         (HIT + 0.20, lie((0.46, -0.05, 0.88), (-0.88, 0.30, 0.46))), (HIT + 0.85, lie((0.80, -0.1, 0.58), (-0.55, 0.45, 0.80))),
-         (GRAB, lie((0.10, 0.02, 1.0), (-0.95, 0.42, 0.10))), (TIP - 0.1, lie((-0.42, 0.10, 0.90), (-0.90, 0.35, -0.42))),
-         (TIP + 0.65, lie((-0.93, 0.05, -0.20), (-0.15, 0.35, -0.95))), (TIP + 1.5, lie((-0.42, -0.30, -0.87), (-0.75, 0.55, 0.20))), (END, lie((-0.12, -0.45, -0.90), (-0.35, 0.90, -0.30)))]
+         (HIT + 0.45, lie((0.24, 0.0, 0.97), (-0.95, 0.36, 0.24))), (GRAB + 0.8, lie((0.06, 0.02, 1.0), (-0.95, 0.42, 0.06))), (TIP - 0.1, lie((-0.42, 0.10, 0.90), (-0.90, 0.35, -0.42))),
+         (TIP + 0.65, lie((-0.90, -0.10, -0.10), (-0.10, 0.30, -0.95))), (TIP + 1.5, lie((-0.62, -0.50, -0.60), (-0.50, 0.42, -0.62))), (END, lie((-0.30, -0.62, -0.62), (-0.62, 0.30, -0.62)))]
 
 
 def turn(u):
@@ -112,22 +111,18 @@ def pose(u):
     d = u - HIT
     fl = math.sin(u * 7.0)
     arm = lambda ks: {"fwd": keys(u, [(a, b) for a, b, _ in ks]), "out": keys(u, [(a, c) for a, _, c in ks])}
-    return {"hips_drop": 0.0, "chest_lean": keys(u, [(OFF, 12), (OFF + 0.4, -14), (HIT, -4), (HIT + 0.12, 26), (GRAB - 0.3, -8), (GRAB, 16), (TIP, 8)]),
-            "head_nod": keys(u, [(OFF, -10), (HIT, -14), (HIT + 0.1, 24), (HIT + 0.4, -16), (GRAB, 20), (TIP + 0.4, 6), (END, 4)]),
-            "head_turn": SIDE * keys(u, [(HIT, 0), (HIT + 0.2, 34), (GRAB - 0.3, 34), (GRAB, 36), (TIP, 22), (END, 0)]), "head_tilt": keys(u, [(HIT, 0), (HIT + 0.3, -10), (GRAB, 8), (TIP, 0)]),
-            "arm_sl": arm([(OFF - 0.1, -30, 14), (OFF + 0.35, 150, 26), (CUT_C - 0.2, 112, 34), (HIT - 0.12, 96, 10), (HIT + 0.14, 62, 46), (HIT + 0.5, 128, 62), (GRAB - 0.42, 118, 42), (GRAB - 0.08, 62, 14), (GRAB + 0.1, 57, -9)]),
-            "arm_sr": arm([(OFF - 0.1, 50, 14), (OFF + 0.35, 128, 30), (CUT_C - 0.2, 92, 40), (HIT - 0.12, 96, 10), (HIT + 0.14, 50, 52), (HIT + 0.55, 146, 54), (GRAB - 0.36, 112, 44), (GRAB - 0.02, 62, 14), (GRAB + 0.14, 56, -9)]),
-            "leg_sl": {"fwd": keys(u, [(OFF - 0.05, -46), (OFF + 0.35, 46), (HIT - 0.1, 16), (HIT + 0.2, 62), (HIT + 0.8, 78), (GRAB, 34), (TIP + 0.5, -18), (END, -10)]) + 4 * fl, "out": 6},
-            "leg_sr": {"fwd": keys(u, [(OFF - 0.05, 46), (OFF + 0.35, -44), (HIT - 0.1, -34), (HIT + 0.22, 44), (HIT + 0.8, 52), (GRAB, 8), (TIP + 0.5, -34), (END, -26)]) - 4 * fl, "out": 6}}
+    return {"hips_drop": 0.0, "chest_lean": keys(u, [(OFF, 12), (OFF + 0.4, -14), (HIT, -4), (GRAB, 15), (TIP, 8)]),
+            "head_nod": keys(u, [(OFF, -10), (HIT, -14), (GRAB, 12), (GRAB + 0.5, 20), (TIP + 0.4, 6), (END, 4)]),
+            "head_turn": SIDE * keys(u, [(HIT, 6), (GRAB + 0.2, 34), (TIP - 0.4, 34), (TIP, 22), (END, 0)]), "head_tilt": keys(u, [(HIT, 0), (GRAB + 0.3, 8), (TIP, 0)]),
+            "arm_sl": arm([(OFF - 0.1, -30, 14), (OFF + 0.35, 150, 26), (CUT_C - 0.2, 112, 34), (HIT - 0.12, 96, 14), (HIT + 0.02, 78, 14), (GRAB, 57, -9)]),
+            "arm_sr": arm([(OFF - 0.1, 50, 14), (OFF + 0.35, 128, 30), (CUT_C - 0.2, 92, 40), (HIT - 0.12, 96, 14), (HIT + 0.04, 76, 14), (GRAB + 0.03, 56, -9)]),
+            "leg_sl": {"fwd": keys(u, [(OFF - 0.05, -46), (OFF + 0.35, 46), (HIT - 0.1, 16), (HIT + 0.45, 44), (GRAB + 0.8, 26), (TIP + 0.5, -18), (END, -10)]) + 4 * fl, "out": 6},
+            "leg_sr": {"fwd": keys(u, [(OFF - 0.05, 46), (OFF + 0.35, -44), (HIT - 0.1, -34), (HIT + 0.5, 20), (GRAB + 0.8, 8), (TIP + 0.5, -34), (END, -26)]) - 4 * fl, "out": 6}}
 
 
 def face(u):
     will = {"both_to": 0.05, "both_ti": -0.85, "both_tm": -0.40, "both_ps": 1.0, "both_h": 1.6, "both_px": 0.0, "m_arch": 0.18, "m_o": 0.0, "m_w": 1.5}
-    if HIT <= u < HIT + 0.8:                                 # the blow: eyes wide, mouth open
-        will.update({"both_ti": 0.25, "both_tm": 0.1, "both_h": 1.85, "both_ps": 0.7, "m_o": 0.9, "m_arch": 0.3})
-    elif HIT + 0.8 <= u < GRAB:                              # it is getting away from him
-        will.update({"both_ti": -0.6, "both_h": 1.75, "both_ps": 0.8, "m_o": 0.55, "m_arch": 0.3})
-    elif u >= GRAB:                                          # his: jaw set
+    if u >= HIT:                                          # his: jaw set
         will.update({"both_ti": -1.05, "both_h": 1.45, "both_open": 1.0, "m_o": 0.0, "m_arch": 0.30, "m_w": 1.6})
     return will
 
@@ -145,8 +140,8 @@ def block(u):
     c, q = chest(u), turn(u)
     f, h = q @ Vector((0, -1, 0)), q @ Z
     d = u - HIT
-    gap = keys(u, [(HIT, 1.0), (HIT + 0.12, 0.92), (HIT + 0.75, 2.05), (GRAB - 0.4, 1.95), (GRAB, 0.98)])   # it bounces off his chest, nearly gone
-    return c + f * gap + h * keys(u, [(HIT, 0.0), (HIT + 0.75, 0.10), (GRAB, -0.05)]) + Vector((0, 0, 0))
+    gap = 0.98
+    return c + f * gap + h * -0.05
 
 
 def spin(u):
@@ -161,8 +156,8 @@ def camera_at(u):
     c = chest(u)
     if u < CUT_B:                                            # the block's eyes: tumbling in over the chasm
         s = u / CUT_B
-        k = 0.45 * s + 0.55 * s ** 2.4
-        a, b = Vector((-19.0, -33.5, 17.5)), Vector((1.1, -27.35, 12.9))
+        k = 0.80 * s + 0.20 * s ** 4
+        a, b = Vector((-19.0, -33.5, 17.5)), Vector((2.7, -27.3, 12.75))
         loc = a.lerp(b, k) + Vector((0, 0, 1.2 * math.sin(math.pi * k))) + shake(u, 0.05 + 0.05 * s)
         look = Vector((3.4, -27.0, 12.1)).lerp(c + Vector((0, 0, 0.55)), ss(0.7, 1.5, u))
         return {"loc": loc, "look": look, "lens": mix(26, 17, ss(0.6, 1.7, u)), "roll": mix(34, -9, ss(0, 1.35, u)), "fstop": 8.0, "focus": max(1.0, (c - loc).length)}
@@ -179,16 +174,16 @@ def camera_at(u):
         head = c + Vector((0, 0, 0.75))
         loc = c + Vector((mix(-6.2, -1.45, 0.5 * s + 0.5 * s * s), mix(-1.6, 0.45, s), mix(1.5, 0.55, s))) + shake(u, 0.05 * s, 15.0)
         return {"loc": loc, "look": head + Vector((0, 0.1 * s, -0.28)), "lens": mix(24, 17, s), "roll": mix(-26, 7, ss(0, 1, s)), "fstop": 8.0, "focus": max(0.8, (head - loc).length)}
-    d = u - HIT                                              # the impact, square to it; in to the clutch; over the shoulder; down
+    d = u - HIT                                              # square to him as he takes it, and closer; over the shoulder; down
     o = ss(TIP - 0.35, TIP + 1.0, u)
     at = c.lerp(block(u), 0.42 * (1 - o) + 0.12 * o)
     side = Vector((-0.10, 1.0, 0.0)).lerp(Vector((-0.50, 0.90, -0.10)), ss(HIT, GRAB, u)).normalized()
-    dist = keys(u, [(HIT, 4.3), (HIT + 0.25, 5.3), (GRAB - 0.1, 4.7), (GRAB + 0.55, 3.5), (TIP, 3.5)])
+    dist = keys(u, [(HIT, 4.6), (GRAB + 0.8, 3.6), (TIP, 3.4)])
     p0 = at + side * dist
     fall = max(0.0, u - TIP)
     p1 = c + Vector((0.9, 1.3, 3.3)) + Z * (0.9 * fall ** 1.5 + 0.95 * max(0, fall - 0.9) ** 2.2) # he drops away from us
     loc = p0.lerp(p1, o)
-    kick = 0.22 * math.exp(-d / 0.16)
+    kick = 0.07 * math.exp(-d / 0.16)
     loc += shake(u, 0.012 + kick, 21.0)
     up = (Z * (1 - o) + Vector((-0.75, -0.65, 0)) * o).normalized()
     if d < 2:
@@ -241,7 +236,7 @@ def stage(st, t, h):
     cu.update({"loc": b, "quat": spin(u), "held": held, "front": 0.50, "up": 0.98, "static": 0.0, "shut": 1.0, "glow": 1.0})
     fx = st["fx"]
     fx.update({"fog": 0.006, "motes": False, "debris": 0.0, "key": 0.35, "shutter": 0.5})
-    glow = 1.0 + 3.5 * math.exp(-max(0, u - HIT) / 0.12) * (u >= HIT)
+    glow = 1.0
     L = []
     if u < CUT_B:
         e = c + Vector((0, 0.6, 0.3))
@@ -254,7 +249,7 @@ def stage(st, t, h):
              {"loc": c + Vector((1.2, -2.4, 0.8)), "to": c, "energy": 120, "color": "#FF5FE0", "size": 1.0}]
     else:
         near = math.exp(-max(0, (b - c).length - 1.0) / 2.2)
-        L = [{"loc": b + (c - b).normalized() * 0.55, "to": c + Z * 0.2, "energy": 42 * near * glow, "color": "#FFD9A0", "size": 0.8},   # its light on him
+        L = [{"loc": b + (c - b).normalized() * 0.55, "to": c + Z * 0.2, "energy": mix(42, 20, held) * near * glow, "color": "#FFD9A0", "size": 0.8},   # its light on him
              {"loc": c + Vector((1.4, -2.6, 2.4)), "to": c, "energy": 330, "color": "#7C8CFF", "size": 1.4},                                 # a cold rim from behind
              {"loc": c + Vector((2.2, 2.4, 0.9)), "to": c, "energy": 60, "color": "#C9A8FF", "size": 2.0},
              {"loc": b + Vector((0, 1.0, 0.8)), "to": c + Z * 0.9, "energy": (9 + 5 * ss(GRAB - 0.3, GRAB + 0.4, u)) * near * (u >= HIT), "color": "#FFD9A0", "size": 0.8}]
@@ -313,7 +308,7 @@ def build(E):
         return obs
     unit = lambda: Vector((r.gauss(0, 1), r.gauss(0, 1), r.gauss(0, 1))).normalized()
     L["trail"] = [(ob, i / 150, unit(), r.uniform(0.35, 0.95), r.uniform(0.03, 0.10)) for i, ob in enumerate(many(150, "leap_trail"))]
-    L["burst"] = [(ob, unit(), r.uniform(3.0, 13.0), r.uniform(0.5, 1.5), r.uniform(0.025, 0.07)) for ob in many(200, "leap_burst")]
+    L["wake"] = [(ob, r.random(), unit(), r.uniform(0.5, 1.2), r.uniform(0.012, 0.034)) for ob in many(50, "leap_wake")]
     L["arcs"] = []
     for i in range(6):
         cu = bpy.data.curves.new(f"leap_arc_{i}", "CURVE")
@@ -348,30 +343,6 @@ def build(E):
     bv.width, bv.segments = 0.06, 3
     L["core"], L["core_k"] = core, mx.inputs[0]
     L["all"].append(core)
-    # the shock: a thin bubble, bright only at its rim
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=64, ring_count=32, radius=1.0)
-    s = bpy.context.object
-    bpy.ops.object.shade_smooth()
-    m = bpy.data.materials.new("leap_shock")
-    m.use_nodes = True
-    nt = m.node_tree
-    nt.nodes.clear()
-    N = nt.nodes.new
-    out, mx, tr, em, lw, pw = N("ShaderNodeOutputMaterial"), N("ShaderNodeMixShader"), N("ShaderNodeBsdfTransparent"), N("ShaderNodeEmission"), N("ShaderNodeLayerWeight"), N("ShaderNodeMath")
-    mu = N("ShaderNodeMath")
-    pw.operation, pw.inputs[1].default_value, mu.operation = "POWER", 5.0, "MULTIPLY"
-    lw.inputs[0].default_value = 0.35
-    em.inputs["Color"].default_value, em.inputs["Strength"].default_value = (1.0, 0.25, 0.8, 1), 4.0
-    nt.links.new(lw.outputs["Facing"], pw.inputs[0])
-    nt.links.new(pw.outputs[0], mu.inputs[0])
-    nt.links.new(mu.outputs[0], mx.inputs[0])
-    nt.links.new(tr.outputs[0], mx.inputs[1])
-    nt.links.new(em.outputs[0], mx.inputs[2])
-    nt.links.new(mx.outputs[0], out.inputs[0])
-    s.data.materials.append(m)
-    s.hide_render, s.visible_shadow = True, False
-    L["shock"], L["shock_k"] = s, mu.inputs[1]
-    L["all"].append(s)
     # planks torn up under his feet
     wood = next((x for x in bpy.data.objects["old_bridge_stub"].data.materials if x), None) or bpy.data.objects["old_bridge"].data.materials[0]
     pm = _cube("leap_plank")
@@ -478,11 +449,11 @@ def clouds(E, r):
         me.materials.append(m)
         ms.append(me)
     E.leap["clouds"] = []
-    for i in range(210):
-        dep = i / 210
-        z = 4.5 - 62 * dep + r.uniform(-1.5, 1.5)
+    for i in range(230):
+        dep = i / 230
+        z = 4.5 - 78 * dep + r.uniform(-1.5, 1.5)
         a = i * 2.39996 + r.uniform(-.3, .3)
-        rad = mix(11.0, 6.2, dep) + r.uniform(-0.8, 2.6)
+        rad = mix(11.5, 9.0, dep) + r.uniform(-0.6, 3.2)
         s = r.uniform(2.2, 4.6)
         ob = bpy.data.objects.new(f"leap_cloud_{i}", ms[i % 5])
         E.sc.collection.objects.link(ob)
@@ -511,15 +482,15 @@ def clouds(E, r):
     for i in range(70):                                      # broken blocks of both worlds, hanging in the void
         ob = _ob(E, f"leap_rock_{i}", rm if i % 3 else bpy.data.meshes["leap_plank"], None)
         ob.visible_shadow = True
-        p = Vector((r.uniform(-9, 2.4), r.choice((r.uniform(-46, -31), r.uniform(-24.5, -23.5) - 40 * (i % 2))), r.uniform(3, 20)))
+        p = Vector((r.uniform(-9, 2.4), r.uniform(-52, -33.5), r.uniform(3, 20)))
         E.leap["rocks"].append((ob, p, Vector((r.gauss(0, 1), r.gauss(0, 1), 1)).normalized(), r.uniform(0.2, 0.9), r.uniform(0.12, 0.7)))
         E.leap["all"].append(ob)
     E.leap["well"] = []
     for i in range(7):                                       # lights down the well, colder and dimmer with depth
         ld = bpy.data.lights.new(f"leap_well_{i}", "POINT")
-        ld.energy, ld.color, ld.shadow_soft_size = 1500 * 0.72 ** i, (0.42, 0.28, 1.0), 1.5
+        ld.energy, ld.color, ld.shadow_soft_size = 5200 * 0.60 ** i, ((0.42, 0.28, 1.0) if i % 3 else (0.95, 0.25, 0.85)), 0.8
         ob = bpy.data.objects.new(ld.name, ld)
-        ob.location = Vector((0.4 + 3.2 * math.cos(i * 2.1), -28 + 3.2 * math.sin(i * 2.1), 2 - 8.5 * i))
+        ob.location = Vector((0.4 + 6.5 * math.cos(i * 2.1), -28 + 6.5 * math.sin(i * 2.1), 0 - 9.5 * i))
         ob.visible_camera = False
         E.sc.collection.objects.link(ob)
         E.leap["well"].append(ob)
@@ -538,7 +509,7 @@ def effects(E, t):
     seen = CUT_B <= u
     for ob, ph, d, life, w in L["trail"]:                    # shed by the block as it flies
         on = False
-        if OFF + 0.2 < u < GRAB + 0.4 and not CUT_C <= u < HIT:
+        if OFF + 0.2 < u < CUT_C:                            # (none at the catch: it read as an explosion)
             k = (u / life + ph * 7.13) % 1.0
             born = u - k * life
             if OFF + 0.2 < born < HIT + 0.15:
@@ -547,18 +518,19 @@ def effects(E, t):
                 _streak(ob, p, (block(born) - block(born - 0.04)) + d * 0.1, w * (1 - k) * 0.9, 5)
         if not on:
             ob.hide_render = True
-    d = u - HIT
-    hub = HUB + X * -0.45
-    for ob, v, sp, life, w in L["burst"]:
-        if 0 <= d < life:
-            k = d / life
-            p = hub + v * sp * 0.42 * (1 - math.exp(-d / 0.42)) - Z * 0.5 * d * d
-            _streak(ob, p, v * math.exp(-d / 0.42) - Z * 0.12 * d, w * (1 - k) ** 0.6, 1.5 + 14 * math.exp(-d / 0.18))
-        else:
-            ob.hide_render = True
+    eye = E.cam.matrix_world.translation
+    for ob, ph, dv, life, w in L["wake"]:                    # shed all the way down, hanging in the air above him
+        k = (u / life + ph) % 1.0
+        born = u - k * life
+        ob.hide_render = not (TIP + 0.1 < born and u < END + 1)
+        if not ob.hide_render:
+            _streak(ob, block(born) + dv * (0.75 + 0.7 * k), Z + dv * 0.15, w * (1 - k) ** 0.5, 4)
+    for ob, *_ in L["wake"]:
+        if not ob.hide_render and (ob.location - eye).length < 2.2:
+            ob.hide_render = True                            # (never a blurred blob on the lens)
     # lightning crawling over the block, thrown into a new shape every other frame
     b = block(u)
-    near = (OFF + 0.5 < u < CUT_C) or (HIT <= u < GRAB + 0.35)
+    near = (OFF + 0.5 < u < CUT_C)
     r = random.Random(int(u * 12 + 1e-6) * 13 + 5)
     for i, ob in enumerate(L["arcs"]):
         ob.hide_render = not near or r.random() < 0.18
@@ -584,7 +556,7 @@ def effects(E, t):
         ob.location, ob.rotation_quaternion, ob.scale = p, rot, (0.615, 0.615, 0.26)
         sd.location, sd.rotation_quaternion, sd.scale = p + rot @ (Z * 0.17), rot, (0.38, 0.38, 0.10)
     core = L["core"]
-    k = 1 - 0.80 * ss(GRAB + 0.55, TIP + 0.5, u)
+    k = 1 - 0.80 * ss(GRAB + 0.5, TIP + 0.3, u)
     us = u < CUT_B or CUT_C <= u < HIT                       # (we are the block)
     core.hide_render = us or k <= 0.001
     core.location, core.rotation_quaternion = E.cell.location, E.cell.rotation_quaternion
@@ -593,12 +565,6 @@ def effects(E, t):
         ob.hide_render = us or k > 0.98
     if us:
         E.cell_glow.hide_render = True
-    s = L["shock"]
-    s.hide_render = not 0 <= d < 0.42
-    if not s.hide_render:
-        R = 0.4 + 5.2 * (1 - math.exp(-d / 0.17))
-        s.location, s.scale = hub, (R, R, R)
-        L["shock_k"].default_value = 0.55 * (1 - d / 0.42) ** 1.4
     for ob, p, v, ax, w, sc in L["planks"]:                  # each breaks loose as his feet pass it
         born = CUT_B - 0.1 + (OFF - CUT_B + 0.1) * ((9.4 - p.x) / 6.35) ** (1 / 1.15)
         e = (u - born) * (1.0 if u < OFF + 0.2 else 0.6) if seen and u < CUT_C else -1
@@ -633,23 +599,10 @@ def halo(E, path, u):
     d = np.hypot(xx - p.x * w, yy - (1 - p.y) * h)
     R = max(0.012 * w, 0.62 * E.cam.data.lens / 36 * w / p.z)       # half the block's own width in the picture
     k = 1 - 0.65 * ss(GRAB + 0.5, TIP + 0.6, u)
-    k *= 1 + 0.6 * math.exp(-abs(u - HIT) / 0.15)
     g = 0.34 * np.exp(-(d / (R * 1.5)) ** 2)[..., None] * np.array([1.0, 0.80, 0.55], np.float32)
     g = g + 0.42 * np.exp(-d / (R * 1.9))[..., None] * np.array([1.0, 0.28, 0.62], np.float32)
     a = 1 - (1 - a) * (1 - np.clip(g * k, 0, 1))
     Image.fromarray((a.clip(0, 1) * 255).astype(np.uint8)).save(path)
-
-
-def flash(im_path, u):
-    """The blow itself: two frames of light."""
-    import numpy as np
-    from PIL import Image
-    k = max(0.0, 1 - abs(u - (HIT - 0.02)) / 0.075) * 0.8
-    if k <= 0:
-        return
-    a = np.asarray(Image.open(im_path).convert("RGB"), np.float32) / 255
-    a = a + (np.array([1.0, 0.90, 0.97], np.float32) - a) * k
-    Image.fromarray((a.clip(0, 1) * 255).astype(np.uint8)).save(im_path)
 
 
 def install(F, E):
@@ -671,7 +624,6 @@ def install(F, E):
     def finish(E_, path, mist, look, t):
         F._leap_finish(E_, path, mist, look, t)
         halo(E_, path, t - T0)
-        flash(path, t - T0)
     F.apply, F.finish = apply, finish
 
 

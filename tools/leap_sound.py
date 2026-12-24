@@ -1,4 +1,4 @@
-"""The leap's sound: wind and a rising roar, feet on wood, the slab breaking, one huge blow, silence, then the fall.
+"""The leap's sound: wind and a rising roar, feet on wood, the slab breaking, he catches it, a soft held moment, then the fall.
     python tools/leap_sound.py movie/leap"""
 import json
 import os
@@ -13,7 +13,7 @@ import audio as A                                                      # noqa: E
 
 SR = A.SR
 rng = np.random.default_rng(4)
-SMASH, B, OFF, C, HIT, GRAB, TIP, END = 0.78, 1.7, 3.0, 4.3, 4.9, 6.35, 7.35, 10.6
+SMASH, B, OFF, C, HIT, GRAB, TIP, END = 0.62, 1.7, 3.0, 4.3, 4.9, 5.15, 6.75, 9.8
 N = int((END + 0.4) * SR)
 T = np.arange(N) / SR
 
@@ -33,14 +33,14 @@ def sweep(dur, f0, f1, p=1.0):
 
 def main(out):
     mix = np.zeros(N)
-    # air: the block's rush, the run, the leap; it stops dead at the blow, and comes back under the fall
-    mix += 0.34 * noise(180, 1500) * curve([(0, .35), (.7, .55), (.9, .7), (1.65, 1.0), (1.72, .22), (3.0, .32), (3.3, .7), (4.25, .5), (4.32, .9), (4.86, 1.3), (4.93, .0), (5.35, .02), (6.2, .22), (7.4, .45), (8.6, 1.0), (9.8, .7), (END, 0)])
-    mix += 0.30 * noise(35, 130) * curve([(0, .6), (1.65, 1.0), (1.72, .3), (3.2, .35), (4.3, .9), (4.86, 1.4), (4.93, 0), (6.4, .12), (7.6, .7), (9.2, 1.0), (END, 0)])
+    # air: the block's rush, the run, the leap; it drops away as he catches it, and comes back under the fall
+    mix += 0.34 * noise(180, 1500) * curve([(0, .35), (.7, .55), (.9, .7), (1.65, 1.0), (1.72, .22), (3.0, .32), (3.3, .7), (4.25, .5), (4.32, .9), (4.86, 1.1), (5.05, .30), (5.6, .16), (6.4, .24), (7.0, .6), (8.0, 1.0), (9.1, .7), (END, 0)])
+    mix += 0.30 * noise(35, 130) * curve([(0, .6), (1.65, 1.0), (1.72, .3), (3.2, .35), (4.3, .9), (4.86, 1.1), (5.1, .25), (6.2, .15), (7.2, .7), (8.5, 1.0), (END, 0)])
     # the block's voice: a hot electric hum that climbs as it comes
-    f = curve([(0, 90), (1.68, 190), (1.72, 70), (3.2, 80), (4.3, 150), (4.88, 330), (4.92, 120), (6.3, 98), (7.3, 82), (END, 60)])
+    f = curve([(0, 90), (1.68, 190), (1.72, 70), (3.2, 80), (4.3, 150), (4.88, 330), (5.1, 165), (6.3, 120), (7.3, 90), (END, 60)])
     ph = 2 * np.pi * np.cumsum(f) / SR
     hum = np.sin(ph) + 0.5 * np.sin(2 * ph + 0.4) + 0.28 * np.sin(3.01 * ph) + 0.12 * np.sin(5.02 * ph)
-    mix += 0.10 * hum * (1 + 0.35 * np.sin(2 * np.pi * 13 * T)) * curve([(0, .6), (1.66, 1.3), (1.74, .15), (3.2, .25), (4.3, .9), (4.88, 1.7), (4.93, 0), (5.3, .15), (5.7, .5), (6.3, .8), (7.4, .5), (9.0, .2), (END, 0)])
+    mix += 0.10 * hum * (1 + 0.35 * np.sin(2 * np.pi * 13 * T)) * curve([(0, .6), (1.66, 1.3), (1.74, .15), (3.2, .25), (4.3, .9), (4.88, 1.4), (5.1, .6), (6.0, .35), (7.4, .3), (8.8, .15), (END, 0)])
     A.place(mix, A.sfx_break(), SMASH - 0.02, 0.75)
     A.place(mix, A.sfx_thump(62, 0.6, 0.7), SMASH - 0.02, 0.75)
     for i in range(16):                                      # bricks clattering off
@@ -60,19 +60,9 @@ def main(out):
     A.place(mix, A.sfx_break(), OFF - 0.02, 0.6)             # the last plank
     A.place(mix, A.sfx_thump(58, 0.5, 0.6), OFF - 0.02, 0.8)
     A.place(mix, A.sfx_whoosh(0.9), OFF, 0.8)
-    x = np.arange(int(1.1 * SR)) / SR                        # drawn in, before the blow
-    A.place(mix, A.norm(A.band(rng.standard_normal(len(x)), 500, 6000)) * (x / 1.1) ** 3.2, HIT - 1.1, 0.55)
-    # the blow
-    x = np.arange(int(2.4 * SR)) / SR
-    boom = np.sin(2 * np.pi * np.cumsum(30 + 95 * np.exp(-x * 9)) / SR) * np.exp(-x / 0.55)
-    crack = A.norm(A.band(rng.standard_normal(len(x)), 200, 7000)) * np.exp(-x / 0.055)
-    A.place(mix, np.tanh(2.2 * boom + 1.3 * crack), HIT - 0.01, 1.25)
-    ring = sum(np.sin(2 * np.pi * fr * x) * g for fr, g in ((2093, .5), (3136, .3), (4310, .15))) * np.exp(-x / 0.9) * np.minimum(1, x / 0.12)
-    A.place(mix, ring, HIT + 0.05, 0.05)                     # ears ringing in the silence
-    for at in (5.62, 5.95):                                  # it slips; it slips again
-        A.place(mix, A.sfx_crackle(0.3), at, 0.6)
-        A.place(mix, A.sfx_whoosh(0.3), at, 0.25)
-    A.place(mix, A.sfx_thump(84, 0.4, 0.45), GRAB - 0.03, 0.95)   # his
+    x = np.arange(int(1.1 * SR)) / SR                        # drawn in, before the catch
+    A.place(mix, A.norm(A.band(rng.standard_normal(len(x)), 500, 6000)) * (x / 1.1) ** 3.2, HIT - 1.1, 0.35)
+    A.place(mix, A.sfx_thump(84, 0.4, 0.45), HIT, 0.9)                # into his arms
     A.place(mix, np.concatenate([sweep(0.9, 330, 660, 0.7) * np.exp(-np.arange(int(0.9 * SR)) / SR / 0.35)]), GRAB, 0.07)
     A.place(mix, A.sfx_sub_drop(2.4), TIP + 0.05, 0.75)      # and down
     A.place(mix, A.sfx_plunge(2.6) * np.linspace(1, 0, int(2.6 * SR)) ** 0.7, TIP + 0.1, 0.55)
@@ -83,8 +73,8 @@ def main(out):
     os.makedirs(out, exist_ok=True)
     sf.write(os.path.join(out, "audio.flac"), (mix * fade).astype(np.float32), SR)
     with open(os.path.join(out, "timeline.json"), "w") as fo:
-        json.dump({"id": "movie_leap", "fps": 24, "length": END, "lines": [], "cast": {}, "overlays": [{"type": "watermark", "text": "@GLITCHBOUND2469", "start": 0.0, "end": END + 0.4}], "impacts": [HIT], "fx_times": {}, "vignette_off": [],
-                   "beats": {"block_view": [0, B], "run": [B, OFF], "leap": [OFF, C], "block_view_2": [C, HIT], "blow": [HIT, GRAB], "clutch": [GRAB, TIP], "dive": [TIP, END]}}, fo, indent=1)
+        json.dump({"id": "movie_leap", "fps": 24, "length": END, "lines": [], "cast": {}, "overlays": [{"type": "watermark", "text": "@GLITCHBOUND2469", "start": 0.0, "end": END + 0.4}], "impacts": [], "fx_times": {}, "vignette_off": [], "assemble": {"vignette": [[0, 99, 0.45]]},
+                   "beats": {"block_view": [0, B], "run": [B, OFF], "leap": [OFF, C], "block_view_2": [C, HIT], "catch": [HIT, TIP], "dive": [TIP, END]}}, fo, indent=1)
 
 
 if __name__ == "__main__":

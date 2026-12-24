@@ -498,3 +498,7 @@ What it means for every session:
 - Short, plain prompts for the AI clips: the long, strict ones came out worse. The AI clip is the **inspiration**; the film's picture is Blender's.
 - Take each clip's ups, fix its downs. Compare the clips, decide, build; don't ask which.
 
+> "that explosion when he holds the bloc is not necessary at all , for me it is confusing he just needs to hold it"
+
+- The catch is simple and clear: he reaches out, takes the block, holds it. No burst, ring, flash or lightning at the catch, and it doesn't slip away.
+
