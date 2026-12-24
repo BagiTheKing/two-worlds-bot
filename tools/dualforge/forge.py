@@ -219,7 +219,7 @@ def flowtest(g, job, out):
     import imageio_ffmpeg
     clip = "/tmp/flowtest.mp4"
     subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc=s=1280x720:d=8", "-pix_fmt", "yuv420p", clip], check=True)
-    r = subprocess.run(["node", os.path.join(os.path.dirname(os.path.abspath(__file__)), "flowtest", "run.js"), "gemini"], capture_output=True, text=True, timeout=1500,
+    r = subprocess.run(["node", os.path.join(os.path.dirname(os.path.abspath(__file__)), "flowtest", "run.js"), "gemini"], capture_output=True, text=True, timeout=3000,
                        env={**os.environ, "CLIP": clip, "DUALFORGE_CHROME_ARGS": "--headless=new --no-sandbox"})
     with open(os.path.join(out, "report.md"), "w") as f:
         f.write("# Filming test\n\n```\n" + r.stdout[-12000:] + "\n" + r.stderr[-2000:] + "\n```\n")

@@ -185,10 +185,17 @@ async function film(x, o) {
       }
       return k === 'pictures' ? (files.length ? 'pressed it, but the page did not ask for a file yet' : 'pressed it and gave the picture(s)') : `pressed "${b.w.slice(0, 50)}"`;
     };
-    const until = Date.now() + (o.minutes || 25) * 60000;
+    let until = Date.now() + (o.minutes || 25) * 60000, more = false;
+    const ask = async (q) => {                                                       // an overloaded Google is waited out; a started clip is never left behind for it
+      for (let n = 0; ; n++) try { return await (o.brain || think)(q); } catch (e) {
+        if (o.stopped?.() || e.kind === 'login' || e.kind === 'missing' || (e.kind === 'limit' && !made) || n >= 6) throw e.kind === 'login' ? why('failed', 'Gemini itself is signed out on this computer: type  agy  in a terminal and sign in. ' + e.message.slice(0, 200)) : e;
+        note('Gemini did not answer; trying again'); await sleep(e.kind === 'limit' ? 300000 : 15000);
+      }
+    };
     let told = '';
     await sleep(o.quick ? 300 : 5000);
-    for (let i = 0; i < 60 && Date.now() < until; i++) {
+    for (let i = 0; i < 80 && Date.now() < until; i++) {
+      if (made && !more) { more = true; until = Math.max(until, Date.now() + 25 * 60000); }   // it is being made: stay for it
       if (ready()) break;
       if (o.stopped?.()) throw why('stopped', 'Stopped.');
       await attach();
@@ -198,7 +205,7 @@ async function film(x, o) {
       if (SIGNIN.test(host)) throw why('signin', 'Google wants you to sign in. Press "Sign in to Flow", sign in once, and close that window.');
       await link.ask('Page.captureScreenshot', { format: 'jpeg', quality: 60 }, sid).then((s) => fs.writeFileSync(path.join(work, 'screen.jpg'), Buffer.from(s.data, 'base64'))).catch(() => {});
       const seen = `THE PAGE NOW (${v.at.slice(0, 120)}):\n${v.list || '(nothing to press)'}\n\nWORDS ON THE PAGE:\n${v.words}\n\n(A picture of it: screen.jpg in this folder. Open it only if the list is not enough.)`;
-      const r = await (o.brain || think)({ prompt: session ? `What happened: ${told}\n\n${seen}\n\nThe next step, as JSON only.` : RULES(x, refs) + '\n\n' + seen, session, cwd: work, settings: o.settings, hold: o.hold });
+      const r = await ask({ prompt: session ? `What happened: ${told}\n\n${seen}\n\nThe next step, as JSON only.` : RULES(x, refs) + '\n\n' + seen, session, cwd: work, settings: o.settings, hold: o.hold });
       session = r.session || session;
       const j = cli.json(r.text);
       if (!j) { told = 'your answer was not JSON'; continue; }
@@ -212,6 +219,9 @@ async function film(x, o) {
     const f = ready();
     if (!f) throw why('failed', 'No video arrived. The last steps: ' + L.slice(-4).join('; '));
     return fs.readFileSync(f);
+  } catch (e) {
+    if (made && !['signin', 'stopped'].includes(e.kind)) { e.kind = 'spent'; e.message = 'The clip was started in Flow, but I could not bring it back. Look in your projects on the Flow page before you try again. ' + e.message; }
+    throw e;
   } finally {
     if (link && !link.dead) link.s.destroy(); link = null;                           // the window stays open for the next clip
     if (!o.keep) try { fs.copyFileSync(path.join(work, 'steps.txt'), path.join(DIR, 'media', 'flow_last_steps.txt')); fs.copyFileSync(path.join(work, 'screen.jpg'), path.join(DIR, 'media', 'flow_last_screen.jpg')); } catch { /* nothing was done yet */ }

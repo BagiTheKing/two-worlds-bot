@@ -132,7 +132,7 @@ async function filmTurn() {
     if (stop) { x.state = 'failed'; x.why = 'You stopped it.'; }
     else if (e.kind === 'signin') { needs = e.message; x.state = 'waiting'; }
     else if (e.kind === 'limit') { x.state = 'waiting'; const t = Date.now() + 3600000; for (const y of items) if (y.state === 'waiting' && y.with === 'plan') { y.notBefore = t; y.why = 'Your plan has no videos left for now. I try again every hour.'; } }
-    else if (e.kind !== 'stopped' && !x.tries) { x.tries = 1; x.state = 'waiting'; } else x.state = 'failed';
+    else if (e.kind !== 'stopped' && e.kind !== 'spent' && !x.tries) { x.tries = 1; x.state = 'waiting'; } else x.state = 'failed';
   }
   filming = null; delete x.doing; x.took = Math.round((Date.now() - x.began) / 1000); save(); filmTurn();
 }
