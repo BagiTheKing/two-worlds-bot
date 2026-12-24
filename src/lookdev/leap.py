@@ -13,6 +13,8 @@ H 16.60 Steve at the broken edge: "NOOB!"
 I 18.10 his face, and the block in his arms; then we are above him and he falls away into the abyss with it
 The block is thrown at nobody and hits nobody: it is falling into the void, and he goes out after it.
 
+J.. 20.95 to the end of the chapter: leap_light.py.
+
 Shots D-G and I play the leap on its own clock u (see `clock`). `install(F)` puts the sequence in place of the chapter's own staging: every picture
 is then F.render_frames at t = T0 + v."""
 import math
@@ -21,9 +23,9 @@ import random
 import bpy
 from mathutils import Matrix, Quaternion, Vector
 
-T0, END = 17.0, 20.95
+T0, LEAP_END, END = 17.0, 20.95, 45.0                        # (the leap ends at LEAP_END; leap_light.py plays the rest)
 VB, VC, VD, VE, VF, VG, VH, VI = 4.0, 8.45, 11.1, 12.3, 14.3, 14.9, 16.6, 18.1      # the cuts, on the story clock
-CUTS = [T0 + x for x in (VB, VC, VD, VE, VF, VG, VH, VI)]
+CUTS = [T0 + x for x in (VB, VC, VD, VE, VF, VG, VH, VI, 20.95, 25.35, 28.0, 30.6, 32.2, 38.6, 41.6)]
 SHIFT, SHIFT_I = 9.75, 11.05                                 # story clock - leap clock
 SAY = {"noob_remember": 4.75, "noob_player": 6.40, "steve_dont": 8.65, "steve_noob": 16.43}
 OFF, CUT_C, HIT, GRAB, TIP, END_U = 3.3, 4.55, 5.15, 5.4, 6.95, 10.0                 # on the leap clock
@@ -31,6 +33,9 @@ HUB = Vector((-3.4, -27.3, 13.55))                          # the middle of his 
 
 
 def shot(v):
+    if v >= LEAP_END - 1e-6:
+        import leap_light
+        return leap_light.shot(v)
     return "ABCDEFGHI"[sum(v >= x - 1e-6 for x in (VB, VC, VD, VE, VF, VG, VH, VI))]
 
 
@@ -377,6 +382,8 @@ def inside(v, b):
 
 def stage(st, t, h):
     v = t - T0
+    if v >= LEAP_END - 1e-6:
+        return LL.stage(st, t, h)
     u, k = clock(v), shot(v)
     c, q = chest(u), turn(u)
     n = st["noob"]
@@ -447,7 +454,7 @@ def stage(st, t, h):
 
 
 def camera(st, t, h):
-    return camera_at(t - T0)
+    return (LL.camera_at if t - T0 >= LEAP_END - 1e-6 else camera_at)(t - T0)
 
 
 # ------------------------------------------------------------------ sparks, the shock ring, lightning, planks, clouds
@@ -719,7 +726,7 @@ def pieces_at(E, v):
             ob.rotation_quaternion = Quaternion(ax, mix(tn[j], tn[j + 1], f))
     cam = camera_at(v)
     eye, u = cam["loc"], clock(v)
-    keep = [chest(u)] + ([block(u, k == "D")] if k in "DEFGI" else []) + ([STEVE_H + Z * 1.2] if k == "H" else [Vector((5.4, -25.6, 12.2))] if k in "BCDEF" else [])
+    keep = [chest(u)] + ([block(u, k == "D")] if k in "DEFGI" else []) + ([STEVE_H + Z * 1.2] if k == "H" else [Vector((5.4, -25.6, 12.2))] + ([Vector((4.6, -24.4, 13.4))] if k == "F" else []) if k in "BCDEF" else [])
     clk = v if v < VE else VE + (min(v, SHIFT + OFF) - VE) + 0.55 * max(0.0, v - SHIFT - OFF)      # (they slow with the world)
     for ob, x, y, ph, sp, ax, w, size in E.leap["piece_r"]:
         ob.hide_render = True
@@ -921,6 +928,10 @@ def _streak(ob, p, v, w, stretch):
 
 
 def effects(E, t):
+    if t - T0 >= LEAP_END - 1e-6:
+        return LL.effects(E, t)
+    for ob in E.leap["shell"] + E.leap["eye"] + E.leap["sun_in_him"] + [q[0] for q in E.leap["sparks"]]:
+        ob.hide_render = True
     v, L = t - T0, E.leap
     k_, u = shot(v), clock(v)
     where = flight if k_ == "A" else lambda x: block(x, k_ == "D")
@@ -1003,6 +1014,8 @@ def effects(E, t):
 
 def halo(E, path, v):
     """The light in the air round the block."""
+    if v >= LEAP_END - 1e-6:
+        return LL.glow(E, path, v)
     import numpy as np
     from bpy_extras.object_utils import world_to_camera_view
     from PIL import Image
@@ -1032,7 +1045,11 @@ def halo(E, path, v):
 def install(F, E):
     """The chapter's renderer, playing this sequence instead of its own shots."""
     import sys
-    me = sys.modules[__name__]
+    global LL, E_
+    me = sys.modules["leap"] = sys.modules[__name__]
+    import leap_light as LL
+    E_ = E                                                   # (the stage, for a camera that measures on it)
+    E.F4_AT = F.WORLD_AT
     if not hasattr(F, "_leap_apply"):
         F._leap_apply, F._leap_finish = F.apply, F.finish
     F.which = lambda t: ("S4", T0, T0 + END)
@@ -1041,9 +1058,12 @@ def install(F, E):
         if q not in ("s1", "length", "end"):
             F.T[q] = 1e5
     build(E)
+    LL.build(E, E.leap)
 
     def apply(E_, t, shot=None):
-        look = F._leap_apply(E_, t, "S4")
+        v = t - T0
+        LL.before(E_, v)
+        look = F._leap_apply(E_, t, "S8" if v >= LEAP_END and LL.shot(v) == "N" else "S4")
         effects(E_, t)
         bpy.context.view_layer.update()
         return look
