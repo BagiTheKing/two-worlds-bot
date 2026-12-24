@@ -10,11 +10,15 @@ const KEYS = ['', '_2', '_3', '_4'].map((k) => process.env['GEMINI_API_KEY' + k]
 async function gemini(o) {
   if (!model) { const L = (await (await fetch(API + 'models?pageSize=1000', { headers: { 'x-goog-api-key': KEYS[0] } })).json()).models; model = L.filter((m) => /generateContent/.test(m.supportedGenerationMethods) && /models\/gemini-[\d.]+-flash$/.test(m.name)).sort((a, b) => parseFloat(b.name.split('-')[1]) - parseFloat(a.name.split('-')[1])).map((m) => m.name); }
   const id = o.session || String(talks.size + 1), T = talks.get(id) || []; talks.set(id, T); T.push({ role: 'user', parts: [{ text: o.prompt }] });
-  for (let i = 0; i < 12; i++) {
-    const r = await fetch(`${API}${model[Math.floor(i / 6) % model.length]}:generateContent`, { method: 'POST', headers: { 'x-goog-api-key': KEYS[i % KEYS.length], 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: T }) }), j = await r.json();
-    const t = j.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('');
-    if (t) { calls++; T.push({ role: 'model', parts: [{ text: t }] }); said.push(t.replace(/\s+/g, ' ').slice(0, 300)); return { text: t, session: id }; }
-    console.log('waiting:', r.status); await new Promise((y) => setTimeout(y, 8000));
+  for (let i = 0; i < 16; i++) {
+    let why;
+    try {
+      const r = await fetch(`${API}${model[i % Math.min(4, model.length)]}:generateContent`, { method: 'POST', signal: AbortSignal.timeout(75000), headers: { 'x-goog-api-key': KEYS[(i >> 1) % KEYS.length], 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: T }) }), j = await r.json();
+      const t = j.candidates?.[0]?.content?.parts?.filter((p) => !p.thought).map((p) => p.text || '').join('');
+      if (t) { calls++; T.push({ role: 'model', parts: [{ text: t }] }); said.push(t.replace(/\s+/g, ' ').slice(0, 300)); return { text: t, session: id }; }
+      why = r.status;
+    } catch (e) { why = e.name; }
+    console.log('waiting:', why); await new Promise((y) => setTimeout(y, 5000));
   }
   throw new Error('Gemini did not answer');
 }
