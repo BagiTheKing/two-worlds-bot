@@ -39,11 +39,11 @@ dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);bord
 #toast{position:fixed;right:20px;bottom:20px;max-width:440px;display:none;z-index:9;box-shadow:0 8px 30px #0006}
 .made{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}.made figure{margin:0;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden;display:flex;flex-direction:column}.made img,.made video{width:100%;display:block;background:#000;max-height:340px;object-fit:contain}.made figcaption{padding:10px 12px;font-size:13.5px;display:flex;flex-direction:column;gap:6px;flex:1}.made .row{margin:4px 0 0;gap:6px}.made button{padding:5px 9px;font-size:13px}.made .wait{aspect-ratio:16/9;display:grid;place-items:center;background:var(--side);color:var(--dim)}
 .shot{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:4px 14px 12px;margin:10px 0}.refs{display:flex;gap:8px;flex-wrap:wrap}.refs img{height:64px;border-radius:8px;cursor:pointer;border:2px solid transparent}.refs img.sel{border-color:var(--two)}
-.hint,h1{overflow-wrap:anywhere}
+.hint,h1{overflow-wrap:anywhere}#film,.still{width:100%;border-radius:12px;background:#000;display:block;max-height:70vh}.still{height:auto;max-height:none;cursor:crosshair;touch-action:none}.big{font-size:17px;padding:12px 20px}.chips button{padding:6px 12px}.fix.yours{border-color:var(--c)}button.link{border:0;background:none;padding:0;text-decoration:underline;color:inherit;font:inherit}.fix .made{margin:10px 0}
 @media(max-width:760px){body{display:flex;flex-direction:column;height:auto;min-height:100vh}aside{display:contents}.brand{padding:12px 16px 8px}.brand small{display:none}nav{display:flex;overflow-x:auto;position:sticky;top:0;z-index:5;background:var(--side);padding:6px 10px;gap:4px;scrollbar-width:none}nav button{white-space:nowrap;padding:10px 12px}main{overflow:visible;padding:16px 16px 24px;order:2}#list{order:3;max-height:none;overflow:visible;padding:0 10px 60px;border-top:1px solid var(--line)}#list:empty{display:none}.foot{display:none}input,textarea,select{font-size:16px}button{min-height:42px}.step{grid-template-columns:78px minmax(0,1fr)}.step>small{grid-column:2}.meter{grid-template-columns:62px minmax(0,1fr)}.meter span:last-child,.meter>span:nth-child(3n){grid-column:2}.pair{grid-template-columns:1fr}#toast{left:14px;right:14px;bottom:14px}}
 </style></head><body>
 <aside><div class="brand">DualForge Studio<small id="ver"></small></div>
-<nav><button data-go="team">The team</button><button data-go="repos">Projects</button><button data-go="talk">Talk to them</button><button data-go="make">Pictures &amp; video</button><button data-go="minds">Two minds, one answer</button><button data-go="cloud">Videos &amp; GitHub jobs</button><button data-go="set">Settings &amp; check</button></nav>
+<nav><button data-go="fix">Fix the film</button><button data-go="team">The team</button><button data-go="repos">Projects</button><button data-go="talk">Talk to them</button><button data-go="make">Pictures &amp; video</button><button data-go="minds">Two minds, one answer</button><button data-go="cloud">Videos &amp; GitHub jobs</button><button data-go="set">Settings &amp; check</button></nav>
 <div id="list"></div><div class="foot" id="foot"></div></aside>
 <main><div id="page"></div></main>
 <datalist id="videos"></datalist><datalist id="branches"></datalist><datalist id="folders"></datalist><datalist id="m-claude"></datalist><datalist id="m-gemini"></datalist>
@@ -248,7 +248,7 @@ let S = {}, F = null, L = {jobs: [], total: null}, view = "team", here = null, t
 const PHONE = "%PHONE%" === "1", SERVER = "%SERVER%" === "1", LIMITED = PHONE && !SERVER, HOST = SERVER ? "your server" : "this computer", NAMES = {gemini: "Gemini", claude: "Claude", machine: "The machine", both: "Both", you: "You"}, main = $("main"), scroller = () => matchMedia("(max-width:760px)").matches ? document.scrollingElement : main;
 const kilo = n => n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1000 ? Math.round(n / 1000) + "k" : String(n || 0);
 const STATE = {queued: "in line", working: "working", asking: "has a question for you", paused: "paused", ready: "ready for you", accepted: "in your project", failed: "did not work", undone: "taken out again", "thrown away": "thrown away"};
-const keep = {team: teamHome, repos: reposHome, talk: talkHome, make: makeHome, minds: mindsHome, cloud: cloudHome, set: setHome};
+const keep = {fix: () => fixHome().catch(e => say(e.message, true)), team: teamHome, repos: reposHome, talk: talkHome, make: makeHome, minds: mindsHome, cloud: cloudHome, set: setHome};
 function go(v) { view = v; here = null; open = null; document.querySelectorAll("nav button").forEach(b => b.dataset.go === v ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current")); store.set("view", v); keep[v](); side(); scroller().scrollTop = 0; document.querySelector("nav [aria-current]")?.scrollIntoView({block: "nearest", inline: "center"}) }
 if (LIMITED) { $('[data-go="repos"]').hidden = true; $('[data-go="team"]').after($('[data-go="make"]')) }
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => go(b.dataset.go));
@@ -435,6 +435,122 @@ function tileOf(x, k) {
   n.dataset.k = k; return n;
 }
 
+// ---- fix the film: watch, mark, say it; the two do the rest
+const STAGE = {understand: "Gemini is looking at this moment", choose: "Your turn: choose the version you like", scout: "Gemini is finding the code of this moment", plan: "Claude is planning the shot", answer: "Gemini is checking Claude's plan", build: "Gemini is writing the Blender code", stills: "Test pictures are being rendered", look: "Gemini is looking at its own pictures", motion: "The moving shot is being rendered", judge: "Claude is marking the shot", hand: "Claude is correcting the last points", ready: "Your turn: the Blender version is ready", final: "Full quality, and into the episode", kept: "It is in the episode", stopped: "Stopped"};
+const mmss = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, "0")}`, keyed = u => u + (u.includes("?") ? "&" : "?") + "k=" + encodeURIComponent(KEY), drafts = {};
+const videoOf = async (b, f = "episode.mp4", at = "") => keyed((await api(`/api/fix/video?b=${encodeURIComponent(b)}&f=${f}${at ? "&at=" + at : ""}`)).url);
+const slug = m => (m.toLowerCase().match(/\b[a-z0-9]+(?:-[a-z0-9.]+)+\b/) || [m])[0];
+let X = {list: [], clips: []}, film = null, chap = store.get("chap", ""), marking = null;
+/** Some pictures of a video on one sheet, with their seconds: what the two AIs look at. */
+async function sheetOf(url, times, {cols = 3, w = 640, ring, one} = {}) {
+  const v = el("video", {src: url, muted: true, preload: "auto", playsInline: true}), h = w * 9 / 16, c = el("canvas", {width: cols * w, height: Math.ceil(times.length / cols) * h}), g = c.getContext("2d");
+  const till = (ev, ms, go) => new Promise((ok, no) => { const t = setTimeout(() => no(new Error("This browser did not give me the pictures of the video.")), ms); v.addEventListener(ev, () => { clearTimeout(t); ok() }, {once: true}); v.addEventListener("error", () => { clearTimeout(t); no(new Error("I can't read this video.")) }, {once: true}); go?.() });
+  if (v.readyState < 2) await till("loadeddata", 60000, () => v.load());
+  if (typeof times === "function") times = times(v.duration);
+  c.height = Math.ceil(times.length / cols) * h; g.fillStyle = "#0b0e14"; g.fillRect(0, 0, c.width, c.height);
+  for (const [i, t] of times.entries()) {
+    const x = i % cols * w, y = Math.floor(i / cols) * h, at = Math.min(Math.max(0.01, t + 0.005), v.duration - 0.05);
+    if (Math.abs(v.currentTime - at) > 0.001) await till("seeked", 30000, () => { v.currentTime = at });
+    const k = Math.min(w / v.videoWidth, h / v.videoHeight), vw = v.videoWidth * k, vh = v.videoHeight * k; g.drawImage(v, x + (w - vw) / 2, y + (h - vh) / 2, vw, vh);
+    if (ring && ring.t === t) { g.strokeStyle = "#ff2d2d"; g.lineWidth = 5; g.beginPath(); g.ellipse(x + ring.x * w, y + ring.y * h, Math.max(12, ring.rx * w), Math.max(12, ring.ry * h), 0, 0, 7); g.stroke() }
+    if (!one) { g.fillStyle = "#000"; g.fillRect(x, y, 92, 30); g.fillStyle = "#fff"; g.font = "20px sans-serif"; g.fillText(t.toFixed(2) + " s", x + 8, y + 22) }
+  }
+  v.removeAttribute("src"); v.load(); return c.toDataURL("image/jpeg", 0.85);
+}
+const spread = (a, b, n) => Array.from({length: n}, (_, i) => a + (b - a) * (0.03 + 0.94 * i / (n - 1)));
+
+async function fixHome() {
+  page.oninput = page.onchange = null; marking = null;
+  page.replaceChildren(el("h1", {}, "Fix the film"), el("p", {className: "hint"}, "Watch an episode. When something is wrong, press the button and say it in your own words. Gemini films a better version, you choose, then Gemini and Claude build it in Blender and put it back in the episode."),
+    el("div", {id: "writer"}), el("div", {className: "row chips", id: "chaps"}), el("div", {id: "watch"}), el("div", {id: "fixes"}));
+  await Promise.all([fixes(), (async () => { film = await api("/api/fix/film"); chips(); if (chap && film.chapters.some(c => c.id === chap)) await watch(chap); else $("#watch").replaceChildren(el("p", {className: "note"}, "Choose an episode.")) })(), writer()]);
+}
+function chips() { $("#chaps")?.replaceChildren(...film.chapters.map(c => { const n = X.list.filter(x => x.chapter === c.id && x.stage !== "kept").length; return el("button", {...(c.id === chap ? {ariaPressed: "true", className: "go"} : {}), onclick: busy(() => watch(c.id))}, c.name + (n ? ` (${n})` : "")) })) }
+async function writer(open) {
+  const box = $("#writer"); if (!box || LIMITED) return;
+  const now = S.models?.geminiFix; if (now && !open) return box.replaceChildren(el("p", {className: "hint"}, `Gemini writes the Blender code with ${now}. `, el("button", {className: "link", onclick: () => writer(true)}, "Change")));
+  const L = [...new Set((await api("/api/models")).map(slug))], deep = m => /-(xhigh|max|extra)$/.test(m) ? 0 : /-high$/.test(m) ? 1 : 2; L.sort((a, b) => deep(a) - deep(b));
+  if (!$("#writer")) return;
+  const sel = el("select", {ariaLabel: "Which Gemini writes the Blender code"}, el("option", {value: ""}, "Choose…"), L.map(m => el("option", {value: m, selected: m === now}, m)));
+  sel.onchange = busy(async () => { if (sel.value) { await setS({models: {geminiFix: sel.value}}); await writer() } });
+  sel.addEventListener("change", () => {}); box.replaceChildren(el("div", {className: "note ask"}, el("b", {}, "Once only: which Gemini writes the Blender code?"), el("br"), L.length ? "Names that end in “xhigh” think the longest. They stand first." : "I could not read Gemini's list. Open “Settings & check” and press the check.", el("div", {className: "row", style: "margin-bottom:0"}, sel)));
+}
+async function watch(id) {
+  chap = id; store.set("chap", id); chips(); marking = null;
+  const c = film.chapters.find(y => y.id === id), box = $("#watch");
+  box.replaceChildren(el("p", {className: "note"}, `Bringing ${c.name}. The first time it takes a minute or so; after that it is on ${HOST}.`));
+  let url, tl; try { [url, tl] = await Promise.all([videoOf(c.video), api("/api/fix/timeline?b=" + encodeURIComponent(c.video))]) } catch (e) { if (chap === id) box.replaceChildren(el("p", {className: "note bad"}, e.message)); return }
+  if (chap !== id || !$("#watch")) return;
+  const v = el("video", {src: url, controls: true, playsInline: true, preload: "auto", id: "film"}), panel = el("div", {id: "panel"});
+  box.replaceChildren(v, el("div", {className: "row"}, el("button", {className: "go big", onclick: () => mark(c, v, tl, url, panel)}, "Something is wrong here"), el("span", {className: "hint"}, "Press it while it plays, or stop on the exact picture first.")), panel);
+}
+function mark(c, v, tl, url, panel) {
+  v.pause(); const at = Math.round(v.currentTime * 24) / 24, beat = Object.values(tl.beats).filter(b => Array.isArray(b) && b[0] <= at && b[1] > at).sort((a, b) => (a[1] - a[0]) - (b[1] - b[0]))[0];
+  let [from, to] = beat && beat[1] - beat[0] >= 1 && beat[1] - beat[0] <= 8 ? beat : [Math.max(0, at - 1.5), Math.min(c.end, at + 2)], ring = null, from0 = null;
+  marking = c.id;
+  const W = 960, H = 540, cv = el("canvas", {width: W, height: H, className: "still", ariaLabel: "The picture. Draw over the wrong part."}), g = cv.getContext("2d"), shot = el("canvas", {width: W, height: H}); shot.getContext("2d").drawImage(v, 0, 0, W, H);
+  const draw = () => { g.drawImage(shot, 0, 0); if (ring) { g.strokeStyle = "#ff2d2d"; g.lineWidth = 5; g.beginPath(); g.ellipse(ring.x * W, ring.y * H, Math.max(10, ring.rx * W), Math.max(10, ring.ry * H), 0, 0, 7); g.stroke() } }; draw();
+  const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height] };
+  cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); from0 = pos(e); ring = null; draw() };
+  cv.onpointermove = e => { if (!from0) return; const [x, y] = pos(e), [a, b] = from0; ring = {x: (a + x) / 2, y: (b + y) / 2, rx: Math.abs(x - a) / 2, ry: Math.abs(y - b) / 2, t: at}; draw() };
+  cv.onpointerup = cv.onpointercancel = () => { if (ring && ring.rx < 0.01 && ring.ry < 0.01) ring = null; from0 = null; draw() };
+  const span = el("b"), show = () => { span.textContent = `${mmss(from)} to ${mmss(to)}` }, nudge = (t, f) => el("button", {onclick: () => { f(); from = Math.max(0, from); to = Math.min(c.end, to); if (to - from < 0.5) to = Math.min(c.end, from + 0.5); if (to - from > 12) to = from + 12; show() }}, t); show();
+  const near = () => tl.lines.filter(l => l.end > from - 0.5 && l.start < to + 0.5).map(l => `${NAMES[l.who] || l.who[0].toUpperCase() + l.who.slice(1)}: “${l.text}”`).join("  ");
+  const words = el("textarea", {rows: 4, id: "wrong", value: drafts.mark || "", oninput: e => { drafts.mark = e.target.value }, placeholder: "For example: He just floats down here, there is no weight. I want to feel the fall, with the camera going down with him."});
+  const send = ai => busy(async () => {
+    const T = spread(from, to, 6); if (at >= from && at <= to) { const i = T.map((t, k) => [Math.abs(t - at), k]).sort((a, b) => a[0] - b[0])[0][1]; T[i] = at }
+    const m = words.value.trim(); if (m.length < 4) throw new Error("Say in a few words what is wrong there.");
+    say("One moment, I take the pictures."); const sheet = await sheetOf(url, T, {ring});
+    await api("/api/fix/mark", {chapter: c.id, from, to, words: m, circled: !!ring && at >= from && at <= to, ai, sheet}); drafts.mark = ""; marking = null; panel.replaceChildren(); await fixes(); $("#fixes")?.scrollIntoView({behavior: "smooth"}); say(ai ? "Gemini looks at it now, then it films a better version. You can go on watching and mark more." : "Gemini and Claude start on it. You can go on watching and mark more.");
+  });
+  panel.replaceChildren(el("div", {className: "shot"}, el("label", {}, "Where is it?", el("small", {}, "Draw round the wrong part with the mouse or your finger. You can also skip this.")), cv,
+    el("label", {}, "From when to when?"), el("div", {className: "row"}, nudge("Start earlier", () => { from -= 0.5 }), nudge("Start later", () => { from += 0.5 }), span, nudge("End earlier", () => { to -= 0.5 }), nudge("End later", () => { to += 0.5 }), el("button", {onclick: () => { v.currentTime = from; v.play(); const stop = () => { if (v.currentTime >= to) { v.pause(); v.removeEventListener("timeupdate", stop) } }; v.addEventListener("timeupdate", stop); v.scrollIntoView({block: "nearest"}) }}, "Play it")), near() ? el("p", {className: "hint"}, near()) : "",
+    el("label", {htmlFor: "wrong"}, "What is wrong, and what do you want instead?"), words,
+    el("div", {className: "row"}, el("button", {className: "go", onclick: send(true)}, "Film a better version"), el("button", {onclick: send(false)}, "I have my own clip, or go straight to Blender"), el("button", {onclick: () => { marking = null; panel.replaceChildren() }}, "Cancel"))));
+  panel.scrollIntoView({behavior: "smooth", block: "nearest"}); words.focus({preventScroll: true});
+}
+async function fixes() {
+  const before = new Map(X.list.map(x => [x.id, x.stage])); X = await api("/api/fix");
+  for (const x of X.list) if (["choose", "ready", "kept", "stopped"].includes(x.stage) && before.has(x.id) && before.get(x.id) !== x.stage) say(`${x.name}, ${mmss(x.from)}: ${STAGE[x.stage]}`, x.stage === "stopped");
+  const box = $("#fixes"); if (view !== "fix" || !box) return;
+  if (film) chips();
+  const have = new Map([...box.children].map(n => [n.dataset.k, n])), rank = x => ["choose", "ready", "stopped"].includes(x.stage) ? 0 : x.stage === "kept" ? 2 : 1;
+  const L = [...X.list].sort((a, b) => rank(a) - rank(b) || b.at - a.at).map(x => { const C = X.clips.filter(m => m.fix === x.id), k = JSON.stringify([x.id, x.stage, x.why, x.version, x.trouble, x.inLine, x.talk.length, x.prompt, C.map(m => [m.id, m.state, m.why]), X.needs, X.signing]), n = have.get(k) || card(x, C); n.dataset.k = k; const d = n.querySelector(".doing"); if (d) d.textContent = x.doing || C.find(m => m.state === "making")?.doing || ""; return n });
+  const same = L.length === box.children.length && L.every((n, i) => box.children[i] === n); if (!same) box.replaceChildren(...(L.length ? [el("h3", {}, "Your fixes")] : []), ...L);
+}
+function card(x, C) {
+  const b = (t, f, go) => el("button", {className: go ? "go" : "", onclick: busy(f)}, t), your = ["choose", "ready", "stopped"].includes(x.stage), on = !your && x.stage !== "kept", box = el("div", {className: "shot fix" + (your ? " yours" : "")});
+  const field = (n, ph, rows = 2) => el("textarea", {rows, value: drafts[x.id + n] || "", placeholder: ph, ariaLabel: ph, oninput: e => { drafts[x.id + n] = e.target.value }}), did = async n => { delete drafts[x.id + n]; await fixes() };
+  const act = async (what, note) => { await api("/api/fix/decide", {id: x.id, what, note}); await fixes() }, clip = (url, cap, ...more) => el("figure", {}, el("video", {src: url, controls: true, playsInline: true, loop: true, preload: "metadata"}), el("figcaption", {}, el("b", {}, cap), ...more));
+  box.append(el("div", {className: "row", style: "margin:8px 0 2px"}, el("b", {}, `${x.name}, ${mmss(x.from)} to ${mmss(x.to)}`), el("span", {className: "sp" + (on ? " on" : "")}, el("span", {className: on ? "t" : ""}, x.inLine ? "Waits: first finish the other fix of this episode" : STAGE[x.stage])), on ? b("Stop", () => act("stop")) : ""), on ? el("small", {className: "doing hint"}) : "", el("p", {style: "margin:4px 0"}, "“" + x.words + "”"));
+  if (x.understood) box.append(el("p", {className: "hint"}, "Gemini understood: " + x.understood));
+  if (x.why) box.append(el("p", {className: "note" + (x.stage === "stopped" ? " bad" : "")}, x.why));
+  const vids = el("div", {className: "made"}); box.append(vids);
+  const was = async () => { const f = el("figure", {}, el("div", {className: "wait"}, "Bringing it…"), el("figcaption", {}, el("b", {}, "Before"))); vids.prepend(f); const u = await videoOf(x.video); f.firstChild.replaceWith(el("video", {src: `${u}#t=${x.from},${x.to}`, controls: true, playsInline: true, preload: "metadata"})) };
+  if (x.stage === "choose") {
+    for (const m of C) vids.append(m.file ? clip(src(m.file), m.by === "you" ? "Your clip" : "AI version", el("div", {className: "row"}, b("Build this one in Blender", async () => { say("One moment, I take the pictures of it."); const sheet = await sheetOf(src(m.file), d => spread(0, d, 12), {cols: 4, w: 480}); await api("/api/fix/choose", {id: x.id, clip: m.id, sheet, words: drafts[x.id + "like"]}); await did("like") }, true))) : el("figure", {}, el("div", {className: "wait"}, {waiting: "In line", making: "Filming…", failed: "Did not work"}[m.state]), el("figcaption", {}, m.why ? el("small", {style: "overflow-wrap:anywhere" + (m.state === "failed" ? ";color:var(--bad)" : "")}, m.why) : "It takes some minutes.", m.state === "failed" ? b("Try again", async () => { await api("/api/media/make", m); await api("/api/media/drop", {id: m.id}); await fixes() }) : "")));
+    if (X.needs || X.signing) box.append(el("p", {className: "note ask"}, X.signing ? "A window is open. Sign in to Google there, then close it." : X.needs, X.signing || LIMITED ? "" : el("div", {className: "row", style: "margin-bottom:0"}, b("Sign in to Flow", () => api("/api/film/signin", {}), true))));
+    const file = el("input", {type: "file", accept: "video/*", hidden: true, onchange: busy(async () => { const f = file.files[0]; if (!f) return; const r = await (await fetch(`/api/media/bring?fix=${x.id}&name=${encodeURIComponent(f.name)}`, {method: "POST", headers: {"X-Studio": KEY}, body: f})).json(); if (r.trouble) throw new Error(r.trouble); await fixes() })});
+    const wish = field("wish", "What should the next AI version do differently?"), like = field("like", "What do you like in the clip you choose, and what should be better? (you can leave this empty)"), pr = el("textarea", {rows: 6, value: drafts[x.id + "p"] ?? x.prompt ?? "", ariaLabel: "The words for the video", oninput: e => { drafts[x.id + "p"] = e.target.value }});
+    box.append(C.some(m => m.file) ? like : "", el("div", {className: "row"}, el("button", {onclick: () => file.click()}, "Add my own clip"), file, b(C.length ? "Go to Blender without a clip" : "Go straight to Blender", async () => { await api("/api/fix/choose", {id: x.id, words: drafts[x.id + "like"]}); await did("like") })),
+      el("details", {}, el("summary", {}, "Make another AI version"), wish, el("div", {className: "row"}, b("Film it like this", async () => { await api("/api/fix/again", {id: x.id, wish: wish.value || "Try a different, stronger way to film it."}); await did("wish") }), b("Start from the episode's own picture", async () => { const first = await sheetOf(await videoOf(x.video), [x.from], {cols: 1, w: 1280, one: true}); await api("/api/fix/again", {id: x.id, ours: true, first}); await fixes(); say("In line.") })),
+        el("label", {}, "The exact words", el("small", {}, "Copy them into the normal Gemini chat to use your free videos there, then add the clip here.")), pr, el("div", {className: "row"}, b("Copy the words", () => copy(pr.value), true), b("Film these words", async () => { await api("/api/fix/again", {id: x.id, prompt: pr.value}); await did("p") }))));
+  }
+  if (["ready", "kept", "final"].includes(x.stage) && x.version) {
+    const f = el("figure", {}, el("div", {className: "wait"}, "Bringing it…"), el("figcaption", {}, el("b", {}, "The Blender version"), x.verdicts?.length ? el("small", {}, `Claude's mark: ${x.verdicts.at(-1).mark} out of 10${x.passed ? ", passed" : ", not passed yet"}`) : "")); vids.append(f); was().catch(() => {});
+    const chosen = C.find(m => m.id === x.clip && m.file); if (chosen) vids.insertBefore(clip(src(chosen.file), "The clip you chose"), f);
+    videoOf(x.result, "moment.mp4", x.version).then(u => f.firstChild.replaceWith(el("video", {src: u, controls: true, playsInline: true, loop: true}))).catch(e => { f.firstChild.textContent = e.message });
+    if (x.summary) box.append(el("p", {}, x.summary)); if (x.open?.length) box.append(el("p", {className: "note ask"}, "Still open, honestly:\n" + x.open.map(p => "- " + p.what).join("\n")));
+    const whole = el("div"); box.append(el("div", {className: "row"}, b("See it in the whole episode", async () => { say("Bringing the episode."); const v = el("video", {src: await videoOf(x.result, "episode.mp4", x.version), controls: true, playsInline: true, style: "width:100%;border-radius:12px"}); v.onloadedmetadata = () => { v.currentTime = Math.max(0, x.from - 3) }; whole.replaceChildren(v) })), whole);
+  }
+  if (x.stage === "ready") { const n = field("note", "Not right yet? Say what should change."); box.append(n, el("div", {className: "row"}, b("Keep it in the episode", () => act("keep"), true), b("Change it like this", async () => { await act("change", n.value); await did("note") }))) }
+  if (x.stage === "stopped") box.append(el("div", {className: "row"}, b("Carry on", () => act("go"), true)));
+  if (["stills", "look", "motion", "judge", "build", "hand"].includes(x.stage) && x.round) { const im = el("img", {src: keyed(`/fixed/${x.id}/now.jpg?v=${x.round}-${x.stage}`), alt: "The newest pictures from Blender", loading: "lazy", style: "width:100%;border-radius:10px", onerror: () => im.remove()}); box.append(im) }
+  if (x.talk.length) box.append(el("details", {}, el("summary", {}, `What was said (${x.talk.length})` + (x.use ? `. Gemini ${kilo(x.use.gemini.tokens)} tokens, Claude ${kilo(x.use.claude.tokens)}` : "")), ...x.talk.map(m => el("div", {className: "msg " + m.who}, el("div", {className: "who"}, NAMES[m.who]), el("div", {style: "white-space:pre-wrap;overflow-wrap:anywhere"}, m.text)))));
+  if (x.stage !== "kept" && x.stage !== "final") { let sure = false; box.append(el("div", {className: "row"}, el("span", {className: "sp"}), b("Throw this fix away", async () => { if (!sure) { sure = true; say("Press it once more to throw it away."); return } await act("drop") }))) }
+  return box;
+}
+
 // ---- two minds
 function mindsHome() {
   const d = store.get("minds", {}), q = el("textarea", {rows: 5, id: "q", value: d.q || "", placeholder: "For example: Should the finale open on the island, or on Steve's face?"}), use = el("input", {type: "checkbox", checked: d.use ?? !!S.folder}), deep = el("input", {type: "checkbox", checked: !!d.deep}), out = el("div", {id: "minds"});
@@ -487,7 +603,7 @@ function cloudHome() { page.oninput = null; home(); refresh().catch(e => say(e.m
   try {
     const d = await api("/api/start"); S = d.settings; F = d.folder; P = d.presets; $("#ver").textContent = "version " + d.version + (SERVER ? ", on your server" : ", only on this computer"); lists();
     for (const w of ["claude", "gemini"]) $("#m-" + w).replaceChildren(...d.lists[w].map(value => el("option", {value})));
-    await jobs(); go(store.get("view", S.folder ? "team" : "set"));
+    await jobs(); go(store.get("seen4", false) ? store.get("view", "fix") : "fix"); store.set("seen4", true);
   } catch (e) { return page.replaceChildren(el("p", {className: "note bad"}, e.message)) }
   const E = new EventSource("/api/events?k=" + encodeURIComponent(KEY)); let again = {}, w = {};
   const calm = (k, f) => { if (w[k]) { again[k] = f; return } w[k] = true; f().catch(() => {}).finally(() => setTimeout(() => { w[k] = false; const g = again[k]; again[k] = null; if (g) calm(k, g) }, 200)) };
@@ -495,7 +611,7 @@ function cloudHome() { page.oninput = null; home(); refresh().catch(e => say(e.m
   on("job", d => calm("job", async () => { await jobs(); if (view === "team" && here === d.id) await teamJob(d.id) }));
   on("live", d => { if (here === d.id && $("#live")) $("#live").textContent = [d.log, d.chars && kilo(d.chars) + " letters written"].filter(Boolean).join(" · ") });
   on("chat", d => calm("chat", async () => { if (view === "talk" && here === d.id) { const X = scroller(), low = X.scrollHeight - X.scrollTop - X.clientHeight < 220; fill($("#log"), await api("/api/chat?id=" + d.id)); if (low) X.scrollTop = X.scrollHeight } }));
-  on("media", () => calm("media", fresh)); on("phone", () => { if (view === "set") setHome.door().catch(() => {}); say("A phone was linked.") });
+  on("media", () => calm("media", async () => { await fresh(); if (view === "fix") await fixes() })); on("fix", () => calm("fix", fixes)); on("phone", () => { if (view === "set") setHome.door().catch(() => {}); say("A phone was linked.") });
   on("debate", d => { if (d.tag === tag) { minds = {...minds, steps: d.steps}; showMinds() } });
   on("test", d => showTest(d.out)); on("trouble", d => say(d.text, true));
   document.addEventListener("visibilitychange", () => { if (!document.hidden && E.readyState === 2) location.reload() });

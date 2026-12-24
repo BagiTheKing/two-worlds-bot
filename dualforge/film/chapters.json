@@ -1,0 +1,160 @@
+{
+ "about": "Every chapter of the movie as it is now: the video, and the exact code, sound and length behind it. DualForge Studio's 'Fix the film' page starts from here.",
+ "cast": [
+  "Noob: a simple toy-like figure, smooth yellow rounded head with black oval eyes, blue square torso, straight yellow block arms without elbows or fingers, lime green legs. Cheerful, reckless, brave.",
+  "Steve: a blocky voxel man, brown hair, turquoise shirt, indigo trousers. Careful, worried, protective.",
+  "Patch: a small floating white robot cube with a dark screen face and one cyan eye.",
+  "Null: the villain, a huge warped head of magenta and black checkerboard blocks, tall uneven white slit eyes, a jagged torn white grin, always glitching."
+ ],
+ "rules": [
+  "One clear action per shot. No needless effects: no explosion, flash, ring, sparks or lightning unless the person asks for it.",
+  "The camera is alive: it has a reason to move, stays close to the action and carries weight. No locked, flat, far-away view.",
+  "Real weight: he winds up, pushes, hits, overshoots, settles. No pose held still in the air, no sliding feet, no floating.",
+  "Nobody and nothing appears from nowhere; every shot picks up where the one before it ends, and hands over to the one after it.",
+  "Faces act: fear looks like fear. No blank eyes, no smile where he is hurt or afraid. No fingers or elbows on Noob.",
+  "The story, the spoken lines, the voices, the music and the timing of the sound stay as they are.",
+  "Nothing passes through anything else; feet touch the ground; hands touch what they hold."
+ ],
+ "chapters": [
+  {
+   "id": "ep00",
+   "name": "Episode 0",
+   "video": "preview-ep00_v8_r5c",
+   "sha": "eb38cd95c3cbc0bfb54dc0576ee9299f3ba87db3",
+   "branch": "claude/beautiful-edison-62my14",
+   "look": "movie_ep00_v7.py",
+   "prep": "movie/ep00_v8",
+   "end": 59.923
+  },
+  {
+   "id": "ep01",
+   "name": "Episode 1",
+   "video": "preview-movie_ep01-v10c",
+   "sha": "49441cf448b1d73fd0678ac05b3f38747335206f",
+   "branch": "lookdev-steve",
+   "look": "movie_ep01_v10.py",
+   "prep": "movie/ep01_v10",
+   "end": 48.0
+  },
+  {
+   "id": "ep02",
+   "name": "Episode 2",
+   "video": "preview-movie_ep02_v9",
+   "sha": "bbe936cc9e8a1b4de0a09d4520b5690fa86f36c5",
+   "branch": "claude/episode-2-sound-preview-b8mxtd",
+   "look": "movie_ep02.py",
+   "prep": "movie/ep02_v9",
+   "end": 69.013
+  },
+  {
+   "id": "ep03",
+   "name": "Episode 3",
+   "video": "preview-movie_ep03_v5_360",
+   "sha": "b23bfb15733bb0e19752c8ff7419bf349f970d36",
+   "branch": "claude/episode-3-sound-preview-kwg1rk",
+   "look": "movie_ep03.py",
+   "prep": "movie/ep03_v5",
+   "end": 59.859
+  },
+  {
+   "id": "ep04",
+   "name": "Episode 4",
+   "video": "preview-movie_ep04_v3_pb",
+   "sha": "9777afeee7bf3fe8b1de22f0ef95e2ecf8b36916",
+   "branch": "claude/episode-3-sound-preview-kwg1rk",
+   "look": "movie_ep04_v3.py",
+   "prep": "movie/ep04_v3",
+   "end": 53.457
+  },
+  {
+   "id": "ep05",
+   "name": "Episode 5",
+   "video": "preview-movie_ep05_v2_playblast",
+   "sha": "b23bfb15733bb0e19752c8ff7419bf349f970d36",
+   "branch": "claude/episode-3-sound-preview-kwg1rk",
+   "look": "movie_ep05_v2.py",
+   "prep": "movie/ep05_v2",
+   "end": 55.351
+  },
+  {
+   "id": "ep06",
+   "name": "Episode 6",
+   "video": "preview-movie_ep06_v3",
+   "sha": "823708ab5525afb7988515af6699152d63215b26",
+   "branch": "claude/movie-ep06",
+   "look": "movie_ep06_v3.py",
+   "prep": "movie/ep06",
+   "end": 46.77
+  },
+  {
+   "id": "ep07",
+   "name": "Episode 7",
+   "video": "preview-movie_ep07_v8_playblast8",
+   "sha": "b3cc31297b2c202019a1ac169b9aef1a59f5e7d1",
+   "branch": "claude/movie-ep07",
+   "look": "movie_ep07.py",
+   "prep": "movie/ep07",
+   "end": 52.138
+  },
+  {
+   "id": "ep08",
+   "name": "Episode 8",
+   "video": "preview-movie_ep08-v5d",
+   "sha": "4f123edd7daa0fd90c26bbacd169356df5517428",
+   "branch": "claude/movie-ep08",
+   "look": "movie_ep08.py",
+   "prep": "movie/ep08",
+   "end": 57.843
+  },
+  {
+   "id": "finale1",
+   "name": "Finale 1/5",
+   "video": "preview-movie_finale1",
+   "sha": "f66c628dc60066ab83215d9a82083d52c42be84a",
+   "branch": "claude/movie-finale1",
+   "look": "movie_finale1.py",
+   "prep": "movie/finale1",
+   "end": 27.119
+  },
+  {
+   "id": "finale2",
+   "name": "Finale 2/5",
+   "video": "preview-movie_finale2_v2b",
+   "sha": "7b3e4f1f287e0064c159da7fd85ad278785af20a",
+   "branch": "claude/movie-finale2",
+   "look": "movie_finale2.py",
+   "prep": "movie/finale2",
+   "end": 38.967
+  },
+  {
+   "id": "finale3",
+   "name": "Finale 3/5",
+   "video": "preview-movie_finale3_v7b",
+   "sha": "b4cbb271fc0ba0e82dc2575661b3c41e349df9b3",
+   "branch": "claude/movie-finale3",
+   "look": "movie_finale3.py",
+   "prep": "movie/finale3",
+   "end": 49.3
+  },
+  {
+   "id": "finale4",
+   "name": "Finale 4/5",
+   "video": "preview-movie_finale4_v3f",
+   "sha": "8e0446308ff5b3e530fae4bd971e1271967010b2",
+   "branch": "claude/elegant-archimedes-wszq7r",
+   "look": "movie_finale4.py",
+   "prep": "movie/finale4",
+   "end": 52.4
+  },
+  {
+   "id": "finale5",
+   "name": "Finale 5/5",
+   "video": "preview-movie_finale5_v3e",
+   "sha": "0b4f0c2dfaeb23e7ff732bfff76cf5fd5b3122a2",
+   "branch": "claude/elegant-archimedes-wszq7r",
+   "look": "movie_finale5.py",
+   "prep": "movie/finale5",
+   "end": 75.4
+  }
+ ]
+}

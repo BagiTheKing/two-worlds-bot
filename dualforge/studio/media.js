@@ -156,7 +156,7 @@ function add(o) {
   const prompt = String(o.prompt || '').trim();
   if (prompt.length < 5) throw new Error('Say what you want to see.');
   const x = { id: crypto.randomBytes(6).toString('hex'), kind: o.kind === 'video' ? 'video' : 'image', title: String(o.title || prompt).slice(0, 80), prompt: prompt.slice(0, 8000), motion: String(o.motion || '').slice(0, 3000), shape: SHAPES.includes(o.shape) ? o.shape : '16:9',
-    seconds: Math.min(15, Math.max(3, Math.round(+o.seconds) || 8)), quality: SECOND[o.quality] ? o.quality : '720p', start: !!o.start, ...(o.end ? { end: true } : {}), ...(o.model ? { model: String(o.model).slice(0, 200) } : {}), refs: (o.refs || []).map(own).filter((f) => f && /\.(png|jpe?g|webp)$/.test(f)).slice(0, 5), set: o.set || null, ...(o.kind === 'video' && o.with === 'plan' ? { with: 'plan' } : {}), ...(o.from ? { from: o.from } : {}), state: 'waiting', at: Date.now() };
+    seconds: Math.min(15, Math.max(3, Math.round(+o.seconds) || 8)), quality: SECOND[o.quality] ? o.quality : '720p', start: !!o.start, ...(o.end ? { end: true } : {}), ...(o.model ? { model: String(o.model).slice(0, 200) } : {}), refs: (o.refs || []).map(own).filter((f) => f && /\.(png|jpe?g|webp)$/.test(f)).slice(0, 5), set: o.set || null, ...(o.kind === 'video' && o.with === 'plan' ? { with: 'plan' } : {}), ...(o.from ? { from: o.from } : {}), ...(o.fix ? { fix: String(o.fix).slice(0, 80) } : {}), state: 'waiting', at: Date.now() };
   const last = x.set ? items.map((y) => y.set).lastIndexOf(x.set) : -1;               // a storyboard reads in order; everything else is newest first
   items.splice(last + 1, 0, x); save(); turn();
   return x;
@@ -170,9 +170,10 @@ async function forTeam(prompt, shape, to) {
   fs.mkdirSync(path.dirname(to), { recursive: true });
   fs.copyFileSync(f, to);
 }
-function bring(name, data) {                                                        // a file of yours: a reference, or a clip made on the Flow page
+const keep = (data, ext) => { const f = 'ref_' + crypto.createHash('sha1').update(data).digest('hex').slice(0, 14) + '.' + ext; fs.writeFileSync(path.join(DIR, f), data); return f; };
+function bring(name, data, fix) {                                                        // a file of yours: a reference, or a clip made on the Flow page
   const x = { id: crypto.randomBytes(6).toString('hex'), title: String(name).slice(0, 80), prompt: '', refs: [], state: 'ready', by: 'you', at: Date.now() };
-  put(x, data); x.kind = /\.(mp4|mov|webm)$/.test(x.file) ? 'video' : 'image'; x.shape = '';
+  put(x, data); x.kind = /\.(mp4|mov|webm)$/.test(x.file) ? 'video' : 'image'; x.shape = ''; if (fix) x.fix = String(fix).slice(0, 80);
   items.unshift(x); save(); return x;
 }
 function drop(id) { const x = items.find((y) => y.id === id); if (!x || x.state === 'making') throw new Error('It is still being made.'); items = items.filter((y) => y !== x); if (x.file) fs.rmSync(path.join(DIR, x.file), { force: true }); save(); }
@@ -210,4 +211,4 @@ function fromClaude(job, clip, rev, pics) {
 }
 const state = () => ({ items: items.slice(0, 200), filming: !!filming, needs, signing: flow.signing(),  key: !!key(), spent: spent(), cap: +settings().moneyCap || 0, prices: { second: SECOND, picture: PICTURE } });
 
-module.exports = { signIn, takeBack, stopFilm, fromClaude, save, all: () => items, busy: () => busy > 0 || !!filming, start, bus, state, setKey, add, bring, drop, toProject, direct, forTeam, file, priceOf, _test: (f, b) => { call = f || call; brain = b; } };
+module.exports = { keep, signIn, takeBack, stopFilm, fromClaude, save, all: () => items, busy: () => busy > 0 || !!filming, start, bus, state, setKey, add, bring, drop, toProject, direct, forTeam, file, priceOf, _test: (f, b) => { call = f || call; brain = b; } };

@@ -1,0 +1,98 @@
+name: Fix a moment
+
+# "Fix the film" in DualForge Studio: Gemini changed the Blender code of one moment of a chapter (branch fix/<id>).
+# This renders only those seconds: a few stills, or the moving shot, set back into the chapter.
+# The changed code runs without any key and with a token that can only read. The answer goes to preview-fix-<id>.
+on:
+  push:
+    paths: ['dualforge/fix/*.json']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fix-${{ github.ref }}
+
+jobs:
+  order:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.o.outputs.shards }}
+      sha: ${{ steps.o.outputs.sha }}
+      look: ${{ steps.o.outputs.look }}
+      prep: ${{ steps.o.outputs.prep }}
+      res: ${{ steps.o.outputs.res }}
+      samples: ${{ steps.o.outputs.samples }}
+      id: ${{ steps.o.outputs.id }}
+      file: ${{ steps.o.outputs.file }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 2, persist-credentials: false }
+      - id: o
+        run: |
+          F=$(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- 'dualforge/fix/*.json' | grep -E '^dualforge/fix/[a-z0-9][a-z0-9-]*\.json$' | head -1)
+          echo "file=$F" >> $GITHUB_OUTPUT
+          python tools/dualforge/fix_moment.py order "$F" >> $GITHUB_OUTPUT
+
+  render:
+    needs: order
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.order.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ needs.order.outputs.sha }}', persist-credentials: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - run: pip install -q bpy Pillow numpy soundfile
+      - name: The chapter's timing, voices and textures
+        env: { PREP: '${{ needs.order.outputs.prep }}' }
+        run: |
+          mkdir -p build && cp "$PREP/timeline.json" build/ && python src/textures.py build/tex > /dev/null
+          if [ -f "$PREP/voice.flac" ]; then python -c "import soundfile as sf, sys; x, sr = sf.read(sys.argv[1]); sf.write('build/voice.wav', x, sr)" "$PREP/voice.flac"; fi
+          for i in 1 2 3 4; do
+            curl -sSL -o /tmp/mcprep.zip "https://drive.usercontent.google.com/download?id=19RXVH0N1BIs_4OxtOooqqLpZ5jK_F1ZC&export=download&confirm=t" && unzip -tq /tmp/mcprep.zip && break
+            sleep $((2 ** i))
+          done
+          unzip -q /tmp/mcprep.zip -d /tmp/mc && mkdir -p /tmp/assets && ln -s /tmp/mc/MCprep_addon/MCprep_resources /tmp/assets/mcprep
+      - name: Render
+        env: { LOOK: '${{ needs.order.outputs.look }}', TIMES: '${{ matrix.shard.times }}', RES: '${{ needs.order.outputs.res }}', SAMPLES: '${{ needs.order.outputs.samples }}' }
+        run: |
+          mkdir -p build/frames out && set -o pipefail
+          python "src/lookdev/$LOOK" build/timeline.json build/voice.wav build/tex /tmp/assets build/frames --times "$TIMES" --res "$RES" --samples "$SAMPLES" 2>&1 | tail -c 60000 > out/log.txt || { tail -60 out/log.txt; cp out/log.txt "out/failed-${{ matrix.shard.n }}.txt"; }
+          rm -f out/log.txt; cp build/frames/*.png out/ 2>/dev/null || true
+          [ -n "$(ls out)" ] || echo "The renderer ended without an error and without a picture." > "out/failed-${{ matrix.shard.n }}.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'moment-${{ matrix.shard.n }}', path: out/, retention-days: 14, if-no-files-found: ignore }
+
+  publish:
+    needs: [order, render]
+    if: ${{ always() && needs.order.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/checkout@v4
+        with: { ref: '${{ needs.order.outputs.sha }}', path: chapter, persist-credentials: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg && pip install -q Pillow numpy soundfile requests
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'moment-*', path: frames, merge-multiple: true }
+        continue-on-error: true
+      - name: Put it together
+        env: { ORDER: '${{ needs.order.outputs.file }}' }
+        run: python tools/dualforge/fix_moment.py publish "$ORDER" frames chapter /tmp/pub
+      - name: Publish
+        env: { ID: '${{ needs.order.outputs.id }}' }
+        run: |
+          cd /tmp/pub && git init -q -b "preview-fix-$ID"
+          git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "Fix a moment, run ${{ github.run_id }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "preview-fix-$ID"

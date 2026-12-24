@@ -35,7 +35,9 @@ function git(args, { input, env, raw, ok } = {}) {
 const repo = () => settings().repo;
 let ready;
 function start(dir, getSettings) { DATA = dir; GIT = path.join(dir, 'repo.git'); settings = getSettings; ready = null; }
-async function open() {
+const gate = {};
+const open = () => (gate.open ??= open1().finally(() => { gate.open = null; }));
+async function open1() {
   const r = repo();
   if (ready === r) return;
   if (!fs.existsSync(GIT)) await new Promise((y, n) => spawn('git', ['init', '-q', '--bare', GIT], { windowsHide: true }).on('error', n).on('close', y));
@@ -69,7 +71,7 @@ const parse = (t) => { try { return JSON.parse(t); } catch { return null; } };
 
 async function state() {
   const [H, R] = await Promise.all([heads(), runs()]), J = {};
-  for (const b of Object.keys(H)) for (const [pre, k] of [['preview-dualforge-', 'reply'], ['studio/', 'sent'], ['gemini/', 'pushed']]) if (b.startsWith(pre)) (J[b.slice(pre.length)] ??= {})[k] = b;
+  for (const b of Object.keys(H)) for (const [pre, k] of [['preview-dualforge-', 'reply'], ['studio/', 'sent'], ['gemini/', 'pushed']]) if (b.startsWith(pre) && !b.startsWith('studio/fix-')) (J[b.slice(pre.length)] ??= {})[k] = b;
   const jobs = Object.entries(J).map(([name, j]) => {
     const r = R['studio/' + name];
     let where = j.reply ? 'answered' : j.pushed ? 'changed' : 'sent';
@@ -173,6 +175,48 @@ async function accept(branch, into) {
   delete memos.heads;
   return { into, commit: sha.slice(0, 9) };
 }
+// ---- "Fix the film": the chapters, their videos, a copy of their code, and the orders to the render machines (fix.js)
+const chapters = () => memo('chapters', 300, async () => { await open(); const b = await tools(); await fetchB(b); const j = parse(await show(b, 'dualforge/film/chapters.json')); if (!j?.chapters) throw new Error('I found no list of episodes in the repository.'); return j; });
+const timeline = (b) => memo('tl ' + b, 3600, async () => { await open(); await fetchB(b); const j = parse(await show(b, 'timeline.json')); if (!j) throw new Error('This version has no timing file.'); return j; });
+const bringing = new Map();
+/** A video of a preview branch, brought once and kept in data/films (40 to 90 MB for a whole episode). */
+async function video(b, f = 'episode.mp4', at) {
+  if (!/^preview-[\w.-]+$/.test(b) || !/^(episode|moment)\.mp4$/.test(f) || (at && !/^[0-9a-f]{40}$/.test(at))) throw new Error('That is not a video of the film.');
+  await open(); if (!at || (await git(['cat-file', '-t', at], { ok: true })) !== 'commit') { const tip = await fetchB(b); at ||= tip; }
+  const d = path.join(DATA, 'films'), to = path.join(d, `${at.slice(0, 16)}-${f}`);
+  if (fs.existsSync(to)) return to;
+  if (!bringing.has(to)) bringing.set(to, (async () => {
+    fs.mkdirSync(d, { recursive: true });
+    await new Promise((yes, no) => {
+      const c = spawn('git', ['--git-dir', GIT, 'show', `${at}:${f}`], { windowsHide: true, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } }), o = fs.createWriteStream(to + '.part'); let err = '';
+      const t = setTimeout(() => c.kill(), 30 * 60000); c.stderr.on('data', (x) => { err += x; }); c.stdout.pipe(o); c.on('error', no); o.on('error', no);
+      c.on('close', (code) => { clearTimeout(t); o.end(() => (code || fs.statSync(to + '.part').size < 1000 ? no(new Error('The video did not come through: ' + (err.trim().slice(-200) || 'try again.'))) : yes())); });
+    });
+    fs.renameSync(to + '.part', to); return to;
+  })().finally(() => bringing.delete(to)));
+  return bringing.get(to);
+}
+async function workspace(dir, sha, b, only) {
+  await open(); await fetchB(b);
+  if ((await git(['cat-file', '-t', sha], { ok: true })) !== 'commit') await git(['fetch', '-q', '--no-tags', '--filter=blob:none', 'origin', sha]);
+  fs.rmSync(dir, { recursive: true, force: true }); await git(['worktree', 'prune']);
+  await git(['worktree', 'add', '-q', '--detach', '--no-checkout', dir, sha]);
+  const w = (...a) => new Promise((yes, no) => { const c = spawn('git', ['-c', 'core.longpaths=true', '-C', dir, ...a], { windowsHide: true, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } }); let e = ''; const t = setTimeout(() => c.kill(), 15 * 60000); c.stderr.on('data', (x) => { e += x; }); c.on('error', no); c.on('close', (k) => { clearTimeout(t); k ? no(new Error('git: ' + e.trim().slice(-400))) : yes(); }); });
+  await w('sparse-checkout', 'set', '--no-cone', ...only); await w('checkout', '-q', '--detach', sha);
+}
+async function leave(dir) { if (fs.existsSync(dir)) await git(['worktree', 'remove', '--force', dir], { ok: true }); fs.rmSync(dir, { recursive: true, force: true }); await git(['worktree', 'prune'], { ok: true }); }
+async function pushCode(dir, sha, b) { if (!/^fix\/[a-z0-9-]+$/.test(b) || !/^[0-9a-f]{40}$/.test(sha)) throw new Error('That is not a fix.'); await git(['push', '-q', 'origin', `+${sha}:refs/heads/${b}`]); }
+async function order(name, job) {
+  if (!NAME.test(name.slice(0, 50)) || !/^[a-z0-9-]+$/.test(name)) throw new Error('That is not an order.');
+  const sha = await commit(await fetchB(await tools()), { [`dualforge/fix/${name}.json`]: JSON.stringify(job, null, 1) }, `Fix the film: render ${name}`);
+  await git(['push', '-q', 'origin', `${sha}:refs/heads/studio/${name}`]); delete memos.heads;
+}
+const done = (name) => (/^fix-[a-z0-9-]+$/.test(name) ? git(['push', '-q', 'origin', '--delete', `refs/heads/studio/${name}`], { ok: true }) : null);
+async function answer(b, round) {
+  if (!(await heads())[b]) return null;
+  const sha = await fetchB(b), run = parse(await show(b, 'run.json'));
+  return run?.round === round ? { run, sha, sheet: await show(b, 'sheet.jpg', true) } : null;
+}
 async function picture(job, p) { const b = 'preview-dualforge-' + job; if (!BRANCH.test(b) || b.includes('..')) return null; return show(b, p, true); }
 async function update(dir, names) {
   delete memos.heads;
@@ -185,4 +229,4 @@ async function update(dir, names) {
   names.forEach((f, i) => { const p = path.join(dir, f), now = fs.existsSync(p) ? fs.readFileSync(p) : null; if (L[i].length && (!now || same(now) !== same(L[i]))) { if (now) fs.writeFileSync(p + '.old', now); fs.writeFileSync(p, L[i]); done.push(f); } });
   return { changed: done };
 }
-module.exports = { films, filmPictures, filmBack, start, state, read, send, accept, picture, update, forget: () => { for (const k of Object.keys(memos)) delete memos[k]; } };
+module.exports = { chapters, timeline, video, workspace, leave, pushCode, order, done, answer, films, filmPictures, filmBack, start, state, read, send, accept, picture, update, forget: () => { for (const k of Object.keys(memos)) delete memos[k]; } };
