@@ -1,5 +1,7 @@
 """The rest of finale 4/5, on the leap's own story clock v: it picks up on the very frame the leap ends.
 
+0 -2.50 the opening: out of the purple that 3/5 ends on, a light deep in the void; Null bursts, and his pieces come up past us, the block with them
+
 J 20.95 falling, close: he looks at the block, and up: "Now I can bring everything back to normal."
 K 25.35 from the side: he presses the block into his own chest; it goes in, and everything is dark
 L 28.00 the light comes out of HIM: cracks of gold, then all of him; it runs up the walls of the void
@@ -8,7 +10,7 @@ N 32.20 the world comes back, block by block, behind the light
 O 38.60 the ledge in the morning: the dock flies back together; Steve lowers his arm, sees the sky, and looks down
 P 41.60 far below, the void is still open, closing like an eye; and the Noob, his light gone, is falling into it
 
-leap.py hands every picture from V0 on to this file."""
+leap.py hands every picture before 0 and from V0 on to this file."""
 import math
 import random
 
@@ -26,7 +28,15 @@ BURST = VL + 0.45                                            # the light
 AXIS = Vector((-2.4, -28.0, 0.0))                            # the middle of the well
 
 
+PRE = 2.5
+BLOW = -1.62                                                 # Null, blown apart down there
+DEEP = Vector((-2.4, -28.0, -50.0))
+WATCH = Vector((-2.4, -28.0, -19.0))                         # where we hang, looking down
+
+
 def shot(v):
+    if v < 0:
+        return "0"
     return "JKLMNOP"[sum(v >= x - 1e-6 for x in (VK, VL, VM, VN, VO, VP))]
 
 
@@ -101,8 +111,18 @@ LEDGE = Vector((4.42, -26.35, 11.0))                         # Steve at the brin
 EYE = Vector((-6.0, -29.5, -30.0))                           # the void, still open, seen from the ledge
 
 
+def thrown(v):
+    """The block, up out of the blast, close by the lens and gone over us."""
+    s = max(0.0, v - BLOW - 0.06)
+    return DEEP + Vector((1.25 * s ** 0.8, -0.85 * s ** 0.7, 23.6 * s - 1.0 * s * s))
+
+
 def camera_at(v):
     k = shot(v)
+    if k == "0":
+        q = math.exp(-max(0, v - BLOW - 0.10) / 0.35) * (v > BLOW + 0.10)
+        loc = WATCH + shake(v, 0.01 + 0.10 * q, 19.0)
+        return {"loc": loc, "look": loc + Vector((0.10, -0.06, -1)), "lens": 24, "fstop": 11.0, "focus": 9.0, "up": Vector((math.sin(0.25 * v), math.cos(0.25 * v), 0))}
     if k in "JKL":
         c, h, f = body(v)
         h, f = h.normalized(), f.normalized()
@@ -205,7 +225,7 @@ def stage(st, t, h):
     n["loc"] = c - n["quat"] @ Vector((0, 0, B.UP))
     steve(st, v)
     p = st["patch"]
-    p["by_face"], p["hide"] = 0, k in "JKLN"
+    p["by_face"], p["hide"] = 0, k in "0JKLN"
     p["loc"], p["yaw"] = Vector((5.2, -24.75, 13.85)) + Z * 0.05 * math.sin(v * 9), -100
     if k == "O":
         p["loc"] = Vector((5.0, -25.1, 13.5)) + Z * 0.05 * math.sin(v * 3)
@@ -225,8 +245,13 @@ def stage(st, t, h):
         cu["head_quat"] = q @ Quaternion((1, 0, 0), -0.25) if k == "K" else (lie(q @ Z, (cam - c).normalized())).slerp(q, 0.25)
         cu["front"] = mix(0.50, 0.62, math.sin(math.pi * lin(VK + 0.1, IN0 + 0.1, v))) if v < IN0 else mix(0.50, -0.04, go)
         cu["glow"] = 1.0 + 1.5 * go * (1 - ss(IN1, IN1 + 0.3, v))
+    if k == "0":
+        b = thrown(v)
+        cu["loc"], cu["quat"] = b, Quaternion((0.3, 1, 0.45), 3.4 * v)
+        cu["head_quat"] = lie((0.25, 0.97, 0), WATCH - b) @ Quaternion((0, 0, 1), 0.5 * math.sin(v * 3))
+        cu["shut"] = 0.0
     fx = st["fx"]
-    fx.update({"fog": 0.006, "motes": False, "debris": 0.0, "key": 0.35, "shutter": 0.5 if k in "JKLP" else 0.35})
+    fx.update({"fog": 0.006, "motes": False, "debris": 0.0, "key": 0.35, "shutter": 0.5 if k in "0JKLP" else 0.35})
     L = []
     if k in "JK":
         q = n["quat"]
@@ -235,6 +260,9 @@ def stage(st, t, h):
         L = [{"loc": c + f_ * 1.45 + h_ * 0.35, "to": c + h_ * 0.85, "energy": 46 * dark, "color": "#FFD9A0", "size": 0.7},
              {"loc": c + Vector((-1.8, 1.9, 1.6)), "to": c + h_ * 0.4, "energy": 150 * mix(0.45, 1, dark), "color": "#7C74FF", "size": 1.2},
              {"loc": c + Vector((1.9, -2.2, -1.2)), "to": c, "energy": 80 * mix(0.3, 1, dark), "color": "#FF4FC8", "size": 1.2}]
+    elif k == "0":
+        b = thrown(v)
+        L = [{"loc": b + (WATCH - b).normalized() * 1.5 + Vector((0.5, 0.5, 0)), "to": b, "energy": 26 * (v > BLOW), "color": "#FFE3B8", "size": 0.9}]
     elif k == "L":
         w = ss(BURST - 0.05, BURST + 0.3, v)
         L = [{"loc": c + Vector((-1.8, 1.9, 1.6)), "to": c, "energy": 70 * (1 - w), "color": "#7C74FF", "size": 1.2},
@@ -251,6 +279,8 @@ def stage(st, t, h):
         L = [{"loc": g + Vector((-2.6, -1.2, 0.6)), "to": g, "energy": 55, "color": "#FFF0DC", "size": 1.6}]
     st["lamps"] = L
     lk = st["look"]
+    if k == "0":                                             # 3/5's last mist, and out of it
+        lk["unsink"] = 1.0 - ss(-PRE + 0.25, BLOW + 0.10, v)
     if k == "L":
         lk["white"] = ss(VM - 0.28, VM - 0.02, v) * 0.55
     if k == "M":
@@ -335,6 +365,13 @@ def build(E, L):
         E.sc.collection.objects.link(g)
         L["sun_in_him"].append(g)
         L["all"].append(g)
+    ld = bpy.data.lights.new("null_burst", "POINT")
+    ld.color, ld.shadow_soft_size = (1.0, 0.06, 0.62), 1.2
+    g = L["burst"] = bpy.data.objects.new("null_burst", ld)
+    g.visible_camera = False
+    g.location = DEEP
+    E.sc.collection.objects.link(g)
+    L["all"].append(g)
     L["gold"], _ = B._emit("light_gold", (1.0, 0.58, 0.16), 5.0)
     gm = B._cube("light_spark")
     gm.materials.append(L["gold"])
@@ -429,11 +466,11 @@ def effects(E, t):
         ob.hide_render = True
     for it in L["piece_a"]:
         it[0].hide_render = True
-    well = k in "JKL"
+    well = k in "0JKL"
     for ob in L["clouds"] + L["well"]:
-        ob.hide_render = not well or (ob.type == "MESH" and (ob.location - eye).length < 2.0 * max(ob.scale))
+        ob.hide_render = not well or (ob.type == "MESH" and (ob.location - eye).length < (3.4 if k == "0" else 2.0) * max(ob.scale))
     in_him = E.N.torso.matrix_world @ Vector((0, 0, 1.0))
-    gone = k not in "JK" or v > IN1 - 0.02
+    gone = k not in "0JK" or v > IN1 - 0.02 or v < BLOW
     for ob in (E.cell, E.cell_head, E.cell_glow):
         ob.hide_render = gone
     # the dock: gone, until the world is put back
@@ -444,6 +481,18 @@ def effects(E, t):
     else:
         B.dock(E, B.HIT + 2)
     pieces(E, v, eye)
+    L["burst"].hide_render = k != "0"
+    if k == "0":
+        e = v - BLOW
+        L["burst"].data.energy = 26000 * ss(-0.6, 0.0, e) ** 3 + 420000 * math.exp(-max(0, e) / 0.35) * (e >= 0)
+        for i, (ob, ph, d, life, w) in enumerate(L["trail"]):                       # sparks of it, with the pieces
+            s = e - 0.03 - 0.25 * ph
+            ob.hide_render = s < 0
+            if s >= 0:
+                p = DEEP + Vector((d.x * 6.5 * s, d.y * 6.5 * s, (18 + 26 * abs(d.z)) * s - 3 * s * s))
+                B._streak(ob, p, Vector((d.x * 6.5, d.y * 6.5, 18 + 26 * abs(d.z))), 0.8 * w, 12)
+                if (p - eye).length < 2.2:
+                    ob.hide_render = True
     # the light in him
     lit = 0.0
     if k == "K":
@@ -497,6 +546,22 @@ def pieces(E, v, eye):
             continue
         if k == "M":
             continue
+        if k == "0":                                         # thrown up out of the deep
+            s = v - BLOW - 0.02 - 0.45 * ((x * 5.3) % 1.0) ** 2
+            if s < 0:
+                continue
+            a, q = ph * 6.283, 1.0 + 8.0 * ((x * 7.7) % 1.0)
+            p = DEEP + Vector((math.cos(a) * q * s ** 0.8, math.sin(a) * q * s ** 0.8, (17 + 20 * ((y * 3.7) % 1.0)) * s - 3.0 * s * s))
+            b = thrown(v)
+            if (p - eye).length < 2.2 + 2 * size or p.z > eye.z or (p - b).length < 1.3 + size:
+                continue
+            ray = b - eye                                    # nothing across the block
+            at = max(0.0, (p - eye).dot(ray) / ray.length_squared)
+            if at < 1.0 and (p - eye - ray * at).length < 0.9 * at + size:
+                continue
+            ob.hide_render = False
+            ob.location, ob.rotation_quaternion = p, Quaternion(ax, 2.2 * w * s + ph * 6)
+            continue
         c = body(v)[0]
         a, d = ph * 6.283, 3.4 + 6.0 * ((x * 7.7) % 1.0)
         rel = ((x * 3.1) % 1.0) * 24 - 13 + (sp - 1.0) * 7 * (v - V0)
@@ -522,7 +587,7 @@ def glow(E, path, v):
     from bpy_extras.object_utils import world_to_camera_view
     from PIL import Image
     k = shot(v)
-    if k not in "JKLM":
+    if k not in "0JKLM":
         return
     a = np.asarray(Image.open(path).convert("RGB"), np.float32) / 255
     h, w = a.shape[:2]
@@ -534,12 +599,17 @@ def glow(E, path, v):
         beam = 0.55 + 0.45 * np.sin(th * 23 + v * 2.2) * np.sin(th * 41 - v * 3.1)
         g = np.exp(-r / (0.35 + 0.9 * s)) * (0.5 + 0.8 * beam) * 1.25 * s
     else:
-        p = world_to_camera_view(E.sc, E.cam, E.cell.location if k in "JK" and v < IN1 - 0.02 else E.N.torso.matrix_world @ Vector((0, 0, 1.0)))
+        p = world_to_camera_view(E.sc, E.cam, DEEP if k == "0" else E.cell.location if k in "JK" and v < IN1 - 0.02 else E.N.torso.matrix_world @ Vector((0, 0, 1.0)))
         if p.z <= 0.2:
             return
         cx, cy, R = p.x * w, (1 - p.y) * h, E.cam.data.lens / 36 * w / p.z
         r, th = np.hypot(xx - cx, yy - cy) / R, np.arctan2(yy - cy, xx - cx)
-        if k in "JK":
+        if k == "0":
+            e = v - BLOW
+            q = 0.55 * ss(-0.65, 0.0, e) ** 2 + 1.5 * math.exp(-max(0, e) / 0.16) * (e >= 0) + 0.45 * math.exp(-max(0, e) / 0.7) * (e >= 0)
+            r = r / (0.7 + 5.5 * ss(-0.6, 0.12, e))
+            g = q * (np.exp(-r ** 2) + 0.6 * np.exp(-r / 1.6))
+        elif k in "JK":
             q = 0.30 if v < IN0 else 0.30 + 0.2 * ss(IN0, IN1 - 0.1, v)
             q *= 1 - ss(IN1, IN1 + 0.22, v)
             g = q * (0.8 * np.exp(-(r / 0.9) ** 2) + 0.5 * np.exp(-r / 1.2))
@@ -552,7 +622,7 @@ def glow(E, path, v):
             reach = 1.2 + 9 * d
             g = on * (1.4 * np.exp(-(r / (0.30 + 0.62 * ss(0.35, 1.4, d))) ** 2) + 0.75 * beam * np.exp(-r / reach) * np.clip(r / 0.5, 0, 1) + (0.30 + 0.25 * ss(0.8, 1.8, d)) * np.exp(-r / (1.5 + 5 * d)))
             g += 0.35 * ss(VL + 0.1, BURST, v) * (1 - on) * np.exp(-(r / 0.45) ** 2)
-    col = np.array([1.0, 0.80, 0.46], np.float32)
+    col = np.array([1.0, 0.80, 0.46] if k != "0" else [1.0, 0.36, 0.86], np.float32)
     g = np.clip(g, 0, 2)[..., None]
     a = 1 - (1 - a) * (1 - np.clip(g * col, 0, 1))
     a = a + np.clip(g - 1, 0, 1) * (1 - a)

@@ -1,4 +1,4 @@
-"""Finale 4/5's sound, whole: the leap's approved mix (movie/leap) untouched to 20.3 s, then the rest of the chapter (src/lookdev/leap_light.py):
+"""Finale 4/5's sound, whole: 2.5 s of opening (Null bursts, deep in the void), then the leap's approved mix (movie/leap) untouched to 20.3 s, then the rest of the chapter (src/lookdev/leap_light.py):
 his line in the fall, the block going into him, the hush, the light, the world coming back, the dock, and the void still open.
     python tools/finale4_sound.py movie/leap movie/finale4_redo"""
 import json
@@ -20,6 +20,7 @@ rng = np.random.default_rng(12)
 J, K, L, M_, W, O, P, END = 20.95, 25.35, 28.0, 30.6, 32.2, 38.6, 41.6, 45.0
 IN0, IN1, BURST, DOCK, DOWN = K + 0.55, K + 1.75, L + 0.45, O + 1.35, O + 1.75
 SAY = {"noob_normal": 21.75}
+PRE, BLOW = 2.5, -1.62                                       # the opening is before 0
 IN_A, IN_B = 20.3, 20.95                                     # the join with the leap's mix
 N = int((END + 0.4) * SR)
 T = np.arange(N) / SR
@@ -127,6 +128,34 @@ def bed():
     return mix
 
 
+def opening():
+    """Out of the silence 3/5 ends on: a tremor, the burst, and the pieces coming up past us. Starts at -PRE, rings 1.2 s into the leap."""
+    n = int((PRE + 1.2) * SR)
+    t = np.arange(n) / SR - PRE
+    c = lambda ks: np.interp(t, [k for k, _ in ks], [v for _, v in ks])
+    nz = lambda lo, hi: A.norm(A.band(rng.standard_normal(n), lo, hi))
+    at = lambda x: x + PRE
+    m = np.zeros(n)
+    m += 0.55 * nz(28, 95) * c([(-2.5, .0), (-2.1, .16), (BLOW - .05, .55), (BLOW, 1.1), (-1.0, .7), (0, .35), (1.1, 0)])
+    m += 0.30 * nz(200, 2200) * c([(-2.5, 0), (BLOW, .05), (BLOW + .1, .5), (-.9, .55), (-.24, 1.0), (0, .8), (.5, .2), (1.0, 0)])
+    A.place(m, A.sfx_sub_drop(1.6), at(BLOW), 0.85)
+    A.place(m, A.sfx_shatter(), at(BLOW + 0.05), 0.40)
+    A.place(m, A.sfx_thump(44, 1.0, 0.6), at(BLOW), 0.95)
+    for i in range(16):
+        A.place(m, A.sfx_whoosh(0.3 + 0.25 * rng.random()), at(-1.1 + 1.15 * (i + rng.random()) / 16), 0.10 + 0.20 * rng.random())
+    A.place(m, A.sfx_whoosh(0.7), at(-0.52), 0.55)           # the block, close by
+    f = c([(-2.5, 80), (-1.4, 95), (-.24, 190), (.1, 110), (1, 105)])
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    m += 0.10 * (np.sin(ph) + 0.5 * np.sin(2 * ph + .4) + 0.28 * np.sin(3.01 * ph)) * c([(-1.5, 0), (-.45, 1.0), (0, .4), (.6, 0)])
+    mu = np.zeros(n + 5 * SR)
+    M.place(mu, M.timpani(M.D - 24, 1.0), at(BLOW), 0.8)
+    M.place(mu, M.strings([M.D - 24, M.D - 12, M.D - 9], 2.0, bright=0.5, attack=1.2), at(BLOW), 0.55)
+    M.place(mu, M.brass([M.D - 24, M.D - 12], 1.6, bright=0.6, attack=0.9), at(BLOW), 0.35)
+    mu = M.reverb(mu, 2.0, 0.3, 5)[:n]
+    m = np.tanh((m * 0.8 + 0.55 * mu / np.abs(mu).max()) * 1.1)
+    return m / np.abs(m).max() * 0.80 * c([(-2.5, 0), (-2.42, 1), (.0, 1), (1.15, 0)])
+
+
 def main(leap, out):
     os.makedirs(out, exist_ok=True)
     a, sr = sf.read(os.path.join(leap, "audio.flac"))
@@ -160,16 +189,31 @@ def main(leap, out):
     full[:n] = a[:n] * np.cos(k[:n] * np.pi / 2)             # (its own fade begins at 20.45)
     full += mix * np.sin(k * np.pi / 2)
     full *= np.interp(T, [END, END + 0.35], [1, 0])
-    voice = np.zeros(N)
-    voice[:min(len(vo), N)] = vo[:N]
-    voice += dry
+    p = int(PRE * SR)
+    op = opening()
+    whole = np.zeros(N + p)
+    whole[p:] = full
+    whole[:len(op)] += op
+    over = np.abs(whole[:p + SR]).max()
+    if over > 0.98:                                          # (they overlap for a second)
+        whole[:p + 2 * SR] = np.tanh(whole[:p + 2 * SR])
+    full = whole
+    voice = np.zeros(N + p)
+    n = min(len(vo), N)
+    voice[p:p + n] = vo[:n]
+    voice[p:] += dry
     sf.write(os.path.join(out, "audio.flac"), full.astype(np.float32), SR)
     sf.write(os.path.join(out, "voice.flac"), voice.astype(np.float32), SR)
-    tl["id"], tl["length"] = "movie_finale4", END
+    tl["id"], tl["length"], tl["pre"] = "movie_finale4", END + PRE, PRE
     tl["lines"].append({**q, "start": at, "end": round(at + q["end"] - q["start"], 3), "caption": False})
     tl["overlays"] = [{"type": "watermark", "text": "@GLITCHBOUND2469", "start": 0.0, "end": END + 0.4}]
     tl["vignette_off"] = [[W, P - 0.05, 0.05]]
     tl["beats"].update(dict(zip(("noob_normal", "into_him", "light", "edge", "world_back", "morning", "void_open"), zip((J, K, L, M_, W, O, P), (K, L, M_, W, O, P, END)))))
+    for ln in tl["lines"]:                                   # the film's own clock starts with the opening
+        ln["start"], ln["end"] = round(ln["start"] + PRE, 3), round(ln["end"] + PRE, 3)
+    tl["beats"] = {"opening": [0.0, PRE], **{k: [a + PRE, b + PRE] for k, (a, b) in tl["beats"].items()}}
+    tl["vignette_off"] = [[a + PRE, b + PRE, c] for a, b, c in tl["vignette_off"]]
+    tl["overlays"][0]["end"] += PRE
     with open(os.path.join(out, "timeline.json"), "w") as f:
         json.dump(tl, f, indent=1)
 

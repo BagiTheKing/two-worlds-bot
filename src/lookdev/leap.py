@@ -25,15 +25,20 @@ from mathutils import Matrix, Quaternion, Vector
 
 T0, LEAP_END, END = 17.0, 20.95, 45.0                        # (the leap ends at LEAP_END; leap_light.py plays the rest)
 VB, VC, VD, VE, VF, VG, VH, VI = 4.0, 8.45, 11.1, 12.3, 14.3, 14.9, 16.6, 18.1      # the cuts, on the story clock
-CUTS = [T0 + x for x in (VB, VC, VD, VE, VF, VG, VH, VI, 20.95, 25.35, 28.0, 30.6, 32.2, 38.6, 41.6)]
+CUTS = [T0 + x for x in (0.0, VB, VC, VD, VE, VF, VG, VH, VI, 20.95, 25.35, 28.0, 30.6, 32.2, 38.6, 41.6)]
 SHIFT, SHIFT_I = 9.75, 11.05                                 # story clock - leap clock
 SAY = {"noob_remember": 4.75, "noob_player": 6.40, "steve_dont": 8.65, "steve_noob": 16.43}
 OFF, CUT_C, HIT, GRAB, TIP, END_U = 3.3, 4.55, 5.15, 5.4, 6.95, 10.0                 # on the leap clock
 HUB = Vector((-3.4, -27.3, 13.55))                          # the middle of his chest as he takes it
 
 
+def rest(v):
+    """Not the leap itself: the opening before it (v < 0) or what follows: leap_light.py."""
+    return v < -1e-6 or v >= LEAP_END - 1e-6
+
+
 def shot(v):
-    if v >= LEAP_END - 1e-6:
+    if rest(v):
         import leap_light
         return leap_light.shot(v)
     return "ABCDEFGHI"[sum(v >= x - 1e-6 for x in (VB, VC, VD, VE, VF, VG, VH, VI))]
@@ -382,7 +387,7 @@ def inside(v, b):
 
 def stage(st, t, h):
     v = t - T0
-    if v >= LEAP_END - 1e-6:
+    if rest(v):
         return LL.stage(st, t, h)
     u, k = clock(v), shot(v)
     c, q = chest(u), turn(u)
@@ -454,7 +459,7 @@ def stage(st, t, h):
 
 
 def camera(st, t, h):
-    return (LL.camera_at if t - T0 >= LEAP_END - 1e-6 else camera_at)(t - T0)
+    return (LL.camera_at if rest(t - T0) else camera_at)(t - T0)
 
 
 # ------------------------------------------------------------------ sparks, the shock ring, lightning, planks, clouds
@@ -928,9 +933,9 @@ def _streak(ob, p, v, w, stretch):
 
 
 def effects(E, t):
-    if t - T0 >= LEAP_END - 1e-6:
+    if rest(t - T0):
         return LL.effects(E, t)
-    for ob in E.leap["shell"] + E.leap["eye"] + E.leap["sun_in_him"] + [q[0] for q in E.leap["sparks"]]:
+    for ob in E.leap["shell"] + [E.leap["burst"]] + E.leap["eye"] + E.leap["sun_in_him"] + [q[0] for q in E.leap["sparks"]]:
         ob.hide_render = True
     v, L = t - T0, E.leap
     k_, u = shot(v), clock(v)
@@ -1014,7 +1019,7 @@ def effects(E, t):
 
 def halo(E, path, v):
     """The light in the air round the block."""
-    if v >= LEAP_END - 1e-6:
+    if rest(v):
         return LL.glow(E, path, v)
     import numpy as np
     from bpy_extras.object_utils import world_to_camera_view
@@ -1052,7 +1057,7 @@ def install(F, E):
     E.F4_AT = F.WORLD_AT
     if not hasattr(F, "_leap_apply"):
         F._leap_apply, F._leap_finish = F.apply, F.finish
-    F.which = lambda t: ("S4", T0, T0 + END)
+    F.which = lambda t: ("S4", T0 - 3, T0 + END)
     F.card = lambda shot: me
     for q in F.T:                                            # the chapter's own clock stands still: nothing of it plays here
         if q not in ("s1", "length", "end"):
@@ -1074,12 +1079,12 @@ def install(F, E):
     F.apply, F.finish = apply, finish
 
 
-def lips(E, tl, voice):
+def lips(E, tl, voice):                                     # (tl["pre"]: the seconds of the opening before v = 0)
     """The lines' mouths, on the chapter's frame numbers."""
     import os
     if os.path.exists(voice):
         from ep09_new import _lipsync
-        o = int(round(T0 * 24))
+        o = int(round((T0 - tl.get("pre", 0)) * 24))
         E.mouth = {w: {f + o: m for f, m in fr.items()} for w, fr in _lipsync(tl, voice).items()}
         for fr, m in E.mouth.get("steve", {}).items():       # he shouts it across the abyss
             if fr / 24 - T0 >= VH - 0.1 and m.get("m_o", 0) > 0.12:
@@ -1123,7 +1128,7 @@ def main():
     leap.install(F, E)
     leap.lips(E, tl, voice)
     E.sc.render.use_motion_blur = True
-    off = int(round(T0 * 24))
+    off = int(round((T0 - tl.get("pre", 0)) * 24))
     F.render_frames(E, a.out_dir, [f + off for f in frames])
     for f in frames:
         os.replace(os.path.join(a.out_dir, f"{f + off:04d}.png"), os.path.join(a.out_dir, f"{f:04d}.png"))
