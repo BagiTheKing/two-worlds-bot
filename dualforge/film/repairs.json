@@ -1,0 +1,19 @@
+{
+ "about": "Fixes from the Studio's 'Fix the film' page that were repaired by hand. The Studio lays repairs/<id>.patch upon the chapter's own code, takes the result in the place of its own, and builds again what stood on the old one.",
+ "repairs": [
+  {
+   "id": "ep02-0189-9d25",
+   "date": "2026-12-25T00:00:00Z",
+   "base": "bbe936cc9e8a1b4de0a09d4520b5690fa86f36c5",
+   "branch": "claude/episode-2-sound-preview-b8mxtd",
+   "video": "preview-movie_ep02_v9",
+   "at": "e16e978b77b49d081703c25b0a9330af2945a945",
+   "from": 18.958333,
+   "to": 20.25,
+   "result": "preview-fix-ep02-0189-repair",
+   "version": "f9eca2197b3affff6c258ae21986324e3691fcce",
+   "mark": 8,
+   "summary": "The zombies no longer walk through the portal: they walk on its foot, step off the edge and land on the grass, and no arm goes through the side any more. Camera, light and timing are as they were. The fault went on until the next cut (0:20.2), so it is corrected until there."
+  }
+ ]
+}
