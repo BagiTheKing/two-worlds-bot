@@ -805,7 +805,7 @@ def patch_path(E, t):
 
 def s3b_swing(t):
     """How far round (degrees) the front lens still is from its final side, during the turn after the grab."""
-    return -75.0 * (1 - ss(T["s3b"] - 0.15, T["s3b"] + 1.4, t))
+    return -86.0 * (1 - ss(T["s3b"] - 0.15, T["s3b"] + 1.35, t))
 
 
 def carry_pt(E, t, side):
@@ -1128,7 +1128,7 @@ def steve_meadow(E, t, shot):
     steve_set(E, sit_pose, E.sit_s, Quaternion((0, 0, 1), math.radians(SIT_YAW - 14)))   # cheated to the lens
 
 
-S6C_HEAD = Vector((0.0, 0.0, 1.45))                       # his head over his seat, as he looks up
+S6C_HEAD = Vector((0.22, 0.13, 1.30))                       # his head over his seat, as he looks up
 S6A_CAM = ((3.4, 3.6, 0.9), (-0.7, 0.0, 0.95), 28)      # the hill's first view: lens, target, mm
 SIT_YAW = 180.0 - LOOK_AZ       # sitting on the hill, facing the lake
 
@@ -1868,7 +1868,7 @@ def camera(E, t, shot):
             print("S6C head", round(t, 2), [round(v, 3) for v in (hn - E.sit_n)], flush=True)
         h0 = E.sit_n + S6C_HEAD                                # (a fixed point: following his head dipped onto the duck)
         loc = h0 + hill(-0.75, 2.5 - 0.15 * u, 0.02)
-        set_cam(E, loc, h0 + hill(0.5, 0, -0.33), 35, 2.4, (hn - loc).length, yaw=handheld(t, 0.02)[0])
+        set_cam(E, loc, h0 + hill(0.5, 0, -0.35), 33, 2.4, (hn - loc).length, yaw=handheld(t, 0.02)[0])
         look["clean"] = look["golden"] = look["air"] = True
         look.update({"sun_at": (1.0, -0.2), "sun_k": 0.70, "sun_gain": 1.05})
         return look
