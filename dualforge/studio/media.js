@@ -156,7 +156,7 @@ function add(o) {
   const prompt = String(o.prompt || '').trim();
   if (prompt.length < 5) throw new Error('Say what you want to see.');
   const x = { id: crypto.randomBytes(6).toString('hex'), kind: o.kind === 'video' ? 'video' : 'image', title: String(o.title || prompt).slice(0, 80), prompt: prompt.slice(0, 8000), motion: String(o.motion || '').slice(0, 3000), shape: SHAPES.includes(o.shape) ? o.shape : '16:9',
-    seconds: Math.min(15, Math.max(3, Math.round(+o.seconds) || 8)), quality: SECOND[o.quality] ? o.quality : '720p', start: !!o.start, ...(o.model ? { model: String(o.model).slice(0, 200) } : {}), refs: (o.refs || []).map(own).filter((f) => f && /\.(png|jpe?g|webp)$/.test(f)).slice(0, 5), set: o.set || null, ...(o.kind === 'video' && o.with === 'plan' ? { with: 'plan' } : {}), ...(o.from ? { from: o.from } : {}), state: 'waiting', at: Date.now() };
+    seconds: Math.min(15, Math.max(3, Math.round(+o.seconds) || 8)), quality: SECOND[o.quality] ? o.quality : '720p', start: !!o.start, ...(o.end ? { end: true } : {}), ...(o.model ? { model: String(o.model).slice(0, 200) } : {}), refs: (o.refs || []).map(own).filter((f) => f && /\.(png|jpe?g|webp)$/.test(f)).slice(0, 5), set: o.set || null, ...(o.kind === 'video' && o.with === 'plan' ? { with: 'plan' } : {}), ...(o.from ? { from: o.from } : {}), state: 'waiting', at: Date.now() };
   const last = x.set ? items.map((y) => y.set).lastIndexOf(x.set) : -1;               // a storyboard reads in order; everything else is newest first
   items.splice(last + 1, 0, x); save(); turn();
   return x;
@@ -206,7 +206,7 @@ const file = (f) => (own(f) ? { path: path.join(DIR, f), type: TYPE[path.extname
 /** A clip Claude asked for in the repository: its pictures come along. */
 function fromClaude(job, clip, rev, pics) {
   const refs = pics.map(({ name, data }) => { const f = 'ref_' + crypto.createHash('sha1').update(data).digest('hex').slice(0, 14) + path.extname(name).toLowerCase(); fs.writeFileSync(path.join(DIR, f), data); return f; });
-  return add({ kind: 'video', with: 'plan', title: clip.title || clip.id, prompt: clip.prompt, seconds: clip.seconds, shape: clip.shape, start: clip.start, model: clip.model, refs, set: 'film_' + job, from: { job, clip: clip.id, rev } });
+  return add({ kind: 'video', with: 'plan', title: clip.title || clip.id, prompt: clip.prompt, seconds: clip.seconds, shape: clip.shape, start: clip.start, end: clip.end, model: clip.model, refs, set: 'film_' + job, from: { job, clip: clip.id, rev } });
 }
 const state = () => ({ items: items.slice(0, 200), filming: !!filming, needs, signing: flow.signing(),  key: !!key(), spent: spent(), cap: +settings().moneyCap || 0, prices: { second: SECOND, picture: PICTURE } });
 

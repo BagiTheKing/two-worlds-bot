@@ -33,19 +33,6 @@
    "prompt": "Horror scene. Total darkness, a deep violet glow far away. Black and magenta blocks crawl out of the dark and click together piece by piece, building a huge warped head with a stretched magenta and black checkerboard skin, exactly like the creature in the reference pictures: pieces constantly breaking off and floating round it, tall narrow uneven white slit eyes. First one eye flickers on. The head twitches with broken, jerky glitch movements, tilts slowly to one side, too far. Then a jagged torn white grin rips open across the face, wider and wider, lopsided, wrong. It holds perfectly still. Suddenly it lunges at the camera, filling the frame, mouth gaping, the picture tearing with glitches. Low camera, he towers over us, harsh light from below, deeply unsettling. Style: high-end 3D animated film, blocky voxel world, cinematic lighting, strong depth, motion blur, film-quality character animation with weight, anticipation, follow-through and squash of real momentum. Match the characters and the world in the reference pictures exactly. No text, no captions, no logo, no watermark, no speech."
   },
   {
-   "id": "2a_best",
-   "title": "The block's own view, the best model",
-   "refs": [
-    "dualforge/film/pictures/dock_from_block.jpg"
-   ],
-   "start": true,
-   "prompt": [
-    "The picture is the first frame. We ARE a small glowing cube, just blasted out of an explosion, and we see through its eyes: the camera itself is the flying object, one continuous first-person shot, violent and breathless. It starts already moving at terrifying speed over a bottomless purple void, falling in a steep arc towards the wooden dock at the edge of the floating forest, tumbling, the horizon tilting hard, black and magenta blocks whipping past the lens. The brown-haired blocky man in the turquoise shirt flinches back, mouth open, screaming. The yellow figure does not flinch: he looks straight into the lens, his face hardens. He takes two heavy running steps, the planks bounce, he plants his foot on the very edge and leaps off the dock straight at us, arms reaching, body stretched, growing until his face and hands fill the whole frame. His hands slam onto both sides of the lens. A brutal jolt, the picture shakes, a burst of white and magenta sparks; and we are spinning, clutched against his chest, the dock wheeling away above us as he falls with us into the dark. Real weight, real momentum, nothing floats, nobody stands still.",
-    "Keep the characters exactly as in the picture: rigid blocky toy bodies that never bend like rubber, same faces, same colours, the same soft cinematic 3D animation look, volumetric light, motion blur, shallow focus. Sound: rushing wind, a scream, a heavy impact, then muffled silence. No music, no spoken words, no text on screen."
-   ],
-   "model": "the best quality Veo the menu offers (for example \"Veo 3.1 - Quality\"), never a Fast, Lite or Flash one"
-  },
-  {
    "id": "2a_quick",
    "title": "The block's own view, the quick model",
    "refs": [
@@ -57,6 +44,26 @@
     "Keep the characters exactly as in the picture: rigid blocky toy bodies that never bend like rubber, same faces, same colours, the same soft cinematic 3D animation look, volumetric light, motion blur, shallow focus. Sound: rushing wind, a scream, a heavy impact, then muffled silence. No music, no spoken words, no text on screen."
    ],
    "model": "the newest Omni Flash the menu offers"
+  },
+  {
+   "id": "2a_best",
+   "title": "The block's own view, the best model, first and last frame from the film",
+   "refs": [
+    "dualforge/film/pictures/pov_far.jpg",
+    "dualforge/film/pictures/pov_near.jpg"
+   ],
+   "start": true,
+   "end": true,
+   "model": "the best quality Veo the menu offers (for example \"Veo 3.1 - Quality\"), never a Fast, Lite or Flash one",
+   "prompt": {
+    "needs": "3.6",
+    "lines": [
+     "One continuous first-person shot with no cuts, from the first picture to the last picture. We are a small glowing cube that has just been blasted out of an explosion on the colourful brick island; the camera is the cube's own eyes. Nothing of us is ever seen: no hands, no arms, no body in front of the lens.",
+     "It begins already moving, violently fast. We skim over the big studded bricks, clip the blue one, it bursts into pieces past the lens and we are knocked into a tumble: the horizon swings over once while we cross the open gap, the bottomless purple void yawning under us, black and magenta blocks whipping by. We are dropping, falling short. Straight ahead the wooden dock and the three small figures on it rush TOWARDS us and get bigger and bigger, all the way, faster and faster; the camera only ever flies forward, never back.",
+     "The brown-haired blocky man in the turquoise shirt throws up his arms and screams. The little white robot cube jerks back. The yellow figure does not flinch: he looks straight into the lens, bends his knees, takes one heavy step that makes the planks jump, and leaps off the edge straight at us, both arms reaching, bigger and bigger, until the last picture: his face and his square hands about to close on us.",
+     "The characters stay exactly as in the pictures: rigid blocky toy bodies; his hands are plain square blocks with no fingers; the same faces, the same colours, the same 3D animation look. Real speed and weight, motion blur, shaking lens, purple twilight with warm rim light. Sound: roaring wind, breaking bricks, a scream getting closer, then a sharp breath of silence at the very end. No music, no spoken words, no text on screen."
+    ]
+   }
   }
  ],
  "later": [

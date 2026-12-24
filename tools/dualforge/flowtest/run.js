@@ -23,10 +23,10 @@ async function gemini(o) {
   throw new Error('Gemini did not answer');
 }
 const n = (o, rx, any) => +(o.prompt.slice(o.prompt.lastIndexOf('THE PAGE NOW')).split('\n').find((l) => rx.test(l) && (any || !/covered/.test(l))) || '0').split('.')[0];
-const PLAN = [[/Got it/], [/Upgrade to Ultra/], [/New project/], [/Image crop/], [/tab "Video"/], [/tab "8s"/], [/tab "x1"/], [/tab "16:9"/], [/Omni 1\.2 Flash/], [/Veo 3\.1 - Quality/], [/textbox/, 'prompt'], [/Add ingredients/], [/Upload media/, 'pictures'], ['wait', 2], [/Video crop/], [/arrow_forward Create/, 'click', true], ['key'], [/arrow_forward Create/], ['wait', 3], [/More options/], [/download Download/], [/720p Original/]];
+const PLAN = [[/Got it/], [/Upgrade to Ultra/], [/New project/], [/Image crop/], [/tab "Video"/], [/tab "8s"/], [/tab "x1"/], [/tab "16:9"/], [/Omni 1\.2 Flash/], [/Veo 3\.1 - Quality/], [/textbox/, 'prompt'], [/Add ingredients/], [/Upload media/, 'pictures'], ['wait', 2], [/Video crop/], [/arrow_forward Create/, 'click', true], ['key'], [/arrow_forward Create/, 'click', false, 'Omni 1.2 Flash'], [/arrow_forward Create/, 'click', false, 'Veo 3.1 - Quality'], ['wait', 3], [/More options/], [/download Download/], [/720p Original/]];
 let step = 0;
 let trips = 0;
-const script = async (o) => { if ((step === 3 || step === 16) && !(trips & (step === 3 ? 1 : 2))) { trips |= step === 3 ? 1 : 2; throw new Error('503 overloaded'); } const p = PLAN[step++]; calls++; const t = p?.[0] === 'key' ? '{"do":[{"act":"key","key":"Escape"}]}' : !p ? '{"done":true}' : p[0] === 'wait' ? JSON.stringify({ model: 'Veo 3.1 - Quality', do: [{ act: 'wait', seconds: p[1] }] }) : JSON.stringify({ do: [{ act: p[1] || 'click', n: n(o, p[0], p[2]) }] }); return { text: t, session: 'a' }; };
+const script = async (o) => { if ((step === 3 || step === 16) && !(trips & (step === 3 ? 1 : 2))) { trips |= step === 3 ? 1 : 2; throw new Error('503 overloaded'); } const p = PLAN[step++]; calls++; const t = p?.[0] === 'key' ? '{"do":[{"act":"key","key":"Escape"}]}' : !p ? '{"done":true}' : p[0] === 'wait' ? JSON.stringify({ do: [{ act: 'wait', seconds: p[1] }] }) : JSON.stringify({ model: p[3], do: [{ act: p[1] || 'click', n: n(o, p[0], p[2]) }] }); return { text: t, session: 'a' }; };
 S.listen(0, '127.0.0.1', async () => {
   const real = process.argv[2] === 'gemini', at = `http://127.0.0.1:${S.address().port}/`;
   flow.init(D); fs.mkdirSync(path.join(D, 'media')); flow._test(at + (real ? '' : '?fast'), /^127\.0\.0\.1$/);

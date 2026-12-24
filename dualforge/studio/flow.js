@@ -163,6 +163,7 @@ async function film(x, o) {
       if (k === 'pictures') {
         if (!refs.length) return 'there are no pictures for this clip';
         const want = (Array.isArray(a.which) && a.which.length ? a.which : refs.map((_, i) => i + 1)).map((i) => refs[i - 1]).filter(Boolean).map((n) => path.join(work, n));
+        for (const n of want) given.add(n);
         if (b.file) { const e = await link.ask('Runtime.evaluate', { expression: el }, sid); try { await link.ask('DOM.setFileInputFiles', { files: want, objectId: e.result.objectId }, sid); } catch { await link.ask('DOM.setFileInputFiles', { files: want.slice(0, 1), objectId: e.result.objectId }, sid); } await sleep(4000); return `gave ${want.length} picture(s)`; }
         files = want;
       }
@@ -176,6 +177,10 @@ async function film(x, o) {
       const text = k === 'prompt' ? x.prompt : k === 'type' ? String(a.text || '').slice(0, 300) : null;
       if (b.off) return `"${b.w.slice(0, 50)}" is disabled now`;
       if (b.over && k === 'click' && wrote && MAKES.test(b.w) && !NOT_MAKES.test(b.w) && ++over <= 2) return `"${b.w.slice(0, 50)}" is covered by something that is open over it (a menu or a panel), so it was NOT pressed. Close that first: Escape, or press the button that opened it`;
+      if (k === 'click' && wrote && !made && MAKES.test(b.w) && !NOT_MAKES.test(b.w)) {   // the last look before credits are spent
+        if (given.size < refs.length) return `REFUSED: only ${given.size} of the ${refs.length} pictures were given. Give the others first.`;
+        if (/never a Fast/i.test(x.model || '') && !(x.model_used && !/fast|lite|flash/i.test(x.model_used))) return `REFUSED: the model must be ${x.model}. Open the model menu, choose it, and name it as "model" in the same answer as the click on Create.`;
+      }
       if (k === 'click' && wrote && MAKES.test(b.w) && !NOT_MAKES.test(b.w) && ++made > 2) return 'REFUSED: it was already started. Wait for it.';
       for (const [type, extra] of [['mouseMoved', {}], ['mousePressed', { button: 'left', clickCount: 1 }], ['mouseReleased', { button: 'left', clickCount: 1 }]]) await link.ask('Input.dispatchMouseEvent', { type, x: b.x, y: b.y, ...extra }, sid);
       await sleep(k === 'pictures' ? 5000 : 1200);
@@ -186,7 +191,7 @@ async function film(x, o) {
       }
       return k === 'pictures' ? (files.length ? 'pressed it, but the page did not ask for a file yet' : 'pressed it and gave the picture(s)') : `pressed "${b.w.slice(0, 50)}"`;
     };
-    let over = 0, until = Date.now() + (o.minutes || 25) * 60000, more = false;
+    const given = new Set(); let over = 0, until = Date.now() + (o.minutes || 25) * 60000, more = false;
     const ask = async (q) => {                                                       // an overloaded Google is waited out; a started clip is never left behind for it
       for (let n = 0; ; n++) try { return await (o.brain || think)(q); } catch (e) {
         if (o.stopped?.() || e.kind === 'login' || e.kind === 'missing' || (e.kind === 'limit' && !made) || n >= 6) throw e.kind === 'login' ? why('failed', 'Gemini itself is signed out on this computer: type  agy  in a terminal and sign in. ' + e.message.slice(0, 200)) : e;
@@ -237,7 +242,7 @@ const RULES = (x, refs) => `You operate Google Flow (Google's video maker) in a 
 THE JOB: make ONE video clip and download it.
 - Start a new project for it. Close any welcome window, cookie or news box first.
 - Video, not image. ${x.model ? `The model: ${x.model}. Open the model menu and choose it yourself; the page often stands on a faster, weaker one. Look at the model again after you gave the pictures, because the page can change it by itself. If this model is not there, or can't be used with the pictures, do NOT start anything: answer {"stop": "other", "why": "which models the menu offers, and what the page says"}.` : 'The best quality model the page offers, not a Fast, Lite or Flash one if there is a better one that takes the pictures.'} ${x.seconds} seconds (or the nearest offered). ${x.shape === '9:16' ? 'Portrait 9:16' : 'Landscape 16:9'}. 720p if it asks. ONE result, not more: credits are precious.
-${refs.length ? `- ${x.start ? 'The clip starts on the given picture: use it as the first frame.' : `Give the ${refs.length} picture(s) as references (Flow calls them ingredients), not as start or end frames.`} They are uploaded with the step "pictures". Check that ${refs.length === 1 ? 'it is' : 'all are'} attached before you start.` : '- No pictures: text to video.'}
+${refs.length ? `- ${x.end && refs.length === 2 ? 'Two frames, not references: picture 1 is the FIRST frame (start) and picture 2 is the LAST frame (end). Flow has a mode for this (often called Frames, with a Start and an End place): choose it, then give picture 1 to Start with {"act":"pictures","n":…,"which":[1]} and picture 2 to End with "which":[2], one after the other. Check on the page that both places are filled and in this order.' : x.start ? 'The clip starts on the given picture: use it as the first frame.' : `Give the ${refs.length} picture(s) as references (Flow calls them ingredients), not as start or end frames.`} They are uploaded with the step "pictures". Check that ${refs.length === 1 ? 'it is' : 'all are'} attached before you start.` : '- No pictures: text to video.'}
 - Put the text in with the step "prompt" on the text box: it writes the whole prompt by itself, exactly. Never write the prompt yourself.
 - Check the settings, start it once, then wait (it can take some minutes; use "wait" with 30 to 60 seconds).
 - When the clip is ready, download the original size (often a menu with three dots, or a download button that shows on the clip). If there is no such button, use "save" on the video.

@@ -20,7 +20,7 @@ const media = require('./media');
 const phone = require('./phone');
 
 const SERVER = process.env.DUALFORGE_SERVER === '1';
-const VERSION = '3.5.1', HERE = __dirname, DATA = process.env.DUALFORGE_DATA || path.join(HERE, 'data');
+const VERSION = '3.6', HERE = __dirname, DATA = process.env.DUALFORGE_DATA || path.join(HERE, 'data');
 const PORT = +process.env.DUALFORGE_PORT || 4321, KEY = crypto.randomBytes(18).toString('base64url');
 const OWN = ['server.js', 'cli.js', 'team.js', 'cloud.js', 'media.js', 'flow.js', 'phone.js', 'ctl.js', 'icon.png', 'index.html', 'presets.json', 'READ ME FIRST.txt', 'Start_DualForge.bat'];
 fs.mkdirSync(DATA, { recursive: true });
@@ -48,7 +48,7 @@ async function lookForFilms() {
   if (!S.filmForClaude || looking) return;
   looking = true;
   try {
-    const J = await cloud.films(), has = (j, c) => media.all().some((x) => x.from?.job === j && x.from.clip === c.id && x.from.rev === c.rev);
+    const J = await cloud.films(VERSION), has = (j, c) => media.all().some((x) => x.from?.job === j && x.from.clip === c.id && x.from.rev === c.rev);
     media.takeBack((f) => J.some((j) => j.name === f.job && j.clips.some((c) => c.id === f.clip && c.rev === f.rev)));
     for (const j of J) for (const c of j.clips) if (!has(j.name, c) && !j.made.some((m) => m.id === c.id && m.rev === c.rev)) media.fromClaude(j.name, c, c.rev, await cloud.filmPictures(c.refs));
     for (const x of media.all().filter((y) => y.from && y.state === 'ready' && !y.sent)) {

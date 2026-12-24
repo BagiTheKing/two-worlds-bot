@@ -46,3 +46,10 @@ Null of 1/5. Worth keeping: the blocks swarm out of the dark and the head clicks
 
 **The test now (2026-12-24):** the same shot (the block's own view, from the frame `dock_from_block.jpg`) by the best model (`2a_best`) and
 by the quick one (`2a_quick`). The other shots wait under `later` in `dualforge/film/finale45.json` until the creator has judged this.
+
+**2a_quick** (reviewer: FIX FIRST, not good enough): from a real frame the look and the acting come alive (0.4-2.4 s), but the camera backs away from them,
+the Noob grows fingers, and Steve's arms come out of the lens. **1_shard**: the block changes size, Steve looks like a ghost; no.
+**3_absorb**: the cracks of light over him, the eyes lighting up and the golden blast are worth keeping (not reviewed yet).
+**What we learned:** a loose reference gives a stranger's film; the first AND the last frame must be ours. `pov_far.jpg` and `pov_near.jpg` were rendered in
+Blender from the finale's own set (the far one over the bricks of the obby island, the near one with him leaping at the lens). `2a_best` now goes from
+one to the other. These two frames are also the start of the Blender version of the shot.

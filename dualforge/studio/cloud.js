@@ -130,7 +130,9 @@ async function send(name, job) {
   return { sent: name };
 }
 // ---- clips Claude asks for: dualforge/film/<job>.json in the tools branch; the clips go back on preview-dualforge-<job>
-async function films() {
+const older = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) < (y[i] || 0); return false; };
+const words = (p) => typeof p === 'string' ? p : [].concat(p?.lines || p || []).join('\n');   // a clip that a later Studio must make says {needs, lines}
+async function films(version) {
   const b = await tools(); await fetchB(b);
   const L = (await git(['ls-tree', '--name-only', `refs/studio/${b}`, 'dualforge/film/'], { ok: true })).split('\n').filter((f) => /^dualforge\/film\/[a-z0-9][a-z0-9._-]*\.json$/.test(f)), H = await heads(), out = [];
   for (const f of L) {
@@ -138,7 +140,7 @@ async function films() {
     if (!job?.clips || job.closed) continue;
     let made = [];
     if (H[r]) { await fetchB(r); made = parse(await show(r, 'reply.json'))?.clips || []; }
-    out.push({ name, title: String(job.title || name), made, clips: job.clips.filter((c) => /^[a-z0-9_-]{1,40}$/i.test(c.id || '') && (typeof c.prompt === 'string' || Array.isArray(c.prompt))).slice(0, 30).map((c) => ({ seconds: job.seconds, shape: job.shape, ...c, prompt: [].concat(c.prompt).join('\n'), rev: crypto.createHash('sha1').update(JSON.stringify(c)).digest('hex').slice(0, 10) })) });
+    out.push({ name, title: String(job.title || name), made, clips: job.clips.filter((c) => /^[a-z0-9_-]{1,40}$/i.test(c.id || '') && c.prompt && !(c.prompt.needs && older(version, c.prompt.needs))).slice(0, 30).map((c) => ({ seconds: job.seconds, shape: job.shape, ...c, prompt: words(c.prompt), rev: crypto.createHash('sha1').update(JSON.stringify(c)).digest('hex').slice(0, 10) })) });
   }
   return out;
 }
