@@ -421,6 +421,8 @@ def key6(E, t, shot):
         to, off, W = E.duck.location.copy(), Vector((-1.6, -2.6, 1.8)), 190.0
     elif shot in ("S5B", "S5C"):
         to, off, W = 0.5 * (E.spot_s + E.spot_n) + Vector((0, 0, 1.5)), Vector((-0.6, -5.0, 1.6)), 420.0
+    elif shot == "S3B":                                       # the valley's light back up on them, from the lens's side
+        to, off, W = E.Pt.root.location + Vector((0, 0, -1.0)), Vector((3.0, 4.2, 2.4)), 330.0
     elif shot == "S3C":
         to, off, W = E.clear + Vector((0, 0, 1.6)), Vector((lerp(0.8, 3.4, ss(E.t_land, E.t_land + 0.5, t)), -5.4, 1.8)), 900.0    # (round to his face as he turns)
     elif shot == "S1":
@@ -1716,7 +1718,8 @@ def camera(E, t, shot):
         c = pc + Vector((0, 0, -0.9))
         loc = c + Vector((3.4 - 1.2 * k, 5.4 - 0.6 * k, 2.4 - 0.3 * k))
         set_cam(E, loc, c + Vector((lerp(1.5, -1.8, ss(T["s3b"] + 0.1, T["s3b"] + 1.0, t)), -5.0, -1.1)), 24, 8.0, (c - loc).length, yaw=handheld(t, 0.06)[0])
-        look["clean"] = look["air"] = True
+        look["clean"] = look["air"] = True                     # (they fly toward the morning sun)
+        look.update({"sun_at": (0.56, -0.28), "sun_k": 0.62, "sun_gain": 1.16})
         return look
     if shot == "S3C":                                          # 30 mm from the grass: they come down out of the sky
         c = E.clear + Vector((0, 0, 1.15))
@@ -1764,8 +1767,9 @@ def camera(E, t, shot):
     if shot == "S6A":                                          # 26 mm from behind them: what they saved
         m0 = 0.5 * (E.sit_s + E.sit_n)
         loc = m0 + hill(-1.5 + 0.5 * u, -4.9 + 0.8 * u, 3.3 - 0.35 * u)
-        set_cam(E, loc, m0 + hill(-0.7, 6.0, 2.0), 24, 8.0, (m0 - loc).length, yaw=handheld(t, 0.02)[0])
-        look["clean"] = look["golden"] = look["air"] = True
+        set_cam(E, loc, m0 + hill(-0.7, 6.0, 1.45), 24, 8.0, (m0 - loc).length, yaw=handheld(t, 0.02)[0])
+        look["clean"] = look["golden"] = look["air"] = True    # (the low sun is off to their right)
+        look.update({"sun_at": (1.12, -0.22), "sun_k": 0.60, "sun_gain": 1.06})
         return look
     if shot == "S6B":                                          # 38 mm two-shot, the low sun on their faces
         m0 = 0.5 * (E.sit_s + E.sit_n) + Vector((0, 0, 0.75))
@@ -1845,6 +1849,32 @@ def credits_frame(path, t, w, h):
     im.save(path)
 
 
+def sun_air(im, mist_path, look, t):
+    """The far air lit by the low sun: warm haze that thickens toward it, and soft shafts fanning from it, both only as
+    strong as the distance (the mist pass), so nothing near is veiled. look["sun_at"]: where the sun is in the picture
+    (0..1 from the left / the top; outside the frame here), look["sun_k"]: how much."""
+    from PIL import Image
+    if not (mist_path and os.path.exists(mist_path)):
+        return im
+    d = np.asarray(Image.open(mist_path).resize(im.size, Image.BILINEAR), np.float32)
+    d = d[..., 0] if d.ndim == 3 else d
+    d = np.clip(d / (65535.0 if d.max() > 255 else 255.0), 0, 1)
+    a = np.asarray(im, np.float32) / 255.0 * look.get("sun_gain", 1.0)
+    h, w = d.shape
+    sx, sy = look["sun_at"]
+    x, y = np.meshgrid((np.arange(w) + 0.5) / w - sx, ((np.arange(h) + 0.5) / h - sy) * h / w)
+    r_ = np.sqrt(x * x + y * y)
+    near = np.exp(-r_ / 0.75)                                  # nearer the sun: brighter, more golden
+    col = np.array((1.0, 0.86, 0.62), np.float32) * near[..., None] + np.array((0.86, 0.80, 0.80), np.float32) * (1 - near[..., None])
+    k = np.clip(look["sun_k"] * d * (0.55 + 1.1 * near), 0, 0.82)[..., None]
+    a = a * (1 - k) + col * k
+    th = np.arctan2(y, x)
+    ray = 0.5 + 0.28 * np.sin(23 * th + 0.25 * t) + 0.22 * np.sin(41 * th - 0.18 * t + 1.3)
+    ray = np.clip((ray - 0.45) / 0.55, 0, 1) ** 1.5 * np.exp(-r_ / 0.6) * np.sqrt(d)
+    a = 1 - (1 - np.clip(a, 0, 1)) * (1 - 0.42 * ray[..., None] * np.array((1.0, 0.84, 0.55), np.float32))
+    return Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8))
+
+
 def air(im, mist_path, most):
     """The far air glows (golden hour), the valley in layers. The mist pass itself is the amount (apply() sets its start
     and depth for these shots), so an edge between near and far blends exactly: no pale rings round the grass."""
@@ -1886,6 +1916,53 @@ def abyss(im, mist_path, look):
     return Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8))
 
 
+_FALL = None
+
+
+def fall_bits(a, t):
+    """Falling through the crack: broken violet pixels rush past the lens out of the dark, and slow to a drift as Null's
+    eyes light (the picture as 0..1 floats in, the same out). It fills what was 2 s of flat purple."""
+    from PIL import Image, ImageDraw
+    global _FALL
+    t0, t1 = T["s8"] - 1.15, T["s8"] + 2.1
+    amt = ss(t0, t0 + 0.45, t) * (1 - ss(T["s8"] + 1.2, t1, t))
+    if amt < 0.004:
+        return a
+    if _FALL is None:
+        rnd = random.Random(515)
+        _FALL = [(rnd.uniform(0, 2 * math.pi), rnd.uniform(0.10, 1.0) ** 0.7, rnd.random(), rnd.uniform(0.004, 0.012),
+                  rnd.choice(((0.62, 0.16, 0.95), (0.95, 0.25, 0.95), (0.35, 0.10, 0.62), (0.22, 0.07, 0.42)))) for _ in range(110)]
+
+    def travelled(x):                                          # the fall's speed eased out (its integral)
+        n, tot = 24, 0.0
+        for i in range(n):
+            u = t0 + (x - t0) * (i + 0.5) / n
+            tot += lerp(0.95, 0.07, ss(T["s8"] - 0.5, T["s8"] + 1.3, u)) * (x - t0) / n
+        return tot
+    h, w = a.shape[:2]
+    out = np.zeros((h, w, 3), np.float32)
+    subs = 12
+    clear = 1 - ss(T["s8"] - 0.1, T["s8"] + 0.6, t)            # none crosses his face once he is there
+    for j in range(subs):                                      # (half a frame of shutter, as streaks)
+        go = travelled(t + 0.5 * j / subs / FPS)
+        im = Image.new("RGB", (w, h))
+        d = ImageDraw.Draw(im)
+        for ang, rad, ph, sz, col in _FALL:
+            z = 1.0 - (ph + go) % 1.0                         # 1 far .. 0 at the lens
+            if z < 0.05:
+                continue
+            q = 0.16 * rad / z
+            x, y = w * 0.5 + math.cos(ang) * q * w, h * 0.5 + math.sin(ang) * q * w
+            s_ = sz * 0.28 / z * w
+            lit = min(1.0, (1 - z) * 2.2) * min(1.0, (z - 0.05) * 8)
+            if ((x / w - 0.5) / 0.20) ** 2 + ((y / h - 0.5) / 0.43) ** 2 < 1:
+                lit *= clear
+            c = tuple(int(255 * v * lit) for v in col)
+            d.rectangle((x - s_, y - s_, x + s_, y + s_), fill=c)
+        out += np.asarray(im, np.float32) / 255.0 / subs
+    return 1 - (1 - a) * (1 - 0.8 * amt * out)
+
+
 def finish(E, path, mist_path, look, t):
     from PIL import Image
     F3 = E.F4.F3 if hasattr(E.F4, "F3") else None
@@ -1904,11 +1981,11 @@ def finish(E, path, mist_path, look, t):
         assemble.grade(im, {"saturation": 1.1, "glow": 0.55, "threshold": 0.7, "tint": [1.02, 0.94, 1.06]}, 0, 0, None)
     elif look.get("golden"):
         if look.get("air"):
-            im = air(im, mist_path, 0.42)
+            im = sun_air(im, mist_path, look, t)
         assemble.grade(im, {"saturation": 1.14, "glow": 0.5, "threshold": 0.76, "tint": [1.08, 1.0, 0.87]}, 0, 0, None)
     else:                                                      # the reborn world: no haze, no vignette
         if look.get("air"):
-            im = air(im, mist_path, 0.4)
+            im = sun_air(im, mist_path, look, t)
         assemble.grade(im, {"saturation": 1.1, "glow": 0.42, "threshold": 0.8, "tint": [1.02, 1.0, 0.98]}, 0, 0, None)
     a = np.asarray(im, np.float32) / 255.0
     void_col = np.array([0.12, 0.035, 0.2], np.float32)       # dark purple, visibly violet (not black)
@@ -1918,6 +1995,8 @@ def finish(E, path, mist_path, look, t):
     if look.get("emerge") is not None and look.get("void"):    # out of the blackness
         k = look["emerge"]
         a = a * (1 - k) + void_col[None, None, :] * k
+    if shot in ("S7", "S8"):
+        a = fall_bits(np.clip(a, 0, 1), t)
     Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).save(path)
 
 
