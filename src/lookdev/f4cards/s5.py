@@ -1,6 +1,7 @@
 from mathutils import Vector
 import math
 
+VIEW = (-2.2, 6.0, 1.5)
 CUTS = [20.95, 22.75]
 
 
@@ -38,23 +39,31 @@ def stage(st, t, h):
     if t >= CUTS[1]:                                         # from far below: Steve's small shape at the edge, the Noob coming down to the light
         n = st["noob"]
         u = ss(CUTS[1], T["s6"], t)
-        q4 = h.lie((-0.75, -0.2, 0.62), (-0.6, -0.45, -0.75))     # as shot 4 leaves him, on to how shot 6 finds him
+        q4 = h.lie((-0.88, -0.22, 0.34), (-0.36, -0.42, -0.88))     # as shot 4 leaves him, on to how shot 6 finds him
         q6 = h.lie((-0.80, 0.10, 0.10), (-0.10, 0.25, -1.0))
-        q = q4.slerp(q6, 0.45 + 0.55 * u)
-        c = h.path(t) + Vector((0.3, 0, 1.2))
+        qd = h.lie((-0.70, 0.05, -0.55), (-0.52, 0.30, -0.74))    # head first, a dive
+        w = (t - CUTS[1]) / (T["s6"] - CUTS[1])
+        q = q4.slerp(q6, 0.45 + 0.55 * u).slerp(qd, 0.75 * (1 - 0.7 * ss(0.4, 1.0, w)))
+        c = h.path(t) + Vector((0.3 - 0.1 * (1 - u), 0, 1.2 + 1.6 * (1 - (t - CUTS[1]) / (T["s6"] - CUTS[1])) ** 1.6))   # he drops into the picture
         n["quat"], n["loc"] = q, h.feet_for(c, q, 1.2)
         fl = math.sin(t * 4.0)
         n["pose"] = {"chest_lean": -8, "head_nod": lerp(-14, -34, u), "head_turn": 12 * u, "arm_sl": {"fwd": lerp(68, 95, u) + 12 * fl, "out": lerp(50, 26, u)},
                      "arm_sr": {"fwd": lerp(58, 89, u) - 12 * fl, "out": lerp(56, 26, u)},
-                     "leg_sl": {"fwd": lerp(20, -22, u) + 14 * fl, "out": 6}, "leg_sr": {"fwd": lerp(-20, -6, u) - 14 * fl, "out": 6}}
+                     "leg_sl": {"fwd": lerp(-34, -22, u) + 10 * fl, "out": 6}, "leg_sr": {"fwd": lerp(-40, -6, u) - 10 * fl, "out": 6}}
         n["face"].update({"m_arch": -0.3, "both_ps": 0.95})
         cu = st["cube"]
-        cu["loc"] = c + q @ Vector((0, 0, 2.75 + 0.5 * (1 - u))) + q @ Vector((0, -0.75, 0))
+        cu["loc"] = wait(T, h)                               # it waits where shot 6 finds it, and he comes down to it
         cu["head_quat"] = h.lie((0, 0, 1), (c - cu["loc"]).normalized() + 1.1 * Vector((-0.35, 0.90, -0.2)))
         cu["glow"], cu["static"] = 1.6, 0.3 * (1 - u)
-        st["fx"].update({"motes": False, "debris": 0.5, "fog": 0.010, "key": 0.4})
+        st["fx"].update({"motes": True, "debris": 0.0, "fog": 0.010, "key": 0.4})
         st["lamps"] = [{"loc": cu["loc"] + Vector((-0.2, 0.7, -0.2)), "to": c, "energy": 110, "color": "#FFDFA0", "size": 0.8},
                        {"loc": c + Vector((1.2, 1.2, 3.2)), "to": c, "energy": 260, "color": "#9FB0FF", "size": 1.5}]
+
+
+def wait(T, h):
+    c0 = h.path(T["s6"]) + Vector((0.3, 0, 1.2))
+    q6 = h.lie((-0.80, 0.10, 0.10), (-0.10, 0.25, -1.0))
+    return c0 + q6 @ Vector((0, 0, 2.75)) + q6 @ Vector((0, -0.75, 0))
 
 
 def camera(st, t, h):
@@ -68,5 +77,6 @@ def camera(st, t, h):
         return {"loc": f + d * (1.75 + 0.45 * u), "look": f + Vector((-0.05, 0, 0.0)), "lens": 35, "fstop": 2.8, "yaw": y, "pitch": p}
     n = h.chest()
     u = h.ss(CUTS[1], h.T["s6"], t)
-    loc = n + Vector((-3.3, 3.6, -2.6)) + Vector((0.3, 0.2, 0.5)) * u
-    return {"loc": loc, "look": n.lerp(h.cube, 0.5).lerp(Vector((2.4, -26.7, 11.2)), 0.14), "lens": 22 + 1.5 * u, "fstop": 4, "focus": (n - loc).length, "yaw": y, "pitch": p}
+    m = wait(h.T, h).lerp(h.path(h.T["s6"]) + Vector((0.3, 0, 1.2)), 0.5)     # level, and still: he falls through the picture
+    loc = m + Vector(VIEW)
+    return {"loc": loc, "look": m.lerp(n, 0.18) + Vector((0.25, 0, 0.30)), "lens": 28 + 3 * u, "fstop": 4, "focus": (n - loc).length, "yaw": y, "pitch": p}

@@ -173,6 +173,7 @@ def build(tl, tex_dir, assets, res, samples):
     _restored_world(E, assets)
     _petals(E)
     _motes(E)
+    _smooth_heads(E)
     _head_fix(E)
     # where he launches from: his standing spot at the edge
     E.launch = POS["N"].copy()
@@ -242,6 +243,58 @@ def _cell(E):
     E.star.data.materials.append(ms)
     E.star.visible_shadow = False
     E.star.hide_render = True
+
+
+def _smooth_heads(E):
+    """One smooth head: the crown's rings were spread evenly by height, so its rounding ended in a hard step (a lid) seen
+    from above; and the face plate's free edge threw a thin shadow down the side of the head (a crack). The rounding gets
+    even rings, and the plate's edges sink into the head, both with the normals of the true shape."""
+    import bmesh
+    from noob import HEAD_W, HEAD_H, _classic_r
+    R, H, rc = HEAD_W / 2, HEAD_H, 0.3
+    cap = [rc * (1 - math.cos(math.pi / 2 * i / 14)) for i in range(15)]
+    zs = cap + [rc + (H - 2 * rc) * i / 14 for i in range(1, 14)] + [H - z for z in reversed(cap)]
+    seg = 72
+    heads = [E.N.head_mesh] + [o for o in E.styles[0].all_objects if o.type == "MESH" and o.name.endswith("_head_mesh")]
+    bm = bmesh.new()
+    rows = [[bm.verts.new((_classic_r(z) * math.cos(2 * math.pi * i / seg), _classic_r(z) * math.sin(2 * math.pi * i / seg), z))
+             for i in range(seg)] for z in zs]
+    for a, b in zip(rows, rows[1:]):
+        for i in range(seg):
+            bm.faces.new((a[i], a[(i + 1) % seg], b[(i + 1) % seg], b[i]))
+    bm.faces.new(list(reversed(rows[0])))
+    bm.faces.new(rows[-1])
+    for f in bm.faces:
+        f.smooth = True
+    for ob in heads:
+        me = bpy.data.meshes.new(ob.data.name + "_smooth")
+        bm.to_mesh(me)
+        for m in ob.data.materials:
+            me.materials.append(m)
+        ob.data = me
+    bm.free()
+
+    def normal(x, y, z):
+        k = (z - (H - rc)) / rc if z > H - rc else (z - rc) / rc if z < rc else 0.0
+        k = max(-1.0, min(1.0, k))
+        d = math.hypot(x, y) or 1.0
+        s = math.sqrt(1 - k * k)
+        return (x / d * s, y / d * s, k)
+    for me in {o.data for o in (E.N.face, E.style_faces[0])}:
+        n = 24                                               # noob._plate's grid: column i across, row j up
+        assert len(me.vertices) == (n + 1) ** 2
+        nn = []
+        for k, v in enumerate(me.vertices):
+            i, j = divmod(k, n + 1)
+            nn.append(normal(*v.co))
+            sink = 0.012 if i in (0, n) else 0.0
+            sink = max(sink, 0.02 * max(0, j - 18), 0.02 * max(0, 3 - j))     # above the eyes and under the mouth: under the skin
+            if sink:
+                v.co = v.co - Vector(nn[-1]) * sink
+        me.normals_split_custom_set_from_vertices(nn)
+        me.update()
+    for o in (E.N.face, E.style_faces[0]):                   # a painted face, not a sheet: it throws no shadow on the head under it
+        o.visible_shadow = o.visible_diffuse = False
 
 
 def _head_fix(E):
@@ -576,6 +629,8 @@ def apply(E, t, shot=None):
     cast(E, t, shot)
     fx = E.st["fx"]
     E.fog_mat.inputs["Density"].default_value = dens if fx["fog"] is None else fx["fog"]
+    # fog in front of a close face speckles the denoiser's colour guide, and it keeps the specks as dirt on the skin
+    E.sc.cycles.denoising_input_passes = "RGB" if shot in ("S6", "S7") else "RGB_ALBEDO_NORMAL"
     cell(E, t, shot)
     restore(E, t, shot)
     look = camera(E, t, shot)
@@ -828,7 +883,7 @@ def steve_face_at(E, t):
         f = dict(stunned)
     if T["s9"] <= t and t < T["s9"] + 1.4:                   # squinting still against the light, then opening
         f = P6._mixf(dict(f, both_open=0.2), f, ss(T["s9"] + 0.4, T["s9"] + 1.4, t))
-    for tb in (1.9, 4.6, T["s2"] + 1.1, T["s3"] + 0.05, T["s4"] + 1.0, T["s9"] + 2.3, T["s9"] + 3.7):
+    for tb in (1.9, 4.6, T["s2"] + 1.1, T["s4"] + 0.55, T["s9"] + 2.3, T["s9"] + 3.7):
         if 0 <= t - tb < 3 / FPS:
             f["both_open"] = 0.05
     return f
@@ -936,6 +991,9 @@ def noob_face(E, face, mouth):
         fn["m_up"] = min(fn.get("m_up", 0.7), 0.4)
         fn["m_vee"] = 0.0
         fn["m_r"] = max(fn.get("m_r", 0.3), 0.55)
+    for e in NOOB_EYES:                                      # shut is shut: under 0.12 the lid's line is drawn, and the eye's last sliver under it
+        if fn.get(f"{e}_open", 1.0) < 0.12:
+            fn[f"{e}_open"] = 0.0
     set_face(E.N.face, fn)
 
 
@@ -1140,7 +1198,7 @@ def cell(E, t, shot):
             f[f"{e}_{k}"] = v
         f[f"{e}_h"] = 1.55
         f[f"{e}_ti"] = lerp(-0.3, 0.15, shut)
-        f[f"{e}_open"] = 1.0 - shut
+        f[f"{e}_open"] = 1.0 - shut if shut < 0.88 else 0.0
     for k, v in NOOB_MOUTH.items():
         f[k] = v
     f["m_o"] = 0.0
@@ -1533,6 +1591,8 @@ def render_frames(E, out, frames, skip_done=False):
         clock["t"] = t = (f - 1) / FPS
         clock["at"] = None
         sc.frame_set(f)
+        sh = which(t)[0]                                      # the close faces of the fall, small warm lamps in fog: speckled at the draft's count
+        sc.cycles.samples = int(E.base_samples * (2.5 if sh in ("S6", "S7") else 1.0))
         look = clock["look"]                                  # the frame's own look (not a motion-blur sub-frame's)
         sc.render.filepath = dst
         bpy.ops.render.render(write_still=True)

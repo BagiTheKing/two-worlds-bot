@@ -11,7 +11,7 @@ def body(t, h):
     b = ss(h.T["push"] + 0.5, h.T["s5"], t)
     q0 = h.lie((-0.25, 0, 0.97), (-1, 0, -0.2))
     q1 = h.lie((-0.55, -0.05, 0.83), (-0.83, -0.25, -0.5))
-    q2 = h.lie((-0.75, -0.2, 0.62), (-0.6, -0.45, -0.75))
+    q2 = h.lie((-0.88, -0.22, 0.34), (-0.36, -0.42, -0.88))
     return q0.slerp(q1, a).slerp(q2, b)
 
 
@@ -45,7 +45,7 @@ def stage(st, t, h):
         p.update({"head_nod": lerp(-6, 6, op), "chest_lean": lerp(16, -8, up) + 6 * op,
                   "arm_sl": {"fwd": lerp(lerp(-45, 128, up), 62, op) + 5 * fl + 20 * kick * sw, "out": lerp(12, 58, op)},
                   "arm_sr": {"fwd": lerp(lerp(-45, 118, up), 50, op) - 5 * fl - 20 * kick * sw, "out": lerp(12, 64, op)},
-                  "leg_sl": {"fwd": lerp(lerp(34, -28, up), 34, op) + 4 * fl - 24 * kick * sw, "out": 6}, "leg_sr": {"fwd": lerp(lerp(6, -8, up), -24, op) - 4 * fl + 24 * kick * sw, "out": 6}})
+                  "leg_sl": {"fwd": lerp(lerp(34, -28, up), -38, op) + 4 * fl - 5 * kick * sw, "out": 6}, "leg_sr": {"fwd": lerp(lerp(6, -8, up), -48, op) - 4 * fl + 5 * kick * sw, "out": 6}})
         n["face"].update({"m_arch": -0.36, "both_ps": 0.9, "both_h": 1.75})
     s, sp = st["steve"], st["steve"]["pose"]
     see = ss(T["push"] + 0.12, T["push"] + 0.5, t)
