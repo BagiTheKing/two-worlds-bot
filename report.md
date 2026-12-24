@@ -1,0 +1,39 @@
+# FINALE 4/5, v3c (after two rounds of fixes)
+
+Scores (references = 9): S1 5.5, S2 5, S3 5.8, S4 5.2, S5 5.5, S6 6.2, S7 5.8, S8 5.2, S9 3.6, whole 6.5
+
+
+## Gemini's findings
+
+- G-S1.2 0.5-5.9 [should_fix, confirmed] A solid dirt cliff wall and grassy hillside sit directly behind the cube and bridge, with no dark obby pillars or open abyss visible. -> Angle or reposition the camera to look past the cliff edge into open abyssal mist with distant dark obby pillars.
+- G-S1.3 1.4-5.9 [should_fix, confirmed] Magenta static rises above the cube as uniform vertical pink rectangles, while the cube's interior light pulse barely registers. -> Replace the rigid bars with varied 3D glitch particles/sparks drifting upward and accentuate the interior crystal heartbeat pulse.
+- G-S2.1 12.4-12.6 [must_fix, confirmed] Noob's warm smile and turned head at 12.4 s snap instantly to a blank frown facing differently at 12.5 s; Steve also resets from frozen sad to shocked. -> Match Noob's ending pose, head turn, and soft smile into the opening frames of S3 before animating his transition.
+- G-S2.2 6.0-12.4 [must_fix, confirmed] Steve remains frozen in the exact same sad face and posture for the entire shot aside from a single blink at 7.2 s, never turning toward Noob. -> Add breathing, eye dart, and a slow head turn toward Noob when he speaks, plus slight brow reaction.
+- G-S2.3 6.0-12.4 [must_fix, confirmed] Noob's torso and straight yellow arms stay rigidly locked in a stiff A-pose during the whole line; only his head and mouth animate. -> Add subtle torso sway, shoulder lift, and gentle arm drift synced to stressed words.
+- G-S3.1 13.5-16.1 [should_fix, confirmed] Steve holds a completely frozen torso pose from 13.5s to 16.1s while delivering dialogue. -> Add subtle head tilts, shoulder recoil, and vocal accent gestures across stressed words.
+- G-S3.2 13.0-16.0 [should_fix, confirmed] Steve's right hand hovers slightly off Noob's shoulder mesh rather than planting firmly. -> Align hand contact relative to visible mesh geometry and add weight reaction to Noob's shoulder.
+- G-S4.2 17.8-20.4 [should_fix, confirmed] Dirt and grass block terrain sit directly behind Noob's lower body during the mid-air jump. -> Tilt or re-position camera angle to frame Noob against open mist and sky to clearly establish height.
+- G-S5.1 20.5-22.6 [must_fix, confirmed] Camera is locked in a tight close-up on Steve's face rather than a high-angle shot pitched down 45 degrees. -> Reframe camera to high angle looking down past Steve's shoulder and extended arm into the chasm.
+- G-S5.2 20.8-22.6 [should_fix, confirmed] Steve rests his arm on the wooden ledge while screaming. -> Pose Steve flat on planks with right arm extended downward into the abyss.
+- G-S5.3 21.0-22.6 [should_fix, not checked] The 'NOOB!' line is audio-stretched and pitch-lagged across 1.6 seconds. -> Use full-speed voice stem with 3.5s canyon reverb.
+- G-S6.1 25.6-26.1 [should_fix, confirmed] Noob's arms clip into the wireframe cube faces as he grabs it. -> Position hands directly onto outer frame joints to eliminate mesh intersection.
+- G-S7.1 28.5-35.0 [must_fix, confirmed] The wireframe cube floats in front of Noob's chest while his arms stay wide at his sides without touching the frame. -> Rotate arms inward from shoulders so hands make clear contact with the cell's outer wireframe.
+- G-S8.1 47.5-47.9 [must_fix, confirmed] At 47.5s, the view suddenly cuts to Steve and Noob hanging from a crate wall on a dirt cliff. -> Cut the crate-hanging clip and maintain shot continuity leading into Shot 9.
+- G-S8.2 38.0-41.0 [should_fix, unclear] Yellow emissive blocks pop in rigidly as the terrain wave expands outward. -> Add subtle easing to block scale animations and include light particle debris along the wave front.
+- G-S9.1 47.5-49.5 [must_fix, not checked] Steve is hanging sideways off a wooden block wall on a cliff edge. -> Re-stage the shot on the ground in the cherry-blossom clearing with Steve standing and lowering his shielding arm.
+- G-S9.2 49.6-52.4 [must_fix, confirmed] Camera cuts to a top-down overhead shot of Noob falling flat through tree leaves. -> Remove the falling Noob cut. Keep the camera focused on the quiet aftermath around Steve in the clearing.
+- G-whole.1 47.5-52.0 [must_fix, not checked] At 47.5-52.0s, after the world is restored in light, the video cuts to Steve hanging vertically off a wooden crate wall on a cliff edge while Noob lies on top of tree leaves. -> Replace 47.5-52.0s with the specified Shot 9 animation: a slow 35mm descent into the clearing showing Steve standing in the center looking around the restored world.
+- G-whole.4 8.2-11.2 [polish, confirmed] At 8.2-11.2s, during 'Steve, remember... I am a Roblox player', Noob's mouth pops open into a wide cartoon smile. -> Tone down the mouth keyframes to maintain a subtle, tender half-smile throughout the line.
+
+Rejected on the frames: 11
+- G-S1.1 The Noob stands in a rigid A-pose with barely any breathing or blinking, and Steve holds a near-frozen stance with his right arm hovering mid-air. (really: The characters are clearly animating; Steve's arm positions change and the Noob's head tilts between the frames.)
+- G-S1.4 Steve and the Noob have relatively flat twilight illumination and shallow background separation compared to the crisp rim lighting and depth of field in the references. (really: There is obvious rim lighting on the characters from the cube and the background is clearly out of focus.)
+- G-S2.4 Steve's full head and face sit in sharp focus in the left third alongside Noob rather than just his soft shoulder. (really: The shot is clearly composed as a two-shot with both characters in focus; the reporter is just complaining that it isn't an over-the-shoulder shot.)
+- G-S2.5 A brown rectangular block briefly pokes up in the bottom-right corner of frame then vanishes. (really: The tan rectangular object in the bottom-right corner is simply the character's hand; it is visible in all provided frames and does not vanish as described.)
+- G-S2.6 Flat ambient lighting across both faces with limited rim separation compared to the crisp rim lighting in Finale 1/5. (really: The lighting is consistent with the show's established visual style; this is a subjective critique of the lookdev rather than a technical error.)
+- G-S4.1 Noob freezes in a single static jump pose for over two seconds while floating through the slow-motion arc. (really: The character is clearly animating; his arms and legs are in completely different positions in every single frame provided, showing no sign of a static freeze.)
+- G-S6.2 Noob's body freeze-frames in a rigid pose while falling. (really: The character is a Noob; rigid limbs and a lack of organic motion are intentional design choices for block characters.)
+- G-S7.2 Noob's body pose remains completely rigid throughout the 6-second freefall. (really: The rigid pose is a design feature of the Noob character, and the report is factually incorrect as the face animates.)
+- G-S9.3 Patch is missing entirely from the scene. (really: Patch is clearly visible as a small floating block with a cyan face near Steve in all the provided frames.)
+- G-whole.2 At 26.2-28.5s, when Noob catches the floating wireframe cell, the white bars of the cube pass directly through his blue torso mesh and yellow arms. (really: The wireframe cube is held in front of the Noob. Because it is a wireframe, the lines are visible over his body, but they do not clip into his mesh.)
+- G-whole.3 From 18.2s to 20.2s, Noob glides through the air in a stiff frozen pose, while Steve stands completely statue-still on the wooden platform behind him. (really: Both characters are clearly animating. Noob's legs shift position and Steve moves his arms and head between the frames shown.)

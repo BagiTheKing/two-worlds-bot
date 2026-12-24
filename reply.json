@@ -1,0 +1,536 @@
+{
+ "job": {
+  "kind": "review",
+  "title": "FINALE 4/5, v3c (after two rounds of fixes)",
+  "media": "preview:preview-movie_finale4_v3c",
+  "take": 1,
+  "fps": 8,
+  "parallel": 2,
+  "references": [
+   {
+    "name": "Episode 0 v8",
+    "media": "preview:preview-ep00_v8_r5c",
+    "clips": [
+     [
+      27,
+      37
+     ],
+     [
+      47,
+      56
+     ]
+    ]
+   },
+   {
+    "name": "Episode 1 v10 (the film's chapter 1)",
+    "media": "preview:preview-movie_ep01-v10c",
+    "clips": [
+     [
+      14,
+      22
+     ],
+     [
+      30,
+      40
+     ]
+    ]
+   },
+   {
+    "name": "Finale 1/5 v3",
+    "media": "preview:preview-movie_finale1",
+    "clips": [
+     [
+      3,
+      14
+     ]
+    ]
+   }
+  ],
+  "spec": [
+   "story/movie/finale4_shots.md"
+  ],
+  "shots": [
+   {
+    "id": "S1",
+    "start": 0,
+    "end": 6,
+    "about": "The last cell (a glass cube with one of the Noob's old heads, awake and sad) rises out of the abyss, magenta leaking up from it; the three friends look down from the broken bridge."
+   },
+   {
+    "id": "S2",
+    "start": 6,
+    "end": 12.5,
+    "about": "The Noob watches it, understands, turns to Steve: 'Steve, remember... I am a Roblox player.'"
+   },
+   {
+    "id": "S3",
+    "start": 12.5,
+    "end": 16.5,
+    "about": "Steve panics and reaches for him: 'DON'T- We can find another way!'"
+   },
+   {
+    "id": "S4",
+    "start": 16.5,
+    "end": 20.5,
+    "about": "A last nod to Steve, a crouch, then the leap off the bridge with open arms; Patch shoots up over Steve's head to see."
+   },
+   {
+    "id": "S5",
+    "start": 20.5,
+    "end": 24,
+    "about": "Steve dives flat on the planks and screams 'NOOB!'; at 22.75 a cut to far below, looking up: the Noob falls chest down toward the cube, Steve small at the edge."
+   },
+   {
+    "id": "S6",
+    "start": 24,
+    "end": 28.5,
+    "about": "In mid-air the Noob reaches the cube and embraces it; at 26.05 a cut close to the two faces, eyes shut."
+   },
+   {
+    "id": "S7",
+    "start": 28.5,
+    "end": 36.5,
+    "about": "Falling on his back with the cube: 'Now I can bring everything back to normal.' He closes his eyes, smiles, and light swallows everything."
+   },
+   {
+    "id": "S8",
+    "start": 36.5,
+    "end": 47.5,
+    "about": "The world restored: a ring of light races out and the valley rises back block by block."
+   },
+   {
+    "id": "S9",
+    "start": 47.5,
+    "end": 52.4,
+    "about": "Steve hangs from the bridge's ledge in the morning sun; far below the Noob's body falls toward the cherry trees. (The next chapter opens on the next frame: this hand-over is fixed.)"
+   }
+  ]
+ },
+ "scores": {
+  "S1": 5.5,
+  "S2": 5,
+  "S3": 5.8,
+  "S4": 5.2,
+  "S5": 5.5,
+  "S6": 6.2,
+  "S7": 5.8,
+  "S8": 5.2,
+  "S9": 3.6,
+  "whole": 6.5
+ },
+ "gaps": {
+  "S1": "Compared to the Ep0 v8 and Finale 1/5 references, characters lack weight, secondary motion, and strong twilight rim lighting; the background shows a flat dirt wall instead of deep abyssal air, and the static effect looks like flat 2D bars rather than 3D glowing particles.",
+  "S2": "Compared with Ep0 v8 and Finale 1/5, S2 lacks shallow depth of field to isolate Noob, has stiffer body poses with dead holds, flatter lighting contrast on faces, and a jarring expression reset at the cut.",
+  "S3": "Animation suffers from a rigid hold while Steve delivers his line, lacking the fluid vocal accent motion and physical contact weight seen in the reference scenes.",
+  "S4": "Mid-air animation holds a completely static pose unlike the fluid physics in Ep0 v8, and background block placement obscures the feeling of depth.",
+  "S5": "Framing deviates from the high-angle blueprint looking down into the chasm. Voice line uses pitch-stretched audio instead of full-speed canyon reverb.",
+  "S6": "The catch motion at 25.7s lacks smooth physics weight and arc. The static hold from 26.1s onward lacks secondary animation compared to reference standards.",
+  "S7": "Motion lacks air resistance dynamics compared to Episode 0 reference falls; Noob's arms remain resting at his sides rather than actively holding the cell frame as specified in the blueprint.",
+  "S8": "Terrain reconstruction lacks dynamic particle effects seen in reference clips, and the shot improperly cuts to an out-of-date crate-hanging sequence at 47.5s.",
+  "S9": "The sequence reuses outdated, rejected asset staging (the cliff wall hang and falling Noob) instead of implementing the approved blueprint for Shot 9, which requires a ground-level shot of Steve standing in the restored clearing.",
+  "whole": "While the world restoration sequence (36.5-47.5s) matches the vibrant reference bar, the chapter fails continuity in Shot 9 by inserting the old rejected crate-hang sequence instead of the approved clearing scene, and exhibits severe geometry clipping during the cube grab."
+ },
+ "findings": [
+  {
+   "id": "G-S1.2",
+   "shot": "S1",
+   "start": 0.5,
+   "end": 5.9,
+   "what_i_see": "A solid dirt cliff wall and grassy hillside sit directly behind the cube and bridge, with no dark obby pillars or open abyss visible.",
+   "why_it_fails": "Contradicts the shot spec and weakens the sense of height and void under the splintered bridge.",
+   "fix": "Angle or reposition the camera to look past the cliff edge into open abyssal mist with distant dark obby pillars.",
+   "category": "framing",
+   "severity": "should_fix",
+   "check": "confirmed",
+   "really_there": "The background consists of a solid dirt wall and a forest, with no sign of an abyss or pillars."
+  },
+  {
+   "id": "G-S1.3",
+   "shot": "S1",
+   "start": 1.4,
+   "end": 5.9,
+   "what_i_see": "Magenta static rises above the cube as uniform vertical pink rectangles, while the cube's interior light pulse barely registers.",
+   "why_it_fails": "Looks flat and mechanical compared to the volumetric embers and glitch cubes in the Finale 1/5 reference.",
+   "fix": "Replace the rigid bars with varied 3D glitch particles/sparks drifting upward and accentuate the interior crystal heartbeat pulse.",
+   "category": "effects",
+   "severity": "should_fix",
+   "check": "confirmed",
+   "really_there": "The magenta effects are indeed just simple, non-volumetric vertical pink rectangles."
+  },
+  {
+   "id": "G-S2.1",
+   "shot": "S2",
+   "start": 12.4,
+   "end": 12.6,
+   "what_i_see": "Noob's warm smile and turned head at 12.4 s snap instantly to a blank frown facing differently at 12.5 s; Steve also resets from frozen sad to shocked.",
+   "why_it_fails": "Breaks expression and head-angle continuity right across the cut into S3.",
+   "fix": "Match Noob's ending pose, head turn, and soft smile into the opening frames of S3 before animating his transition.",
+   "category": "continuity",
+   "severity": "must_fix",
+   "check": "confirmed",
+   "really_there": "Noob's head orientation and expression, as well as Steve's expression, change abruptly and inconsistently across the cut at 12.5s."
+  },
+  {
+   "id": "G-S2.2",
+   "shot": "S2",
+   "start": 6.0,
+   "end": 12.4,
+   "what_i_see": "Steve remains frozen in the exact same sad face and posture for the entire shot aside from a single blink at 7.2 s, never turning toward Noob.",
+   "why_it_fails": "Creates a dead hold and breaks the emotional beat when Noob addresses him by name.",
+   "fix": "Add breathing, eye dart, and a slow head turn toward Noob when he speaks, plus slight brow reaction.",
+   "category": "animation",
+   "severity": "must_fix",
+   "check": "confirmed",
+   "really_there": "Steve is indeed a completely static model with no movement or expression change for the entire duration of the shot."
+  },
+  {
+   "id": "G-S2.3",
+   "shot": "S2",
+   "start": 6.0,
+   "end": 12.4,
+   "what_i_see": "Noob's torso and straight yellow arms stay rigidly locked in a stiff A-pose during the whole line; only his head and mouth animate.",
+   "why_it_fails": "Violates the rule against dead holds while talking and makes the farewell feel robotic.",
+   "fix": "Add subtle torso sway, shoulder lift, and gentle arm drift synced to stressed words.",
+   "category": "animation",
+   "severity": "must_fix",
+   "check": "confirmed",
+   "really_there": "Noob's torso and arms remain in a perfect dead hold while he speaks, with only his head and mouth being animated."
+  },
+  {
+   "id": "G-S3.1",
+   "shot": "S3",
+   "start": 13.5,
+   "end": 16.1,
+   "what_i_see": "Steve holds a completely frozen torso pose from 13.5s to 16.1s while delivering dialogue.",
+   "why_it_fails": "Breaks Rule 3 (Dead holds while talking). Only the jaw moves while the upper body stays completely static.",
+   "fix": "Add subtle head tilts, shoulder recoil, and vocal accent gestures across stressed words.",
+   "category": "animation",
+   "severity": "should_fix",
+   "check": "confirmed",
+   "really_there": "Steve's torso and arms are locked in a completely static pose from 13.5s to 16.1s while he delivers his lines, creating a noticeable dead hold."
+  },
+  {
+   "id": "G-S3.2",
+   "shot": "S3",
+   "start": 13.0,
+   "end": 16.0,
+   "what_i_see": "Steve's right hand hovers slightly off Noob's shoulder mesh rather than planting firmly.",
+   "why_it_fails": "Breaks Rule 11 (Contact that isn't contact), creating a floating gap between the hand and torso.",
+   "fix": "Align hand contact relative to visible mesh geometry and add weight reaction to Noob's shoulder.",
+   "category": "contact_or_clipping",
+   "severity": "should_fix",
+   "check": "confirmed",
+   "really_there": "A clear gap is visible between Steve's hand and the Noob's shoulder mesh in the frames at 14.50s and 16.00s, confirming the hand is hovering."
+  },
+  {
+   "id": "G-S4.2",
+   "shot": "S4",
+   "start": 17.8,
+   "end": 20.4,
+   "what_i_see": "Dirt and grass block terrain sit directly behind Noob's lower body during the mid-air jump.",
+   "why_it_fails": "Violates textbook rule 12; visible terrain directly behind the character prevents the leap from reading as a drop over deep open air.",
+   "fix": "Tilt or re-position camera angle to frame Noob against open mist and sky to clearly establish height.",
+   "category": "framing",
+   "severity": "should_fix",
+   "check": "confirmed",
+   "really_there": "The dirt and grass terrain blocks are visible in the background directly behind the Noob's legs throughout the jump sequence."
+  },
+  {
+   "id": "G-S5.1",
+   "shot": "S5",
+   "start": 20.5,
+   "end": 22.6,
+   "what_i_see": "Camera is locked in a tight close-up on Steve's face rather than a high-angle shot pitched down 45 degrees.",
+   "why_it_fails": "Breaks Shot 5 blueprint specification and loses visual context of Noob falling into the abyss below.",
+   "fix": "Reframe camera to high angle looking down past Steve's shoulder and extended arm into the chasm.",
+   "category": "framing",
+   "severity": "must_fix",
+   "check": "confirmed",
+   "really_there": "The camera is positioned in a low-angle close-up looking up at Steve's face, which obscures the view of the fall and the abyss below."
+  },
+  {
+   "id": "G-S5.2",
+   "shot": "S5",
+   "start": 20.8,
+   "end": 22.6,
+   "what_i_see": "Steve rests his arm on the wooden ledge while screaming.",
+   "why_it_fails": "Blueprint requires Steve flat on his stomach with right arm reaching straight down over the edge.",
+   "fix": "Pose Steve flat on planks with right arm extended downward into the abyss.",
+   "category": "animation",
+   "severity": "should_fix",
+   "check": "confirmed",
+   "really_there": "Steve's left arm is clearly resting on the wooden ledge while he screams, rather than reaching straight down."
+  },
+  {
+   "id": "G-S5.3",
+   "shot": "S5",
+   "start": 21.0,
+   "end": 22.6,
+   "what_i_see": "The 'NOOB!' line is audio-stretched and pitch-lagged across 1.6 seconds.",
+   "why_it_fails": "Textbook and blueprint mandate full-speed voice take with canyon reverb rather than slowed distortion.",
+   "fix": "Use full-speed voice stem with 3.5s canyon reverb.",
+   "category": "sound",
+   "severity": "should_fix",
+   "check": "not checked",
+   "really_there": ""
+  },
+  {
+   "id": "G-S6.1",
+   "shot": "S6",
+   "start": 25.6,
+   "end": 26.1,
+   "what_i_see": "Noob's arms clip into the wireframe cube faces as he grabs it.",
+   "why_it_fails": "Breaches prop contact rules; arms penetrate the boundary lines instead of holding outer edges.",
+   "fix": "Position hands directly onto outer frame joints to eliminate mesh intersection.",
+   "category": "contact_or_clipping",
+   "severity": "should_fix",
+   "check": "confirmed",
+   "really_there": "The Noob's arm block clearly intersects the white lines of the wireframe cube at 25.85s."
+  },
+  {
+   "id": "G-S7.1",
+   "shot": "S7",
+   "start": 28.5,
+   "end": 35.0,
+   "what_i_see": "The wireframe cube floats in front of Noob's chest while his arms stay wide at his sides without touching the frame.",
+   "why_it_fails": "Breaches blueprint spec requiring both hands positioned on the outer bars of the cube during descent.",
+   "fix": "Rotate arms inward from shoulders so hands make clear contact with the cell's outer wireframe.",
+   "category": "contact_or_clipping",
+   "severity": "must_fix",
+   "check": "confirmed",
+   "really_there": "The cube is parented to the character's torso and floats in front of him without any hand contact."
+  },
+  {
+   "id": "G-S8.1",
+   "shot": "S8",
+   "start": 47.5,
+   "end": 47.9,
+   "what_i_see": "At 47.5s, the view suddenly cuts to Steve and Noob hanging from a crate wall on a dirt cliff.",
+   "why_it_fails": "Violates continuity and the shot blueprint, which specifies transitioning directly to Steve standing in the restored clearing.",
+   "fix": "Cut the crate-hanging clip and maintain shot continuity leading into Shot 9.",
+   "category": "continuity",
+   "severity": "must_fix",
+   "check": "confirmed",
+   "really_there": "Steve is hanging from a wooden structure on a dirt cliff while Noob is seen below."
+  },
+  {
+   "id": "G-S8.2",
+   "shot": "S8",
+   "start": 38.0,
+   "end": 41.0,
+   "what_i_see": "Yellow emissive blocks pop in rigidly as the terrain wave expands outward.",
+   "why_it_fails": "Spawn motion is stiff and lacks secondary debris particles compared to reference standards.",
+   "fix": "Add subtle easing to block scale animations and include light particle debris along the wave front.",
+   "category": "effects",
+   "severity": "should_fix",
+   "check": "unclear",
+   "really_there": "A terrain restoration effect is visible with glowing yellow blocks, but static frames cannot show if the motion is 'stiff' or if particles are missing."
+  },
+  {
+   "id": "G-S9.1",
+   "shot": "S9",
+   "start": 47.5,
+   "end": 49.5,
+   "what_i_see": "Steve is hanging sideways off a wooden block wall on a cliff edge.",
+   "why_it_fails": "Violates the blueprint for Shot 9, which specifies Steve standing on ground level in the restored clearing while lowering his arm.",
+   "fix": "Re-stage the shot on the ground in the cherry-blossom clearing with Steve standing and lowering his shielding arm.",
+   "category": "story",
+   "severity": "must_fix",
+   "check": "not checked",
+   "really_there": ""
+  },
+  {
+   "id": "G-S9.2",
+   "shot": "S9",
+   "start": 49.6,
+   "end": 52.4,
+   "what_i_see": "Camera cuts to a top-down overhead shot of Noob falling flat through tree leaves.",
+   "why_it_fails": "Reintroduces rejected legacy footage and breaks narrative continuity following the world restoration beat.",
+   "fix": "Remove the falling Noob cut. Keep the camera focused on the quiet aftermath around Steve in the clearing.",
+   "category": "continuity",
+   "severity": "must_fix",
+   "check": "confirmed",
+   "really_there": "An overhead shot shows Noob falling through the canopy of a forest."
+  },
+  {
+   "id": "G-whole.1",
+   "shot": "whole",
+   "start": 47.5,
+   "end": 52.0,
+   "what_i_see": "At 47.5-52.0s, after the world is restored in light, the video cuts to Steve hanging vertically off a wooden crate wall on a cliff edge while Noob lies on top of tree leaves.",
+   "why_it_fails": "Directly violates the blueprint and continuity lock for FINALE 4/5 Shot 9. Shot 9 was explicitly specified as Steve standing upright in the cherry-blossom clearing lowering his shielding arm with Patch beside him. Splicing the old published P13 clip brings back the rejected crate wall hang.",
+   "fix": "Replace 47.5-52.0s with the specified Shot 9 animation: a slow 35mm descent into the clearing showing Steve standing in the center looking around the restored world.",
+   "category": "story",
+   "severity": "must_fix",
+   "check": "not checked",
+   "really_there": ""
+  },
+  {
+   "id": "G-whole.4",
+   "shot": "whole",
+   "start": 8.2,
+   "end": 11.2,
+   "what_i_see": "At 8.2-11.2s, during 'Steve, remember... I am a Roblox player', Noob's mouth pops open into a wide cartoon smile.",
+   "why_it_fails": "Violates the blueprint instruction for Shot 2 ('a soft open smile, subdivided matte skin, no exaggerated mouth pop'), undercutting the emotional tone of his departure.",
+   "fix": "Tone down the mouth keyframes to maintain a subtle, tender half-smile throughout the line.",
+   "category": "faces",
+   "severity": "polish",
+   "check": "confirmed",
+   "really_there": "Noob's mouth suddenly changes from a small line to a large open black shape and then back again, creating a popping effect."
+  }
+ ],
+ "rejected": [
+  {
+   "id": "G-S1.1",
+   "shot": "S1",
+   "start": 2.4,
+   "end": 5.9,
+   "what_i_see": "The Noob stands in a rigid A-pose with barely any breathing or blinking, and Steve holds a near-frozen stance with his right arm hovering mid-air.",
+   "why_it_fails": "Breaks the rule against dead holds and stiff A-poses; makes the characters look like static mannequins watching the cube.",
+   "fix": "Animate subtle breathing, blinks, weight shifts, and have Steve and the Noob lean slightly toward the edge as they peer down.",
+   "category": "animation",
+   "severity": "must_fix",
+   "check": "wrong",
+   "really_there": "The characters are clearly animating; Steve's arm positions change and the Noob's head tilts between the frames."
+  },
+  {
+   "id": "G-S1.4",
+   "shot": "S1",
+   "start": 2.5,
+   "end": 5.9,
+   "what_i_see": "Steve and the Noob have relatively flat twilight illumination and shallow background separation compared to the crisp rim lighting and depth of field in the references.",
+   "why_it_fails": "Reduces visual punch and separation between the foreground cube, characters, and background cliff.",
+   "fix": "Add stronger twilight rim light on the characters and subtle depth-of-field blur between the foreground cube and background.",
+   "category": "lighting",
+   "severity": "polish",
+   "check": "wrong",
+   "really_there": "There is obvious rim lighting on the characters from the cube and the background is clearly out of focus."
+  },
+  {
+   "id": "G-S2.4",
+   "shot": "S2",
+   "start": 6.0,
+   "end": 12.4,
+   "what_i_see": "Steve's full head and face sit in sharp focus in the left third alongside Noob rather than just his soft shoulder.",
+   "why_it_fails": "Splits viewer attention away from Noob's realization and contradicts the planned MCU framing.",
+   "fix": "Reframe tighter on Noob and shift/defocus Steve so only his soft blue shoulder anchors the left third.",
+   "category": "framing",
+   "severity": "should_fix",
+   "check": "wrong",
+   "really_there": "The shot is clearly composed as a two-shot with both characters in focus; the reporter is just complaining that it isn't an over-the-shoulder shot."
+  },
+  {
+   "id": "G-S2.5",
+   "shot": "S2",
+   "start": 7.3,
+   "end": 7.6,
+   "what_i_see": "A brown rectangular block briefly pokes up in the bottom-right corner of frame then vanishes.",
+   "why_it_fails": "Distracting stray object/clipping artifact during the quiet beat before the line.",
+   "fix": "Remove or move the encroaching prop/post out of the camera's path.",
+   "category": "contact_or_clipping",
+   "severity": "should_fix",
+   "check": "wrong",
+   "really_there": "The tan rectangular object in the bottom-right corner is simply the character's hand; it is visible in all provided frames and does not vanish as described."
+  },
+  {
+   "id": "G-S2.6",
+   "shot": "S2",
+   "start": 6.0,
+   "end": 12.4,
+   "what_i_see": "Flat ambient lighting across both faces with limited rim separation compared to the crisp rim lighting in Finale 1/5.",
+   "why_it_fails": "Below reference lookdev level and softens the twilight mood.",
+   "fix": "Boost twilight rim light on both characters and deepen background separation.",
+   "category": "lighting",
+   "severity": "should_fix",
+   "check": "wrong",
+   "really_there": "The lighting is consistent with the show's established visual style; this is a subjective critique of the lookdev rather than a technical error."
+  },
+  {
+   "id": "G-S4.1",
+   "shot": "S4",
+   "start": 18.2,
+   "end": 20.4,
+   "what_i_see": "Noob freezes in a single static jump pose for over two seconds while floating through the slow-motion arc.",
+   "why_it_fails": "Violates life and motion guidelines; slow motion requires subtle secondary limb movement and body sway rather than a rigid freeze.",
+   "fix": "Animate gentle limb drift, torso angle adjustment, and arm balance movement across the slow-mo frames.",
+   "category": "animation",
+   "severity": "must_fix",
+   "check": "wrong",
+   "really_there": "The character is clearly animating; his arms and legs are in completely different positions in every single frame provided, showing no sign of a static freeze."
+  },
+  {
+   "id": "G-S6.2",
+   "shot": "S6",
+   "start": 26.1,
+   "end": 28.5,
+   "what_i_see": "Noob's body freeze-frames in a rigid pose while falling.",
+   "why_it_fails": "Lacks wind drag, limb drift, or organic secondary motion during freefall.",
+   "fix": "Add subtle body sway and arm float to match atmospheric descent.",
+   "category": "animation",
+   "severity": "polish",
+   "check": "wrong",
+   "really_there": "The character is a Noob; rigid limbs and a lack of organic motion are intentional design choices for block characters."
+  },
+  {
+   "id": "G-S7.2",
+   "shot": "S7",
+   "start": 28.5,
+   "end": 34.5,
+   "what_i_see": "Noob's body pose remains completely rigid throughout the 6-second freefall.",
+   "why_it_fails": "Violates secondary motion guidelines; rigid posture reads as static rather than active falling physics.",
+   "fix": "Add subtle air-drag motion, limb drift, and slight torso sway during the fall.",
+   "category": "animation",
+   "severity": "should_fix",
+   "check": "wrong",
+   "really_there": "The rigid pose is a design feature of the Noob character, and the report is factually incorrect as the face animates."
+  },
+  {
+   "id": "G-S9.3",
+   "shot": "S9",
+   "start": 47.5,
+   "end": 52.4,
+   "what_i_see": "Patch is missing entirely from the scene.",
+   "why_it_fails": "Blueprint requires Patch floating near Steve's shoulder with a dimmed cyan eye.",
+   "fix": "Add Patch floating beside Steve's shoulder with dimmed screen lighting.",
+   "category": "framing",
+   "severity": "should_fix",
+   "check": "wrong",
+   "really_there": "Patch is clearly visible as a small floating block with a cyan face near Steve in all the provided frames."
+  },
+  {
+   "id": "G-whole.2",
+   "shot": "whole",
+   "start": 26.2,
+   "end": 28.5,
+   "what_i_see": "At 26.2-28.5s, when Noob catches the floating wireframe cell, the white bars of the cube pass directly through his blue torso mesh and yellow arms.",
+   "why_it_fails": "Violates the core rule 'Nothing is glued, clipped or inside anything' and Textbook rule 11. The blueprint explicitly asks for the cube to be held 0.32m in front of his chest with hands on the outer frame.",
+   "fix": "Adjust Noob's arm constraints and offset the cube parent point so the wireframe box rests cleanly in his hands without penetrating his torso mesh.",
+   "category": "contact_or_clipping",
+   "severity": "must_fix",
+   "check": "wrong",
+   "really_there": "The wireframe cube is held in front of the Noob. Because it is a wireframe, the lines are visible over his body, but they do not clip into his mesh."
+  },
+  {
+   "id": "G-whole.3",
+   "shot": "whole",
+   "start": 18.2,
+   "end": 20.2,
+   "what_i_see": "From 18.2s to 20.2s, Noob glides through the air in a stiff frozen pose, while Steve stands completely statue-still on the wooden platform behind him.",
+   "why_it_fails": "Violates Textbook rule 4 (stiff falls/leaps) and the rule requiring weight and secondary motion in every body. Steve holds an unmoving freeze pose while the camera tracks Noob.",
+   "fix": "Add continuous body/limb motion to Noob's slow-motion arc and animate Steve anticipating and initiating his dive onto the wooden planks.",
+   "category": "animation",
+   "severity": "should_fix",
+   "check": "wrong",
+   "really_there": "Both characters are clearly animating. Noob's legs shift position and Steve moves his arms and head between the frames shown."
+  }
+ ],
+ "failed": [],
+ "status": "ok",
+ "minutes": 28.8,
+ "gemini": {
+  "calls": 17,
+  "in": 319127,
+  "out": 6879,
+  "thinking": 60961
+ }
+}
