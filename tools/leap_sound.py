@@ -69,7 +69,7 @@ def score():
     put(M.timpani(D - 24, 0.6), SAY["steve_dont"] + 0.18, 0.6)
     at = C + 0.05
     while at < D_ - 0.1:
-        put(M.strings([D - 28 if at > 9.9 else D - 26], 0.30, bright=0.35, attack=0.03), at, 0.40 + 0.18 * (at - C) / (D_ - C))
+        put(M.strings([D - 28 if at > 9.9 else D - 26], 0.30, bright=0.35, attack=0.03), at, (0.40 + 0.18 * (at - C) / (D_ - C)) * min(1.0, 0.12 + (at - C) / 1.6))      # (it grows from nothing: no bass jumping in with the word)
         at += 0.34
     # over the top, and he goes
     drive(D_, HIT, 0.62, 1.0)
