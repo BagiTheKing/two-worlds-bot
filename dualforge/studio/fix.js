@@ -13,7 +13,7 @@ const media = require('./media');
 const bus = new EventEmitter();
 const AT_WORK = ['understand', 'scout', 'plan', 'answer', 'build', 'look', 'judge', 'hand'];      // one of the two is busy with it, on this computer
 const LOOKS = 3, JUDGES = 3;
-let DIR, F, settings, list = [], talking = false, run = cli.run, every = 15000;
+let DIR, F, settings, list = [], talking = null, run = cli.run, every = 15000;
 
 function start(dir, getSettings) {
   DIR = path.join(dir, 'fix'); F = path.join(DIR, 'list.json'); settings = getSettings;
@@ -87,8 +87,8 @@ function choose(d) {
 }
 async function decide(d) {
   const x = get(d.id), note = String(d.note || '').trim();
-  if (d.what === 'drop') { if (AT_WORK.includes(x.stage)) { x.halt = true; cli.kill(x.child); } cloud.leave(place(x, 'code')).catch(() => {}); list = list.filter((y) => y !== x); save(); fs.rmSync(place(x), { recursive: true, force: true }); return; }
-  if (d.what === 'stop') { x.halt = true; if (x.child) cli.kill(x.child); if (!AT_WORK.includes(x.stage)) { x.halt = false; x.back = x.stage; x.stage = 'stopped'; x.why = 'You stopped it.'; save(); } return; }
+  if (d.what === 'drop') { if (talking === x) { x.halt = true; cli.kill(x.child); } cloud.leave(place(x, 'code')).catch(() => {}); list = list.filter((y) => y !== x); save(); fs.rmSync(place(x), { recursive: true, force: true }); return; }
+  if (d.what === 'stop') { if (talking === x) { x.halt = true; cli.kill(x.child); } else if (x.stage !== 'stopped') { delete x.retryAt; x.back = x.stage; x.stage = 'stopped'; x.why = 'You stopped it.'; save(); } return; }
   if (d.what === 'go') { if (x.stage !== 'stopped') return; delete x.halt; const b = x.back || 'scout'; if (['stills', 'motion', 'final'].includes(b)) await order(x, b); return to(x, b); }
   if (x.stage !== 'ready') throw new Error('The Blender version is not ready yet.');
   if (d.what === 'keep') { to(x, 'final'); try { await order(x, 'final'); } catch (e) { x.stage = 'ready'; x.why = e.message; save(); throw e; } return; }
@@ -105,7 +105,7 @@ async function tick() {
   for (const x of list) { const w = waits(x); if (!!x.inLine !== w) { x.inLine = w; save(); } }
   const x = list.filter((y) => AT_WORK.includes(y.stage) && !(y.retryAt > Date.now()) && !y.inLine).sort((a, b) => a.since - b.since || a.at - b.at)[0];
   if (!x) return;
-  talking = true; const was = x.stage;
+  talking = x; const was = x.stage;
   try { await STEP[was](x); } catch (e) {
     if (x.halt || e.kind === 'stop') { Object.assign(x, { halt: false, back: was, stage: 'stopped', why: 'You stopped it.' }); }
     else if (e.kind === 'limit') { x.retryAt = Date.now() + 30 * 60000; x.why = 'Its plan has nothing left for now. I try again by myself every half hour.'; }
@@ -114,7 +114,7 @@ async function tick() {
     if (list.includes(x)) save();
   }
   if (x.stage !== was) x.tries = 0;
-  delete x.child; talking = false; setTimeout(tick, 50);
+  delete x.child; talking = null; setTimeout(tick, 50);
 }
 async function ask(x, who, prompt, o = {}) {
   const S = settings(), M = S.models || {}, g = who === 'gemini';
@@ -394,4 +394,4 @@ async function wait(x) {
 
 const brief = ({ map, session, base, from0, sha, ...x }) => ({ ...x, doing: x.doing, shot: x.plan?.shot, plan: undefined });
 const state = () => ({ list: list.map((x) => ({ ...brief(x), doing: x.doing })), writer: settings().models?.geminiFix || '' });
-module.exports = { start, bus, film, mark, again, choose, decide, state, busy: () => talking, file: (id, n) => { const p = /^[a-z0-9-]+$/.test(id) && ['before.jpg', 'wish.jpg', 'now.jpg'].includes(n) ? path.join(DIR, id, n) : ''; return p && fs.existsSync(p) ? { path: p, type: 'image/jpeg' } : null; }, _test: (o) => { run = o.run || run; every = o.every || every; }, tick };
+module.exports = { start, bus, film, mark, again, choose, decide, state, busy: () => !!talking, file: (id, n) => { const p = /^[a-z0-9-]+$/.test(id) && ['before.jpg', 'wish.jpg', 'now.jpg'].includes(n) ? path.join(DIR, id, n) : ''; return p && fs.existsSync(p) ? { path: p, type: 'image/jpeg' } : null; }, _test: (o) => { run = o.run || run; every = o.every || every; }, tick };

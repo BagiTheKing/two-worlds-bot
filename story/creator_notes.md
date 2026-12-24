@@ -507,3 +507,15 @@ What it means for every session:
 > "Keep watermark only"
 
 - Every movie chapter (Episodes 0-8 and the finale): the watermark stays, no spoken-line captions on screen. `src/movie_assemble.py` now does this by default. The Shorts keep theirs.
+
+### How the two AIs work together, and the tool (2026-12-24)
+
+> "what is the point of the new tool then? ... i need the tool to understand what i am talking about, an easy way to point to the wrong part and do it with AI then enhance it in blender"
+
+> "I was hoping for a way to let gemini Neon on the Highest thinking level participate as well in writing the blender code and pushing, don't forget that the whole point is to optimize and not to abuse one over the other, we need to make the best out each"
+
+> "let gemini do the heavy work and you penalize it or reword it and gemini does the same and if necessary correct or add to it we need both of you guys to work together"
+
+- Never send the creator to old chats or give messages to paste: the tool does it (DualForge Studio, "Fix the film").
+- Gemini does the heavy work: understanding, AI clips, finding the code, writing the Blender code, pushing it, looking at its own renders.
+- Claude plans, marks and corrects; Gemini marks, corrects and adds to Claude's plan before it builds.

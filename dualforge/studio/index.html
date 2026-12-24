@@ -36,10 +36,10 @@ summary{cursor:pointer;color:var(--dim)}details{margin:12px 0}
 .pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}.pics figure{margin:0}.pics img{width:100%;border-radius:8px;cursor:zoom-in}.pics figcaption{font-size:12px;color:var(--dim);overflow-wrap:anywhere}
 .item{display:flex;gap:8px;margin:6px 0}
 dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;max-width:94vw}dialog img{max-width:90vw;max-height:80vh}
-#toast{position:fixed;right:20px;bottom:20px;max-width:440px;display:none;z-index:9;box-shadow:0 8px 30px #0006}
+#toast{position:fixed;right:20px;bottom:20px;max-width:440px;display:none;pointer-events:none;z-index:9;box-shadow:0 8px 30px #0006}
 .made{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}.made figure{margin:0;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden;display:flex;flex-direction:column}.made img,.made video{width:100%;display:block;background:#000;max-height:340px;object-fit:contain}.made figcaption{padding:10px 12px;font-size:13.5px;display:flex;flex-direction:column;gap:6px;flex:1}.made .row{margin:4px 0 0;gap:6px}.made button{padding:5px 9px;font-size:13px}.made .wait{aspect-ratio:16/9;display:grid;place-items:center;background:var(--side);color:var(--dim)}
 .shot{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:4px 14px 12px;margin:10px 0}.refs{display:flex;gap:8px;flex-wrap:wrap}.refs img{height:64px;border-radius:8px;cursor:pointer;border:2px solid transparent}.refs img.sel{border-color:var(--two)}
-.hint,h1{overflow-wrap:anywhere}#film,.still{width:100%;border-radius:12px;background:#000;display:block;max-height:70vh}.still{height:auto;max-height:none;cursor:crosshair;touch-action:none}.big{font-size:17px;padding:12px 20px}.chips button{padding:6px 12px}.fix.yours{border-color:var(--c)}button.link{border:0;background:none;padding:0;text-decoration:underline;color:inherit;font:inherit}.fix .made{margin:10px 0}
+.hint,h1{overflow-wrap:anywhere}#film,.still{width:100%;border-radius:12px;background:#000;display:block;max-height:70vh}.still{height:auto;max-height:none;cursor:crosshair;touch-action:none}.big{font-size:17px;padding:12px 20px}.chips button{padding:6px 12px}.fix.yours{border-color:var(--c)}button.link{border:0;background:none;padding:0;text-decoration:underline;color:inherit;font:inherit}.fix .made{margin:10px 0;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
 @media(max-width:760px){body{display:flex;flex-direction:column;height:auto;min-height:100vh}aside{display:contents}.brand{padding:12px 16px 8px}.brand small{display:none}nav{display:flex;overflow-x:auto;position:sticky;top:0;z-index:5;background:var(--side);padding:6px 10px;gap:4px;scrollbar-width:none}nav button{white-space:nowrap;padding:10px 12px}main{overflow:visible;padding:16px 16px 24px;order:2}#list{order:3;max-height:none;overflow:visible;padding:0 10px 60px;border-top:1px solid var(--line)}#list:empty{display:none}.foot{display:none}input,textarea,select{font-size:16px}button{min-height:42px}.step{grid-template-columns:78px minmax(0,1fr)}.step>small{grid-column:2}.meter{grid-template-columns:62px minmax(0,1fr)}.meter span:last-child,.meter>span:nth-child(3n){grid-column:2}.pair{grid-template-columns:1fr}#toast{left:14px;right:14px;bottom:14px}}
 </style></head><body>
 <aside><div class="brand">DualForge Studio<small id="ver"></small></div>
@@ -507,12 +507,13 @@ function mark(c, v, tl, url, panel) {
     el("label", {}, "From when to when?"), el("div", {className: "row"}, nudge("Start earlier", () => { from -= 0.5 }), nudge("Start later", () => { from += 0.5 }), span, nudge("End earlier", () => { to -= 0.5 }), nudge("End later", () => { to += 0.5 }), el("button", {onclick: () => { v.currentTime = from; v.play(); const stop = () => { if (v.currentTime >= to) { v.pause(); v.removeEventListener("timeupdate", stop) } }; v.addEventListener("timeupdate", stop); v.scrollIntoView({block: "nearest"}) }}, "Play it")), near() ? el("p", {className: "hint"}, near()) : "",
     el("label", {htmlFor: "wrong"}, "What is wrong, and what do you want instead?"), words,
     el("div", {className: "row"}, el("button", {className: "go", onclick: send(true)}, "Film a better version"), el("button", {onclick: send(false)}, "I have my own clip, or go straight to Blender"), el("button", {onclick: () => { marking = null; panel.replaceChildren() }}, "Cancel"))));
-  panel.scrollIntoView({behavior: "smooth", block: "nearest"}); words.focus({preventScroll: true});
+  panel.scrollIntoView({block: "start"});
 }
 async function fixes() {
   const before = new Map(X.list.map(x => [x.id, x.stage])); X = await api("/api/fix");
   for (const x of X.list) if (["choose", "ready", "kept", "stopped"].includes(x.stage) && before.has(x.id) && before.get(x.id) !== x.stage) say(`${x.name}, ${mmss(x.from)}: ${STAGE[x.stage]}`, x.stage === "stopped");
   const box = $("#fixes"); if (view !== "fix" || !box) return;
+  if (X.list.some(x => x.stage === "kept" && before.has(x.id) && before.get(x.id) !== "kept")) film = await api("/api/fix/film");
   if (film) chips();
   const have = new Map([...box.children].map(n => [n.dataset.k, n])), rank = x => ["choose", "ready", "stopped"].includes(x.stage) ? 0 : x.stage === "kept" ? 2 : 1;
   const L = [...X.list].sort((a, b) => rank(a) - rank(b) || b.at - a.at).map(x => { const C = X.clips.filter(m => m.fix === x.id), k = JSON.stringify([x.id, x.stage, x.why, x.version, x.trouble, x.inLine, x.talk.length, x.prompt, C.map(m => [m.id, m.state, m.why]), X.needs, X.signing]), n = have.get(k) || card(x, C); n.dataset.k = k; const d = n.querySelector(".doing"); if (d) d.textContent = x.doing || C.find(m => m.state === "making")?.doing || ""; return n });
@@ -545,9 +546,9 @@ function card(x, C) {
   }
   if (x.stage === "ready") { const n = field("note", "Not right yet? Say what should change."); box.append(n, el("div", {className: "row"}, b("Keep it in the episode", () => act("keep"), true), b("Change it like this", async () => { await act("change", n.value); await did("note") }))) }
   if (x.stage === "stopped") box.append(el("div", {className: "row"}, b("Carry on", () => act("go"), true)));
-  if (["stills", "look", "motion", "judge", "build", "hand"].includes(x.stage) && x.round) { const im = el("img", {src: keyed(`/fixed/${x.id}/now.jpg?v=${x.round}-${x.stage}`), alt: "The newest pictures from Blender", loading: "lazy", style: "width:100%;border-radius:10px", onerror: () => im.remove()}); box.append(im) }
+  if (["stills", "look", "motion", "judge", "build", "hand"].includes(x.stage) && x.looks) { const im = el("img", {src: keyed(`/fixed/${x.id}/now.jpg?v=${x.round}-${x.stage}`), alt: "The newest pictures from Blender", loading: "lazy", style: "width:100%;border-radius:10px", onerror: () => im.remove()}); box.append(im) }
   if (x.talk.length) box.append(el("details", {}, el("summary", {}, `What was said (${x.talk.length})` + (x.use ? `. Gemini ${kilo(x.use.gemini.tokens)} tokens, Claude ${kilo(x.use.claude.tokens)}` : "")), ...x.talk.map(m => el("div", {className: "msg " + m.who}, el("div", {className: "who"}, NAMES[m.who]), el("div", {style: "white-space:pre-wrap;overflow-wrap:anywhere"}, m.text)))));
-  if (x.stage !== "kept" && x.stage !== "final") { let sure = false; box.append(el("div", {className: "row"}, el("span", {className: "sp"}), b("Throw this fix away", async () => { if (!sure) { sure = true; say("Press it once more to throw it away."); return } await act("drop") }))) }
+  if (x.stage !== "kept" && x.stage !== "final") box.append(el("div", {className: "row"}, el("span", {className: "sp"}), b("Throw this fix away", async () => { if (!(Date.now() - drafts[x.id + "drop"] < 8000)) { drafts[x.id + "drop"] = Date.now(); say("Press it once more to throw it away."); return } await act("drop") })));
   return box;
 }
 

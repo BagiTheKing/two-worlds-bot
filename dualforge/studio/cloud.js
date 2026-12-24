@@ -46,7 +46,9 @@ async function open1() {
   await git(['config', 'remote.origin.partialclonefilter', 'blob:none']);
   ready = r;
 }
-async function fetchB(b) {
+const fetching = new Map();
+const fetchB = (b) => { if (!fetching.has(b)) fetching.set(b, fetchB1(b).finally(() => fetching.delete(b))); return fetching.get(b); };      // two asking for the same branch at once would lock each other out
+async function fetchB1(b) {
   if (!BRANCH.test(b) || b.includes('..')) throw new Error('That is not a branch name.');
   await git(['fetch', '-q', '--no-tags', '--filter=blob:none', 'origin', `+refs/heads/${b}:refs/studio/${b}`]);
   return git(['rev-parse', `refs/studio/${b}`]);

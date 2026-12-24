@@ -1,4 +1,4 @@
-DUALFORGE STUDIO 3.4
+DUALFORGE STUDIO 4.0
 Gemini does the heavy work, Claude does the thinking. You say what you want, once.
 
 START
@@ -14,7 +14,22 @@ YOU NEED (you had these for the old Studio)
   - Claude Code: type  claude  in a terminal once and sign in.
   The Studio starts these two programs for you. It never sees, copies or stores your sign-ins.
 
-THE TEAM (the main page)
+FIX THE FILM (the first page)
+  1. Choose an episode and watch it. Press "Something is wrong here" when it hurts.
+  2. Draw round the wrong part if you like, and say in your own words what is wrong and what you want instead.
+  3. "Film a better version": Gemini looks at the pictures, tells you what it understood, and films an AI version on
+     your plan. Or add a clip of your own (the exact words can be copied into the normal Gemini chat), or skip this.
+  4. "Build this one in Blender". From here it goes by itself, with the Studio open:
+       Gemini finds the code of the moment. Claude plans the shot. Gemini marks the plan, corrects it, adds to it.
+       Gemini writes the Blender code and pushes it (branch fix/...). GitHub renders test pictures.
+       Gemini looks at its own pictures and corrects itself. GitHub renders the moving shot.
+       Claude marks it out of 10 and sends it back with exact points; the last points it corrects by hand.
+  5. You see: before, the clip you chose, the Blender version. "Keep it in the episode" renders it in full quality and
+     puts it in. "Change it like this" sends it back with your words. Only the marked seconds change; the sound stays.
+  Once only, at the top of the page: choose which Gemini writes the Blender code. The names that end in "xhigh" think longest.
+  Several fixes can wait at once; two in the same episode are built one after the other.
+
+THE TEAM (its own page)
   Choose your project folder, write the goal, press the button. Then, without you:
     Gemini reads the project and marks the lines that matter.
     Claude sees only those lines and decides exactly what to build.

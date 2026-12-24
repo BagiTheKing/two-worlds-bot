@@ -43,6 +43,14 @@ all this, on their computer. It does this:
   checks, Gemini looks again, Claude judges the diff. A repair that changes nothing is not judged twice. Nothing reaches the
   creator's files before Accept; in hands-free mode (on by default) a change that passed is accepted by itself, always as a merge
   commit, so Undo is one revert. Lessons from Claude's verdicts are kept per project and given to Gemini.
+- **Fix the film** (`fix.js`, the first page). The creator marks a moment of a chapter and says what is wrong. `dualforge/film/chapters.json`
+  says for every chapter which preview is the newest and the exact commit, renderer, sound folder and length behind it: **update it when a
+  chapter gets a new version.** Steps: `understand` (Gemini, six frames) → AI clip on the plan, or the creator's own → `scout` (Gemini) →
+  `plan` (Claude, only the lines the scout names) → `answer` (Gemini marks and corrects the plan) → `build` (Gemini writes, the Studio pushes
+  `fix/<id>`) → stills → `look` (Gemini judges its own frames) → moving shot → `judge` (Claude, mark and exact points; the last round by hand).
+  Orders go out as `dualforge/fix/fix-<id>-<round>.json` on `studio/fix-...`; `.github/workflows/fix_moment.yml` renders only those seconds with the
+  chapter's own command line (`tools/dualforge/fix_moment.py`) and publishes `preview-fix-<id>`: `run.json`, `sheet.jpg`, `moment.mp4`, and the whole
+  `episode.mp4` with the seconds set in. The code runs there without keys and with a token that can only read.
 - **Pictures and video** (`media.js`). Claude directs in one small call (shots with a first frame, a movement and a length);
   Gemini draws through `agy` on the creator's plan, and the new file is picked up from the work folder or from the place where
   `agy` keeps what it made in that conversation. Videos (and pictures, if chosen) go through Google's Interactions door with
