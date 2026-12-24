@@ -1160,6 +1160,16 @@ ones; S9 (47.5-52.4 s), the seam with 5/5, is the earlier render, untouched.
   (0-5.99, 16.5-23.99, 24.9-25.3, 27.0-27.35 over the draft) -> `preview-movie_finale4_v3b`.
 - **Learnt:** look at a sheet of 8 frames a second around every fast moment, not 2: one falling streak crossed the lens for three
   frames at 25.1 s and nothing else showed it (`_motes` now fade before the lens).
+- **v3c** 51459814871 (0-5.99, 17.45-35.99 over v3b) -> `preview-movie_finale4_v3c`; its review said FIX FIRST (nine points). **v3d**
+  51471312619 (6.0-36.49 over v3c) carries those fixes -> `preview-movie_finale4_v3d`.
+- **Learnt from v3c's review:**
+  - Dark specks on the skin in fog are not dirt and not only noise: the fog spoils the denoiser's colour guide. Close faces in fog
+    (S6, S7) are denoised on the picture alone (`denoising_input_passes = "RGB"`), with 2.5 times the samples.
+  - The Noob's head: even rings on the rounded caps (no lid on the crown), the face plate sunk at its edges and throwing no shadow
+    (no crack down the side): `_smooth_heads`. Shut eyes go to 0, or a second dash shows under the lid.
+  - A cut is `t >= CUTS[i]`, and the pose, the look, the smile and the light carry across it. No blink on a cut.
+  - A fall reads when he crosses the picture against open depth from a still, level camera; following him makes him hang.
+  - An object he catches goes round in front of his face (an arc), never straight from above his head to his chest.
 
 ## FINALE 5/5: how it was made (2026-12-02, preview rendering)
 
