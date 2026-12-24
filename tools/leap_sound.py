@@ -1,4 +1,4 @@
-"""The leap's sound: wind and a rising roar, the slab breaking, feet, the dock going under him, he catches it, a soft held moment, then the fall; and its score.
+"""The leap's sound: wind and a rising roar, the slab breaking, the block slamming into him, the dock cracking, feet, the dock going under him, he catches it, a soft held moment, then the fall; and its score.
     python tools/leap_sound.py movie/leap"""
 import json
 import math
@@ -15,7 +15,7 @@ import music as M                                                      # noqa: E
 
 SR = A.SR
 rng = np.random.default_rng(4)
-SMASH, B, PLANT, OFF, C, HIT, GRAB, TIP, END = 0.62, 1.7, 2.80, 3.0, 4.3, 4.9, 5.15, 6.75, 9.8
+SMASH, B, BONK, RS, DECK, PLANT, OFF, C, HIT, GRAB, TIP, END = 0.62, 1.7, 1.68, 2.05, 2.6, 3.10, 3.3, 4.55, 5.15, 5.4, 6.95, 10.0      # as in src/lookdev/leap.py
 N = int((END + 0.4) * SR)
 T = np.arange(N) / SR
 
@@ -48,10 +48,10 @@ def score():
         put(M.strings([m, m + 12], step * 1.15, bright=0.4, attack=0.02, vib=0.002), at, 0.55 * (1.0 if i % 4 == 0 else 0.68) * (0.55 + 0.45 * at / HIT) * quiet)
         at += step
         i += 1
-    for k, v in ((SMASH, 0.8), (B, 1.0), (B + 0.34, 0.5), (B + 0.68, 0.7), (PLANT, 1.0), (C, 0.8), (C + 0.17, 0.5), (C + 0.34, 0.8)):
+    for k, v in ((SMASH, 0.8), (BONK, 1.0), (RS, 0.5), (DECK, 0.8), (PLANT, 1.0), (C, 0.8), (C + 0.17, 0.5), (C + 0.34, 0.8)):
         put(M.timpani(D - 24, v), k, 0.75)
     for iv, off, d in ((0, 0.0, 0.32), (3, 0.34, 0.2), (7, 0.56, 0.62)):   # the call, as he runs
-        put(M.brass([D - 12 + iv, D - 24 + iv], d + 0.12, bright=0.8, attack=0.05), B + 0.05 + off, 0.42)
+        put(M.brass([D - 12 + iv, D - 24 + iv], d + 0.12, bright=0.8, attack=0.05), RS + off, 0.42)
     for iv, off, d in ((5, 0.0, 0.3), (8, 0.32, 0.25), (12, 0.6, 1.15)):     # and higher, as he flies
         put(M.brass([D - 12 + iv, D - 24 + iv], d + 0.12, bright=0.9, attack=0.05), OFF + 0.06 + off, 0.5)
     put(M.strings([D - 12, D - 4, D + 3], HIT - OFF + 0.1, bright=0.7, attack=1.5), OFF, 0.42)
@@ -73,28 +73,33 @@ def score():
 
 def main(out):
     mix = np.zeros(N)
-    # air: the block's rush, the run, the leap; it drops away as he catches it, and comes back under the fall
-    mix += 0.34 * noise(180, 1500) * curve([(0, .35), (.7, .55), (.9, .7), (1.65, 1.0), (1.72, .22), (3.0, .32), (3.3, .7), (4.25, .5), (4.32, .9), (4.86, 1.1), (5.05, .30), (5.6, .16), (6.4, .24), (7.0, .6), (8.0, 1.0), (9.1, .7), (END, 0)])
-    mix += 0.30 * noise(35, 130) * curve([(0, .6), (1.65, 1.0), (1.72, .3), (3.2, .35), (4.3, .9), (4.86, 1.1), (5.1, .25), (6.2, .15), (7.2, .7), (8.5, 1.0), (END, 0)])
+    # air: the block's rush, the run, the leap, the block's dive; it drops away as he catches it, and comes back under the fall
+    mix += 0.34 * noise(180, 1500) * curve([(0, .35), (.7, .55), (.9, .7), (1.63, 1.05), (1.74, .16), (OFF, .28), (OFF + .3, .6), (C - .05, .45), (C + .02, .85), (HIT - .04, 1.15), (HIT + .15, .30), (5.85, .16), (6.6, .26), (7.2, .6), (8.2, 1.0), (9.3, .7), (END, 0)])
+    mix += 0.30 * noise(35, 130) * curve([(0, .6), (1.63, 1.0), (1.74, .25), (OFF + .2, .35), (C, .8), (HIT - .04, 1.1), (HIT + .2, .25), (6.4, .15), (7.4, .7), (8.7, 1.0), (END, 0)])
     # the block's voice: a hot electric hum that climbs as it comes
-    f = curve([(0, 90), (1.68, 190), (1.72, 70), (3.2, 80), (4.3, 150), (4.88, 330), (5.1, 165), (6.3, 120), (7.3, 90), (END, 60)])
+    f = curve([(0, 90), (1.66, 190), (1.72, 110), (DECK, 95), (DECK + .1, 150), (OFF + .6, 100), (C, 140), (HIT - .02, 330), (HIT + .2, 165), (6.5, 120), (7.5, 90), (END, 60)])
     ph = 2 * np.pi * np.cumsum(f) / SR
     hum = np.sin(ph) + 0.5 * np.sin(2 * ph + 0.4) + 0.28 * np.sin(3.01 * ph) + 0.12 * np.sin(5.02 * ph)
-    mix += 0.10 * hum * (1 + 0.35 * np.sin(2 * np.pi * 13 * T)) * curve([(0, .6), (1.66, 1.3), (1.74, .15), (3.2, .25), (4.3, .9), (4.88, 1.4), (5.1, .6), (6.0, .35), (7.4, .3), (8.8, .15), (END, 0)])
+    mix += 0.10 * hum * (1 + 0.35 * np.sin(2 * np.pi * 13 * T)) * curve([(0, .6), (1.64, 1.3), (1.74, .5), (OFF, .3), (C, .8), (HIT - .02, 1.4), (HIT + .2, .6), (6.2, .35), (7.6, .3), (9.0, .15), (END, 0)])
     A.place(mix, A.sfx_break(), SMASH - 0.02, 0.75)
     A.place(mix, A.sfx_thump(62, 0.6, 0.7), SMASH - 0.02, 0.75)
     for i in range(16):                                      # bricks clattering off
         A.place(mix, A.sfx_place(), SMASH + 0.06 + 0.5 * rng.random(), 0.10 + 0.14 * rng.random())
-    A.place(mix, A.sfx_whoosh(0.5), 1.42, 0.8)               # over our heads, on the cut
-    A.place(mix, A.sfx_whoosh(0.6), 1.86, 0.55)              # and round again, out across the void
-    A.place(mix, A.sfx_whoosh(0.9), 3.7, 0.4)                # coming back
+    A.place(mix, A.sfx_whoosh(0.5), 1.30, 0.6)
+    A.place(mix, A.sfx_thump(74, 0.5, 0.7), BONK, 1.0)       # into him: too hard to hold
+    A.place(mix, A.sfx_punch_wood(), BONK + 0.01, 0.45)
+    A.place(mix, A.sfx_step(), BONK + 0.20, 0.5)             # he saves himself
+    A.place(mix, A.sfx_thump(88, 0.4, 0.8), DECK, 0.95)      # on to the dock, and it cracks
+    A.place(mix, A.sfx_punch_wood(), DECK, 0.8)
+    A.place(mix, A.sfx_snap(), DECK + 0.02, 0.6)
+    A.place(mix, A.sfx_whoosh(0.7), DECK + 0.04, 0.5)        # and up it goes
     for n in range(12):                                      # his feet, where the picture puts them (leap.gait): grass, then boards
-        x = (math.pi / 2 + n * math.pi - 0.5) * 1.16 / math.pi
-        if not 0 <= x < 5.3:
+        x = (n + 0.5) * 1.02
+        if not 0 <= x < 3.05:
             continue
-        at = B - 0.12 + (PLANT - B + 0.12) * (x / 5.3) ** (1 / 1.35)
-        if B <= at < PLANT - 0.1:
-            wood = 8.6 - x < 4.1
+        at = RS + (PLANT - RS) * (x / 3.05) ** (1 / 1.45)
+        if at < PLANT - 0.1:
+            wood = 6.35 - x < 4.1
             A.place(mix, A.sfx_thump(95 if wood else 70, 0.18, 0.5), at, 0.45 + 0.2 * wood)
             A.place(mix, A.sfx_punch_wood() if wood else A.sfx_step(), at, 0.5)
     A.place(mix, A.sfx_thump(66, 0.35, 0.7), PLANT, 0.95)    # both feet down, the boards give
