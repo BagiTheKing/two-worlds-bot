@@ -21,7 +21,7 @@ const phone = require('./phone');
 const fix = require('./fix');
 
 const SERVER = process.env.DUALFORGE_SERVER === '1';
-const VERSION = '4.0', HERE = __dirname, DATA = process.env.DUALFORGE_DATA || path.join(HERE, 'data');
+const VERSION = '4.1', HERE = __dirname, DATA = process.env.DUALFORGE_DATA || path.join(HERE, 'data');
 const PORT = +process.env.DUALFORGE_PORT || 4321, KEY = crypto.randomBytes(18).toString('base64url');
 const OWN = ['server.js', 'cli.js', 'team.js', 'cloud.js', 'media.js', 'flow.js', 'fix.js', 'phone.js', 'ctl.js', 'icon.png', 'index.html', 'presets.json', 'READ ME FIRST.txt', 'Start_DualForge.bat'];
 fs.mkdirSync(DATA, { recursive: true });
@@ -30,7 +30,7 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8').
 function writeJson(f, v) { fs.writeFileSync(f + '.tmp', JSON.stringify(v, null, 1)); fs.renameSync(f + '.tmp', f); }
 const SF = path.join(DATA, 'settings.json');
 const list = readJson(path.join(HERE, 'models.json'), {});                         // (names of models live only here, on your computer)
-let S = { repo: 'BagiTheKing/two-worlds-bot', toolsBranch: 'claude/elegant-archimedes-wszq7r', level: 'balanced', folder: '', folders: [], check: '', minutes: 30, handsFree: true, autoPush: false, pictures: 'plan', filmForClaude: false, teamPictures: true, moneyCap: 5, phone: false, projects: [], home: path.join(os.homedir(), 'DualForge Projects'), claudeCap: 0, claudeEffort: '', geminiEffort: '', claudePath: '', geminiPath: '', ...readJson(SF, {}) };
+let S = { repo: 'BagiTheKing/two-worlds-bot', toolsBranch: 'claude/elegant-archimedes-wszq7r', level: 'balanced', folder: '', folders: [], check: '', minutes: 30, handsFree: true, autoPush: false, pictures: 'plan', filmForClaude: false, teamPictures: true, moneyCap: 5, phone: false, projects: [], home: path.join(os.homedir(), 'DualForge Projects'), claudeCap: 0, claudeEffort: '', geminiEffort: '', geminiFixEffort: 'high', claudePath: '', geminiPath: '', ...readJson(SF, {}) };
 S.models = { claudeBig: '', claudeLight: '', geminiRead: '', geminiBuild: '', geminiImage: '', geminiVideo: '', geminiFix: '', ...list.start, ...S.models };
 if (SERVER) S.phone = true;
 const getS = () => S;
@@ -38,9 +38,9 @@ team.start(DATA, getS);
 cloud.start(DATA, getS);
 media.start(DATA, getS);
 fix.start(DATA, getS);
-if (SERVER && !list.claude) cli.info('claude', S).then((I) => {                       // no list of names here: `claude --help` says its own, strongest first
+if (!list.claude) cli.info('claude', S).then((I) => {                       // no list of names here: `claude --help` says its own, strongest first
   list.claude = [...(/--model <model>([\s\S]*?)\n\s+-/.exec(I.help)?.[1] || '').matchAll(/'([a-z]{3,20})'/g)].map((m) => m[1]);
-  if (list.claude.length > 1 && !S.models.claudeLight && !S.models.claudeBig) { S.models.claudeBig = list.claude[list.claude.length - 2]; S.models.claudeLight = list.claude[list.claude.length - 1]; writeJson(SF, S); }
+  if (SERVER && list.claude.length > 1 && !S.models.claudeLight && !S.models.claudeBig) { S.models.claudeBig = list.claude[list.claude.length - 2]; S.models.claudeLight = list.claude[list.claude.length - 1]; writeJson(SF, S); }
 }).catch(() => {});
 phone.start(DATA);
 

@@ -1,4 +1,4 @@
-DUALFORGE STUDIO 4.0
+DUALFORGE STUDIO 4.1
 Gemini does the heavy work, Claude does the thinking. You say what you want, once.
 
 START
@@ -26,7 +26,8 @@ FIX THE FILM (the first page)
        Claude marks it out of 10 and sends it back with exact points; the last points it corrects by hand.
   5. You see: before, the clip you chose, the Blender version. "Keep it in the episode" renders it in full quality and
      puts it in. "Change it like this" sends it back with your words. Only the marked seconds change; the sound stays.
-  Once only, at the top of the page: choose which Gemini writes the Blender code. The names that end in "xhigh" think longest.
+  At the top of the page, "Who does what": which Gemini writes the code, which Claude plans, marks and corrects it, and how
+  long each thinks. They always work together; choosing a Gemini does not send Claude away.
   Several fixes can wait at once; two in the same episode are built one after the other.
 
 THE TEAM (its own page)

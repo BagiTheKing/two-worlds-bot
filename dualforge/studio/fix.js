@@ -117,8 +117,8 @@ async function tick() {
   delete x.child; talking = null; setTimeout(tick, 50);
 }
 async function ask(x, who, prompt, o = {}) {
-  const S = settings(), M = S.models || {}, g = who === 'gemini';
-  const r = await run({ who, prompt, cwd: o.cwd || place(x), mode: o.mode || 'read', lean: true, session: o.session, keep: o.keep, minutes: Math.max(30, S.minutes || 30), settings: S, model: g ? (o.light ? M.geminiRead : M.geminiFix || M.geminiBuild) : M.claudeBig || M.claudeLight, effort: g ? (o.light || M.geminiFix ? '' : S.geminiEffort) : S.claudeEffort,
+  const S = settings(), M = S.models || {}, g = who === 'gemini', W = /gemini/i.test(M.geminiFix || '') ? M.geminiFix : '';   // (the writer is always a Gemini: Claude judges it)
+  const r = await run({ who, prompt, cwd: o.cwd || place(x), mode: o.mode || 'read', lean: true, session: o.session, keep: o.keep, minutes: Math.max(30, S.minutes || 30), settings: S, model: g ? (o.light ? M.geminiRead : W || M.geminiBuild) : M.claudeBig || M.claudeLight, effort: g ? (o.light || /-(low|medium|high|xhigh|max|extra)$/.test(W) ? '' : W ? S.geminiFixEffort || S.geminiEffort : S.geminiEffort) : S.claudeEffort,
     hold: (c) => { Object.defineProperty(x, 'child', { value: c, enumerable: false, configurable: true, writable: true }); }, onLog: (t) => { Object.defineProperty(x, 'doing', { value: String(t).slice(0, 90), enumerable: false, configurable: true, writable: true }); bus.emit('fix'); } });
   const u = (x.use ??= { gemini: { calls: 0, tokens: 0 }, claude: { calls: 0, tokens: 0 } })[who]; u.calls++; u.tokens += (r.usage?.read || 0) + (r.usage?.wrote || 0);
   if (x.halt) throw Object.assign(new Error('You stopped it.'), { kind: 'stop' });
