@@ -1,0 +1,154 @@
+[
+ {
+  "label": "shot S2",
+  "key": 1,
+  "seconds": 29.1,
+  "in": 27314,
+  "out": 304,
+  "thinking": 1513
+ },
+ {
+  "label": "shot S1",
+  "key": 3,
+  "seconds": 232.2,
+  "in": 27907,
+  "out": 1786,
+  "thinking": 9299
+ },
+ {
+  "label": "shot S4",
+  "key": 3,
+  "seconds": 33.4,
+  "in": 29337,
+  "out": 481,
+  "thinking": 1102
+ },
+ {
+  "label": "shot S3",
+  "key": 1,
+  "seconds": 34.2,
+  "in": 27311,
+  "out": 695,
+  "thinking": 1315
+ },
+ {
+  "label": "shot S6",
+  "key": 3,
+  "seconds": 30.2,
+  "in": 29348,
+  "out": 545,
+  "thinking": 1583
+ },
+ {
+  "label": "shot S7",
+  "key": 1,
+  "seconds": 16.3,
+  "in": 26354,
+  "out": 475,
+  "thinking": 869
+ },
+ {
+  "label": "shot S5",
+  "key": 1,
+  "seconds": 16.6,
+  "in": 28389,
+  "out": 598,
+  "thinking": 1878
+ },
+ {
+  "label": "shot S8",
+  "key": 1,
+  "seconds": 18.3,
+  "in": 31940,
+  "out": 611,
+  "thinking": 1068
+ },
+ {
+  "label": "shot S9",
+  "key": 1,
+  "seconds": 98.4,
+  "in": 30832,
+  "out": 484,
+  "thinking": 31458
+ },
+ {
+  "label": "whole chapter",
+  "key": 1,
+  "seconds": 105.3,
+  "in": 34815,
+  "out": 838,
+  "thinking": 31456
+ },
+ {
+  "label": "verify",
+  "key": 1,
+  "seconds": 30.6,
+  "in": 13929,
+  "out": 202,
+  "thinking": 6767
+ },
+ {
+  "label": "verify",
+  "key": 1,
+  "seconds": 32.6,
+  "in": 13790,
+  "out": 215,
+  "thinking": 7256
+ },
+ {
+  "label": "verify",
+  "key": 1,
+  "seconds": 18.4,
+  "in": 13733,
+  "out": 298,
+  "thinking": 3428
+ },
+ {
+  "label": "verify",
+  "key": 1,
+  "seconds": 5.7,
+  "in": 13743,
+  "out": 233,
+  "thinking": 566
+ },
+ {
+  "label": "verify",
+  "key": 1,
+  "seconds": 8.8,
+  "in": 13717,
+  "out": 224,
+  "thinking": 1287
+ },
+ {
+  "label": "verify",
+  "key": 1,
+  "seconds": 26.2,
+  "in": 13755,
+  "out": 248,
+  "thinking": 5610
+ },
+ {
+  "label": "verify",
+  "key": 1,
+  "seconds": 100.5,
+  "in": 13743,
+  "out": 236,
+  "thinking": 31453
+ },
+ {
+  "label": "verify",
+  "key": 1,
+  "seconds": 33.1,
+  "in": 13772,
+  "out": 157,
+  "thinking": 6529
+ },
+ {
+  "label": "verify",
+  "key": 1,
+  "seconds": 18.7,
+  "in": 6971,
+  "out": 123,
+  "thinking": 3320
+ }
+]

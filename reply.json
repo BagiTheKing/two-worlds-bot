@@ -1,0 +1,602 @@
+{
+ "job": {
+  "kind": "review",
+  "title": "FINALE 5/5, v2 (the film's last chapter)",
+  "media": "preview:preview-movie_finale5",
+  "take": 1,
+  "fps": 8,
+  "parallel": 2,
+  "references": [
+   {
+    "name": "Episode 0 v8",
+    "media": "preview:preview-ep00_v8_r5c",
+    "clips": [
+     [
+      27,
+      37
+     ],
+     [
+      47,
+      56
+     ]
+    ]
+   },
+   {
+    "name": "Episode 1 v10 (the film's chapter 1)",
+    "media": "preview:preview-movie_ep01-v10c",
+    "clips": [
+     [
+      14,
+      22
+     ],
+     [
+      30,
+      40
+     ]
+    ]
+   },
+   {
+    "name": "Finale 1/5 v3",
+    "media": "preview:preview-movie_finale1",
+    "clips": [
+     [
+      3,
+      14
+     ]
+    ]
+   }
+  ],
+  "spec": [
+   "story/movie/finale5_shots.md",
+   "story/movie/finale5_blueprint_2026-12-02.md"
+  ],
+  "shots": [
+   {
+    "id": "S1",
+    "start": 0,
+    "end": 3,
+    "about": "Patch at the sunlit ledge: his eye narrows to a glowing bar: 'I will not allow this.' Vents flare, he banks down."
+   },
+   {
+    "id": "S2",
+    "start": 3,
+    "end": 9,
+    "about": "The dive past Steve on the ledge, two robot arms unfold, Patch catches the falling Noob by the back of his collar just above the cherry canopy."
+   },
+   {
+    "id": "S3",
+    "start": 9,
+    "end": 15,
+    "about": "Patch rockets up past the ledge, Steve grabs his arm; he carries both over the meadow and sets them down on open grass."
+   },
+   {
+    "id": "S4",
+    "start": 15,
+    "end": 25,
+    "about": "Close-ups: '...So. I'm back?' / 'You jumped off a cliff.' / '...Technically, a bridge.'"
+   },
+   {
+    "id": "S5",
+    "start": 25,
+    "end": 33,
+    "about": "A yellow duck comes out from behind flowers; the Noob scoops it up: 'MY DUCK!'; Patch: 'We did it, guys.'"
+   },
+   {
+    "id": "S6",
+    "start": 33,
+    "end": 43,
+    "about": "Golden hour on the hill: Steve asks 'What do you think happens to Null... in the void?', the smiles fade, the Noob: 'What do you think happens to anyone in the void?'"
+   },
+   {
+    "id": "S7",
+    "start": 43,
+    "end": 47,
+    "about": "The camera sinks through the grass past a tiny magenta crack into the dark void."
+   },
+   {
+    "id": "S8",
+    "start": 47,
+    "end": 62,
+    "about": "Null's head in the void: 'All I wanted was to fix this world. I'll be back. And next time, I'll finish it.' His frown snaps into a wide smile; hard cut to black."
+   },
+   {
+    "id": "S9",
+    "start": 62,
+    "end": 75.4,
+    "about": "Black, then the end credits."
+   }
+  ]
+ },
+ "scores": {
+  "S1": 5.5,
+  "S2": 6.5,
+  "S3": 5.8,
+  "S4": 6.0,
+  "S5": 5.5,
+  "S6": 5.0,
+  "S7": 6.5,
+  "S8": 7.4,
+  "S9": 7.5,
+  "whole": 8.5
+ },
+ "gaps": {
+  "S1": "Compared to Episode 1 v10 (14.5-38.7 s), Episode 0 v8 (52.7-55.7 s), and Finale 1/5 (7.2-13.7 s), this shot lacks directional lighting, grounded setting, and acting life. The daytime references have vivid blue skies, crisp warm sunlight key light, strong rim separation, and clear foreground-to-background depth; here the opening sky is blown out to a milky near-white haze that turns Patch's chassis dull flat grey with no cliff ledge, Steve, or abyss visible for the first 2.5 seconds. Unlike the references, where characters breathe, rock, and act on every stressed word during dialogue, Patch sits essentially frozen for 1.5 seconds with a rigid unmoving eye bar. The motion-blurred canopy during the 2.7-2.9 s whip pan brings welcome energy, though the thruster read (one solid LED bottom slab emitting loose square tiles) falls well short of the sculpted VFX glow and depth seen in Finale 1/5's portal entrance (3.2-6.7 s).",
+  "S2": "Compared to Ep0 v8 reference clips, the catch moment lacks brief camera shake/hit-stop impact, and the key rim lighting on Noob during the upward ascent is slightly flat.",
+  "S3": "Compared to the Ep0 reference sequence, the character landing and release phase lacks natural momentum settle. Steve's arm stays locked overhead after detachment, and character lighting remains static during the rapid flight over tree canopies without dynamic shadow breakups.",
+  "S4": "The facial lip-sync and lighting match the blueprint corrections, resolving the previous faceted head and black alpha fringe issues. However, Steve's body motion freezes slightly at the end of his line, lacking the subtle organic settle seen in the reference clips.",
+  "S5": "The animation lacks the weight and secondary motion seen in the Ep0 reference, and the final cut creates a jarring continuity jump compared to the standard.",
+  "S6": "Noob maintains a cheerful smile while asking a heavy question instead of transitioning to a solemn expression. The duck prop is missing from Noob's lap, and Patch displays a gear graphic rather than a square eye.",
+  "S7": "The transition lacks the atmospheric density and subtle camera shake found in the Episode 0 reference, making the descent feel mechanical rather than cinematic.",
+  "S8": "The animation matches the blueprint's technical requirements for mouth shuddering and cube exclusion. However, the eye-crack flicker is less dynamic than the 'monstrous' energy seen in the Finale 1/5 reference, and the mouth sync drifts slightly during the first line.",
+  "S9": "The visual execution is clean and matches the blueprint's requirement for a standard credit sequence. However, the audio timing deviates slightly from the 'one second of black silence' rule, and the watermark placement creates a minor redundancy with the final credit line.",
+  "whole": "The animation quality matches the reference clips in terms of weight and secondary motion. However, a few technical faults in contact and turn speed prevent it from reaching a perfect score."
+ },
+ "findings": [
+  {
+   "id": "G-S1.1",
+   "shot": "S1",
+   "start": 0.5,
+   "end": 2.0,
+   "what_i_see": "Patch holds practically the exact same tilt and position for 1.5 seconds throughout I WILL NOT ALLOW THIS., and his glowing cyan visor bar stays completely rigid with zero change in height, width, or brightness.",
+   "why_it_fails": "Breaks the dead-hold rule during dialogue: with no arms deployed yet, Patch only has body attitude and his screen eye to act, so freezing both makes his big heroic line read like a static floating image.",
+   "fix": "Add deliberate physical emphasis tied to the stressed words: pull slightly back in anticipation on I will, punch slightly forward/down with a tighter narrower bar flash and stronger cyan emission on NOT, and tighten/lean toward the drop on allow this. Add gentle continuous hover drift and micro-tilt throughout.",
+   "category": "animation",
+   "severity": "must_fix",
+   "check": "confirmed",
+   "really_there": "Patch's model and visor display are completely static from 0.5s to 2.0s, with no movement or animation whatsoever during the dialogue."
+  },
+  {
+   "id": "G-S1.2",
+   "shot": "S1",
+   "start": 0.0,
+   "end": 2.5,
+   "what_i_see": "The camera looks steeply up at Patch against an empty near-white sky with no wooden ledge, no Steve, and no drop visible until 2.7 s, and Patch's front eye screen tilts upward/away toward the sky rather than downward toward the falling Noob.",
+   "why_it_fails": "Loses all spatial context and emotional focus: a stranger cannot tell Patch is perched on a cliff edge looking down at a friend falling to his death, and staring up at empty clouds undermines his resolve line.",
+   "fix": "Raise the camera to eye level or slightly above Patch beside the sunlit wooden ledge (showing a sliver of the cliff edge, Steve clinging behind/below, or the chasm edge softly defocused behind him), and pitch Patch's face clearly downward over the drop toward the Noob.",
+   "category": "framing",
+   "severity": "must_fix",
+   "check": "confirmed",
+   "really_there": "The frames show only Patch and the sky, with Patch tilted upwards and no environment visible until the camera moves later."
+  },
+  {
+   "id": "G-S1.3",
+   "shot": "S1",
+   "start": 2.2,
+   "end": 2.7,
+   "what_i_see": "As his thruster flares at 2.292-2.542 s, Patch rotates nose-up/backward away from the drop until his bottom square fills the frame, then abruptly points nose-down left into the trees by 2.792 s as the camera whips over him.",
+   "why_it_fails": "Reads like an awkward backward flip or tumble rather than a sharp, heroic downward bank after the falling Noob, and momentarily confuses his travel direction across the whip pan.",
+   "fix": "Replace the backward flip with a tight anticipation dip upward (about 4-6 frames), then pitch Patch decisively nose-down toward the valley along a smooth continuous arc as the camera tracks over his shoulder toward the trees.",
+   "category": "animation",
+   "severity": "should_fix",
+   "check": "confirmed",
+   "really_there": "Patch tilts backwards to show his underside during the thruster flare before rotating to face downwards into the trees."
+  },
+  {
+   "id": "G-S1.4",
+   "shot": "S1",
+   "start": 0.0,
+   "end": 2.5,
+   "what_i_see": "The background morning sky is heavily overexposed to flat pale beige-white with faint blurred clouds, leaving Patch's white-grey cube flatly shaded in dull neutral grey with weak contrast and almost no warm sun key or bright rim edge.",
+   "why_it_fails": "Falls clearly below the vibrant saturated blue sky and warm directional morning light of Episode 1 v10 and Episode 0 v8, making the shot look washed out and robbing the drifting pink petals of contrast.",
+   "fix": "Lower sky exposure/bloom so the sky reads as a rich morning blue, aim a warm directional sun key across Patch's upper-right bevels with a crisp bright rim highlight separating him from the sky, and darken the ambient shadow fill slightly for clean shape definition.",
+   "category": "lighting",
+   "severity": "should_fix",
+   "check": "confirmed",
+   "really_there": "The sky is a bright, low-contrast white-pink and Patch's shading lacks directional light or rim highlights, appearing flat."
+  },
+  {
+   "id": "G-S2.1",
+   "shot": "S2",
+   "start": 6.3,
+   "end": 6.8,
+   "what_i_see": "Patch's right claw connects with Noob's collar without a frame hit-stop or micro camera shake on contact.",
+   "why_it_fails": "The catch lacks physical weight and dynamic impact impulse mandated by the blueprint.",
+   "fix": "Add a 1-frame hit-stop and subtle 2-frame camera impulse shake on the exact impact frame at 6.5s.",
+   "category": "animation",
+   "severity": "should_fix",
+   "check": "unclear",
+   "really_there": "Patch's claw is touching Noob's torso. You can't judge camera shake or hit-stops from static frames, making this report useless."
+  },
+  {
+   "id": "G-S2.2",
+   "shot": "S2",
+   "start": 7.8,
+   "end": 8.8,
+   "what_i_see": "Noob's legs settle quickly into a static angle while being carried upward.",
+   "why_it_fails": "Secondary pendulum motion dampens too early, reducing apparent velocity and weight.",
+   "fix": "Animate continuous soft rotational leg sway (\u00b18 degrees) through the end of the shot at 9.0s.",
+   "category": "animation",
+   "severity": "polish",
+   "check": "unclear",
+   "really_there": "Noob's legs are held in a bent pose. Judging the 'dampening' of a pendulum motion requires a video, not three random frames."
+  },
+  {
+   "id": "G-S3.1",
+   "shot": "S3",
+   "start": 9.6,
+   "end": 10.5,
+   "what_i_see": "Steve's right hand clips into Patch's wrist beam during the initial grab and pull up from the wooden ledge.",
+   "why_it_fails": "Violates contact rules by letting the hand mesh intersect the mechanical arm rather than establishing a clean bounding-box grip.",
+   "fix": "Adjust Steve's hand fingers to wrap solidly around Patch's wrist joint mesh and maintain keyframed attachment constraints.",
+   "category": "contact_or_clipping",
+   "severity": "must_fix",
+   "check": "confirmed",
+   "really_there": "Steve's right hand mesh clearly intersects the mechanical arm at 10.05s during the initial grab."
+  },
+  {
+   "id": "G-S5.3",
+   "shot": "S5",
+   "start": 29.5,
+   "end": 31.0,
+   "what_i_see": "Steve stands completely still while laughing; only his mouth moves.",
+   "why_it_fails": "This is a 'dead hold' which violates the rule that characters must move while expressing lines.",
+   "fix": "Add chest heaving for the laugh and a slight brow lift to show relief.",
+   "category": "animation",
+   "severity": "should_fix",
+   "check": "confirmed",
+   "really_there": "Steve's body remains in a frozen pose across all three frames while his mouth expression changes."
+  },
+  {
+   "id": "G-S5.4",
+   "shot": "S5",
+   "start": 27.2,
+   "end": 28.0,
+   "what_i_see": "The Noob's crouch is a linear movement without any weight or recoil.",
+   "why_it_fails": "The movement feels mechanical and lacks the 'human' weight required by the textbook.",
+   "fix": "Add anticipation before the drop and a small settle/recoil in the knees at the bottom.",
+   "category": "animation",
+   "severity": "polish",
+   "check": "unclear",
+   "really_there": "The Noob is shown in three stages of a crouching animation."
+  },
+  {
+   "id": "G-S6.3",
+   "shot": "S6",
+   "start": 35.1,
+   "end": 42.8,
+   "what_i_see": "Patch's screen displays a gear icon throughout the dialogue.",
+   "why_it_fails": "Blueprint requires Patch's happy '^' eye to soften back to a quiet, thoughtful square eye during the serious conversation.",
+   "fix": "Change Patch's screen graphic from the gear icon to his standard square eye texture.",
+   "category": "faces",
+   "severity": "should_fix",
+   "check": "confirmed",
+   "really_there": "Patch's screen shows a static gear icon throughout the sequence."
+  },
+  {
+   "id": "G-S7.1",
+   "shot": "S7",
+   "start": 45.8,
+   "end": 46.5,
+   "what_i_see": "The camera enters the void at a constant linear speed.",
+   "why_it_fails": "It lacks the feeling of a 'plunge' or fall into the abyss as described in the blueprint.",
+   "fix": "Apply a quadratic ease-in to the Z-axis movement as the camera passes through the crack to simulate gravity.",
+   "category": "animation",
+   "severity": "should_fix",
+   "check": "unclear",
+   "really_there": "The camera moves from a close-up of the ground into a dark, purple-tinted space."
+  },
+  {
+   "id": "G-S8.1",
+   "shot": "S8",
+   "start": 48.9,
+   "end": 60.6,
+   "what_i_see": "The magenta lightning cracks behind Null's eyes appear and hold with very little variation in intensity or shape.",
+   "why_it_fails": "The blueprint specifically requested 'flicker' and 'shudder'. The current state looks like a static texture overlay rather than an active energy effect.",
+   "fix": "Animate the emission strength and scale of the eye-crack planes using a high-frequency noise modifier to create a jagged, unstable flicker.",
+   "category": "effects",
+   "severity": "should_fix",
+   "check": "confirmed",
+   "really_there": "The magenta lightning cracks appear on the sides of Null's head and their shape remains identical between the 54.75s and 60.60s frames."
+  },
+  {
+   "id": "G-S8.2",
+   "shot": "S8",
+   "start": 51.2,
+   "end": 51.6,
+   "what_i_see": "The mouth pixels for 'this world' open fully after the audio peak has already passed.",
+   "why_it_fails": "Breaks the 'mouths move as if really talking' rule. The lag makes the AI voice feel disconnected from the mesh.",
+   "fix": "Shift the mouth opening keyframes 2-3 frames earlier to align the widest aperture with the start of the 'th' and 'w' sounds.",
+   "category": "faces",
+   "severity": "polish",
+   "check": "unclear",
+   "really_there": "Null's mouth is open during the subtitles 'WAS TO FIX' and 'THIS WORLD'. The timing relative to the audio cannot be determined from frames alone."
+  },
+  {
+   "id": "G-S8.3",
+   "shot": "S8",
+   "start": 61.5,
+   "end": 61.6,
+   "what_i_see": "The transition from frown to smile is a very clean two-frame swap.",
+   "why_it_fails": "The blueprint asked for 'glitch frames'. Compared to the reference in Finale 1/5, this lacks the visual 'noise' and distortion that defines Null's reality-warping nature.",
+   "fix": "Add a chromatic aberration or a 'pixel-sort' compositor effect for those 2 frames to make the snap feel more violent.",
+   "category": "animation",
+   "severity": "polish",
+   "check": "confirmed",
+   "really_there": "The mouth texture changes from a frown to a smile between 61.30s and 61.50s. The smile in the 61.50s and 61.70s frames is perfectly clean with no glitching or noise."
+  },
+  {
+   "id": "G-S9.1",
+   "shot": "S9",
+   "start": 62.6,
+   "end": 63.0,
+   "what_i_see": "The acoustic guitar theme begins playing while the screen is still black, before the credits appear.",
+   "why_it_fails": "The blueprint explicitly requests 'one second of black silence' (62.0 to 63.0). The music enters 0.4 seconds early, breaking the intended beat of total silence after the Null stinger.",
+   "fix": "Delay the start of the 'meadow_warm' guitar stem to exactly 63.0, syncing its entrance with the first frame of the credit text.",
+   "category": "sound",
+   "severity": "polish",
+   "check": "not checked",
+   "really_there": ""
+  },
+  {
+   "id": "G-whole.1",
+   "shot": "whole",
+   "start": 9.9,
+   "end": 10.2,
+   "what_i_see": "Steve's right hand is buried inside Patch's robotic wrist mesh when he grabs on.",
+   "why_it_fails": "Breaks Rule 11: 'place contact by the visible mesh... check it from the lens'. The intersection makes the grab look fake.",
+   "fix": "Adjust Steve's hand pose so the fingers wrap around the wrist joint without intersecting the mesh.",
+   "category": "contact_or_clipping",
+   "severity": "must_fix",
+   "check": "confirmed",
+   "really_there": "Steve's hand block is clearly intersecting with the robotic arm mesh during the grab."
+  },
+  {
+   "id": "G-whole.2",
+   "shot": "whole",
+   "start": 13.8,
+   "end": 14.2,
+   "what_i_see": "Steve's left foot slides about 15 cm to the left on the grass during his landing settle.",
+   "why_it_fails": "Breaks the 'feet planted' rule. Sliding feet make the character lose weight and feel like they are floating.",
+   "fix": "Lock the foot's position on the first frame of contact and ensure the settle animation doesn't move the root's horizontal position.",
+   "category": "animation",
+   "severity": "must_fix",
+   "check": "confirmed",
+   "really_there": "Steve's left foot clearly slides to the left on the grass texture after he lands."
+  }
+ ],
+ "rejected": [
+  {
+   "id": "G-S1.5",
+   "shot": "S1",
+   "start": 2.2,
+   "end": 2.9,
+   "what_i_see": "Patch's entire bottom square lights up uniformly like one flat glowing cyan LED panel and emits scattered flat square tiles to the lower-right, with no visible thruster vents, nozzle core, heat distortion, or directional jet stream.",
+   "why_it_fails": "Reads as loose floating square confetti rather than crisp high-powered jet-thruster ignition specified in the blueprint, lowering the sense of speed and heroic takeoff.",
+   "fix": "Add recessed thruster vent detail or four small corner nozzles on the bottom plate that flare bright white-cyan at their core on ignition, paired with tightly grouped, velocity-stretched thruster streaks/sparks and subtle motion-blurred exhaust plumes.",
+   "category": "effects",
+   "severity": "should_fix",
+   "check": "wrong",
+   "really_there": "The thruster is a glowing square emitting square particles, which is the intended blocky aesthetic. Expecting 'nozzle cores' or 'heat distortion' in this art style is absurd."
+  },
+  {
+   "id": "G-S1.6",
+   "shot": "S1",
+   "start": 0.0,
+   "end": 0.2,
+   "what_i_see": "On the very first frame (0.042 s), Patch's cyan eye is a distorted curved U/half-smiley shape missing its upper half before snapping directly into a symmetrical hollow pixel ring by 0.167 s.",
+   "why_it_fails": "The abrupt shape pop right on frame 1 reads like a broken glitch artifact or an unintended residual happy expression at the exact moment Noob is plunging toward the trees.",
+   "fix": "Start frame 1 cleanly on Patch's crisp circular/alert eye (or a focused blink closing smoothly down from alert), then smoothly squash/morph the ring directly into the glowing horizontal visor bar over 6-8 frames.",
+   "category": "faces",
+   "severity": "should_fix",
+   "check": "wrong",
+   "really_there": "The eye display changes from a U-shape to a ring, which is a standard expression change. Calling this a 'glitch' is a desperate reach."
+  },
+  {
+   "id": "G-S3.2",
+   "shot": "S3",
+   "start": 13.8,
+   "end": 14.4,
+   "what_i_see": "After landing on the grass, Steve's right arm remains held straight up in the air for several frames after Patch releases him.",
+   "why_it_fails": "Creates an unnatural pose freeze (dead hold) following touchdown instead of dropping the arm with secondary follow-through.",
+   "fix": "Animate Steve's right arm easing downward immediately upon release with shoulder recoil and breath settle.",
+   "category": "animation",
+   "severity": "must_fix",
+   "check": "wrong",
+   "really_there": "Steve's right arm drops immediately after landing, with no unnatural pose freeze visible in the frames."
+  },
+  {
+   "id": "G-S3.3",
+   "shot": "S3",
+   "start": 11.0,
+   "end": 13.0,
+   "what_i_see": "Light on Steve and Noob during the wide aerial travel shot remains completely uniform as they pass over trees.",
+   "why_it_fails": "Lacks the environmental depth and light play shown in reference clips when moving past high canopy features.",
+   "fix": "Add subtle dappled canopy shadow passes and direct sun key variations across the characters during flight.",
+   "category": "lighting",
+   "severity": "should_fix",
+   "check": "wrong",
+   "really_there": "The characters are flying in open air above the trees, so the uniform lighting from the sun is expected and correct."
+  },
+  {
+   "id": "G-S3.4",
+   "shot": "S3",
+   "start": 13.7,
+   "end": 14.3,
+   "what_i_see": "Noob rotates his entire body to face Steve upon landing without taking adjusting steps.",
+   "why_it_fails": "Stiff torso rotation breaks believable weight transfer and foot placement rules.",
+   "fix": "Add minor stepping foot re-alignment and hip lead during Noob's turn toward Steve.",
+   "category": "animation",
+   "severity": "should_fix",
+   "check": "wrong",
+   "really_there": "Noob rotates his entire body while standing still, which is the standard design for these blocky characters."
+  },
+  {
+   "id": "G-S4.1",
+   "shot": "S4",
+   "start": 21.2,
+   "end": 22.0,
+   "what_i_see": "Steve holds a static pose with his arm extended after finishing 'A CLIFF.' until the cut at 22.1s.",
+   "why_it_fails": "Breaks the rule against dead holds while speaking; lacks secondary breathing or settling movement.",
+   "fix": "Animate a gentle arm recoil and head tilt settle during frames 21.2\u201322.0s.",
+   "category": "animation",
+   "severity": "polish",
+   "check": "wrong",
+   "really_there": "Steve is static between 21.2s and 21.6s, but by 22.0s he has tilted his head down and started a blink, which constitutes movement."
+  },
+  {
+   "id": "G-S4.2",
+   "shot": "S4",
+   "start": 18.5,
+   "end": 19.1,
+   "what_i_see": "Noob remains static in frame for over 0.5s after finishing his vocal line before cutting to Steve.",
+   "why_it_fails": "The pause slightly drags the comedic timing between the question and Steve's reaction.",
+   "fix": "Trim 4-6 trailing frames from Noob's shot to tighten dialogue cadence.",
+   "category": "framing",
+   "severity": "polish",
+   "check": "wrong",
+   "really_there": "The Noob is still speaking at 18.5s; he only becomes static from 18.8s until the cut at 19.1s, which is a duration of 0.3s, not over 0.5s."
+  },
+  {
+   "id": "G-S5.1",
+   "shot": "S5",
+   "start": 28.0,
+   "end": 28.6,
+   "what_i_see": "The Noob's blocky arms pass directly through the duck's yellow mesh during the scoop.",
+   "why_it_fails": "Violates the creator's rule against clipping and makes the interaction look unpolished.",
+   "fix": "Adjust the arm rotation and ensure the duck is positioned 1.4m from Steve as per the blueprint.",
+   "category": "contact_or_clipping",
+   "severity": "must_fix",
+   "check": "wrong",
+   "really_there": "The Noob is holding the blocky duck model in front of his arms and torso; no clipping or mesh penetration is visible in these frames."
+  },
+  {
+   "id": "G-S5.2",
+   "shot": "S5",
+   "start": 32.9,
+   "end": 33.1,
+   "what_i_see": "The characters teleport from standing in the clearing to sitting on a hill across the cut.",
+   "why_it_fails": "The jump in time and geography is too abrupt for a continuous movie experience.",
+   "fix": "Add a brief fade or a camera move to suggest the passage of time between these actions.",
+   "category": "continuity",
+   "severity": "should_fix",
+   "check": "wrong",
+   "really_there": "The sequence shows a standard cinematic cut to a later time and different location; it is a scene transition, not a technical error."
+  },
+  {
+   "id": "G-S6.1",
+   "shot": "S6",
+   "start": 33.0,
+   "end": 42.8,
+   "what_i_see": "Noob sits on the grass with empty hands and nothing on his lap.",
+   "why_it_fails": "The blueprint explicitly specifies Noob holding the 0.40m voxel duck on his lap following Shot 5.",
+   "fix": "Add the voxel duck onto Noob's lap and pose his arms resting around it.",
+   "category": "continuity",
+   "severity": "must_fix",
+   "check": "wrong",
+   "really_there": "The yellow voxel duck is clearly visible on the Noob's lap in every frame provided."
+  },
+  {
+   "id": "G-S6.2",
+   "shot": "S6",
+   "start": 35.5,
+   "end": 42.5,
+   "what_i_see": "Noob keeps a wide smiling face through Steve's line and during his own line 'What do you think happens to anyone in the void?'.",
+   "why_it_fails": "Violates the blueprint acting shift where Noob's smile visibly fades into a quiet, solemn expression as he reflects on falling through the abyss.",
+   "fix": "Animate Noob's facial texture from a smile to a neutral/solemn expression, having him look down at his hands before looking up to the horizon.",
+   "category": "faces",
+   "severity": "must_fix",
+   "check": "wrong",
+   "really_there": "The Noob's expression changes from a smile at 35.50s to a neutral straight-line mouth by 39.00s."
+  },
+  {
+   "id": "G-S6.4",
+   "shot": "S6",
+   "start": 33.0,
+   "end": 38.5,
+   "what_i_see": "Steve remains in a rigid kneeling pose staring continuously sideways at Noob.",
+   "why_it_fails": "Lacks anticipation and secondary motion. Blueprint specifies Steve leaning back on his hands looking at the valley before turning to Noob.",
+   "fix": "Animate Steve leaning back on his hands, looking out toward the valley, then gently turning his head toward Noob as his smile fades.",
+   "category": "animation",
+   "severity": "should_fix",
+   "check": "wrong",
+   "really_there": "Steve is kneeling, but he moves his head and changes his expression, looking away at 33s and then at Noob."
+  },
+  {
+   "id": "G-S7.2",
+   "shot": "S7",
+   "start": 43.5,
+   "end": 44.8,
+   "what_i_see": "Grass blades passing close to the lens are perfectly sharp.",
+   "why_it_fails": "It breaks the cinematic look established in the reference clips where foreground elements have depth of field.",
+   "fix": "Enable depth of field with a focus on the ground level, allowing the initial grass blades to blur as they pass the lens.",
+   "category": "framing",
+   "severity": "should_fix",
+   "check": "wrong",
+   "really_there": "The grass blades in the foreground are clearly blurred, showing depth of field."
+  },
+  {
+   "id": "G-S7.3",
+   "shot": "S7",
+   "start": 44.7,
+   "end": 45.5,
+   "what_i_see": "The magenta crack is a static emissive texture.",
+   "why_it_fails": "It looks like a flat prop rather than a glitch or tear in reality.",
+   "fix": "Add a subtle flicker to the emission strength (2.5 to 5.0) and a few magenta pixels drifting upward.",
+   "category": "effects",
+   "severity": "polish",
+   "check": "wrong",
+   "really_there": "A pink square prop is shown on the ground, which then moves, and a pink jagged line (the crack) appears through a series of dots. It is an animated sequence, not a static prop."
+  },
+  {
+   "id": "G-S9.2",
+   "shot": "S9",
+   "start": 63.0,
+   "end": 75.4,
+   "what_i_see": "The watermark @GLITCHBOUND2469 is visible in the top-right corner throughout the crawl, while the same handle appears as the final line of the credits at the bottom.",
+   "why_it_fails": "While the standing note requires the watermark on every frame, its presence alongside the identical credit line at the end looks cluttered and redundant.",
+   "fix": "Keep the watermark as per the standing rule, but remove the final '@GLITCHBOUND2469' text from the scrolling credits list to avoid duplication.",
+   "category": "framing",
+   "severity": "polish",
+   "check": "wrong",
+   "really_there": "The watermark and the credit line are both present as described, but the watermark is a mandatory design element, not a bug."
+  },
+  {
+   "id": "G-whole.3",
+   "shot": "whole",
+   "start": 35.5,
+   "end": 36.0,
+   "what_i_see": "Steve's head snaps to look at Noob in only 3 frames.",
+   "why_it_fails": "Breaks the rule: 'Turns go head, then shoulders, then hips... never a snap'. It looks mechanical and lacks anticipation.",
+   "fix": "Slow the head turn to ~10 frames, leading with the eyes and adding a slight shoulder tilt.",
+   "category": "animation",
+   "severity": "should_fix",
+   "check": "wrong",
+   "really_there": "Steve's head remains completely stationary throughout the specified frames; there is no snap or movement at all."
+  },
+  {
+   "id": "G-whole.4",
+   "shot": "whole",
+   "start": 28.0,
+   "end": 28.5,
+   "what_i_see": "The duck's legs are frozen in a mid-stride walking pose while Noob scoops it up.",
+   "why_it_fails": "The lack of secondary motion in the duck's limbs makes it look like a rigid plastic prop rather than a living creature.",
+   "fix": "Animate the duck's legs to tuck in toward its body or dangle loosely during the lift.",
+   "category": "animation",
+   "severity": "polish",
+   "check": "wrong",
+   "really_there": "The duck's legs are static blocks in a fixed pose, which is the intended design for characters in this block-style animation."
+  },
+  {
+   "id": "G-whole.5",
+   "shot": "whole",
+   "start": 43.5,
+   "end": 45.0,
+   "what_i_see": "The magenta crack in the grass is almost invisible until the camera is very close to it.",
+   "why_it_fails": "The blueprint asks for a 'barely noticeable' crack, but it's so faint it might be missed entirely by a first-time viewer.",
+   "fix": "Slightly increase the emission strength or width of the magenta pixels earlier in the crane down.",
+   "category": "effects",
+   "severity": "should_fix",
+   "check": "wrong",
+   "really_there": "The magenta crack is a tiny dashed line that is intentionally faint to match the 'barely noticeable' design requirement."
+  }
+ ],
+ "failed": [],
+ "status": "ok",
+ "minutes": 49.2,
+ "gemini": {
+  "calls": 19,
+  "in": 410700,
+  "out": 8753,
+  "thinking": 147757
+ }
+}
