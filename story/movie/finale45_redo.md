@@ -69,7 +69,7 @@ to hit the Noob). The look, the leap, the catch and the fall are kept from the v
 
 | s | Shot |
 |---|---|
-| 0.0-4.0 | behind the block with the Noob's face in it: over the obby among the other pieces of Null, between the pillars, through a loose slab (2.6) that kicks it up into the sky; the Noob and Steve small on the ledge |
+| 0.0-4.0 | behind the block with the Noob's face in it: over the obby among the other pieces of Null, between the pillars, then it climbs away over their heads; the Noob and Steve small on the ledge (the slab of the first try is gone: it confused) |
 | 4.0-8.45 | the Noob watches it go over, turns to Steve: "Steve, remember... I am a Roblox player."; back to the sky, decided |
 | 8.45-11.1 | Steve, a hand on his arm: "DON'T- We can find another way!" |
 | 11.1-12.3 | behind the block again, over the top of its arc and down towards the void; far below, the Noob breaks into a run |
@@ -77,10 +77,12 @@ to hit the Noob). The look, the leap, the catch and the fall are kept from the v
 | 14.3-14.9 | behind the block: he comes flying at it, arms out, the void under him |
 | 14.9-16.6 | in profile: he has it, folds it in, holds it (no explosion) |
 | 16.6-18.1 | Steve at the broken edge, from below: "NOOB!" |
-| 18.1-20.95 | the Noob falls away into the abyss with it |
+| 18.1-20.95 | the fall: his face and the block in his arms from the side, then from above; he falls on his back, both in view to the end |
 
 Null's pieces in the first shot are simulated (they fall, bounce off tiles and pillars); afterwards they keep raining down behind everything.
 
 Render: `render_episode.yml` with `new_look=src/lookdev/leap.py`, `prep_dir=movie/leap`, `movie_end=20.95`, `movie_id=movie_leap` (-> `preview-movie_leap`). Sound: `tools/leap_sound.py movie/leap`.
 The far world is moved 17 m off for this sequence (`FAR`), so there is nowhere to land.
 
+**v7 (2026-12-24) passed the independent review** and is with the creator. Next time this is rendered: keep the wire cubes off Patch in 14.3-14.9 (one drifts over it at 14.42-14.50);
+Patch a little higher in 8.46-11.1. Still to do: the join with the scene before it, and the end fade comes out once it is joined to what follows.
