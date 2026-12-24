@@ -37,7 +37,7 @@ def stage(st, t, h):
     flow = math.sin(t * 3.1)
     n["pose"] = {"chest_lean": lerp(-10, 7, k) + 7 * give, "head_nod": lerp(-34, 20, k) + 6 * give, "head_tilt": 8 * k,
                  "head_turn": lerp(16, 6, k),
-                 "arm_sl": {"fwd": fwd, "out": out}, "arm_sr": {"fwd": fwd - 6 * (1 - k), "out": out},
+                 "arm_sl": {"fwd": fwd, "out": out - 1.0 * k}, "arm_sr": {"fwd": fwd - 6 * (1 - k), "out": out - 1.0 * k},
                  "leg_sl": {"fwd": lerp(-22 + 5 * flow, 30 + 4 * math.sin(t * 1.6), k), "out": 6},
                  "leg_sr": {"fwd": lerp(-6 - 5 * flow, 8 + 4 * math.sin(t * 1.6 + 1.5), k), "out": 6}}
     peace = ss(T["catch"] + 0.5, T["catch"] + 1.6, t)
@@ -60,7 +60,7 @@ def stage(st, t, h):
     p7 = {"chest_lean": 5 + 2 * math.sin(t * 1.6), "head_nod": 14 + 2 * math.sin(t * 0.9), "head_tilt": 8 + 3 * math.sin(t * 1.1), "head_turn": 5 * math.sin(t * 0.7)}
     for k_, x_ in p7.items():
         n["pose"][k_] = lerp(n["pose"][k_], x_, v)
-    for a_, x_, y_ in (("leg_sl", 30 + 9 * math.sin(t * 0.9), 7), ("leg_sr", 8 + 9 * math.sin(t * 0.9 + 2), 7), ("arm_sl", 57 + 2.5 * math.sin(t * 1.1), -9), ("arm_sr", 58 - 2 * math.sin(t * 1.1), -9)):
+    for a_, x_, y_ in (("leg_sl", 30 + 9 * math.sin(t * 0.9), 7), ("leg_sr", 8 + 9 * math.sin(t * 0.9 + 2), 7), ("arm_sl", 57 + 2.5 * math.sin(t * 1.1), -10), ("arm_sr", 58 - 2 * math.sin(t * 1.1), -10)):
         n["pose"][a_] = {"fwd": lerp(n["pose"][a_]["fwd"], x_, v), "out": lerp(n["pose"][a_]["out"], y_, v)}
     face = h.head("noob")
     see = (face - cu["loc"]).normalized()

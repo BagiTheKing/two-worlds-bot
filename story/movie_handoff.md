@@ -1161,7 +1161,10 @@ ones; S9 (47.5-52.4 s), the seam with 5/5, is the earlier render, untouched.
 - **Learnt:** look at a sheet of 8 frames a second around every fast moment, not 2: one falling streak crossed the lens for three
   frames at 25.1 s and nothing else showed it (`_motes` now fade before the lens).
 - **v3c** 51459814871 (0-5.99, 17.45-35.99 over v3b) -> `preview-movie_finale4_v3c`; its review said FIX FIRST (nine points). **v3d**
-  51471312619 (6.0-36.49 over v3c) carries those fixes -> `preview-movie_finale4_v3d`.
+  (6.0-36.49 over v3c) carries those fixes and Gemini's acting notes -> `preview-movie_finale4_v3d`.
+- **Gemini on v3c** (`preview-dualforge-finale4_v3c_review`): taken: S2's acting (Steve's one face for 4 s, the Noob's still body:
+  now a hand to his chest on "I am a Roblox player", and Steve understanding it), the hands on the cube, the 12.5 s cut. Not
+  taken: "Steve hangs off a wall" in S9 (47.5-52.4 is the creator's continuity lock with 5/5).
 - **Learnt from v3c's review:**
   - Dark specks on the skin in fog are not dirt and not only noise: the fog spoils the denoiser's colour guide. Close faces in fog
     (S6, S7) are denoised on the picture alone (`denoising_input_passes = "RGB"`), with 2.5 times the samples.

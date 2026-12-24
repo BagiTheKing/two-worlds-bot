@@ -16,7 +16,7 @@ def stage(st, t, h):
     rest = ss(32.7, 33.6, t)
     n["pose"] = {"chest_lean": 5 + 2 * math.sin(t * 1.6), "head_nod": 14 - 9 * line + 5 * rest + 2 * math.sin(t * 0.9),
                  "head_tilt": 8 + 3 * sway, "head_turn": 5 * math.sin(t * 0.7),
-                 "arm_sl": {"fwd": 57 + 2.5 * sway, "out": -9}, "arm_sr": {"fwd": 58 - 2 * sway, "out": -9},
+                 "arm_sl": {"fwd": 57 + 2.5 * sway, "out": -10}, "arm_sr": {"fwd": 58 - 2 * sway, "out": -10},
                  "leg_sl": {"fwd": 30 + 9 * math.sin(t * 0.9), "out": 7}, "leg_sr": {"fwd": 8 + 9 * math.sin(t * 0.9 + 2), "out": 7}}
     cu = st["cube"]
     cu["front"], cu["up"], cu["shut"], cu["static"] = 0.50, 0.90, 1.0, 0.0
