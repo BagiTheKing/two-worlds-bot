@@ -632,9 +632,9 @@ def pieces(E):
             solid.append((lo, hi))
     S, Fl = np.array(solid), np.array(floor)
     n = int((VB - A_FROM) / STEP) + 4
-    path = [flight(max(0.0, A_FROM + i * STEP)) if A_FROM + i * STEP >= 0 else FLY0 + (FLY0 - flight(0.05)) / 0.05 * -(A_FROM + i * STEP) * 1.0 for i in range(n)]
+    path = [flight(max(0.0, A_FROM + i * STEP)) if A_FROM + i * STEP >= 0 else flight(0.0) + (flight(0.0) - flight(0.05)) / 0.05 * -(A_FROM + i * STEP) * 1.0 for i in range(n)]
     lens = [chase(max(0.0, A_FROM + i * STEP)) for i in range(n)]
-    v0 = (flight(0.05) - FLY0) / 0.05
+    v0 = (flight(0.05) - flight(0.0)) / 0.05
     E.leap["piece_a"] = []
     tries = 0
     while len(E.leap["piece_a"]) < 120 and tries < 1500:
