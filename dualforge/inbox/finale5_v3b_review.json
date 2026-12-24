@@ -1,0 +1,108 @@
+{
+ "kind": "review",
+ "title": "FINALE 5/5, v3b (the film's last chapter)",
+ "media": "preview:preview-movie_finale5_v3b",
+ "take": 1,
+ "fps": 8,
+ "parallel": 2,
+ "references": [
+  {
+   "name": "Episode 0 v8",
+   "media": "preview:preview-ep00_v8_r5c",
+   "clips": [
+    [
+     27,
+     37
+    ],
+    [
+     47,
+     56
+    ]
+   ]
+  },
+  {
+   "name": "Episode 1 v10 (the film's chapter 1)",
+   "media": "preview:preview-movie_ep01-v10c",
+   "clips": [
+    [
+     14,
+     22
+    ],
+    [
+     30,
+     40
+    ]
+   ]
+  },
+  {
+   "name": "Finale 1/5 v3",
+   "media": "preview:preview-movie_finale1",
+   "clips": [
+    [
+     3,
+     14
+    ]
+   ]
+  }
+ ],
+ "spec": [
+  "story/movie/finale5_shots.md",
+  "story/movie/finale5_blueprint_2026-12-02.md"
+ ],
+ "shots": [
+  {
+   "id": "S1",
+   "start": 0,
+   "end": 3,
+   "about": "Patch at the sunlit ledge: his eye narrows to a glowing bar: 'I will not allow this.' Vents flare, he banks down."
+  },
+  {
+   "id": "S2",
+   "start": 3,
+   "end": 9,
+   "about": "The dive past Steve on the ledge, two robot arms unfold, Patch catches the falling Noob by the back of his collar just above the cherry canopy."
+  },
+  {
+   "id": "S3",
+   "start": 9,
+   "end": 15,
+   "about": "Patch rockets up past the ledge, Steve grabs his arm; the flight seen from the front, the chasm falling away behind; he sets both down on open grass."
+  },
+  {
+   "id": "S4",
+   "start": 15,
+   "end": 25,
+   "about": "Close-ups: '...So. I'm back?' / 'You jumped off a cliff.' / '...Technically, a bridge.'"
+  },
+  {
+   "id": "S5",
+   "start": 25,
+   "end": 33,
+   "about": "A yellow duck comes out from behind flowers; the Noob scoops it up: 'MY DUCK!'; Patch: 'We did it, guys.'"
+  },
+  {
+   "id": "S6",
+   "start": 33,
+   "end": 43,
+   "about": "Golden hour on the hill: Steve asks 'What do you think happens to Null... in the void?', the smiles fade, the Noob: 'What do you think happens to anyone in the void?'"
+  },
+  {
+   "id": "S7",
+   "start": 43,
+   "end": 47,
+   "about": "The camera sinks through the grass past a tiny magenta crack into the dark void."
+  },
+  {
+   "id": "S8",
+   "start": 47,
+   "end": 62,
+   "about": "Null's head in the void: 'All I wanted was to fix this world. I'll be back. And next time, I'll finish it.' His frown snaps into a wide smile; hard cut to black."
+  },
+  {
+   "id": "S9",
+   "start": 62,
+   "end": 75.4,
+   "about": "Black, then the end credits."
+  }
+ ]
+}
