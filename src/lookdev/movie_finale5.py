@@ -1152,7 +1152,7 @@ def steve_face_at(E, t):
             f = P6._mixf(calm, thought, ss(T["s6"] + 1.8, T["steve_null"], t))
     for tb in (-3.6, -1.2, 1.9, 4.6, E.t_grab + 1.4, T["s3_land"] + 0.6, T["s4"] + 1.2, T["steve_jumped"] - 1.1,
                T["steve_jumped_end"] + 0.25, T["noob_bridge"] + 1.3, T["s5"] + 1.0, T["patch_did"] + 1.1,
-               T["s6"] + 1.3, T["s6"] + 2.2, T["steve_null_end"] + 0.3, T["noob_void"] + 1.4):
+               T["s6"] + 1.3, T["s6"] + 2.75, T["steve_null_end"] + 1.0, T["noob_void"] + 1.4):
         if 0 <= t - tb < 3 / FPS:
             f["both_open"] = 0.05
     return f
@@ -1189,7 +1189,7 @@ def noob_face_at(E, t, f_render):
         f[kk] = 0.0
     if T["s4"] <= t:
         for tb in (T["s4"] + 0.9, T["noob_back"] + 1.3, T["steve_jumped"] + 0.8, T["s5"] + 0.6, T["s6"] + 1.0,
-                   T["noob_void"] - 0.5):
+                   T["noob_void_end"] + 0.25):
             if 0 <= t - tb < 3 / FPS and f.get("both_open", 1.0) > 0.5:
                 f["both_open"] = 0.06
     if T["s4"] + 0.2 <= t < T["noob_back"] + 0.9:             # down at his own hands: real, whole
@@ -1654,7 +1654,7 @@ def camera(E, t, shot):
         g = ss(T["s2"] + 0.45, T["s2b"] - 0.1, t)
         loc = anchor.lerp(follow, g)
         tgt = pc.lerp(hs, 0.35).lerp(pc.lerp(hn, 0.08 + 0.12 * k), g)
-        set_cam(E, loc, tgt, lerp(28, 36, k), 9.0, (pc - loc).length, yaw=handheld(t * 1.6, 0.2)[0], pitch=handheld(t * 1.6, 0.2)[1])
+        set_cam(E, loc, tgt, lerp(28, 31, k), 9.0, (pc - loc).length, yaw=handheld(t * 1.6, 0.2)[0], pitch=handheld(t * 1.6, 0.2)[1])
         look["clean"] = True
         return look
     if shot == "S2B":                                          # 35 mm side-tracking beside them
@@ -1683,7 +1683,7 @@ def camera(E, t, shot):
         k = ss(T["s3b"], T["s3c"] + 0.3, t)
         c = pc + Vector((0, 0, -0.9))
         loc = c + Vector((3.4 - 1.2 * k, 5.4 - 0.6 * k, 2.4 - 0.3 * k))
-        set_cam(E, loc, c + Vector((-1.8, -5.0, -1.1)), 24, 8.0, (c - loc).length, yaw=handheld(t, 0.06)[0])
+        set_cam(E, loc, c + Vector((lerp(1.5, -1.8, ss(T["s3b"] + 0.1, T["s3b"] + 1.0, t)), -5.0, -1.1)), 24, 8.0, (c - loc).length, yaw=handheld(t, 0.06)[0])
         look["clean"] = look["air"] = True
         return look
     if shot == "S3C":                                          # 30 mm from the grass: they come down out of the sky
@@ -1908,7 +1908,7 @@ def align(tl):
     T["s6c"] = T["steve_null_end"] + 0.35        # his answer: closer
     T["s3c"] = T["s3"] + 3.8                    # over the valley from behind them; then from the grass as they land
     T["s5c"] = T["patch_did"] - 0.75             # the hug close; then all three
-    T["s3b"] = T["s3"] + 2.6                     # 3A holds until they are out of the chasm
+    T["s3b"] = T["s3"] + 2.1                     # 3A holds until they are out of the chasm
 
 
 def setup_after_prepare(E):

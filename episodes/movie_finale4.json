@@ -78,8 +78,9 @@
   {
    "kind": "void",
    "from": 0,
-   "to": "s6",
+   "to": "s6+0.6",
    "gain": 0.3,
+   "fade_out": 1.2,
    "duck": [
     [
      "steve_noob",
@@ -90,10 +91,10 @@
   },
   {
    "kind": "void",
-   "from": "s6",
+   "from": "s6-0.6",
    "to": "s8",
    "gain": 0.12,
-   "fade_in": 0.6,
+   "fade_in": 1.2,
    "fade_out": 1.2
   },
   {

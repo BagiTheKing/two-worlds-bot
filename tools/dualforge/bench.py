@@ -245,8 +245,8 @@ def do_live(E, F, job, tl):
     F.align(tl)
     if job.get("fresh", True):                                    # measured again: the positions come from the code
         E._prep = E._planned = False
-        for _, o in getattr(E, "_view", None) or []:
-            o.hide_render = True
+        for ob, o in getattr(E, "_view", None) or []:
+            ob.hide_render, o.hide_render = False, True    # (the originals back, or the next request films bare hills)
         E._view = None
         F.prepare(E)
         F.setup_after_prepare(E)

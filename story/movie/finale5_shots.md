@@ -101,3 +101,30 @@ watermark on every frame of every chapter (the creator's standing note); it is k
    behind his eyes; hold 0.6 s; the frown snaps through 2 glitch frames into a wide glowing :) (61.5) for 12 frames;
    hard cut to black (62.0).
 9. **62.0-75.4 End credits.** One second of black silence, then a clean credits crawl on black (the guitar theme).
+
+## v3: the new staging (2026-12-24, made while the creator slept)
+
+Same story, same lines, same takes, same length (75.4 s); the picture is staged again to the level of Ep0 and Finale 1/5.
+Renderer `src/lookdev/movie_finale5.py`; the shot keys are at its `T[...]` table.
+
+| Shot | Seconds | What we see |
+|---|---|---|
+| S0A, S0B | 0-~0.6, -2.4 | 4/5's last frame carried on: Steve on the ledge, Patch, the Noob falling (the seam is untouched) |
+| S1 | ~2.4-3 | from over the drop: Patch tips off the edge past Steve |
+| S2A | ~3-4.3 | straight down on the falling Noob, Patch diving at him |
+| S2B | ~4.3-9 | the chase camera swoops round the two of them; the catch; he hangs asleep, then stirs |
+| S3A, S3B, S3C | 9-11.1, -12.8, -15 | up to Steve and the grab; a wide flight out over the valley; the landing seen from the grass |
+| S4 | 15-25 | the reunion: he looks at his hands; close shots on the lines |
+| S5A, S5B, S5C | 25-27, -29.85, -33 | the duck comes out of the flowers; the hug close up; the three of them |
+| S6A, S6B, S6C | 33-35.2, -39.1, -43 | the hilltop above the lake, late golden light: wide from behind, the two of them, close on the Noob |
+| S7 | 43-47 | the petal, the torn crack, the camera drops through it |
+| S8 | 47-62 | Null: his eyes light first, then the face |
+
+What it taught us:
+- The duck had been walking and sitting tail-first in every shot of v2: its model faces the other way.
+- Null's face image was read as one colour channel, so it drew at a fifth of its strength: use all three.
+- Leaves that block a set-up are left out of a copy of the mesh for those shots only (`open_view`), and put back after.
+- Haze comes straight from the mist pass; blending it through the alpha gives pale outlines.
+- A blink never lands on a cut (two did: 35.25 and 39.15).
+- The bed under the lines is one flat level per exchange: `"bed": "flat"` in the episode (`flat_under`, `src/audio.py`).
+  The older `keep_under` still ducks word by word; the chapters already approved keep it.
