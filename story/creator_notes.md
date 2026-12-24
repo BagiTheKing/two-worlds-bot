@@ -513,6 +513,13 @@ What it means for every session:
 - **Keep the new look** (set, sky, storm well, dock breaking, the catch, the fall): only the plot was wrong.
 - Lesson: before inventing a beat, check it against the published Short's plot. New staging is welcome, a new plot is not.
 
+### The leap v7: APPROVED (2026-12-24)
+
+> "THAT WAS PERFECT THAT WHAT I WAS LOOKING FOR!!!!!!!!"
+
+- This is the standard for the rest of the finale, and for the movie: the Short's plot, a camera that lives inside the action, real arcs and weight,
+  clear faces, one thing to look at in every shot, a simple catch. Don't change the approved scene except for its join and the small points in `story/movie/finale45_redo.md`.
+
 ### Watermark and captions, the whole movie (2026-12-24)
 
 > "Keep watermark only"
