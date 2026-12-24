@@ -109,10 +109,10 @@ Renderer `src/lookdev/movie_finale5.py`; the shot keys are at its `T[...]` table
 
 | Shot | Seconds | What we see |
 |---|---|---|
-| S0A, S0B | 0-~0.6, -2.4 | 4/5's last frame carried on: Steve on the ledge, Patch, the Noob falling (the seam is untouched) |
-| S1 | ~2.4-3 | from over the drop: Patch tips off the edge past Steve |
-| S2A | ~3-4.3 | straight down on the falling Noob, Patch diving at him |
-| S2B | ~4.3-9 | the chase camera swoops round the two of them; the catch; he hangs asleep, then stirs |
+| S0A, S0B | -4.9 to 0 (in 4/5's file) | 4/5's last shot, filmed from this scene: Steve on the ledge, Patch, the Noob falling (untouched) |
+| S1 | 0-3 | from over the drop: Patch says his line (drawn back on "I will", a punch on NOT), winds up and dives past Steve |
+| S2A | 3-4.3 | straight down on the falling Noob, Patch diving at him |
+| S2B | 4.3-9 | the chase camera swoops round the two of them; the catch; he hangs asleep, then stirs |
 | S3A, S3B, S3C | 9-11.1, -12.8, -15 | up to Steve and the grab; a wide flight out over the valley; the landing seen from the grass |
 | S4 | 15-25 | the reunion: he looks at his hands; close shots on the lines |
 | S5A, S5B, S5C | 25-27, -29.85, -33 | the duck comes out of the flowers; the hug close up; the three of them |
@@ -128,3 +128,7 @@ What it taught us:
 - A blink never lands on a cut (two did: 35.25 and 39.15).
 - The bed under the lines is one flat level per exchange: `"bed": "flat"` in the episode (`flat_under`, `src/audio.py`).
   The older `keep_under` still ducks word by word; the chapters already approved keep it.
+- Patch dived looking at the sky: his pitch is + for screen down. Check a dive from the side, not only from above.
+- Gemini's critique of v2 (30-odd findings, 18 rejected on the frames by its own second look): kept Patch's flat line,
+  the feet turning on the grass, the weightless crouch and Null's even cracks; the rest was gone with the new staging.
+- `tools/dualforge/bench.py` can list every frame's positions without rendering (`"motion": [a, b]`): it finds jumps.

@@ -1173,8 +1173,15 @@ ones; S9 (47.5-52.4 s), the seam with 5/5, is the earlier render, untouched.
   - A cut is `t >= CUTS[i]`, and the pose, the look, the smile and the light carry across it. No blink on a cut.
   - A fall reads when he crosses the picture against open depth from a still, level camera; following him makes him hang.
   - An object he catches goes round in front of his face (an arc), never straight from above his head to his chest.
+- **v3f is the version sent to the creator (2026-12-24, review PASS).** v3d is run 51473831422; v3e 51488336758 and v3f 51490391880
+  re-render 15.9-16.49 over it (the smile comes back before the 16.5 s cut) with a new mix -> `preview-movie_finale4_v3f`.
+- **The bed:** `"bed": "flat"` (`flat_under` in `src/audio.py`), one steady level per exchange; without the ducking, a bed that
+  stops at a cut is heard (24.0 s): two ambiences always crossfade, about 1.2 s.
 
 ## FINALE 5/5: how it was made (2026-12-02, preview rendering)
+
+**v3 (2026-12-24): staged again from shot 1 on; see "v3: the new staging" in `story/movie/finale5_shots.md`.** Full render to
+`preview-movie_finale5_v3`. The text below is v2's.
 
 **State.** Branch `claude/movie-finale5` (cut from `claude/movie-finale4`). FINALE 5/5 = parts 13-14, the movie's last
 chapter. The creator's blueprint of 2026-12-02 is saved word for word in `story/movie/finale5_blueprint_2026-12-02.md`;

@@ -235,6 +235,30 @@ def overlaps(E, dg):
     return out
 
 
+def motion(E, F, job, t0):
+    """Position and turn of the camera and the cast on every frame of a range (JSON): a jump between two frames of one
+    shot shows as a spike next to its neighbours, long before anyone renders it."""
+    import bpy
+    a, b = job["motion"]
+    things = {"camera": E.cam, "patch": E.Pt.root, "noob": E.N.root, "steve": getattr(E.S, "holder", None) or E.S.root, "duck": getattr(E, "duck", None)}
+    rows = []
+    for f in range(int(round(a * F.FPS)), int(round(b * F.FPS))):
+        t = f / F.FPS
+        F.apply(E, t)
+        bpy.context.view_layer.update()
+        row = {"t": round(t, 4), "shot": list(F.cut_key(t)), "lens": E.cam.data.lens}
+        for k, ob in things.items():
+            if ob is not None:
+                m = ob.matrix_world
+                q = m.to_quaternion()
+                row[k] = [round(x, 5) for x in (*m.translation, *q)]
+        rows.append(row)
+    os.makedirs(job["out"], exist_ok=True)
+    with open(os.path.join(job["out"], "motion.json"), "w") as fo:
+        json.dump(rows, fo)
+    return {"ok": True, "measures": {}, "files": [], "seconds": round(time.time() - t0, 1)}
+
+
 def do_live(E, F, job, tl):
     """A chapter without shot cards (finale5): its renderer is read again for every request, the built scene is kept."""
     import importlib
@@ -251,6 +275,8 @@ def do_live(E, F, job, tl):
         F.prepare(E)
         F.setup_after_prepare(E)
         F.plan(E)
+    if job.get("motion"):                                         # no pictures: where everything is, frame by frame
+        return motion(E, F, job, t0)
     r = E.sc.render
     r.resolution_y = job.get("res", 360)
     r.resolution_x = int(round(r.resolution_y * 16 / 9 / 2)) * 2

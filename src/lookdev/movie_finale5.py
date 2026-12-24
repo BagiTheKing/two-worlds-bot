@@ -422,7 +422,7 @@ def key6(E, t, shot):
     elif shot in ("S5B", "S5C"):
         to, off, W = 0.5 * (E.spot_s + E.spot_n) + Vector((0, 0, 1.5)), Vector((-0.6, -5.0, 1.6)), 420.0
     elif shot == "S3C":
-        to, off, W = E.clear + Vector((0, 0, 1.6)), Vector((0.8, -6.0, 2.0)), 620.0
+        to, off, W = E.clear + Vector((0, 0, 1.6)), Vector((lerp(0.8, 3.4, ss(E.t_land, E.t_land + 0.5, t)), -5.4, 1.8)), 900.0    # (round to his face as he turns)
     elif shot == "S1":
         to, off, W = E.Pt.root.location.copy(), Vector((-2.4, -2.0, 1.8)), 90.0
     L.data.energy = W
@@ -711,6 +711,13 @@ def prepare(E):
 
 
 # ------------------------------------------------------------------ Patch
+def allow_beats(t):
+    """"I will NOT allow this." in his body: (drawn back on "I will", the punch of NOT, leaning over the drop on
+    "allow this", the wind-up before the dive), 0..1 each; the times are the take's own stresses."""
+    return (ss(0.72, 0.95, t) * (1 - ss(1.2, 1.32, t)), ss(1.22, 1.34, t) * (1 - ss(1.58, 1.78, t)),
+            ss(1.70, 1.95, t) * (1 - ss(2.0, 2.2, t)), ss(1.98, 2.18, t) * (1 - ss(2.22, 2.42, t)))
+
+
 def patch_path(E, t):
     """(centre, heading deg, pitch deg) of Patch: beside the ledge; the bank and the dive; falling with the Noob while
     he transforms; the swoop and the catch; the pull-out and the climb past the ledge (Steve grabs on); out over the
@@ -719,11 +726,18 @@ def patch_path(E, t):
     H0 = yaw_to(Vector((0.35, 0.94, 0)))                     # 3/4 to shot 1's lens (it looks out at the sky)
     if t >= 0:                                               # from the cut: he faces the chasm and the Noob below
         H0 = yaw_to(Vector((-0.62, -0.78, 0))) - 14
+    # (pitch: + tips his screen DOWN. v2 had the dive's signs the other way round: he fell looking at the sky)
     if t < 2.45:
         b = Vector((0.0, 0.0, 0.06 * math.sin(t * 2.8)))
         if t < 0:
-            b = b + Vector((0.0, 0.0, 0.0))
-        return P0 + b, H0 + (14 if t < 0 else -8) * ss(0.4, 1.4, t), lerp(-4.0, -12.0, ss(0.0, 1.0, t)) + lerp(0, -40, ss(2.1, 2.45, t))
+            return P0 + b, H0, -4.0
+        back, no, lean, wind = allow_beats(t)
+        go = 1 - ss(2.2, 2.45, t)                            # (all of it gone by the dive's first frame)
+        f_ = Vector((-0.62, -0.78, 0.0))                      # toward the drop
+        b = b + (f_ * (-0.10 * back + 0.17 * no + 0.10 * lean - 0.08 * wind) + Vector((0, 0, 0.05 * back - 0.08 * no + 0.16 * wind))) * go
+        shake = 8.0 * no * math.sin((t - 1.28) * 2 * math.pi * 3.0)      # a hard "no" on NOT
+        return P0 + b, H0 + (-8 * ss(0.4, 1.4, t) + shake) * go, lerp(6.0, 12.0, ss(0.0, 1.0, t)) + lerp(0, 40, ss(2.1, 2.45, t)) \
+            + (-7 * back + 11 * no + 6 * lean - 10 * wind) * go
     tu, tw, tc = T["s2b"] + 0.1, T["s2b"] + 1.3, T["s2_catch"]
     nf = noob_fall_pos
     side = Vector((1.5, -1.3, 1.3))
@@ -732,17 +746,17 @@ def patch_path(E, t):
     if t < tu:
         u = ss(2.45, tu, t) * 0.65 + 0.35 * (t - 2.45) / (tu - 2.45)
         p = bez(P0, P0 + Vector((-0.6, -0.6, -2.5)), A + Vector((0.4, -0.2, 6.0)), A, min(1.0, u))
-        return p, H0 + wrap(hf - H0) * ss(2.45, 3.4, t), lerp(-64, -30, ss(3.6, tu, t))
+        return p, H0 + wrap(hf - H0) * ss(2.45, 3.4, t), lerp(lerp(52, 64, ss(2.45, 2.8, t)), 22, ss(3.5, tu, t))
     C = E.catch_pc
     if t < tw:                                                # falling with him while the arms unfold
         wob = Vector((0.04 * math.sin(t * 2.3), 0.04 * math.sin(t * 1.7), 0))
-        return nf(t) + side + wob, hf, -22.0
+        return nf(t) + side + wob * ss(tu, tu + 0.4, t), hf, 22.0
     if t < tc:                                                # the swoop: down past him and up under his back
         B = nf(tw) + side
         u = (t - tw) / (tc - tw)
         # (from his +x side round under him to his back at -x: well below his body and feet, never through him)
         p = bez(B, B + Vector((0.2, -1.6, -2.2)), C + Vector((-0.4, -1.6, -1.9)), C, u)
-        return p, hf + wrap(E.h_catch - hf) * ss(tw, tc, t), lerp(-30, -8, u)
+        return p, hf + wrap(E.h_catch - hf) * ss(tw, tc, t), lerp(22, -8, ss(0.0, 1.0, u))
     # the climb: pulling out of the dive above the canopy, out from the cliff, up past the ledge
     G = E.grab_pc
     tg = E.t_grab
@@ -870,8 +884,10 @@ def cast(E, t, shot):
         vals.update({"sad": 0.15, "open": 0.9})
     if T["s3_land"] <= t < T["s4"] + 0.5:                     # tired, relieved
         vals.update({"open": 0.75})
+    _, no, lean, _ = allow_beats(t) if 0 <= t < 2.45 else (0, 0, 0, 0)
+    vals["squint"] = max(vals["squint"], 0.55 * no + 0.25 * lean)            # the bar narrows and burns on NOT
     set_patch(Pt, vals)
-    F4.patch_dim(E, 1.0)
+    F4.patch_dim(E, 1.0 + 0.9 * no + 0.3 * lean)
     damp = 1 - ss(T["s2b"] - 0.2, T["s2b"] + 0.15, t) * (1 - ss(tl_ + 1.0, tl_ + 1.4, t))
     for side in ("l", "r"):
         Pt.fins[side].rotation_euler = (math.radians(14 * math.sin(t * 12.0) * damp), 0, 0)
@@ -1021,7 +1037,8 @@ def steve_meadow(E, t, shot):
         absorb = math.exp(-((t - (tl_ + 0.1)) / 0.22) ** 2)
         pz = F4_mix(dict(STAND_S, chest_lean=8 + 3 * pant, head_nod=10), STAND_S, ss(tl_ + 0.5, T["s4"], t))
         pz["hips_drop"] = 0.14 * absorb
-        loc = E.land_s.lerp(E.spot_s, ss(tl_ + 0.4, T["s4"] - 0.1, t))
+        loc = E.land_s.copy()
+        loc.z += 0.07 * math.sin(math.pi * min(1.0, max(0.0, (t - tl_ - 0.04) * FPS / 10)))    # a little hop round: no foot swivels on the grass
         steve_set(E, pz, loc, Quaternion((0, 0, 1), math.radians(yaw)))
         return
     if t < T["s6"]:
@@ -1069,7 +1086,8 @@ def noob_meadow(E, t, shot):
         pz = F4_mix(dict(STAND_N, chest_lean=10, head_nod=14), STAND_N, ss(tl_ + 0.5, T["s4"], t))
         pz["hips_drop"] = 0.16 * absorb
         pz["chest_lean"] = pz.get("chest_lean", 0) + 8 * absorb
-        loc = E.land_n.lerp(E.spot_n, ss(tl_ + 0.4, T["s4"] - 0.1, t))
+        loc = E.land_n.copy()
+        loc.z += 0.07 * math.sin(math.pi * min(1.0, max(0.0, (t - tl_ - 0.04) * FPS / 10)))    # a little hop round: no foot swivels on the grass
         noob_set(E, pz, loc, Quaternion((0, 0, 1), math.radians(yaw)))
         return
     if t < T["s6"]:
@@ -1106,6 +1124,7 @@ def noob_meadow(E, t, shot):
                     "arm_sl": {"fwd": lerp(6, 40, hug), "out": lerp(8, -17, hug)},     # both arms in under it:
                     "arm_sr": {"fwd": lerp(6, 40, hug), "out": lerp(8, -17, hug)}}     # cradled, not glued
             pz = F4_mix(F4_mix(pz, hold, ss(nd - 0.6, nd, t)), PICKUP_N, bend)
+            pz["hips_drop"] = pz.get("hips_drop", 0) + 0.05 * math.exp(-((t - nd - 0.42) / 0.12) ** 2)   # his weight comes back up, and settles
             if hug > 0.5:                                     # a squeeze (a little rock side to side)
                 pz["chest_side"] = 5 * math.sin((t - nd) * 6.0) * (1 - ss(T["patch_did"], T["patch_did"] + 0.5, t))
         open_ = ss(T["s5_hug"] - 0.3, T["s5_hug"] + 0.4, t)
@@ -1494,8 +1513,9 @@ def void(E, t):
         ob.hide_render = not lit
         ob.location = eye + Vector((side * R * 0.55, R * 0.35, R * dz * 0.6))
         ob.rotation_euler = (0, rnd.uniform(-0.4, 0.4), 0)
-        ob.scale = (R * 0.3, 1, R * 0.3)
-    E.bolt_em.inputs["Strength"].default_value = 1.6
+        z_ = R * rnd.uniform(0.2, 0.42)
+        ob.scale = (z_, 1, z_ * rnd.uniform(0.7, 1.2))
+    E.bolt_em.inputs["Strength"].default_value = rnd.choice((0.7, 1.3, 2.4, 3.6))     # never the same twice
     return state
 
 
