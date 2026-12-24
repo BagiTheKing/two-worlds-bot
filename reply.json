@@ -10,6 +10,12 @@
    "rev": "2ff665a767",
    "file": "2_jump.mp4",
    "seconds_to_make": 343
+  },
+  {
+   "id": "5_fall",
+   "rev": "9be762c9b5",
+   "file": "5_fall.mp4",
+   "seconds_to_make": 772
   }
  ]
 }
