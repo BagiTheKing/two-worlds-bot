@@ -239,6 +239,16 @@
    "gain": 0.4
   },
   {
+   "kind": "gstep",
+   "at": "s3_land+0.44",
+   "gain": 0.3
+  },
+  {
+   "kind": "gstep",
+   "at": "s3_land+0.5",
+   "gain": 0.26
+  },
+  {
    "kind": "servo",
    "at": "s3_land+0.45",
    "dur": 0.6,
