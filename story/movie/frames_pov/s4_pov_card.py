@@ -75,33 +75,41 @@ def stage(st, t, h):
     stage0(st, t, h)
     s, sp = st["steve"], st["steve"]["pose"]
     n, p = st["noob"], st["noob"]["pose"]
+    pt = st["patch"]
+    fear = {"both_ps": 0.5, "both_to": -0.25, "both_ti": 0.25, "both_tm": 0.12, "both_px": 0.0, "both_h": 1.8, "bb_raise": 1.6, "bb_tilt": -1.0, "bb_arch": 0.5, "m_o": 1.0, "m_w": 1.5, "m_arch": 0.45}
+    will = {"both_to": 0.05, "both_ti": -0.85 if t < 18.2 else -1.2, "both_tm": -0.40, "both_ps": 1.0, "both_h": 1.6, "both_px": 0.0, "m_arch": 0.18, "m_o": 0.0 if t < 18.2 else 0.3, "m_w": 1.5}
     if t < h.T["push"]:                                     # far: both see it coming
-        sp.update({"chest_lean": -14, "head_turn": 6, "head_nod": -6, "head_tilt": -6, "chest_twist": 0,
-                   "arm_sr": {"fwd": 70, "out": 20, "elbow": 60}, "arm_sl": {"fwd": 60, "out": 24, "elbow": 70}, "leg_sr": {"fwd": -16}})
+        sp.update({"chest_lean": -16, "head_turn": 4, "head_nod": -4, "head_tilt": -6, "chest_twist": 0,
+                   "arm_sr": {"fwd": 96, "out": 24, "elbow": 40}, "arm_sl": {"fwd": 84, "out": 30, "elbow": 50}, "leg_sr": {"fwd": -18}})
         s["yaw"] = -92
-        s["face"].update({"m_o": 0.7, "bb_raise": 1.3, "both_ps": 0.35})
-        n["yaw"] = -90
-        p.clear(); p.update({"hips_drop": 0.22, "chest_lean": 16, "head_nod": -8, "arm_sl": {"fwd": -18, "out": 14}, "arm_sr": {"fwd": 26, "out": 14}, "leg_sl": {"fwd": 22}, "leg_sr": {"fwd": -24}})
-    else:                                                   # near: he has jumped, his hands close on the lens
-        p.update({"head_nod": -14, "head_turn": -19, "arm_sl": {"fwd": 96, "out": 16}, "arm_sr": {"fwd": 96, "out": 16}, "chest_lean": 4})
-        sp.update({"arm_sr": {"fwd": 80, "out": 10, "elbow": 5}, "chest_lean": 18, "head_nod": -20, "head_turn": 0})
-        s["face"].update({"m_o": 0.85}); s["loc"] = h.POS["S"] + Vector((-0.35, 0.30, 0))
-        n["face"].update({"m_arch": 0.30, "m_o": 0.42, "both_ps": 0.8, "both_to": 0.0, "both_ti": -0.45})
-    e = Vector((3.4, -27.2, 12.4))
-    c = e if t < h.T["push"] else h.path(t) + Vector((0, 0, 1.5))
-    st["fx"]["key"] = 0.5
-    st["fx"]["fog"] = 0.004
+        n["yaw"] = -92
+        p.clear(); p.update({"hips_drop": 0.30, "chest_lean": 20, "head_nod": -14, "arm_sl": {"fwd": -26, "out": 18}, "arm_sr": {"fwd": 34, "out": 14}, "leg_sl": {"fwd": 26}, "leg_sr": {"fwd": -28}})
+        pt["loc"] = Vector((3.7, -25.2, 13.2))
+    else:                                                   # near: he has jumped, both hands coming for the lens
+        a = 106
+        p.update({"head_nod": -16, "head_turn": 2, "chest_twist": -22, "arm_sl": {"fwd": a, "out": 2}, "arm_sr": {"fwd": a, "out": 2}, "chest_lean": 4})
+        sp.update({"arm_sr": {"fwd": 88, "out": 8, "elbow": 5}, "chest_lean": 16, "head_nod": -18, "head_turn": 0})
+        s["loc"] = h.POS["S"] + Vector((-0.35, 0.34, 0))
+        pt["loc"] = Vector((4.4, -25.1, 13.9))
+    s["face"].update(fear); n["face"].update(will)
     st["cube"]["loc"] = Vector((-60, -80, -40))
-    st["lamps"] = [{"loc": c + Vector((-2.6, -1.0, -0.9)), "to": c, "energy": 170, "color": "#FFB9F0", "size": 1.0},
-                   {"loc": c + Vector((-1.6, 2.2, 1.6)), "to": c, "energy": 130, "color": "#FFD9A0", "size": 1.0},
-                   {"loc": c + Vector((2.4, 1.4, 2.6)), "to": c, "energy": 300, "color": "#8FA8FF", "size": 1.4}]
+    st["fx"].update({"key": 0.42, "fog": 0.005, "debris": 1.0 if t < h.T["push"] else 0.5, "motes": True})
+    if t < h.T["push"]:
+        e = Vector((3.4, -27.2, 12.4))
+        st["lamps"] = [{"loc": Vector((-13.0, -28.0, 14.5)), "to": e, "energy": 5200, "color": "#FF4FE0", "size": 1.6},   # the blast behind us
+                       {"loc": e + Vector((-3.0, -1.5, 0.6)), "to": e, "energy": 260, "color": "#FFC9F4", "size": 1.2},
+                       {"loc": e + Vector((2.4, 1.4, 3.0)), "to": e, "energy": 260, "color": "#8FA8FF", "size": 1.4}]
+    else:
+        c = h.path(t) + Vector((0, 0, 1.6))
+        st["lamps"] = [{"loc": c + Vector((-2.0, 0.4, -0.5)), "to": c, "energy": 80, "color": "#FFE3B8", "size": 0.8},      # our own light on him
+                       {"loc": c + Vector((-2.4, 1.6, 0.8)), "to": c, "energy": 90, "color": "#FF7FE6", "size": 1.0},
+                       {"loc": c + Vector((2.6, 1.0, 1.4)), "to": c, "energy": 150, "color": "#8FA8FF", "size": 1.4}]
 
 
 def camera(st, t, h):
     n = h.head("noob")
     if t < h.T["push"]:
-        k = (t - h.T["s4"]) / 1.0
-        loc = Vector((-15.0, -31.5, 16.5)) if k < 0.5 else Vector((-10.0, -29.5, 14.8))
-        return {"loc": loc, "look": Vector((3.4, -27.0, 12.0)), "lens": 26, "fstop": 8.0, "focus": (Vector((3.4, -27.0, 12.0)) - loc).length, "roll": 13.0}
-    loc = n + Vector((-1.6, 0.62, -0.05) if t < 18.3 else (-1.55, 0.35, 0.28))
-    return {"loc": loc, "look": n + Vector((0, 0.42 if t < 18.3 else 0.36, -0.10)), "lens": 19, "fstop": 4.0, "focus": 1.6, "roll": -8.0}
+        loc = Vector((-9.6, -29.6, 14.0)); look = Vector((3.2, -27.0, 11.7))
+        return {"loc": loc, "look": look, "lens": 27, "fstop": 8.0, "focus": (look - loc).length, "roll": 14.0}
+    loc = n + Vector((-1.75, 0.60, -0.02))
+    return {"loc": loc, "look": n + Vector((0, 0.36, -0.06)), "lens": 19, "fstop": 5.6, "focus": 1.7, "roll": -8.0}
