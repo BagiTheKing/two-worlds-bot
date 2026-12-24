@@ -1233,3 +1233,6 @@ landing, the duck, the hill's light, the void's black cut, a click, Null's smile
 summary). v2 46993620082: 0-47.1 and 61.3-62.0 re-rendered over v1 with every fix (commit "FINALE 5/5 v2"). Next: the
 review of v2, then the seam run (`prep_dir=movie/finale4`, `new_look=src/lookdev/movie_finale5_seam.py`,
 `reuse_run_id=46662252862`, `new_range=47.5-52.4`, `movie_end=52.4`, `movie_id=movie_finale4_seam`).
+v3 51493202151 (all of it again, 16 samples, on `claude/elegant-archimedes-wszq7r`; reviewer FIX FIRST, 13 items), v3b
+51516693041 (0-3.05, 9.0-49.3, 61.4-62.1; FIX FIRST, 8 items), v3c 51536224029 (9.8-18.8, 20.5-22.12, 24.96-46.0 over
+v3b). The lessons of each round: `story/movie/finale5_shots.md`.

@@ -113,10 +113,10 @@ Renderer `src/lookdev/movie_finale5.py`; the shot keys are at its `T[...]` table
 | S1 | 0-3 | from over the drop: Patch says his line (drawn back on "I will", a punch on NOT), winds up and dives past Steve |
 | S2A | 3-4.3 | straight down on the falling Noob, Patch diving at him |
 | S2B | 4.3-9 | the chase camera swoops round the two of them; the catch; he hangs asleep, then stirs |
-| S3A, S3B, S3C | 9-11.1, -12.8, -15 | up to Steve and the grab; the flight from the front, both faces, the chasm falling away behind; the landing seen from the grass |
+| S3A, S3B, S3C | 9-10.9, -12.8, -15 | up to Steve and the grab; the flight from the front, both faces, the chasm falling away behind; the landing seen from the grass |
 | S4 | 15-25 | the reunion: he looks at his hands; close shots on the lines |
 | S5A, S5B, S5C | 25-27, -29.85, -33 | the duck comes out of the flowers; the pick-up and the hug, whole bodies; the three of them |
-| S6A, S6B, S6C | 33-35.2, -39.1, -43 | the hilltop above the lake, late golden light: wide from Steve's side (the friends' glance, Patch facing them), the two of them, close on the Noob |
+| S6A, S6B, S6C | 33-35.2, -39.1, -43 | the hilltop above the lake, late golden light: wide from a front three-quarter (both faces, whole bodies, Patch above), the two of them, close on the Noob |
 | S7 | 43-47 | the petal, the torn crack, the camera drops through it |
 | S8 | 47-62 | Null: his eyes light first, then the face |
 
@@ -145,3 +145,13 @@ Round 2 (the reviewer's 13 findings on the first full v3 render):
 - The Roblox plastic draws studs: half under the duck's wing they looked like a second face. The duck has its own plastic.
 - `sun_air`: golden haze and light shafts from the mist pass (S3B, S6A). `fall_bits`: the violet pixels rushing past.
 - Low sounds (under 150 Hz) are silent on a phone: the void's drone has a `body`, the slam a growl and a clang above it.
+
+Round 3 (the reviewer's 8 findings on v3b):
+- Turn a hanging pair so their faces pass the lens, not their backs: choose the turn's direction from the camera.
+- A hand held by a claw is measured onto it every frame, and the claw rises while they sink, so the feet meet the grass.
+- A thing picked up goes up WITH the hands: hands open, close, then it moves by their midpoint. Never on its own curve.
+- Hill wides from behind show a dirt block and backs. Test four cameras on one bench sheet before choosing.
+- Patch keeps one hover place through all the set-ups of a scene, or he teleports at the cut.
+- Someone who listens or thinks still breathes, looks down, looks up. Frame a close-up so the caption misses faces.
+- Outside critique is checked against the frames and the sound's levels before anything is changed: of 33 points on v3b,
+  20 were withdrawn on the frames, and the "tick" after "back" was the word's own K.
