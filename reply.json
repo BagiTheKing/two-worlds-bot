@@ -1,0 +1,259 @@
+{
+ "job": {
+  "kind": "video",
+  "title": "FINALE 4/5 and 5/5, the redo: a video of each beat",
+  "seconds": 8,
+  "quality": "720p",
+  "clips": [
+   {
+    "id": "1_shard",
+    "title": "The shard of Null",
+    "refs": [
+     {
+      "from": "preview:preview-movie_finale3_v7b",
+      "t": 38.2,
+      "crop": [
+       0,
+       0,
+       1,
+       1
+      ]
+     },
+     {
+      "from": "preview:preview-movie_finale4_v3f",
+      "t": 5.0,
+      "crop": [
+       0.12,
+       0.42,
+       0.42,
+       0.86
+      ]
+     },
+     {
+      "from": "preview:preview-movie_finale4_v3f",
+      "t": 17.6,
+      "crop": [
+       0.08,
+       0.3,
+       0.72,
+       1.0
+      ]
+     }
+    ],
+    "prompt": "Wide low shot from a broken wooden ledge at the edge of a floating forest island, over a bottomless purple void at twilight. Far out over the void a giant dark glitch creature has just exploded: a magenta blast, a shockwave ring, hundreds of black blocks raining down. Out of the blast a glowing energy cell (a small cube of bright white edges with a tiny sad yellow head trapped inside) is shot like a cannonball: it flies fast toward the camera on a true ballistic arc, heavy, tumbling end over end, trailing magenta sparks. It smashes through a colourful stone pillar, debris bursts, the impact knocks it off course, and it hurtles past the ledge. On the ledge the yellow hero (a simple toy-like figure: smooth yellow rounded head, black oval eyes, blue square torso, straight yellow block arms without elbows, lime green legs) and his friend (a blocky figure with brown hair, turquoise shirt, indigo trousers) duck from the wind of it, then the yellow hero's head snaps round to follow it. Handheld camera whips to track the cell. Real gravity, nothing floats. Style: high-end 3D animated film, blocky voxel world, cinematic lighting, strong depth, motion blur, film-quality character animation with weight, anticipation, follow-through and squash of real momentum. Match the characters and the world in the reference pictures exactly. No text, no captions, no logo, no watermark, no speech."
+   },
+   {
+    "id": "2_jump",
+    "title": "The jump and the catch",
+    "refs": [
+     {
+      "from": "preview:preview-movie_finale4_v3f",
+      "t": 17.6,
+      "crop": [
+       0.08,
+       0.3,
+       0.72,
+       1.0
+      ]
+     },
+     {
+      "from": "preview:preview-movie_finale4_v3f",
+      "t": 5.0,
+      "crop": [
+       0.12,
+       0.42,
+       0.42,
+       0.86
+      ]
+     },
+     {
+      "from": "preview:preview-movie_finale3_v7b",
+      "t": 38.2,
+      "crop": [
+       0,
+       0,
+       1,
+       1
+      ]
+     }
+    ],
+    "prompt": "The yellow hero (a simple toy-like figure: smooth yellow rounded head, black oval eyes, blue square torso, straight yellow block arms without elbows, lime green legs) sprints along a splintered wooden bridge toward the edge of the void, planks bouncing under his feet; his friend (a blocky figure with brown hair, turquoise shirt, indigo trousers) grabs for him and misses. He plants one foot on the last plank, crouches, and launches himself into the air with all his strength, arms stretched out. The camera leaps off the edge right behind him, the bottomless purple void opening below. A glowing energy cell (a small cube of bright white edges with a tiny sad yellow head trapped inside) comes flying in fast from the right on a falling arc. He slams into it in mid-air at the top of his jump: a hard impact with a burst of magenta sparks; its momentum throws him backwards and spins him round, and he clamps both arms around it and holds on, gritting his teeth, beginning to fall. Real momentum and gravity, dramatic, desperate. Style: high-end 3D animated film, blocky voxel world, cinematic lighting, strong depth, motion blur, film-quality character animation with weight, anticipation, follow-through and squash of real momentum. Match the characters and the world in the reference pictures exactly. No text, no captions, no logo, no watermark, no speech."
+   },
+   {
+    "id": "3_absorb",
+    "title": "It goes into him",
+    "refs": [
+     {
+      "from": "preview:preview-movie_finale4_v3f",
+      "t": 17.6,
+      "crop": [
+       0.08,
+       0.3,
+       0.72,
+       1.0
+      ]
+     },
+     {
+      "from": "preview:preview-movie_finale4_v3f",
+      "t": 5.0,
+      "crop": [
+       0.12,
+       0.42,
+       0.42,
+       0.86
+      ]
+     }
+    ],
+    "prompt": "Close shot, falling through a dark purple void with wind and black blocks streaking upward past him: the yellow hero (a simple toy-like figure: smooth yellow rounded head, black oval eyes, blue square torso, straight yellow block arms without elbows, lime green legs) holds a glowing energy cell (a small cube of bright white edges with a tiny sad yellow head trapped inside) in both arms against his chest. It shakes and fights him, spitting magenta lightning. With a determined face he presses it into his own chest; the cube sinks into his blue torso and disappears inside him. A beat of silence. Glowing magenta cracks race over his chest, arms and face, then turn to gold. His eyes blaze with white gold light, his head is thrown back, arms flung wide, and an enormous beam and shockwave of golden light explodes out of his body in all directions, turning the void from purple to gold. The camera is pushed back by the blast. Epic, emotional, overwhelming. Style: high-end 3D animated film, blocky voxel world, cinematic lighting, strong depth, motion blur, film-quality character animation with weight, anticipation, follow-through and squash of real momentum. Match the characters and the world in the reference pictures exactly. No text, no captions, no logo, no watermark, no speech."
+   },
+   {
+    "id": "4_world",
+    "title": "The world comes back, the void is closing",
+    "refs": [
+     {
+      "from": "preview:preview-movie_finale3_v7b",
+      "t": 38.2,
+      "crop": [
+       0,
+       0,
+       1,
+       1
+      ]
+     },
+     {
+      "from": "preview:preview-movie_finale4_v3f",
+      "t": 47.0,
+      "crop": [
+       0,
+       0.14,
+       1,
+       1
+      ]
+     },
+     {
+      "from": "preview:preview-movie_finale4_v3f",
+      "t": 17.6,
+      "crop": [
+       0.08,
+       0.3,
+       0.72,
+       1.0
+      ]
+     }
+    ],
+    "prompt": "Epic high aerial shot looking down at a broken blocky world: floating shattered islands around a gigantic hole of swirling purple void. A shockwave of golden light bursts out of the centre and races outward; behind it the world rebuilds itself block by block: islands slam back together, grass, oak trees, pink cherry trees, hills and rivers snap into place, the purple sky tears open into bright blue morning. But in the middle the void is still open like an eye and is starting to close. The camera dives toward it: tiny and limp, the yellow hero (a simple toy-like figure: smooth yellow rounded head, black oval eyes, blue square torso, straight yellow block arms without elbows, lime green legs), his light burnt out: he is falling unconscious through the opening into the darkness. Huge scale, fast, then a chilling turn. Style: high-end 3D animated film, blocky voxel world, cinematic lighting, strong depth, motion blur, film-quality character animation with weight, anticipation, follow-through and squash of real momentum. Match the characters and the world in the reference pictures exactly. No text, no captions, no logo, no watermark, no speech."
+   },
+   {
+    "id": "5_fall",
+    "title": "The fall into the void",
+    "refs": [
+     {
+      "from": "preview:preview-movie_finale4_v3f",
+      "t": 17.6,
+      "crop": [
+       0.08,
+       0.3,
+       0.72,
+       1.0
+      ]
+     },
+     {
+      "from": "preview:preview-movie_finale5_v3e",
+      "t": 12.4,
+      "crop": [
+       0.1,
+       0.02,
+       0.74,
+       0.98
+      ]
+     },
+     {
+      "from": "preview:preview-movie_finale3_v7b",
+      "t": 38.2,
+      "crop": [
+       0,
+       0,
+       1,
+       1
+      ]
+     }
+    ],
+    "prompt": "Inside a bottomless dark purple void, looking up: the yellow hero (a simple toy-like figure: smooth yellow rounded head, black oval eyes, blue square torso, straight yellow block arms without elbows, lime green legs) falls on his back, unconscious, eyes closed, his arms and legs trailing upward loosely in the wind, turning slowly, small golden embers leaving his chest and dying out. High above him a round opening of daylight and blue sky is closing and shrinking. The dark mist below begins to swallow him from the legs. Then a bright cyan light flares in the opening: a small white robot cube with a dark screen face and one cyan eye dives in like a missile, thrusters blazing, two mechanical arms unfolding as it plunges after him through falling black blocks. Terrifying depth, fast rushing wind, real falling speed. Style: high-end 3D animated film, blocky voxel world, cinematic lighting, strong depth, motion blur, film-quality character animation with weight, anticipation, follow-through and squash of real momentum. Match the characters and the world in the reference pictures exactly. No text, no captions, no logo, no watermark, no speech."
+   },
+   {
+    "id": "6_escape",
+    "title": "The catch and the way out",
+    "refs": [
+     {
+      "from": "preview:preview-movie_finale5_v3e",
+      "t": 12.4,
+      "crop": [
+       0.1,
+       0.02,
+       0.74,
+       0.98
+      ]
+     },
+     {
+      "from": "preview:preview-movie_finale4_v3f",
+      "t": 17.6,
+      "crop": [
+       0.08,
+       0.3,
+       0.72,
+       1.0
+      ]
+     },
+     {
+      "from": "preview:preview-movie_finale4_v3f",
+      "t": 47.0,
+      "crop": [
+       0,
+       0.14,
+       1,
+       1
+      ]
+     }
+    ],
+    "prompt": "Inside a dark purple void: a small white robot cube with a dark screen face, one cyan eye and two mechanical arms with claws power-dives beside the unconscious yellow hero (a simple toy-like figure: smooth yellow rounded head, black oval eyes, blue square torso, straight yellow block arms without elbows, lime green legs) and catches him by the back of his blue shirt just as black mist closes round his legs. The line goes tight: a violent jerk, his body whips under the claw, the robot is dragged down, its thrusters roar from blue to white, and it stops, then climbs. The camera races up beside them as they shoot toward a shrinking round opening of daylight, walls of black blocks closing in behind. They squeeze through and burst out into bright morning sunlight over a green valley with pink cherry trees, as the void slams shut below them with a shockwave through the grass. Thrilling, heavy, triumphant. Style: high-end 3D animated film, blocky voxel world, cinematic lighting, strong depth, motion blur, film-quality character animation with weight, anticipation, follow-through and squash of real momentum. Match the characters and the world in the reference pictures exactly. No text, no captions, no logo, no watermark, no speech."
+   },
+   {
+    "id": "7_null",
+    "title": "Null is not gone",
+    "refs": [
+     {
+      "from": "preview:preview-movie_finale1",
+      "t": 24.2,
+      "crop": [
+       0.1,
+       0.16,
+       0.98,
+       1.0
+      ]
+     },
+     {
+      "from": "preview:preview-movie_finale1",
+      "t": 25.4,
+      "crop": [
+       0.05,
+       0.0,
+       0.74,
+       0.95
+      ]
+     }
+    ],
+    "prompt": "Horror scene. Total darkness, a deep violet glow far away. Black and magenta blocks crawl out of the dark and click together piece by piece, building a huge warped head with a stretched magenta and black checkerboard skin, exactly like the creature in the reference pictures: pieces constantly breaking off and floating round it, tall narrow uneven white slit eyes. First one eye flickers on. The head twitches with broken, jerky glitch movements, tilts slowly to one side, too far. Then a jagged torn white grin rips open across the face, wider and wider, lopsided, wrong. It holds perfectly still. Suddenly it lunges at the camera, filling the frame, mouth gaping, the picture tearing with glitches. Low camera, he towers over us, harsh light from below, deeply unsettling. Style: high-end 3D animated film, blocky voxel world, cinematic lighting, strong depth, motion blur, film-quality character animation with weight, anticipation, follow-through and squash of real momentum. Match the characters and the world in the reference pictures exactly. No text, no captions, no logo, no watermark, no speech."
+   }
+  ]
+ },
+ "error": "no clip was made; see report.md",
+ "trace": "Traceback (most recent call last):\n  File \"/home/runner/work/two-worlds-bot/two-worlds-bot/tools/dualforge/forge.py\", line 248, in main\n    reply = __import__(job[\"kind\"]).run(g, job, a.out)\n  File \"/home/runner/work/two-worlds-bot/two-worlds-bot/tools/dualforge/video.py\", line 155, in run\n    raise RuntimeError(\"no clip was made; see report.md\")\nRuntimeError: no clip was made; see report.md\n",
+ "status": "failed",
+ "minutes": 0.1,
+ "gemini": {
+  "calls": 0,
+  "in": 0,
+  "out": 0,
+  "thinking": 0
+ }
+}
