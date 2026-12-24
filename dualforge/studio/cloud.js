@@ -232,7 +232,7 @@ const done = (name) => (/^fix-[a-z0-9-]+$/.test(name) ? git(['push', '-q', 'orig
 async function answer(b, round) {
   if (!(await heads())[b]) return null;
   const sha = await fetchB(b), run = parse(await show(b, 'run.json'));
-  return run?.round === round ? { run, sha, sheet: await show(b, 'sheet.jpg', true) } : null;
+  return run?.round === round ? { run, sha, sheet: await show(b, 'sheet.jpg', true), scene: run.kind === 'around' ? await show(b, 'scene.jpg', true) : null } : null;
 }
 async function picture(job, p) { const b = 'preview-dualforge-' + job; if (!BRANCH.test(b) || b.includes('..')) return null; return show(b, p, true); }
 async function update(dir, names) {

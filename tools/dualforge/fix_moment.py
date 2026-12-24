@@ -3,7 +3,8 @@
     fix_moment.py order   ORDER.json                      -> the workflow's outputs
     fix_moment.py publish ORDER.json FRAMES CHAPTER OUT   -> run.json, sheet.jpg, moment.mp4, episode.mp4
 
-`around` renders nothing: it answers with pictures of the film round the moment, and where the shots change there.
+`around` renders nothing: it answers with pictures of the film round the moment (sheet.jpg), of the whole scene it is in, two of every
+shot (scene.jpg), and with where the shots change.
 `motion` also renders two pictures before and two after the moment with the new code. They must be the film's own pictures, and
 the moment must join them without a jump, or the fix goes back (run.json: ok false, seam true).
 
@@ -15,6 +16,7 @@ import glob
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 
@@ -141,15 +143,25 @@ def seams(o, old, wide, first):
 
 
 def around(o, old, out):
-    """The film round the moment, up to where the shot changes: twelve pictures, and the changes of shot."""
+    """The film round the moment, up to where the shot changes, and the scene; the changes of shot."""
+    fr = frames(o)
+    P = film(old, fr[0] - 12 * FPS, fr[-1] + 12 * FPS)
+    C = cuts(P)
+    end = min(next((f for f in C if f > fr[-1]), max(P)), fr[-1] + 48)
+    a, z = max(min(P), fr[0] - 8), min(max(P), end + 2)
+    pictures(o, old, sorted({int(round(a + (z - a) * i / 11)) for i in range(12)}), os.path.join(out, "sheet.jpg"))
+    S = sorted({min(P), *C, max(P) + 1})
+    shots = [(p, q) for p, q in zip(S, S[1:]) if q - p >= 3]
+    mid = (fr[0] + fr[-1]) / 2
+    shots = sorted(sorted(shots, key=lambda s: max(s[0] - mid, mid - s[1], 0))[:12])        # the twelve nearest shots, in order
+    pictures(o, old, sorted({f for p, q in shots for f in (int(p + (q - p) * 0.25), int(p + (q - p) * 0.8))}), os.path.join(out, "scene.jpg"))
+    return [round((f - 1) / FPS, 4) for f in C]
+
+
+def pictures(o, old, pick, out):
     from PIL import Image
     fr = frames(o)
-    P = film(old, fr[0] - 48, fr[-1] + 72)
-    C = cuts(P)
-    end = next((f for f in C if f > fr[-1]), min(max(P), fr[-1] + 48))
-    a, z = max(min(P), fr[0] - 8), min(max(P), end + 2)
-    pick = sorted({int(round(a + (z - a) * i / 11)) for i in range(12)})
-    d = "/tmp/around"
+    d = out + ".d"
     os.makedirs(d, exist_ok=True)
     run("ffmpeg", "-y", "-loglevel", "error", "-i", old, "-vf", f"fps={FPS},select='{'+'.join(f'eq(n,{f - 1})' for f in pick)}',scale=640:-2", "-vsync", "0", f"{d}/%02d.png")
     files = []
@@ -161,8 +173,8 @@ def around(o, old, out):
             q.paste(im.crop((8, 8, im.width - 8, im.height - 8)), (8, 8))
             q.save(p)
         files.append(((f - 1) / FPS, p))
-    sheet(files, os.path.join(out, "sheet.jpg"), cols=4, w=480)
-    return [round((f - 1) / FPS, 4) for f in C]
+    sheet(files, out, cols=4, w=480)
+    shutil.rmtree(d)
 
 
 def publish(path, got, chapter, out):

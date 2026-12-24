@@ -537,3 +537,13 @@ What it means for every session:
 - Never send the creator to old chats or give messages to paste: the tool does it (DualForge Studio, "Fix the film").
 - Gemini does the heavy work: understanding, AI clips, finding the code, writing the Blender code, pushing it, looking at its own renders.
 - Claude plans, marks and corrects; Gemini marks, corrects and adds to Claude's plan before it builds.
+
+## A fix in the Studio (24 December)
+
+- On the first Episode 2 fix (0:18.9 to 0:19.4, the zombies walking through the portal's foot): "when i asked for the whole
+  episode it comes as weird ... the correction is for the instance and not for the whole scene, for me it is so wrong there."
+  A fix corrects the thing that is wrong and nothing else: same camera, framing, staging, timing. It must join the film on both
+  sides. (That fix had invented a big jump, moved the camera, and cut back to the old pictures in mid-air.)
+- "these should be naturally in the tool, i can't afford asking you each time, when a problem is detected it should be taken in
+  the whole context not the single shot." The tool finds the cause, looks at the whole scene and the story round it, corrects
+  the fault for as long as it shows, and also in the other shots where the same fault appears, without being asked.

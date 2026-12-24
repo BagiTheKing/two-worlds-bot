@@ -31,7 +31,7 @@ function save() { fs.writeFileSync(F + '.tmp', JSON.stringify(list)); fs.renameS
 const SHARE = { understand: [2, 8, 2], choose: [10, 10, 1], line: [10, 10, 1], scout: [11, 18, 4], around: [18, 20, 2], plan: [20, 30, 4], answer: [30, 38, 4], build: [38, 54, 8], stills: [54, 64, 7], look: [64, 69, 3], motion: [69, 84, 12], judge: [84, 90, 3], hand: [90, 93, 5], final: [2, 99, 25] };
 function progress(x) {
   if (x.stage === 'ready' || x.stage === 'kept') return 100;
-  let [a, b, mins] = SHARE[x.stage] || [0, 0, 1];
+  let [a, b, mins] = x.stage === 'around' && !x.understood ? [0, 2, 2] : SHARE[x.stage] || [0, 0, 1];
   if (x.judges && ['build', 'motion', 'judge', 'hand', 'stills', 'look'].includes(x.stage)) { const n = Math.min(3, x.judges); a = 84 + n * 4; b = a + 4; }   // a round after Claude's mark
   if (x.queued || x.inLine) return Math.max(a, x.pct || 0);
   const M = x.machines, k = M?.of ? 0.1 + 0.8 * M.done / M.of : 1 - Math.exp(-(Date.now() - x.since) / 60000 / mins);
@@ -55,10 +55,10 @@ const age = (x) => x.built || x.since, newer = (a, b) => age(b) - age(a);
 const tip = (x, c) => list.filter((y) => y !== x && y.chapter === x.chapter && ['ready', 'final', 'kept'].includes(y.stage) && y.sha && y.version && y.from0 === c.sha0).sort(newer)[0];
 const upon = (x, t) => ({ base: t.sha, video: t.result, at0: t.version, branch: 'fix/' + t.id, over: [...new Set([t.id, ...(t.over || [])])].filter((y) => y !== x.id) });
 async function chapter(id) { const f = await film(), c = f.chapters.find((y) => y.id === id); if (!c) throw new Error('I don\'t know that episode.'); return { film: f, c }; }
-/** The spoken lines and the beats round the moment, so that nobody has to guess what happens there. */
+/** The spoken lines of the whole chapter and the beats round the moment, so that nobody has to guess what happens there. */
 function around(tl, a, b) {
-  const near = (s, e) => e > a - 3 && s < b + 3, t = (n) => Number(n).toFixed(2);
-  const L = (tl.lines || []).filter((l) => near(l.start, l.end)).map((l) => `${t(l.start)}-${t(l.end)} ${l.who} says: "${l.text}"`);
+  const near = (s, e) => e > a - 12 && s < b + 12, t = (n) => Number(n).toFixed(2);
+  const L = (tl.lines || []).map((l) => `${t(l.start)}-${t(l.end)} ${l.who} says: "${l.text}"`);
   const B = Object.entries(tl.beats || {}).filter(([, v]) => Array.isArray(v) && near(v[0], v[1])).map(([k, v]) => `${t(v[0])}-${t(v[1])} beat "${k}"`);
   return [...B, ...L].join('\n') || '(no spoken line there)';
 }
@@ -73,7 +73,7 @@ async function mark(d) {
   if (end - from > 12) throw new Error('That is a long moment. Mark 12 seconds at most; mark the rest as a second one.');
   const pic = picture(d.sheet); if (!pic) throw new Error('I could not take the pictures of that moment. Play it once, then mark it again.');
   const id = `${c.id}-${String(Math.round(from * 10)).padStart(4, '0')}-${crypto.randomBytes(2).toString('hex')}`;
-  const x = { id, chapter: c.id, name: c.name, from, to: end, words: words.slice(0, 3000), circled: !!d.circled, stage: 'understand', ai: d.ai !== false, talk: [], at: Date.now(), round: 0, looks: 0, judges: 0, from0: c.sha0, base: c.sha, video: c.video, branch: c.branch, look: c.look, prep: c.prep };
+  const x = { id, chapter: c.id, name: c.name, from, to: end, words: words.slice(0, 3000), circled: !!d.circled, stage: 'around', since: Date.now(), ai: d.ai !== false, talk: [], at: Date.now(), round: 0, looks: 0, judges: 0, from0: c.sha0, base: c.sha, video: c.video, branch: c.branch, look: c.look, prep: c.prep };
   fs.mkdirSync(place(x), { recursive: true }); fs.writeFileSync(place(x, 'before.jpg'), pic);
   list.unshift(x); say(x, 'you', words); tick();
   return { id };
@@ -136,7 +136,7 @@ async function tick() {
   if (!adopted && !talking && list.length) { adopted = null; try { await Promise.race([adopt(), new Promise((_, n) => setTimeout(() => n(new Error('slow')), 60000).unref())]); } catch { /* no network: at the next start */ } adopted = true; }
   for (const x of list.filter((y) => CLOUD.includes(y.stage) && !y.checking)) { x.checking = true; Object.defineProperty(x, 'checking', { enumerable: false }); wait(x).catch((e) => { x.trouble = e.message; }).finally(() => { x.checking = false; }); }
   if (talking) return;
-  const line = (x) => ['line', 'scout'].includes(x.stage), waits = (x) => line(x) && list.some((y) => y !== x && y.chapter === x.chapter && (MID.includes(y.stage) || (line(y) && !(y.retryAt > Date.now()) && y.at < x.at)));
+  const line = (x) => ['line', 'scout'].includes(x.stage), waits = (x) => line(x) && list.some((y) => y !== x && y.chapter === x.chapter && ((MID.includes(y.stage) && !(y.stage === 'around' && !y.understood)) || (line(y) && !(y.retryAt > Date.now()) && y.at < x.at)));
   for (const x of list) { const w = waits(x); if (!!x.inLine !== w) { x.inLine = w; save(); } }
   const x = list.filter((y) => AT_WORK.includes(y.stage) && !(y.retryAt > Date.now()) && !y.inLine).sort((a, b) => a.since - b.since || a.at - b.at)[0];
   if (!x) return;
@@ -172,30 +172,42 @@ const lessonsF = () => path.join(DIR, 'lessons.json');
 const lessons = () => { try { return JSON.parse(fs.readFileSync(lessonsF(), 'utf8')); } catch { return []; } };
 async function facts(x) {
   const { film: f } = await chapter(x.chapter), tl = await cloud.timeline(x.video);
-  return { cast: bullets(f.cast), rules: bullets(f.rules), text: `${x.name} of an animated movie (Minecraft meets Roblox, made in Blender). The moment is ${x.from.toFixed(2)} s to ${x.to.toFixed(2)} s of the chapter.\n\nWHAT HAPPENS ROUND THERE:\n${around(tl, x.from, x.to)}\n\nTHE PERSON SAYS IS WRONG, in their own words:\n${x.words}${x.wish ? '\nAnd then, about the AI version: ' + x.wish : ''}${x.liked ? '\nAbout the clip they chose: ' + x.liked : ''}${(x.notes || []).length ? '\nAnd about the Blender version:\n' + bullets(x.notes) : ''}${both(x).length ? '\n\nEARLIER FIXES ALREADY CHANGED SOME OF THESE SECONDS. What they asked for must stay true:\n' + bullets(both(x)) : ''}\n\n${SCOPE}` };
+  return { cast: bullets(f.cast), rules: bullets(f.rules), text: `${x.name} of an animated movie (Minecraft meets Roblox, made in Blender). The moment is ${x.from.toFixed(2)} s to ${x.to.toFixed(2)} s of the chapter.\n\nTHE STORY (every line of the chapter, and the beats round the moment):\n${around(tl, x.from, x.to)}\n\nTHE PERSON SAYS IS WRONG, in their own words:\n${x.words}${x.wish ? '\nAnd then, about the AI version: ' + x.wish : ''}${x.liked ? '\nAbout the clip they chose: ' + x.liked : ''}${(x.notes || []).length ? '\nAnd about the Blender version:\n' + bullets(x.notes) : ''}${both(x).length ? '\n\nEARLIER FIXES ALREADY CHANGED SOME OF THESE SECONDS. What they asked for must stay true:\n' + bullets(both(x)) : ''}\n\n${SCOPE}` };
 }
 const SCOPE = `THIS IS A CORRECTION, NOT A NEW SCENE. Change only the thing the person says is wrong, for as long as it is wrong. The camera, the framing, the staging, the light, the timing and everybody else stay exactly as the film has them, unless the person asks for that. A chosen clip shows how the wrong thing should feel; it is not a reason to change the rest. The smallest change that really solves it is the best one. The moment begins and ends on the film's own pictures: at its first and last picture (unless the shot changes there) everything is where the film has it, so that nobody can see where it was put in.`;
 const both = (x) => (x.over || []).map((id) => list.find((y) => y.id === id)).filter((y) => y && y.from < x.to && y.to > x.from).map((y) => `${y.from.toFixed(2)}-${y.to.toFixed(2)} s: ${y.words}`);
 const seen = (x) => `before.jpg is the moment as it is now, six pictures in order with their seconds${x.circled ? '; the person drew a red ring round the wrong part' : ''}.`;
 
-const round_ = (x) => fs.existsSync(place(x, 'around.jpg')) ? ` around.jpg is the film round the moment, in order with the seconds; the pictures in a red frame are the ones the person marked.${x.cuts?.length ? ` The shot changes at ${x.cuts.map((t) => t.toFixed(2)).join(', ')} s.` : ''}` : '';
-/** The same fault often goes on after the marked half second. Then the correction does too, but never past the shot it is in. */
+const round_ = (x) => fs.existsSync(place(x, 'around.jpg')) ? `${fs.existsSync(place(x, 'scene.jpg')) ? ' scene.jpg is the whole scene it belongs to, two pictures of every shot: understand from it what happens, who is where, where they come from and what they do next.' : ''} around.jpg is the film round the moment, in order with the seconds; the pictures in a red frame are the ones the person marked.${x.cuts?.length ? ` The shot changes at ${x.cuts.map((t) => t.toFixed(2)).join(', ')} s.` : ''}` : '';
+/** The same fault often goes on after the marked half second, also into the next shot. Then the correction does too (12 seconds at most). */
 function bounds(x, since, until) {
-  const C = x.cuts || [], snap = (n) => Math.round(n * 24) / 24, old = [x.from, x.to], near = 3.5 / 24;
-  const mid = (x.from + x.to) / 2, lo = Math.max(0, x.from - 3, ...C.filter((t) => t <= x.from + near && t < mid)), hi = Math.min(x.to + 3, ...C.filter((t) => t >= x.to - near && t > mid));
-  let a = Math.min(x.from, Number(since) || x.from), z = Math.max(x.to, Number(until) || x.to);
-  a = Math.max(a, lo); z = Math.min(z, hi); if (z - a > 12) return;
-  if (Math.abs(a - lo) <= near && C.includes(lo)) a = lo; if (Math.abs(z - hi) <= near && C.includes(hi)) z = hi;      // one stray picture of the next shot is no moment
-  a = snap(a); z = snap(z); if (z - a < 0.2 || (a === old[0] && z === old[1])) return;
+  const C = x.cuts || [], snap = (n) => Math.round(n * 24) / 24, old = [x.from, x.to], near = 3.5 / 24, mid = (x.from + x.to) / 2;
+  const to_ = (t, ok) => C.filter((c) => Math.abs(c - t) <= near && ok(c)).sort((p, q) => Math.abs(p - t) - Math.abs(q - t))[0] ?? t;      // one stray picture of another shot is no moment
+  let a = to_(x.from, (c) => c < mid), z = to_(x.to, (c) => c > mid);
+  if (Number(since) > 0 && since < a - 0.05) a = to_(Math.max(0, x.from - 6, Number(since)), (c) => c < mid);
+  if (Number(until) > z + 0.05) z = to_(Math.min(x.to + 6, a + 12, Number(until)), (c) => c > mid);
+  a = snap(a); z = snap(z); if (z - a < 0.2 || z - a > 12.05 || (a === old[0] && z === old[1])) return;
   x.marked ||= old; x.from = a; x.to = z;
   if (z > old[1] + 0.2 || a < old[0] - 0.2) say(x, 'claude', `The same fault goes on outside the part you marked, so I correct it from ${a.toFixed(1)} to ${z.toFixed(1)} s. Else it would come straight back.`);
+}
+/** The same fault in other shots of the scene: each gets its own fix by itself, so that the person need not find and mark them all. */
+function elsewhere(x, L) {
+  if (x.of) return;
+  for (const e of [].concat(L || []).slice(0, 3)) {
+    const snap = (n) => Math.round(Number(n) * 24) / 24, a = Math.max(0, snap(e?.from)), z = snap(e?.to), what = String(e?.what || '').slice(0, 600);
+    if (!(z - a >= 0.2 && z - a <= 12) || Math.abs(a - x.from) > 40 || !what || list.some((y) => y.chapter === x.chapter && y.from < z && y.to > a)) continue;
+    const id = `${x.chapter}-${String(Math.round(a * 10)).padStart(4, '0')}-${crypto.randomBytes(2).toString('hex')}`;
+    const y = { id, of: x.id, chapter: x.chapter, name: x.name, from: a, to: z, words: `The same problem as at ${clock(x.from)} (“${x.words.slice(0, 1500)}”) also shows here: ${what}`, stage: 'scout', ai: false, talk: [], at: Date.now(), since: Date.now(), round: 0, looks: 0, judges: 0, from0: x.from0, base: null, video: x.video, branch: x.branch, look: x.look, prep: x.prep, understood: what, keep: x.keep, liked: x.liked };
+    fs.mkdirSync(place(y), { recursive: true }); if (fs.existsSync(place(x, 'wish.jpg'))) fs.copyFileSync(place(x, 'wish.jpg'), place(y, 'wish.jpg'));
+    list.unshift(y); say(y, 'claude', `I found the same problem here while I was looking at ${clock(x.from)}: ${what}`); say(x, 'claude', `The same problem also shows at ${clock(a)}: ${what} I correct it there too, by itself.`);
+  }
 }
 
 const STEP = {
   // Gemini looks at the moment and says back, in plain words, what is meant
   async understand(x) {
     const f = await facts(x);
-    const j = await askJson(x, 'gemini', `Open the picture before.jpg in this folder and look at it well. ${seen(x)}
+    const j = await askJson(x, 'gemini', `Open the picture before.jpg in this folder${round_(x) ? ', then around.jpg and scene.jpg,' : ''} and look at ${round_(x) ? 'them' : 'it'} well. ${seen(x)}${round_(x)}
 
 ${f.text}
 
@@ -205,7 +217,7 @@ ${f.cast}
 HOW THIS FILM IS MADE:
 ${f.rules}
 
-Work out what the person means. They are not a technician; take their words seriously and look for what they point at in the pictures. Then imagine the best version of this moment, as a great film director would shoot it.
+Work out what the person means. They are not a technician; take their words seriously and look for what they point at in the pictures, and see it in the whole scene: what came before, what comes after, where the same thing goes wrong again. Then imagine the best version of this moment, as a great film director would shoot it.
 Answer with one JSON object and nothing else, and write no file:
 {"understood": "one or two plain sentences to the person: what is wrong there and what they want instead",
  "keep": ["what is good there now and must stay"],
@@ -244,11 +256,13 @@ Answer with one JSON object and nothing else, and write no file:
 At most 14 ranges, 140 lines each at most, the most important first. Someone else will see exactly these lines and nothing more.`, (y) => y.how && Array.isArray(y.files), { cwd: w });
     await clean(w);
     x.map = { how: String(j.how), files: j.files.slice(0, 14), tools: j.tools || [], traps: j.traps || [] };
-    say(x, 'gemini', 'I found the code of this moment: ' + x.map.files.map((y) => `${path.basename(String(y.path))} ${y.from}-${y.to}`).slice(0, 6).join(', ')); await order(x, 'around'); to(x, 'around');
+    say(x, 'gemini', 'I found the code of this moment: ' + x.map.files.map((y) => `${path.basename(String(y.path))} ${y.from}-${y.to}`).slice(0, 6).join(', ')); const now_ = x.at0 || x.video;
+    if (x.shown === now_ && fs.existsSync(place(x, 'around.jpg'))) return to(x, 'plan');           // the film round it has not changed since
+    await order(x, 'around'); to(x, 'around');
   },
   async plan(x) {
     const f = await facts(x), clip = fs.existsSync(place(x, 'wish.jpg'));
-    const j = await askJson(x, 'claude', `You are the director of a two-person team. Your partner writes the Blender code: fast, strong and literal. Open the pictures before.jpg${round_(x) ? ', around.jpg' : ''}${clip ? ' and wish.jpg' : ''} in this folder. ${seen(x)}${round_(x)}${clip ? ' wish.jpg is the AI clip the person chose, twelve pictures in order: take from it how the wrong thing should move and feel; it is an inspiration for that thing only, not a new scene to trace.' : ''}
+    const j = await askJson(x, 'claude', `You are the director of a two-person team. Your partner writes the Blender code: fast, strong and literal. Open the pictures before.jpg${round_(x) ? ', around.jpg, scene.jpg (if it is there)' : ''}${clip ? ' and wish.jpg' : ''} in this folder. ${seen(x)}${round_(x)}${clip ? ' wish.jpg is the AI clip the person chose, twelve pictures in order: take from it how the wrong thing should move and feel; it is an inspiration for that thing only, not a new scene to trace.' : ''}
 
 ${f.text}
 
@@ -271,22 +285,23 @@ ${bullets(x.map.traps)}
 THE REAL LINES:
 ${cut(place(x, 'code'), x.map.files, 90000)}
 
-First look at how far the fault goes: does the very same wrong thing also show just before or after the marked pictures, in the same shot? Then the correction must cover it all, else it comes straight back. If not, stay with the marked seconds.
+The person marks where they noticed it; you see the whole. First find the cause, and look how far the fault goes: does the very same wrong thing also show just before or after the marked pictures, in this shot or on into the next? Then the correction covers it all (since, until), else it comes straight back. Does it show again in another shot of the scene, further away? Name that in elsewhere: it gets its own correction. Only the same fault, seen in the pictures, not other things you would do differently. If it is nowhere else, stay with the marked seconds.\nCheck the correction against the whole scene: everyone must still be where the next shot needs them, holding what they hold, and what happens must make sense with what came before.
 Then plan the correction. The sound stays, so what is said and heard must still fit. The first and the last frame must join the film.
 Answer with one JSON object and nothing else:
-{"since": the second from which this fault shows, "until": the second at which it is gone or the shot changes,
+{"since": the second from which this fault shows, "until": the second at which it is gone,
+ "elsewhere": [{"from": seconds, "to": seconds, "what": "the same fault in another shot: what is wrong there"}],
  "shot": [{"from": seconds, "to": seconds, "what": "what happens, the poses and faces, the weight", "camera": "where it is, how it moves, the lens, why"}],
  "code": "what to change where, step by step, with the real names and the helpers to use, and the traps; under 500 words",
  "stills": [six seconds between ${x.from.toFixed(2)} and ${x.to.toFixed(2)} at which a picture shows whether it works],
  "done_when": ["what must be seen in the pictures, each with a clear yes or no"]}`, (y) => Array.isArray(y.shot) && y.code && Array.isArray(y.stills));
-    bounds(x, j.since, j.until);
+    bounds(x, j.since, j.until); elsewhere(x, j.elsewhere);
     x.plan = { shot: j.shot, code: String(j.code), done_when: [].concat(j.done_when || []).map(String), stills: times(x, j.stills) };
     say(x, 'claude', 'The plan: ' + x.plan.shot.map((s) => `${Number(s.from).toFixed(1)}-${Number(s.to).toFixed(1)} s: ${s.what} (${s.camera})`).join('\n')); to(x, 'answer');
   },
   // the other way round: Gemini marks Claude's plan, and may correct it or add to it
   async answer(x) {
     const f = await facts(x), w = place(x, 'code'); pictures(x, w);
-    const j = await askJson(x, 'gemini', `Your partner, who can't open the code, made this plan for the moment. Now it is your turn to judge it: you will build it, and you know the code. Look at .dualforge/before.jpg${fs.existsSync(place(x, 'wish.jpg')) ? ' and .dualforge/wish.jpg (the clip the person chose)' : ''}, open the files the plan names and check every claim. Is it really what the person asked for? Does it change anything the person did not ask for (camera, staging, others)? Then take that out. Does it join the film at both ends? Is there a better way for the wrong thing itself, a wrong name, something the code can't do like that? Correct it, or add to it. If it is right, say so and leave it. Change no file yet.
+    const j = await askJson(x, 'gemini', `Your partner, who can't open the code, made this plan for the moment. Now it is your turn to judge it: you will build it, and you know the code. Look at .dualforge/before.jpg${fs.existsSync(place(x, 'wish.jpg')) ? ' and .dualforge/wish.jpg (the clip the person chose)' : ''}, open the files the plan names and check every claim. Is it really what the person asked for? Does it solve the cause, everywhere it shows in these seconds, and still fit the whole scene (.dualforge/scene.jpg)? Does it change anything the person did not ask for (camera, staging, others)? Then take that out. Does it join the film at both ends? Is there a better way for the wrong thing itself, a wrong name, something the code can't do like that? Correct it, or add to it. If it is right, say so and leave it. Change no file yet.
 
 ${f.text}
 
@@ -319,7 +334,7 @@ HOW THE CODE WORKS TODAY:
 ${x.map.how}
 ${bullets(x.map.traps)}
 ${lessons().length ? '\nLEARNT FROM EARLIER SHOTS (you were marked down for these):\n' + bullets(lessons()) + '\n' : ''}
-Look at .dualforge/before.jpg (now)${round_(x) ? ', .dualforge/around.jpg (the film round it, the marked pictures in red)' : ''}${fs.existsSync(place(x, 'wish.jpg')) ? ' and .dualforge/wish.jpg (the clip the person chose, the feeling to reach)' : ''} first, and open every file before you change it.
+Look at .dualforge/before.jpg (now)${round_(x) ? ', .dualforge/around.jpg (the film round it, the marked pictures in red) and .dualforge/scene.jpg (its whole scene)' : ''}${fs.existsSync(place(x, 'wish.jpg')) ? ' and .dualforge/wish.jpg (the clip the person chose, the feeling to reach)' : ''} first, and open every file before you change it.
 - Change only src/lookdev/${x.look}, and if it helps a new file src/lookdev/fix_${x.id.replace(/-/g, '_')}.py that it imports. No other file.
 - Only the pictures from ${x.from.toFixed(2)} to ${x.to.toFixed(2)} s may look different. Every other second must come out exactly as before: the render machine compares the pictures just before and after with the film, and sends it back if they differ or if it jumps there. If you change a path, a pose or a timing that later seconds also use, limit it to these seconds. The command line must stay as it is.
 - Any frame can be asked for alone, on another machine, in any order: a frame depends only on its time. No random numbers without a fixed seed, nothing carried over from the frame before.
@@ -363,7 +378,7 @@ IT WAS AGREED THAT:
 ${bullets(x.plan.done_when)}
 ${x.verdicts?.length ? '\nYOU ASKED BEFORE FOR:\n' + bullets(x.verdicts.at(-1).problems) : ''}
 
-Mark it honestly: the person rejected earlier work because nobody did. Pass it only if the person's complaint is really solved, nothing else was changed that they did not ask for (compare the camera, the framing and everybody else with before.jpg), it flows out of the film and back into it, and nothing in it is broken. A strong new scene in the place of a small correction is a “fix”. Name only what you can see, with the second.
+Mark it honestly: the person rejected earlier work because nobody did. Pass it only if the person's complaint is really solved, nothing else was changed that they did not ask for (compare the camera, the framing and everybody else with before.jpg), it flows out of the film and back into it, it makes sense in the whole scene (who is where, what they hold, what happens next), and nothing in it is broken. A strong new scene in the place of a small correction is a “fix”. Name only what you can see, with the second.
 Answer with one JSON object and nothing else:
 {"mark": 1 to 10, "verdict": "pass" or "fix", "good": "what your partner did well, one sentence",
  "problems": [{"what": "at which second, what is wrong", "fix": "exactly what to do instead"}],
@@ -394,7 +409,7 @@ Say in one sentence what you changed.`, { cwd: w, mode: 'edit' });
 };
 const PARTS = (x) => ['/src/', '/tools/', '/story/', '/CLAUDE.md', `/${x.prep}/timeline.json`];
 const times = (x, L) => { const n = [...new Set([].concat(L || []).map(Number).filter((t) => t >= x.from - 0.01 && t <= x.to + 0.01).map((t) => Math.round(t * 24) / 24))].sort((a, b) => a - b).slice(0, 8); return n.length >= 3 ? n : [0.04, 0.23, 0.42, 0.6, 0.78, 0.96].map((k) => Math.round((x.from + (x.to - x.from) * k) * 24) / 24); };
-function pictures(x, w) { const d = path.join(w, '.dualforge'); fs.mkdirSync(d, { recursive: true }); for (const n of ['before.jpg', 'around.jpg', 'wish.jpg', 'now.jpg']) if (fs.existsSync(place(x, n))) fs.copyFileSync(place(x, n), path.join(d, n)); }
+function pictures(x, w) { const d = path.join(w, '.dualforge'); fs.mkdirSync(d, { recursive: true }); for (const n of ['before.jpg', 'around.jpg', 'scene.jpg', 'wish.jpg', 'now.jpg']) if (fs.existsSync(place(x, n))) fs.copyFileSync(place(x, n), path.join(d, n)); }
 const git = async (w, ...a) => { const r = await cli.execP('git', [...(cli.WIN ? ['-c', 'core.longpaths=true'] : []), '-C', w, ...a], { timeout: 180000, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } }); if (r.code) throw new Error('git: ' + (r.err || r.out).replace(/:\/\/[^@/\s]*@/g, '://').trim().slice(-400)); return r.out.trim(); };
 async function clean(w) { await git(w, 'reset', '-q', '--hard', 'HEAD'); await git(w, 'clean', '-fdq'); }
 function cut(w, files, cap) {
@@ -449,18 +464,19 @@ async function wait(x) {
     if (list.some((y) => y !== x && y.chapter === x.chapter && y.stage === 'final' && (!y.queued || y.since < x.since))) return;
     delete x.queued; try { await order(x, 'final'); } catch (e) { x.queued = true; throw e; } return;
   }
+  if (x.stage === 'around' && !x.ordered) { if (Date.now() - x.at > 5 * 60000) return to(x, 'understand'); return order(x, 'around'); }
   if (Date.now() - x.ordered < 45000 && every > 5000) return;
   const stage = x.stage, r0 = x.round, r = await cloud.answer(x.result, r0);
   if (!list.includes(x) || !CLOUD.includes(stage)) return;
   if (!r) {
     const name = `fix-${x.id}-${x.round}`, M = await cloud.machines(name); if (M && x.stage === stage && x.round === r0) { x.pct = progress(x); x.machines = M; bus.emit('fix'); }
-    if (stage === 'around' && Date.now() - x.ordered > 20 * 60000) return to(x, 'plan');
+    if (stage === 'around' && Date.now() - x.ordered > 20 * 60000) return to(x, x.understood ? 'plan' : 'understand');
     if (M?.over && (x.over0 = (x.over0 || 0) + 1) > 10 && (x.lost = (x.lost || 0) + 1) < 3) { x.over0 = 0; say(x, 'machine', 'GitHub ended without giving the pictures back. I ask it again.'); return order(x, stage); }   // nobody has to press anything
     if (Date.now() - x.ordered > 4 * 3600000) { Object.assign(x, { back: stage, stage: 'stopped', why: 'GitHub gave no answer for four hours. “Carry on” asks it again.' }); save(); } return; }
   cloud.done(`fix-${x.id}-${x.round}`).catch(() => {});
   if (stage === 'around') {                                                                      // without them it goes on all the same
-    if (r.run.ok && r.sheet?.length) { fs.writeFileSync(place(x, 'around.jpg'), r.sheet); x.cuts = [].concat(r.run.cuts || []).map(Number).filter((t) => t >= 0); bounds(x); }
-    return to(x, 'plan');
+    if (r.run.ok && r.sheet?.length) { fs.writeFileSync(place(x, 'around.jpg'), r.sheet); if (r.scene?.length) fs.writeFileSync(place(x, 'scene.jpg'), r.scene); if (!fs.existsSync(place(x, 'before.jpg'))) fs.writeFileSync(place(x, 'before.jpg'), r.sheet); x.cuts = [].concat(r.run.cuts || []).map(Number).filter((t) => t >= 0); x.shown = x.at0 || x.video; bounds(x); }
+    return to(x, x.understood ? 'plan' : 'understand');
   }
   if (r.sheet?.length) fs.writeFileSync(place(x, 'now.jpg'), r.sheet);
   if (r.run.seam) {                                                                              // the code runs, but the moment does not fit into the film: back to them, never to the person
@@ -490,4 +506,4 @@ function left() {
   return Math.max(...Object.values(by));
 }
 const state = () => ({ left: left(), list: list.map((x) => ({ ...brief(x), doing: x === talking ? x.doing : undefined, pct: progress(x) })), writer: settings().models?.geminiFix || '' });
-module.exports = { start, bus, film, mark, again, choose, decide, state, busy: () => !!talking, file: (id, n) => { const p = /^[a-z0-9-]+$/.test(id) && ['before.jpg', 'around.jpg', 'wish.jpg', 'now.jpg'].includes(n) ? path.join(DIR, id, n) : ''; return p && fs.existsSync(p) ? { path: p, type: 'image/jpeg' } : null; }, _test: (o) => { run = o.run || run; every = o.every || every; }, tick };
+module.exports = { start, bus, film, mark, again, choose, decide, state, busy: () => !!talking, file: (id, n) => { const p = /^[a-z0-9-]+$/.test(id) && ['before.jpg', 'around.jpg', 'scene.jpg', 'wish.jpg', 'now.jpg'].includes(n) ? path.join(DIR, id, n) : ''; return p && fs.existsSync(p) ? { path: p, type: 'image/jpeg' } : null; }, _test: (o) => { run = o.run || run; every = o.every || every; }, tick };
