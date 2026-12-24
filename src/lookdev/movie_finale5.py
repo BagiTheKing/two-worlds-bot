@@ -440,7 +440,7 @@ def key6(E, t, shot):
     elif shot in ("S5B", "S5C"):
         to, off, W = 0.5 * (E.spot_s + E.spot_n) + Vector((0, 0, 1.5)), Vector((-0.6, -5.0, 1.6)), 420.0
     elif shot == "S3B":                                       # the valley's light back up on them, from the lens's side
-        to, off, W = E.Pt.root.location + Vector((0, 0, -1.0)), Vector((-2.6, -4.6, 2.0)), 420.0
+        to, off, W = E.Pt.root.location + Vector((0, 0, -1.0)), rz(s3b_swing(t)) @ Vector((-2.6, -4.6, 2.0)), 420.0
     elif shot == "S3C":
         to, off, W = E.clear + Vector((0, 0, 1.6)), Vector((lerp(0.8, 3.4, ss(E.t_land, E.t_land + 0.5, t)), -5.4, 1.8)), 900.0    # (round to his face as he turns)
     elif shot == "S3A":                                       # (the Noob was dull against the bright sky)
@@ -803,6 +803,11 @@ def patch_path(E, t):
     return p, E.h_land, 0.0
 
 
+def s3b_swing(t):
+    """How far round (degrees) the front lens still is from its final side, during the turn after the grab."""
+    return -75.0 * (1 - ss(T["s3b"] - 0.15, T["s3b"] + 1.4, t))
+
+
 def carry_pt(E, t, side):
     pc, h, pit = patch_path(E, t)
     if side == "r":
@@ -1123,6 +1128,7 @@ def steve_meadow(E, t, shot):
     steve_set(E, sit_pose, E.sit_s, Quaternion((0, 0, 1), math.radians(SIT_YAW - 14)))   # cheated to the lens
 
 
+S6C_HEAD = Vector((0.0, 0.0, 1.45))                       # his head over his seat, as he looks up
 S6A_CAM = ((3.4, 3.6, 0.9), (-0.7, 0.0, 0.95), 28)      # the hill's first view: lens, target, mm
 SIT_YAW = 180.0 - LOOK_AZ       # sitting on the hill, facing the lake
 
@@ -1191,8 +1197,8 @@ def noob_meadow(E, t, shot):
             pz["arm_sl"]["out"] += 14 * opn
             pz["arm_sr"]["out"] += 14 * opn
             pz["hips_drop"] = pz.get("hips_drop", 0) + 0.05 * math.exp(-((t - nd - 0.42) / 0.12) ** 2)   # his weight comes back up, and settles
-            if hug > 0.5:                                     # a squeeze (a little rock side to side)
-                pz["chest_side"] = 5 * math.sin((t - nd) * 6.0) * (1 - ss(T["patch_did"], T["patch_did"] + 0.5, t))
+            if hug > 0.5:                                     # a squeeze (a little rock side to side; from nothing)
+                pz["chest_side"] = 5 * ss(nd + 0.25, nd + 1.0, t) * math.sin((t - nd) * 6.0) * (1 - ss(T["patch_did"], T["patch_did"] + 0.5, t))
         open_ = ss(T["s5_hug"] - 0.3, T["s5_hug"] + 0.4, t)
         noob_set(E, pz, E.spot_n, Quaternion((0, 0, 1), math.radians(NOOB_YAW_FACE + CHEAT + 50 * open_)))
         return
@@ -1283,7 +1289,7 @@ def noob_face_at(E, t, f_render):
              "m_arch": -0.04, "m_w": 1.3}
     f = dict(asleep)
     f = P6._mixf(f, daze, ss(T["s3"] + 0.2, T["s3"] + 1.0, t))
-    f = P6._mixf(f, relief, ss(T["s3b"] + 0.4, T["s3b"] + 1.4, t))
+    f = P6._mixf(f, relief, ss(T["s3"] + 2.3, T["s3"] + 3.3, t))
     if t >= T["s4"]:
         f = P6._mixf(daze, half, ss(T["noob_back"] + 1.0, T["noob_back"] + 1.6, t))
         if t >= T["noob_bridge"] - 0.4:
@@ -1336,7 +1342,7 @@ def patch_hover(E, t):
         c = c + Vector((0, -0.35 * fwd, 0.05 * math.sin(t * 2.6) + 0.06 * fwd * math.sin(t * 5.0)))
         return c, 0.0
     c = 0.5 * (E.sit_s + E.sit_n) + \
-        hill(-1.5, -0.5, 2.0) + Vector((0, 0, 0.05 * math.sin(t * 2.2)))
+        hill(-1.5, -0.5, 2.0 + 0.5 * (T["s6c"] <= t < T["s7"])) + Vector((0, 0, 0.05 * math.sin(t * 2.2)))
     return c, SIT_YAW - 25.0
 
 
@@ -1783,9 +1789,9 @@ def camera(E, t, shot):
         look["clean"] = True
         return look
     if shot == "S3A":                                          # 32 mm low at the stub: Patch rockets up past it
-        k = ss(T["s3"], T["s3b"], t)
+        k = ss(T["s3"], T["s3"] + 1.9, t)
         loc = Vector((EDGE_X - 4.9, STUB_Y + 4.6, DECK - 5.8))        # beside the stub, low: they rise past it and
-        follow = ss(E.t_grab + 0.2, T["s3b"] - 0.2, t)                 # fly away out of the chasm's mouth (-y)
+        follow = ss(E.t_grab + 0.2, T["s3"] + 1.7, t)                 # fly away out of the chasm's mouth (-y)
         tgt = Vector((EDGE_X - 0.6, STUB_Y, DECK - 1.2)).lerp(pc + Vector((0, 0, -0.6)), lerp(0.45, 0.9, follow))
         set_cam(E, loc, tgt, 32, 8.0, (tgt - loc).length, yaw=handheld(t, 0.05)[0])
         look["clean"] = True
@@ -1793,7 +1799,8 @@ def camera(E, t, shot):
     if shot == "S3B":                                          # 30 mm in front of them, flying backwards: their faces,
         k = ss(T["s3b"], T["s3c"] + 0.3, t)                    # the chasm and the islands falling away behind
         c = pc + Vector((0, 0, -0.95))
-        loc = c + Vector((-2.3 + 1.7 * k, -5.7 + 0.5 * k, 0.4 - 0.6 * k))
+        # (it swings round with their turn: Steve stays on the left, the Noob on the right, from the cut before to the landing)
+        loc = c + rz(s3b_swing(t)) @ Vector((-2.3 + 1.7 * k, -5.7 + 0.5 * k, 0.4 - 0.6 * k))
         set_cam(E, loc, c + Vector((0.05, 0, -0.42)), 30, 5.6, (c - loc).length, yaw=handheld(t * 1.4, 0.12)[0],
                 pitch=handheld(t * 1.4, 0.12)[1], roll=2.0 * math.sin(t * 1.1))
         look["clean"] = look["air"] = True
@@ -1847,18 +1854,23 @@ def camera(E, t, shot):
         loc = m0 + hill(*S6A_CAM[0]) + hill(-0.35 * u, -0.1 * u, 0.12 * u)
         set_cam(E, loc, m0 + hill(*S6A_CAM[1]), S6A_CAM[2], 8.0, (m0 - loc).length, yaw=handheld(t, 0.02)[0])
         look["clean"] = look["golden"] = look["air"] = True    # (the low sun is off to their right)
-        look.update({"sun_at": (1.0, -0.2), "sun_k": 0.78, "sun_gain": 1.10})
+        look.update({"sun_at": (1.0, -0.2), "sun_k": 0.70, "sun_gain": 1.07})
         return look
     if shot == "S6B":                                          # 38 mm two-shot, the low sun on their faces
         m0 = 0.5 * (E.sit_s + E.sit_n) + Vector((0, 0, 0.75))
         loc = m0 + hill(1.2 - 0.25 * u, 4.6 - 0.5 * u, -0.05)
         set_cam(E, loc, m0 + hill(-0.1, 0, 0.35), 38, 3.2, (m0 - loc).length, yaw=handheld(t, 0.02)[0])
-        look["clean"] = look["golden"] = True
+        look["clean"] = look["golden"] = look["air"] = True    # (the same evening as the wide)
+        look.update({"sun_at": (1.0, -0.2), "sun_k": 0.70, "sun_gain": 1.05})
         return look
     if shot == "S6C":                                          # 50 mm on the Noob, Steve listening behind him
-        loc = hn + hill(-0.75, 2.5 - 0.35 * u, 0.02)
-        set_cam(E, loc, hn + hill(0.5, 0, -0.31), 35, 2.4, (hn - loc).length, yaw=handheld(t, 0.02)[0])
-        look["clean"] = look["golden"] = True
+        if os.environ.get("F5_DEBUG"):
+            print("S6C head", round(t, 2), [round(v, 3) for v in (hn - E.sit_n)], flush=True)
+        h0 = E.sit_n + S6C_HEAD                                # (a fixed point: following his head dipped onto the duck)
+        loc = h0 + hill(-0.75, 2.5 - 0.15 * u, 0.02)
+        set_cam(E, loc, h0 + hill(0.5, 0, -0.33), 35, 2.4, (hn - loc).length, yaw=handheld(t, 0.02)[0])
+        look["clean"] = look["golden"] = look["air"] = True
+        look.update({"sun_at": (1.0, -0.2), "sun_k": 0.70, "sun_gain": 1.05})
         return look
     if shot == "S7":                                           # the crane down by them, into the crack, the void
         p = E.crack_at
@@ -1874,6 +1886,10 @@ def camera(E, t, shot):
         look["descend"] = ss(T["s8"] - 1.2, T["s8"] - 0.7, t)
         look["clean"] = True
         look["golden"] = True
+        ev = 1 - ss(T["s7"] + 0.5, T["s7"] + 1.5, t)           # (the evening air, until only the grass is in frame)
+        if ev > 0:
+            look["air"] = True
+            look.update({"sun_at": (1.0, -0.2), "sun_k": 0.70 * ev, "sun_gain": 1 + 0.05 * ev})
         return look
     if shot == "S8":                                           # 45 mm dead-centred slow push-in on Null's head
         hc = E.null_c
@@ -2097,7 +2113,7 @@ def align(tl):
     T["s6c"] = T["steve_null_end"] + 0.35        # his answer: closer
     T["s3c"] = T["s3"] + 3.8                    # over the valley from behind them; then from the grass as they land
     T["s5c"] = T["patch_did"] - 0.75             # the hug close; then all three
-    T["s3b"] = T["s3"] + 1.9                     # 3A: the grab and the turn (their faces to it); then from the front
+    T["s3b"] = T["s3"] + 1.7                     # 3A: the grab, Steve round to the lens; cut before the Noob passes behind him
 
 
 def setup_after_prepare(E):
