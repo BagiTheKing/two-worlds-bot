@@ -36,4 +36,5 @@ No Blender work before the creator has picked clips.
 - Change: he hangs in one pose for a second before the hit; the cell stops dead and must drive him backwards; the fall at the
   end is upright and still; Steve has blank eyes and a scowl and must look afraid; the Noob must not smile; no rubber torso;
   a smaller cell with a magenta trail; the camera must go over the edge with him, looking down, and come close once.
-
+- The creator (2026-12-24): make it better: the block's own view coming at them first, then this scene, with a camera that is
+  alive. New clips: `2a_pov`, then `2b_jump`.

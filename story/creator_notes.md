@@ -473,3 +473,11 @@ What it means for every session:
 - These notes replace the older blueprints of 4/5 and 5/5 wherever they disagree.
 - The way of working: Gemini makes a video of each beat, the creator reviews them, then Blender is rebuilt from the
   ones they like.
+
+### On the first AI clip, the jump (2026-12-24), word for word
+
+> but seriously we can make better, the POV should be from the block coming toward noob and steve and then this scene, the
+> camera movement and the drama of it should make the whole thing more alive
+
+- So: first the block's own view, flying at them until the Noob jumps at the lens; then the jump from outside.
+- For every shot of the finale: the camera is alive (inside the action, carried and knocked by it), never a side view that only follows.
