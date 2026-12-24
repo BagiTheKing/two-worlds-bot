@@ -879,10 +879,11 @@ def noob_q_hang(E, t):
 
 def noob_turn(E, t):
     """His yaw from Patch's heading while carried: his back to Patch (+90: Patch behind him, the claw on his upper
-    back, seen side-on by the tracking cameras); hanging from the collar he swivels round to Patch's facing over the
-    last of the descent (0), so he touches down facing the way he hung (then turns to Steve over 10 frames)."""
-    tl_ = getattr(E, "t_land", T["s3_land"])
-    return 38.0 * (1 - ss(tl_ - 2.2, tl_ - 0.9, t))
+    back, seen side-on by the tracking cameras); hanging from the collar he swivels round to Patch's facing (0) as the
+    lens comes round to the front, a little past it while the lens is still at their side (his face never leaves it),
+    so he touches down facing the way he hung (then turns to Steve over 10 frames)."""
+    a = ss(T["s3b"] - 0.1, T["s3b"] + 0.55, t)
+    return 38.0 * (1 - a) - 20.0 * a * (1 - ss(T["s3b"] + 0.75, T["s3b"] + 1.75, t))
 
 
 def cast(E, t, shot):
