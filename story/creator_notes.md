@@ -502,3 +502,8 @@ What it means for every session:
 
 - The catch is simple and clear: he reaches out, takes the block, holds it. No burst, ring, flash or lightning at the catch, and it doesn't slip away.
 
+### Watermark and captions, the whole movie (2026-12-24)
+
+> "Keep watermark only"
+
+- Every movie chapter (Episodes 0-8 and the finale): the watermark stays, no spoken-line captions on screen. `src/movie_assemble.py` now does this by default. The Shorts keep theirs.

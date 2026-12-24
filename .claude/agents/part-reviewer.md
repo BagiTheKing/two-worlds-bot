@@ -62,7 +62,8 @@ review against the notes alone; never guess what the creator asked.
      no "tchch" at line ends (read the spectrograms: a bright vertical stripe
      after the voice stops), music under the voices, an effect on every
      action, loudness on target;
-   - text: captions readable and not crowding, watermark present.
+   - text: captions readable and not crowding, watermark present. (The movie, 16:9: the watermark only, no
+     captions, by the creator's decision of 2026-12-24; captions there are a fault.)
    - **the movie** (a movie chapter, 16:9):
      - **the join**: run the checks with `--join <the previous chapter.mp4>`
        and look at `join.jpg`: this chapter opens where the last one ends

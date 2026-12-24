@@ -5,7 +5,8 @@ overlay drawing at 1920x1080 and changes what the movie changes
 (story/creator_notes.md, "The movie"):
   - the Shorts packaging is dropped: episode labels, comment prompts, hooks,
     tutorials, end cards;
-  - captions sit in the lower third, sized for landscape;
+  - no captions (the creator, 2026-12-24: watermark only); "assemble": {"captions": true} brings
+    them back, in the lower third, sized for landscape;
   - the REALITY readout is the movie's meter (movie_hud.Meter, approved
     version 6): hidden while still, glitching in for each wave of drops;
   - the watermark is on every frame.
@@ -191,7 +192,7 @@ def main():
         if o["type"] == "timer":
             o["y"] = 104                 # the PLAN stopwatch at the top centre in landscape, clear of the action
     meter = meter_for(tl)
-    caps = captions(tl) if asm0.get("captions", True) is not False else []
+    caps = captions(tl) if asm0.get("captions") is True else []      # off for the whole movie (the creator, 2026-12-24)
     fonts = {"mono": ImageFont.truetype(A.MONO, 54), "mono_small": ImageFont.truetype(A.MONO, 40),
              "big": ImageFont.truetype(A.FONT, 80), "mid": ImageFont.truetype(A.FONT, 50),
              "small": ImageFont.truetype(A.FONT, 38), "title": ImageFont.truetype(A.FONT, 130)}
