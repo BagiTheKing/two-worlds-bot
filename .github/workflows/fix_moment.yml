@@ -24,6 +24,7 @@ jobs:
       res: ${{ steps.o.outputs.res }}
       samples: ${{ steps.o.outputs.samples }}
       id: ${{ steps.o.outputs.id }}
+      patch: ${{ steps.o.outputs.patch }}
       file: ${{ steps.o.outputs.file }}
     steps:
       - uses: actions/checkout@v4
@@ -46,6 +47,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { ref: '${{ needs.order.outputs.sha }}', persist-credentials: false }
+      - uses: actions/checkout@v4
+        if: needs.order.outputs.patch != ''
+        with: { path: .orders, sparse-checkout: dualforge/film/repairs, persist-credentials: false }
+      - if: needs.order.outputs.patch != ''
+        env: { PATCH: '${{ needs.order.outputs.patch }}' }
+        run: git apply ".orders/$PATCH"
       - uses: actions/setup-python@v5
         with: { python-version: '3.13' }
       - run: pip install -q bpy Pillow numpy soundfile

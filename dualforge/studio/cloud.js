@@ -179,7 +179,7 @@ async function accept(branch, into) {
 }
 // ---- "Fix the film": the chapters, their videos, a copy of their code, and the orders to the render machines (fix.js)
 const chapters = () => memo('chapters', 300, async () => { await open(); const b = await tools(); await fetchB(b); const j = parse(await show(b, 'dualforge/film/chapters.json')); if (!j?.chapters) throw new Error('I found no list of episodes in the repository.'); return j; });
-const repairs = async () => { await open(); const b = await tools(); await fetchB(b); return (parse(await show(b, 'dualforge/film/repairs.json'))?.repairs || []).filter((p) => /^[a-z0-9-]+$/.test(p.id || '') && /^[0-9a-f]{40}$/.test(p.sha || '') && /^[0-9a-f]{40}$/.test(p.version || '') && /^preview-fix-[a-z0-9-]+$/.test(p.result || '') && p.to > p.from); };
+const repairs = async () => { await open(); const b = await tools(), out = []; await fetchB(b); for (const p of (parse(await show(b, 'dualforge/film/repairs.json'))?.repairs || []).filter((p) => /^[a-z0-9-]+$/.test(p.id || '') && /^[0-9a-f]{40}$/.test(p.base || '') && /^[0-9a-f]{40}$/.test(p.version || '') && /^preview-fix-[a-z0-9-]+$/.test(p.result || '') && p.to > p.from)) { const patch = (await show(b, `dualforge/film/repairs/${p.id}.patch`, true)).toString('utf8'); if (patch) out.push({ ...p, patch }); } return out; };
 const timeline = (b) => memo('tl ' + b, 3600, async () => { await open(); await fetchB(b); const j = parse(await show(b, 'timeline.json')); if (!j) throw new Error('This version has no timing file.'); return j; });
 const bringing = new Map();
 /** A video of a preview branch, brought once and kept in data/films (40 to 90 MB for a whole episode). */

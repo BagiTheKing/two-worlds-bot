@@ -7,7 +7,8 @@
 `motion` also renders two pictures before and two after the moment with the new code. They must be the film's own pictures, and
 the moment must join them without a jump, or the fix goes back (run.json: ok false, seam true).
 
-ORDER: {id, round, kind: around|stills|motion|final, sha, look, prep, video, from, to, times}. `video` is the preview branch
+ORDER: {id, round, kind: around|stills|motion|final, sha, look, prep, video, from, to, times}. `patch`: a repair of
+this repository's own, laid upon `sha`. `video` is the preview branch
 that holds the chapter as it is now (at: its exact commit); its sound is kept exactly. Only text and numbers are read from the order.
 """
 import glob
@@ -32,6 +33,8 @@ def read(path):
             sys.exit(f"This order has a wrong {k}.")
     if not re.fullmatch(r"[0-9a-f]{40}", str(o.get("at") or "0" * 40)):
         sys.exit("This order has a wrong commit.")
+    if not re.fullmatch(r"(dualforge/film/repairs/[a-z0-9-]+\.patch)?", str(o.get("patch") or "")):
+        sys.exit("This order has a wrong patch.")
     o["from"], o["to"] = float(o["from"]), float(o["to"])
     if not 0 <= o["from"] < o["to"] <= 600 or o["to"] - o["from"] > 20:
         sys.exit("The marked moment is too long or has no length.")
@@ -58,7 +61,7 @@ def order(path):
     fr = sorted(fr + sum(guards(o), []))
     n = min(machines, len(fr))
     shards = [{"n": k, "times": ",".join("%.5f" % ((f - 1) / FPS) for f in fr[k::n])} for k in range(n)]
-    for k, v in dict(shards=json.dumps(shards), sha=o["sha"], look=o["look"], prep=o["prep"], res=res, samples=samples, id=o["id"]).items():
+    for k, v in dict(shards=json.dumps(shards), sha=o["sha"], look=o["look"], prep=o["prep"], res=res, samples=samples, id=o["id"], patch=o.get("patch") or "").items():
         print(f"{k}={v}")
 
 

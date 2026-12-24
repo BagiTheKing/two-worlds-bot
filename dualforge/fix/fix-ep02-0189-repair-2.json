@@ -1,13 +1,14 @@
 {
  "id": "ep02-0189-repair",
- "round": 1,
+ "round": 2,
  "kind": "motion",
- "sha": "296252f66998628b768cdc6821dc8863585e1700",
+ "sha": "bbe936cc9e8a1b4de0a09d4520b5690fa86f36c5",
  "look": "movie_ep02.py",
  "prep": "movie/ep02_v9",
  "video": "preview-movie_ep02_v9",
  "at": "e16e978b77b49d081703c25b0a9330af2945a945",
  "from": 18.958333333333332,
  "to": 20.25,
- "times": []
+ "times": [],
+ "patch": "dualforge/film/repairs/ep02-0189-9d25.patch"
 }
