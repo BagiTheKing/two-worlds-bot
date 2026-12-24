@@ -24,5 +24,16 @@ Then the meadow, the duck and the hill (to be re-judged with the creator after t
 
 2026-12-24: the keys are on the free tier, which allows no videos. The creator's Pro plan does, on Google's Flow page, so the
 Studio (3.4) now films there: the job is `dualforge/film/finale45.json`, the clips come back on `preview-dualforge-finale45`.
-It waits for the creator to update the Studio, sign in to Flow once, and tick "Film what Claude asks for".
+The creator's Studio is connected and filming (first clip back 2026-12-24).
 No Blender work before the creator has picked clips.
+
+## The clips, reviewed (what to take, what to change in Blender)
+
+**2_jump** (reviewer: PASS as inspiration; waiting for the creator)
+- Take: the planks give and splinter under him (0-1.3 s); the deep crouch on the last plank (1.3-1.7); the plank snaps as he
+  goes (1.8-2.2); the cell tumbles in fast from the upper right (2.8-3.1); flash, sparks and ring, head and legs whip (3.15-3.7);
+  he flips over it and pulls it in, teeth gritted (4.2-5); sparks stream up past him (5-6.5).
+- Change: he hangs in one pose for a second before the hit; the cell stops dead and must drive him backwards; the fall at the
+  end is upright and still; Steve has blank eyes and a scowl and must look afraid; the Noob must not smile; no rubber torso;
+  a smaller cell with a magenta trail; the camera must go over the edge with him, looking down, and come close once.
+
