@@ -66,11 +66,11 @@ he falls **below** the cliff edge while he fights for the block (the rock rushes
 
 | u (s) | Shot |
 |---|---|
-| 0.0-1.7 | the block's own view: tumbling at them, through a loose slab (0.78) |
-| 1.7-4.3 | low behind him: the sprint, past Steve, the last plank (3.0), off the edge with him, the block coming |
+| 0.0-1.7 | the block's own view: tumbling at them, through a loose slab (0.62), past Steve, up over their heads |
+| 1.7-4.3 | low behind him: the block loops out over the void and round like a comet, always in sight; he sprints after it, plants (2.8), drives off as the dock breaks up and falls (gone from then on), runs on air, reaches |
 | 4.3-4.9 | the block's view again, into his hands |
-| 4.9-6.75 | in profile: he takes it (4.9), holds it, already falling (no explosion: the creator's note) |
-| 6.75-9.8 | the same shot tips over his shoulder and he drops away into the abyss |
+| 4.9-6.75 | in profile: it drives into his hands (4.9), his arms give, he folds it in (about 10 frames), holds it, already falling (no explosion: the creator's note) |
+| 6.75-9.8 | the same shot tips over his shoulder and he tumbles away into the abyss: head, back, legs and the block readable to the end |
 
 Render: `render_episode.yml` with `new_look=src/lookdev/leap.py`, `prep_dir=movie/leap`, `movie_end=9.8`, `movie_id=movie_leap` (-> `preview-movie_leap`). Sound: `tools/leap_sound.py movie/leap`.
 The far world is moved 17 m off for this sequence (`FAR`), so there is nowhere to land.

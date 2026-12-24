@@ -160,8 +160,8 @@ def face(u):
 
 # ------------------------------------------------------------------ where the block is
 # up over their heads and round, out across the void, a wide turn, and back to him: never still
-FLY = [(1.50, (2.2, -27.6, 13.3)), (1.70, (5.4, -27.2, 14.6)), (1.86, (6.6, -27.1, 16.6)), (2.02, (4.4, -27.7, 16.4)), (2.22, (-1.0, -28.9, 15.6)), (2.6, (-13.0, -32.5, 16.6)), (3.0, (-22.5, -34.0, 20.0)),
-       (3.4, (-23.5, -29.0, 20.5)), (3.8, (-17.0, -25.6, 18.2)), (4.1, (-10.8, -26.6, 16.4))]
+FLY = [(1.50, (2.2, -27.6, 13.3)), (1.70, (5.4, -27.2, 14.6)), (1.86, (6.6, -27.1, 16.6)), (2.02, (4.4, -27.7, 16.4)), (2.22, (-1.0, -28.9, 15.6)), (2.6, (-12.0, -32.5, 20.0)), (3.0, (-21.0, -31.5, 28.0)),
+       (3.4, (-22.0, -27.0, 28.6)), (3.8, (-16.0, -24.6, 22.5)), (4.1, (-10.6, -26.2, 17.4))]
 
 
 def _fly():
@@ -707,6 +707,10 @@ def halo(E, path, u):
     d = np.hypot(xx - p.x * w, yy - (1 - p.y) * h)
     R = max(0.012 * w, 0.62 * E.cam.data.lens / 36 * w / p.z)       # half the block's own width in the picture
     k = 1 - 0.65 * ss(GRAB + 0.5, TIP + 0.6, u)
+    if u < CUT_C:                                            # behind him, its light doesn't shine through him
+        eye = E.cam.matrix_world.translation
+        ray = (E.cell.location - eye).normalized()
+        k *= min(ss(0.45, 0.95, (q - eye - ray * (q - eye).dot(ray)).length) for q in (chest(u) + Z * h_ for h_ in (-0.9, -0.3, 0.3, 0.8)))
     g = 0.34 * np.exp(-(d / (R * 1.5)) ** 2)[..., None] * np.array([1.0, 0.80, 0.55], np.float32)
     g = g + 0.42 * np.exp(-d / (R * 1.9))[..., None] * np.array([1.0, 0.28, 0.62], np.float32)
     a = 1 - (1 - a) * (1 - np.clip(g * k, 0, 1))
