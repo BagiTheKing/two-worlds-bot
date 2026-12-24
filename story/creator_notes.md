@@ -443,3 +443,33 @@ time a fault gets through.
 - **Dubs** (Episode 0): Indonesian, Spanish, Portuguese, French, Arabic (the
   Spacetoon style with Charon, with full tashkeel so words read right, the
   Noob named نوب).
+
+## The creator's verdict on FINALE 4/5 (v3f) and 5/5 (v3e), 2026-12-24: redo both
+
+Word for word:
+
+> I can see an enormous amount of problems, honestly, and I didn't enjoy watching this. The animation is simply flawed,
+> and mediocre. Not on a level of an actual animated series. First of all, the block is something that comes from null,
+> which means it should be something that comes flying and noob will gasp it. So the block coming flying from there and
+> I'm talking about a real mechanics. And not something like floating without gravity. When Noob says his line, he jumps
+> to catch that flying block, and then he hold it in a way that it should be inserted inside of him, and the light should
+> be coming out of Noob to restore the world after that Null destroyed it. Now on the part 5, Noob is actually falling to
+> the void, the same way Null went, and not falling on the grass. If he's falling on the grass, that would be stupid to
+> save him. There will be no need because he can restore and respawn. So Patch should catch him from falling to the void.
+> Also, the way Null look at the end is not scary at the same way he look at the beginning of the finale. So it's not
+> great overall. The whole thing needs a lot of correction, needs to be done again. The animation is not as good as the
+> first part of the finale. It lacks almost everything. What I suggest is building a prompt for each one of these parts
+> that I said and giving them to Gemini to generate video AI made for each one of them. Then send them so we can review
+> these parts and maybe redo the build in Blender as an inspiration. Overall, I'm not enjoying the whole thing. Just look
+> at the way Noob is falling can gives you an idea. The whole scene is not dramatic, it's just bad. And that's my honest
+> assessment. The whole movie will never succeed at this rate.
+
+What it means for every session:
+- **A review PASS only means "no visible faults".** It is not "exciting to watch". Judge drama, stakes, weight and
+  energy against Finale 1/5 first; faults second.
+- **Stakes must be true in the world's rules:** falling on grass is nothing (he respawns); falling into the void is the end.
+- **Weight:** things fly on real arcs, spin, hit, and push whoever catches them. Nothing floats up gently.
+- **Null is always the Null of 1/5:** warped checkerboard, shedding blocks, a torn grin, towering over the lens.
+- These notes replace the older blueprints of 4/5 and 5/5 wherever they disagree.
+- The way of working: Gemini makes a video of each beat, the creator reviews them, then Blender is rebuilt from the
+  ones they like.

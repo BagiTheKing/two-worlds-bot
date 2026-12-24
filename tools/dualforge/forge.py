@@ -244,7 +244,7 @@ def main():
     t0, status = time.time(), "ok"
     try:
         kinds = {"probe": probe, "review": review, "ask": ask, "compare": compare}
-        if job["kind"] in ("build", "task"):
+        if job["kind"] in ("build", "task", "video"):
             reply = __import__(job["kind"]).run(g, job, a.out)
         elif job["kind"] in kinds:
             reply = kinds[job["kind"]](g, job, a.out)
