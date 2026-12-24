@@ -1238,3 +1238,8 @@ v3 51493202151 (all of it again, 16 samples, on `claude/elegant-archimedes-wszq7
 v3b; FIX FIRST, 4 items), v3d 51554139758 (10.6-12.9, 28.0-29.4, 32.96-44.7; FIX FIRST, 1 item), **v3e 51562571602**
 (10.55-12.95 over v3d; **reviewer PASS**, sent to the creator 2026-12-24, waiting for their approval; branch
 `preview-movie_finale5_v3e`). The lessons of each round: `story/movie/finale5_shots.md`.
+
+## 2026-12-24: FINALE 4/5 (v3f) and 5/5 (v3e) REJECTED by the creator
+
+Both are to be done again; the reviewer's PASS on them no longer counts. Read the verdict at the end of
+`story/creator_notes.md`, then the new beats in `story/movie/finale45_redo.md`.

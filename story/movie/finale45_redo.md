@@ -19,3 +19,9 @@ One climax, played as one scene. The beats (each has an AI video as inspiration,
    warped face, one eye, the torn grin, then a lunge at the lens.
 
 Then the meadow, the duck and the hill (to be re-judged with the creator after these).
+
+## Where the videos stand
+
+2026-12-24: Google refused the first clip on all three keys: they are on the free tier, which allows no videos (429, limit 0).
+Nothing was made or charged. Once billing is on for one key's project, change anything in
+`dualforge/inbox/finale45_videos.json` and push it: the job runs again. No Blender work before the creator has picked clips.
