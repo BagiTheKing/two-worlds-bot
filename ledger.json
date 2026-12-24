@@ -1,0 +1,146 @@
+[
+ {
+  "label": "shot S1",
+  "key": 2,
+  "seconds": 17.2,
+  "in": 26814,
+  "out": 371,
+  "thinking": 1237
+ },
+ {
+  "label": "shot S3",
+  "key": 2,
+  "seconds": 44.1,
+  "in": 28524,
+  "out": 467,
+  "thinking": 1238
+ },
+ {
+  "label": "shot S4",
+  "key": 1,
+  "seconds": 35.8,
+  "in": 30603,
+  "out": 384,
+  "thinking": 5708
+ },
+ {
+  "label": "shot S2",
+  "key": 1,
+  "seconds": 95.2,
+  "in": 28580,
+  "out": 323,
+  "thinking": 31456
+ },
+ {
+  "label": "shot S5",
+  "key": 1,
+  "seconds": 20.0,
+  "in": 29594,
+  "out": 648,
+  "thinking": 2790
+ },
+ {
+  "label": "shot S6",
+  "key": 1,
+  "seconds": 17.0,
+  "in": 30614,
+  "out": 592,
+  "thinking": 1063
+ },
+ {
+  "label": "shot S7",
+  "key": 1,
+  "seconds": 14.3,
+  "in": 27559,
+  "out": 649,
+  "thinking": 907
+ },
+ {
+  "label": "shot S8",
+  "key": 1,
+  "seconds": 15.0,
+  "in": 33145,
+  "out": 510,
+  "thinking": 1242
+ },
+ {
+  "label": "shot S9",
+  "key": 2,
+  "seconds": 13.0,
+  "in": 32037,
+  "out": 263,
+  "thinking": 930
+ },
+ {
+  "label": "whole chapter",
+  "key": 2,
+  "seconds": 35.1,
+  "in": 36020,
+  "out": 922,
+  "thinking": 6026
+ },
+ {
+  "label": "verify",
+  "key": 2,
+  "seconds": 19.9,
+  "in": 13679,
+  "out": 250,
+  "thinking": 3677
+ },
+ {
+  "label": "verify",
+  "key": 2,
+  "seconds": 27.5,
+  "in": 13688,
+  "out": 228,
+  "thinking": 5819
+ },
+ {
+  "label": "verify",
+  "key": 2,
+  "seconds": 9.9,
+  "in": 13739,
+  "out": 246,
+  "thinking": 1579
+ },
+ {
+  "label": "verify",
+  "key": 2,
+  "seconds": 96.9,
+  "in": 13726,
+  "out": 173,
+  "thinking": 31453
+ },
+ {
+  "label": "verify",
+  "key": 2,
+  "seconds": 99.4,
+  "in": 13722,
+  "out": 280,
+  "thinking": 31458
+ },
+ {
+  "label": "verify",
+  "key": 2,
+  "seconds": 24.6,
+  "in": 13766,
+  "out": 309,
+  "thinking": 4742
+ },
+ {
+  "label": "verify",
+  "key": 2,
+  "seconds": 93.1,
+  "in": 13728,
+  "out": 267,
+  "thinking": 31454
+ },
+ {
+  "label": "verify",
+  "key": 2,
+  "seconds": 519.9,
+  "in": 6973,
+  "out": 156,
+  "thinking": 1724
+ }
+]
