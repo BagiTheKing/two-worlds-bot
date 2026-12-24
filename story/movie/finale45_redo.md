@@ -64,17 +64,23 @@ Compared: the creator's own chat clip (the best: low behind his heels, the leap,
 Taken: all of the first one's beats, the slab from the second. Fixed: the creator's block's-eye view opens it and comes back just before the blow; Steve reaches for him as he goes by;
 he falls **below** the cliff edge while he fights for the block (the rock rushes up behind him); the block is white-hot and cools once held, and shows who is inside.
 
-| u (s) | Shot |
+**Rebuilt 2026-12-24 on the published Short's plot** (the creator: the block is always seen from outside, third person; it is one of Null's pieces, flying everywhere; it is not there
+to hit the Noob). The look, the leap, the catch and the fall are kept from the version before; the block's-eye views and the hit on the Noob are gone.
+
+| s | Shot |
 |---|---|
-| 0.0-1.7 | the block's own view: tumbling at them, through a loose slab (0.62), past Steve and into the Noob's outstretched arms (1.68) |
-| 1.7-4.55 | low behind him: too hard to hold, it throws him back, drops on the dock and cracks it (2.6), springs up and out over the void; he sprints after it, plants (3.1), drives off as the dock breaks up and falls (gone from then on), looking up, reaching |
-| 4.55-5.15 | the block's view again: down out of the sky at his face, the void under him, into his hands |
-| 5.15-6.95 | in profile: it drives into his hands, his arms give, he folds it in (about 10 frames), holds it, already falling (no explosion: the creator's note) |
-| 6.95-10.0 | the same shot tips over his shoulder and he tumbles away into the abyss: head, back, legs and the block readable to the end |
+| 0.0-4.0 | behind the block with the Noob's face in it: over the obby among the other pieces of Null, between the pillars, through a loose slab (2.6) that kicks it up into the sky; the Noob and Steve small on the ledge |
+| 4.0-8.45 | the Noob watches it go over, turns to Steve: "Steve, remember... I am a Roblox player."; back to the sky, decided |
+| 8.45-11.1 | Steve, a hand on his arm: "DON'T- We can find another way!" |
+| 11.1-12.3 | behind the block again, over the top of its arc and down towards the void; far below, the Noob breaks into a run |
+| 12.3-14.3 | low at his heels: he plants (12.85), leaps, the dock breaks up under him; the block is the one light in the sky |
+| 14.3-14.9 | behind the block: he comes flying at it, arms out, the void under him |
+| 14.9-16.6 | in profile: he has it, folds it in, holds it (no explosion) |
+| 16.6-18.1 | Steve at the broken edge, from below: "NOOB!" |
+| 18.1-20.95 | the Noob falls away into the abyss with it |
 
-The block only does what a thrown thing does (two bounces, two arcs): earlier versions had it hang still, then turn round by itself, and the review stopped both.
-If he doesn't leap, it is lost: that is why he leaps.
+Null's pieces in the first shot are simulated (they fall, bounce off tiles and pillars); afterwards they keep raining down behind everything.
 
-Render: `render_episode.yml` with `new_look=src/lookdev/leap.py`, `prep_dir=movie/leap`, `movie_end=10.0`, `movie_id=movie_leap` (-> `preview-movie_leap`). Sound: `tools/leap_sound.py movie/leap`.
+Render: `render_episode.yml` with `new_look=src/lookdev/leap.py`, `prep_dir=movie/leap`, `movie_end=20.95`, `movie_id=movie_leap` (-> `preview-movie_leap`). Sound: `tools/leap_sound.py movie/leap`.
 The far world is moved 17 m off for this sequence (`FAR`), so there is nowhere to land.
 

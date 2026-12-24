@@ -502,6 +502,17 @@ What it means for every session:
 
 - The catch is simple and clear: he reaches out, takes the block, holds it. No burst, ring, flash or lightning at the catch, and it doesn't slip away.
 
+### The leap again, with the creator's own Short as the reference (2026-12-24)
+
+> "a lot of it is a amazing but still wrong from what i want it, here is a short i made for the episode, the POV of the block id always in a 3rd person view so we see the block flying and it is not to hit Noob, Null was dispatched and become pieces that were flying everywhere that is the context so the block suposed to be that way, the plot is different that why i'm not hating the new look but still not what i want"
+
+- **The block's POV is always third person:** the camera follows behind the block and we SEE it flying. Never through its eyes.
+- **The block never hits the Noob** and isn't thrown at anyone: Null was blown to pieces, the pieces fly everywhere, and this block is one of them.
+- **The plot is the Short's, in its order:** the block flies over the obby among Null's other pieces, the Noob and Steve small on the ledge; the
+  Noob: "Steve, remember... I am a Roblox player."; Steve: "DON'T- We can find another way!"; he leaps out over the void and takes it; "NOOB!"; he falls away holding it.
+- **Keep the new look** (set, sky, storm well, dock breaking, the catch, the fall): only the plot was wrong.
+- Lesson: before inventing a beat, check it against the published Short's plot. New staging is welcome, a new plot is not.
+
 ### Watermark and captions, the whole movie (2026-12-24)
 
 > "Keep watermark only"

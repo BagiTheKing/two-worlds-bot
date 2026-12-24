@@ -1,15 +1,52 @@
 {
  "id": "movie_leap",
  "fps": 24,
- "length": 10.0,
- "lines": [],
+ "length": 20.95,
+ "lines": [
+  {
+   "name": "noob_remember",
+   "who": "noob",
+   "text": "Steve, remember...",
+   "vo": false,
+   "caption": false,
+   "start": 4.75,
+   "end": 6.17
+  },
+  {
+   "name": "noob_player",
+   "who": "noob",
+   "text": "...I am a Roblox player.",
+   "vo": false,
+   "caption": false,
+   "start": 6.4,
+   "end": 8.074
+  },
+  {
+   "name": "steve_dont",
+   "who": "steve",
+   "text": "DON'T\u2014 We can find another way!",
+   "vo": false,
+   "caption": false,
+   "start": 8.65,
+   "end": 10.94
+  },
+  {
+   "name": "steve_noob",
+   "who": "steve",
+   "text": "NOOB!",
+   "vo": false,
+   "caption": false,
+   "start": 16.68,
+   "end": 18.355
+  }
+ ],
  "cast": {},
  "overlays": [
   {
    "type": "watermark",
    "text": "@GLITCHBOUND2469",
    "start": 0.0,
-   "end": 10.4
+   "end": 21.349999999999998
   }
  ],
  "impacts": [],
@@ -25,29 +62,41 @@
   ]
  },
  "beats": {
-  "block_view": [
+  "block_flies": [
    0,
-   1.7
+   4.0
   ],
-  "run": [
-   1.7,
-   3.3
+  "noob_line": [
+   4.0,
+   8.45
+  ],
+  "steve_line": [
+   8.45,
+   11.1
+  ],
+  "block_falls": [
+   11.1,
+   12.3
   ],
   "leap": [
-   3.3,
-   4.55
+   12.3,
+   14.3
   ],
-  "block_view_2": [
-   4.55,
-   5.15
+  "reach": [
+   14.3,
+   14.9
   ],
   "catch": [
-   5.15,
-   6.95
+   14.9,
+   16.6
   ],
-  "dive": [
-   6.95,
-   10.0
+  "noob_cry": [
+   16.6,
+   18.1
+  ],
+  "fall": [
+   18.1,
+   20.95
   ]
  }
 }
