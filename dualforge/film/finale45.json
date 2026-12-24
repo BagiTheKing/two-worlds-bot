@@ -46,15 +46,35 @@
    "model": "the newest Omni Flash the menu offers"
   },
   {
-   "id": "2a_best",
-   "title": "The block's own view, the best model, first and last frame from the film",
+   "id": "2a_omni",
+   "title": "The block's own view, from our first to our last frame: Omni",
    "refs": [
     "dualforge/film/pictures/pov_far.jpg",
     "dualforge/film/pictures/pov_near.jpg"
    ],
    "start": true,
    "end": true,
-   "model": "the best quality Veo the menu offers (for example \"Veo 3.1 - Quality\"), never a Fast, Lite or Flash one",
+   "model": "Omni 1.2 Flash (or a newer Omni)",
+   "prompt": {
+    "needs": "3.6",
+    "lines": [
+     "One continuous first-person shot with no cuts, from the first picture to the last picture. We are a small glowing cube that has just been blasted out of an explosion on the colourful brick island; the camera is the cube's own eyes. Nothing of us is ever seen: no hands, no arms, no body in front of the lens.",
+     "It begins already moving, violently fast. The magenta light of the blast behind us floods the cliff. We skim over the big yellow studded brick, clip its edge, chips burst past the lens and we are knocked into a tumble: the horizon swings over once while we cross the open gap, the bottomless purple void yawning under us, Null's black and magenta blocks, torn out of the blast, streaking past us. We are dropping, falling short. Straight ahead the wooden dock and the three small figures on it rush TOWARDS us and get bigger and bigger, all the way, faster and faster; the camera only ever flies forward, never back.",
+     "The brown-haired blocky man in the turquoise shirt throws up his arms and screams. The little white robot cube jerks back. The yellow figure does not flinch: he looks straight into the lens, bends his knees, takes one heavy step that makes the planks jump, and leaps off the edge straight at us, both arms reaching, bigger and bigger, until the last picture: his face and his square hands about to close on us.",
+     "The characters stay exactly as in the pictures: rigid blocky toy bodies; his hands are plain square blocks with no fingers; the same faces, the same colours, the same 3D animation look. Real speed and weight, motion blur, shaking lens, purple twilight with warm rim light. Sound: roaring wind, breaking bricks, a scream getting closer, then a sharp breath of silence at the very end. No music, no spoken words, no text on screen."
+    ]
+   }
+  },
+  {
+   "id": "2a_veo",
+   "title": "The block's own view, from our first to our last frame: Veo",
+   "refs": [
+    "dualforge/film/pictures/pov_far.jpg",
+    "dualforge/film/pictures/pov_near.jpg"
+   ],
+   "start": true,
+   "end": true,
+   "model": "Veo 3.1 - Lite, or a better Veo if the menu has one",
    "prompt": {
     "needs": "3.6",
     "lines": [

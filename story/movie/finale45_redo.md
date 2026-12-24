@@ -54,3 +54,5 @@ the Noob grows fingers, and Steve's arms come out of the lens. **1_shard**: the 
 Blender from the finale's own set (the far one over the bricks of the obby island, the near one with him leaping at the lens). `2a_best` now goes from
 one to the other. These two frames are also the start of the Blender version of the shot.
 Both frames: reviewer PASS (third round). Before the Blender version: check in 3D that Steve's arm on the Noob's side doesn't touch him.
+- **The plan's real menu (read by the Studio, 2026-12-24, in Frames mode):** only Omni 1.2 Flash and Veo 3.1 Lite (10 credits for 8 s); no Veo Quality or Fast.
+  So the same shot, from our first to our last frame, is made by both: `2a_omni`, `2a_veo`.
