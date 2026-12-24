@@ -18,6 +18,13 @@
    "seconds_to_make": 343
   },
   {
+   "id": "3_absorb",
+   "rev": "c6fcda06c7",
+   "file": "3_absorb.mp4",
+   "seconds_to_make": 531,
+   "model": "Omni 1.2 Flash"
+  },
+  {
    "id": "5_fall",
    "rev": "9be762c9b5",
    "file": "5_fall.mp4",
