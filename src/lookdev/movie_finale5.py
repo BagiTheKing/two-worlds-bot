@@ -776,6 +776,8 @@ def patch_path(E, t):
     # set down; up a little once he lets go; then hovering by them (between them, above)
     up = ss(tl_ + 0.2, tl_ + 1.0, t)
     p = L + Vector((0, 0, 0.55 * up))
+    if t < T["s4"]:                                          # drifting to his hover (it used to snap there at +1.0)
+        p = p.lerp(patch_hover(E, t)[0], ss(tl_ + 0.4, tl_ + 1.0, t))
     return p, E.h_land, 0.0
 
 
@@ -823,6 +825,9 @@ def plan(E):
     qn = Quaternion((0, 0, 1), math.radians(E.h_land))      # (hanging straight: the swing is damped out by then)
     # Patch so the right claw (at +x when heading 0... rz(0) keeps x) holds the Noob's collar over his landing spot
     E.land_pc = (E.land_n + qn @ E.collar) - rz(E.h_land) @ E.cl_r
+    # where Steve's feet really come down (hanging from the claw): the hop on the grass starts there
+    steve_carried(E, E.t_land - 1e-4)
+    E.touch_s = E.S.holder.location.copy()
     print("PLAN catch", tuple(round(v, 2) for v in E.catch_pc), "grab", tuple(round(v, 2) for v in E.grab_pc),
           "land", tuple(round(v, 2) for v in E.land_pc), flush=True)
 
@@ -1037,7 +1042,11 @@ def steve_meadow(E, t, shot):
         absorb = math.exp(-((t - (tl_ + 0.1)) / 0.22) ** 2)
         pz = F4_mix(dict(STAND_S, chest_lean=8 + 3 * pant, head_nod=10), STAND_S, ss(tl_ + 0.5, T["s4"], t))
         pz["hips_drop"] = 0.14 * absorb
-        loc = E.land_s.copy()
+        loc = E.touch_s.lerp(E.land_s, ss(tl_ + 0.04, tl_ + 0.04 + 10 / FPS, t))
+        k = ss(tl_, tl_ + 0.4, t)                             # his right arm comes down from Patch's wrist
+        pz["arm_sl"] = {"fwd": lerp(150, pz["arm_sl"]["fwd"], k), "out": lerp(8, pz["arm_sl"]["out"], k), "elbow": lerp(25, pz["arm_sl"]["elbow"], k)}
+        soft = ss(tl_, tl_ + 0.14, t)
+        pz["chest_lean"], pz["head_nod"] = lerp(2, pz["chest_lean"], soft), lerp(2, pz["head_nod"], soft)
         loc.z += 0.07 * math.sin(math.pi * min(1.0, max(0.0, (t - tl_ - 0.04) * FPS / 10)))    # a little hop round: no foot swivels on the grass
         steve_set(E, pz, loc, Quaternion((0, 0, 1), math.radians(yaw)))
         return
@@ -1085,7 +1094,8 @@ def noob_meadow(E, t, shot):
         absorb = math.exp(-((t - (tl_ + 0.12)) / 0.22) ** 2)   # knees and hips take the touchdown
         pz = F4_mix(dict(STAND_N, chest_lean=10, head_nod=14), STAND_N, ss(tl_ + 0.5, T["s4"], t))
         pz["hips_drop"] = 0.16 * absorb
-        pz["chest_lean"] = pz.get("chest_lean", 0) + 8 * absorb
+        soft = ss(tl_, tl_ + 0.14, t)
+        pz["chest_lean"], pz["head_nod"] = lerp(3, pz["chest_lean"] + 8 * absorb, soft), lerp(6, pz["head_nod"], soft)
         loc = E.land_n.copy()
         loc.z += 0.07 * math.sin(math.pi * min(1.0, max(0.0, (t - tl_ - 0.04) * FPS / 10)))    # a little hop round: no foot swivels on the grass
         noob_set(E, pz, loc, Quaternion((0, 0, 1), math.radians(yaw)))
@@ -1319,7 +1329,9 @@ def duck(E, t, shot):
         # resting on his forearms where his hands meet, a little out from his chest (never inside it)
         held = 0.5 * (hl + hr) + Vector((0, 0, E.duck_h * 0.62)) - front * 0.02
         lift = ss(grab, nd + 0.35, t)
-        p = (0.5 * (hl + hr) + Vector((0, 0, E.duck_h * 0.25))).lerp(held, lift)
+        # (up from the grass where it stood into his arms: it used to jump 0.4 m to his hands in one frame)
+        stood = Vector((d1.x, d1.y, E.spot_n.z + E.duck_z0))
+        p = stood.lerp(held, ss(grab, grab + 0.34, t))
         E.duck.location = p
         fyaw = math.atan2(front.y, front.x)
         qd = Quaternion((0, 0, 1), fyaw + 1.4 + (0.0 if E.duck_len_axis == "x" else math.pi / 2)) @ \
