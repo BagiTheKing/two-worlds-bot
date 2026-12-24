@@ -95,6 +95,7 @@ const LOGIN = /not logged in|log ?in|authenticat|sign in|unauthori[sz]ed|\b401\b
 
 function kill(child) {
   if (!child?.pid) return;
+  child.stopped = true;
   if (WIN) spawn('taskkill', ['/pid', String(child.pid), '/t', '/f'], { windowsHide: true });
   else try { process.kill(-child.pid, 'SIGTERM'); } catch { try { child.kill(); } catch { /* gone */ } }
 }
@@ -104,6 +105,21 @@ function kill(child) {
  * think: no tools at all (Claude only: the cheapest call there is); read: may look, not change; edit: may change files in cwd.
  */
 async function run(o) {
+  if (o.who !== 'gemini') return once(o);
+  // Gemini works here with its own file tools only. If it reaches for a terminal command all the same, that is refused (nobody is
+  // there to say yes) and it may stop without a word: then it is told so and goes on where it was, without the person.
+  let p = NO_COMMANDS + o.prompt, session = o.session;
+  for (let k = 0; ; k++) {
+    try { return await once({ ...o, prompt: p, session }); } catch (e) {
+      if (e.kind !== 'refused' || k >= 3) throw e;
+      o.onLog?.('was refused a command, goes on without it');
+      if (e.session) { session = e.session; p = NO_COMMANDS + 'You tried to run a terminal command. It was refused, and you stopped without an answer. Do the same thing with your file tools instead, or leave it out. Go on with the task from where you were, finish it, and give the answer in the form that was asked for.'; }
+    }
+  }
+}
+const NO_COMMANDS = '(How you work here: open, search, list and change files with your own file tools only. Never run a terminal command, not even to look, search or test: every command is refused here and nobody can allow it. Never ask for a permission; always finish with an answer.)\n\n';
+const REFUSED = /auto-denied|headless mode (?:cannot|can't) prompt|required the "?\w+"? permission/i;
+async function once(o) {
   const t0 = Date.now();
   const I = await info(o.who, o.settings);
   if (!I.exe) throw Object.assign(new Error(`${o.who === 'claude' ? 'Claude' : 'Gemini'} is not installed on this computer: I can't find "${NAME[o.who]}".`), { kind: 'missing' });
@@ -165,9 +181,10 @@ async function run(o) {
       if (s.final == null && !text && plain.trim().startsWith('{')) try { (o.who === 'claude' ? readClaude : readGemini)(JSON.parse(plain), s); } catch { /* it was not one JSON answer over several lines */ }
       const out = (s.final ?? (text || s.last || plain)).trim();
       const why = late ? `it took more than ${o.minutes || 30} minutes` : s.bad || (code && !out ? err.trim() || `it stopped with code ${code}` : !out && o.mode !== 'edit' ? err.trim() || 'it gave no answer' : null);
-      if (why) {
-        const m = String(why).slice(-1500);
-        return no(Object.assign(new Error(m), { kind: LIMIT.test(m) ? 'limit' : LOGIN.test(m) ? 'login' : late ? 'late' : 'failed', session: s.session, usage: s.usage }));
+      const refused = o.who === 'gemini' && !out && !late && !child.stopped && !LIMIT.test(err) && REFUSED.test(err + (why || ''));
+      if (why || refused) {
+        const m = String(why || err.trim()).slice(-1500);
+        return no(Object.assign(new Error(m), { kind: refused ? 'refused' : LIMIT.test(m) ? 'limit' : LOGIN.test(m) ? 'login' : late ? 'late' : 'failed', session: s.session, usage: s.usage }));
       }
       const u = s.usage || { read: Math.round(o.prompt.length / 4), wrote: Math.round(out.length / 4), usd: 0, guess: true };
       ok({ text: out, session: s.session, usage: u, seconds: Math.round((Date.now() - t0) / 1000) });

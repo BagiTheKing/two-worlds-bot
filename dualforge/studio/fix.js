@@ -12,13 +12,15 @@ const media = require('./media');
 
 const bus = new EventEmitter();
 const AT_WORK = ['understand', 'scout', 'plan', 'answer', 'build', 'look', 'judge', 'hand'];      // one of the two is busy with it, on this computer
-const LOOKS = 3, JUDGES = 3;
+const LOOKS = 3, JUDGES = 3, AGAIN = [0.3, 2, 10, 30];                                             // minutes until it tries by itself again
+const REFUSED = /auto-denied|no output produced|headless mode cannot prompt/i;
 let DIR, F, settings, list = [], talking = null, run = cli.run, every = 15000;
 
 function start(dir, getSettings) {
   DIR = path.join(dir, 'fix'); F = path.join(DIR, 'list.json'); settings = getSettings;
   fs.mkdirSync(DIR, { recursive: true });
   try { list = JSON.parse(fs.readFileSync(F, 'utf8')); } catch { list = []; }
+  for (const x of list) if (x.stage === 'stopped' && AT_WORK.includes(x.back) && REFUSED.test(x.why || '')) { x.stage = x.back; delete x.why; x.tries = 0; }   // stopped by a refused command: the Studio handles that itself now
   setInterval(tick, every).unref(); setTimeout(tick, 2000).unref();
 }
 function save() { fs.writeFileSync(F + '.tmp', JSON.stringify(list)); fs.renameSync(F + '.tmp', F); bus.emit('fix'); }
@@ -109,7 +111,7 @@ async function tick() {
   try { await STEP[was](x); } catch (e) {
     if (x.halt || e.kind === 'stop') { Object.assign(x, { halt: false, back: was, stage: 'stopped', why: 'You stopped it.' }); }
     else if (e.kind === 'limit') { x.retryAt = Date.now() + 30 * 60000; x.why = 'Its plan has nothing left for now. I try again by myself every half hour.'; }
-    else if (!(x.tries > 0)) { x.tries = 1; x.retryAt = Date.now() + 20000; x.why = 'That did not work, I try once more: ' + e.message.slice(0, 500); }
+    else if (!['login', 'missing'].includes(e.kind) && (x.tries || 0) < AGAIN.length) { const m = AGAIN[x.tries || 0]; x.tries = (x.tries || 0) + 1; x.retryAt = Date.now() + m * 60000; x.why = `That did not work. I try again by myself ${m < 1 ? 'in a moment' : `in ${m} minutes`} (${x.tries} of ${AGAIN.length}); you don't have to do anything.\n` + e.message.slice(0, 500); }
     else Object.assign(x, { tries: 0, back: was, stage: 'stopped', why: e.kind === 'login' || e.kind === 'missing' ? 'One of the two is not signed in or not installed. See “Settings & check”, then press Carry on.\n' + e.message.slice(0, 400) : e.message.slice(0, 1200) });
     if (list.includes(x)) save();
   }
