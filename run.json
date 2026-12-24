@@ -1,0 +1,10 @@
+{
+ "id": "selftest",
+ "round": 1,
+ "kind": "motion",
+ "from": 22.5,
+ "to": 23.5,
+ "ok": true,
+ "frames": 24,
+ "of": 24
+}
