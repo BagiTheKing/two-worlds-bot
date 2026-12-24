@@ -1235,4 +1235,6 @@ review of v2, then the seam run (`prep_dir=movie/finale4`, `new_look=src/lookdev
 `reuse_run_id=46662252862`, `new_range=47.5-52.4`, `movie_end=52.4`, `movie_id=movie_finale4_seam`).
 v3 51493202151 (all of it again, 16 samples, on `claude/elegant-archimedes-wszq7r`; reviewer FIX FIRST, 13 items), v3b
 51516693041 (0-3.05, 9.0-49.3, 61.4-62.1; FIX FIRST, 8 items), v3c 51536224029 (9.8-18.8, 20.5-22.12, 24.96-46.0 over
-v3b). The lessons of each round: `story/movie/finale5_shots.md`.
+v3b; FIX FIRST, 4 items), v3d 51554139758 (10.6-12.9, 28.0-29.4, 32.96-44.7; FIX FIRST, 1 item), **v3e 51562571602**
+(10.55-12.95 over v3d; **reviewer PASS**, sent to the creator 2026-12-24, waiting for their approval; branch
+`preview-movie_finale5_v3e`). The lessons of each round: `story/movie/finale5_shots.md`.
