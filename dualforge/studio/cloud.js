@@ -179,6 +179,7 @@ async function accept(branch, into) {
 }
 // ---- "Fix the film": the chapters, their videos, a copy of their code, and the orders to the render machines (fix.js)
 const chapters = () => memo('chapters', 300, async () => { await open(); const b = await tools(); await fetchB(b); const j = parse(await show(b, 'dualforge/film/chapters.json')); if (!j?.chapters) throw new Error('I found no list of episodes in the repository.'); return j; });
+const repairs = async () => { await open(); const b = await tools(); await fetchB(b); return (parse(await show(b, 'dualforge/film/repairs.json'))?.repairs || []).filter((p) => /^[a-z0-9-]+$/.test(p.id || '') && /^[0-9a-f]{40}$/.test(p.sha || '') && /^[0-9a-f]{40}$/.test(p.version || '') && /^preview-fix-[a-z0-9-]+$/.test(p.result || '') && p.to > p.from); };
 const timeline = (b) => memo('tl ' + b, 3600, async () => { await open(); await fetchB(b); const j = parse(await show(b, 'timeline.json')); if (!j) throw new Error('This version has no timing file.'); return j; });
 const bringing = new Map();
 /** A video of a preview branch, brought once and kept in data/films (40 to 90 MB for a whole episode). */
@@ -245,4 +246,4 @@ async function update(dir, names) {
   names.forEach((f, i) => { const p = path.join(dir, f), now = fs.existsSync(p) ? fs.readFileSync(p) : null; if (L[i].length && (!now || same(now) !== same(L[i]))) { if (now) fs.writeFileSync(p + '.old', now); fs.writeFileSync(p, L[i]); done.push(f); } });
   return { changed: done };
 }
-module.exports = { chapters, timeline, video, workspace, leave, pushCode, order, machines, done, answer, films, filmPictures, filmBack, start, state, read, send, accept, picture, update, forget: () => { for (const k of Object.keys(memos)) delete memos[k]; } };
+module.exports = { chapters, repairs, timeline, video, workspace, leave, pushCode, order, machines, done, answer, films, filmPictures, filmBack, start, state, read, send, accept, picture, update, forget: () => { for (const k of Object.keys(memos)) delete memos[k]; } };

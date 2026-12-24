@@ -3,7 +3,11 @@
     fix_moment.py order   ORDER.json                      -> the workflow's outputs
     fix_moment.py publish ORDER.json FRAMES CHAPTER OUT   -> run.json, sheet.jpg, moment.mp4, episode.mp4
 
-ORDER: {id, round, kind: stills|motion|final, sha, look, prep, video, from, to, times}. `video` is the preview branch
+`around` renders nothing: it answers with pictures of the film round the moment, and where the shots change there.
+`motion` also renders two pictures before and two after the moment with the new code. They must be the film's own pictures, and
+the moment must join them without a jump, or the fix goes back (run.json: ok false, seam true).
+
+ORDER: {id, round, kind: around|stills|motion|final, sha, look, prep, video, from, to, times}. `video` is the preview branch
 that holds the chapter as it is now (at: its exact commit); its sound is kept exactly. Only text and numbers are read from the order.
 """
 import glob
@@ -14,7 +18,7 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SIZE = {"stills": (540, 10, 2), "motion": (540, 10, 14), "final": (1080, 24, 20)}      # height, samples, machines
+SIZE = {"around": (270, 1, 1), "stills": (540, 10, 2), "motion": (540, 10, 14), "final": (1080, 24, 20)}      # height, samples, machines
 FPS = 24
 
 
@@ -22,7 +26,7 @@ def read(path):
     with open(path) as f:
         o = json.load(f)
     ok = {"id": r"[a-z0-9][a-z0-9-]{0,60}", "sha": r"[0-9a-f]{40}", "look": r"[A-Za-z0-9_]+\.py", "prep": r"movie/[A-Za-z0-9_]+",
-          "video": r"preview-[A-Za-z0-9._-]+", "kind": "stills|motion|final"}
+          "video": r"preview-[A-Za-z0-9._-]+", "kind": "around|stills|motion|final"}
     for k, rx in ok.items():
         if not re.fullmatch(rx, str(o.get(k, ""))):
             sys.exit(f"This order has a wrong {k}.")
@@ -40,16 +44,25 @@ def frames(o):
     return list(range(int(round(o["from"] * FPS)) + 1, int(round(o["to"] * FPS)) + 1))
 
 
+def guards(o):
+    """Two pictures on each side of a moving moment: (before, after), as frame numbers."""
+    if o["kind"] != "motion":
+        return [], []
+    fr = frames(o)
+    return [f for f in (fr[0] - 2, fr[0] - 1) if f >= 1], [fr[-1] + 1, fr[-1] + 2]
+
+
 def order(path):
     o = read(path)
-    fr, (res, samples, machines) = frames(o), SIZE[o["kind"]]
+    fr, (res, samples, machines) = [] if o["kind"] == "around" else frames(o), SIZE[o["kind"]]
+    fr = sorted(fr + sum(guards(o), []))
     n = min(machines, len(fr))
     shards = [{"n": k, "times": ",".join("%.5f" % ((f - 1) / FPS) for f in fr[k::n])} for k in range(n)]
     for k, v in dict(shards=json.dumps(shards), sha=o["sha"], look=o["look"], prep=o["prep"], res=res, samples=samples, id=o["id"]).items():
         print(f"{k}={v}")
 
 
-def sheet(files, out, cols=3, w=640):
+def sheet(files, out, cols=3, w=640, film=()):
     from PIL import Image, ImageDraw, ImageFont
     h = w * 9 // 16
     img = Image.new("RGB", (cols * w, -(-len(files) // cols) * h), (12, 14, 20))
@@ -58,8 +71,8 @@ def sheet(files, out, cols=3, w=640):
         x, y = i % cols * w, i // cols * h
         img.paste(Image.open(p).convert("RGB").resize((w, h), Image.LANCZOS), (x, y))
         d = ImageDraw.Draw(img)
-        d.rectangle((x, y, x + 96, y + 34), fill=(0, 0, 0))
-        d.text((x + 8, y + 3), "%.2f s" % t, fill=(255, 255, 255), font=font)
+        d.rectangle((x, y, x + (160 if p in film else 96), y + 34), fill=(0, 0, 0))
+        d.text((x + 8, y + 3), "%.2f s%s" % (t, " film" if p in film else ""), fill=(255, 255, 255), font=font)
     img.save(out, quality=86)
 
 
@@ -67,9 +80,100 @@ def run(*a):
     subprocess.run([str(x) for x in a], check=True)
 
 
+def film(video, first, last):
+    """Small pictures of a video, frame number -> array: what is where, without the grain of a quick render."""
+    import numpy as np
+    w, h = 160, 90
+    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", video, "-vf", f"fps={FPS},trim=start_frame={max(0, first - 1)}:end_frame={last},scale={w}:{h}:flags=area,setpts=PTS-STARTPTS", "-vsync", "0",
+                          "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE, check=True).stdout
+    a = np.frombuffer(raw, np.uint8).reshape(-1, h, w, 3).astype(np.float32)
+    return {max(1, first) + i: x for i, x in enumerate(a)}
+
+
+def far(a, b):
+    """How different two small pictures are (0 to 255): the mean of the most different tenth, so that one body that moved counts."""
+    import numpy as np
+    d = np.abs(a - b).mean(2).ravel()
+    return float(np.sort(d)[-len(d) // 10:].mean())
+
+
+def cuts(P):
+    """The frames at which another shot begins."""
+    import numpy as np
+    F = sorted(P)
+    d = {f: far(P[f - 1], P[f]) for f in F[1:]}
+    out = []
+    for f, x in d.items():
+        near = [d[g] for g in range(f - 4, f + 5) if g in d and g != f]
+        if x > 40 and near and x > 2.5 * float(np.median(near)) + 12:
+            out.append(f)
+    return out
+
+
+SAME, JUMP = 10.0, 14.0                                       # (the same picture, rendered quickly, measures 2 to 4)
+
+
+def seams(o, old, wide, first):
+    """What is wrong at the two ends of a moment, in words; nothing when it joins the film. `wide`: the new pictures with their guards."""
+    before, after = guards(o)
+    fr = frames(o)
+    A = film(old, fr[0] - 8, fr[-1] + 10)
+    N = {f + first - 1: p for f, p in film(wide, 1, 10 ** 6).items()}
+    C, bad = cuts(A), []
+    for side, G, at in (("before", before, o["from"]), ("after", after, o["to"])):
+        off = [f for f in G if f in A and f in N and far(A[f], N[f]) > SAME]
+        if off:
+            bad.append(f"The code also changes the film {side} the moment: the picture at {(off[0] - 1) / FPS:.2f} s must come out exactly as it was, and it does not. "
+                       f"Only {o['from']:.2f} to {o['to']:.2f} s may change.")
+        a, b = (fr[0] - 1, fr[0]) if side == "before" else (fr[-1], fr[-1] + 1)
+        pair = (A.get(a), N.get(b)) if side == "before" else (N.get(a), A.get(b))
+        if b in C or any(p is None for p in pair):                    # another shot begins there anyway
+            continue
+        usual = [far(A[f], A[f + 1]) for f in range(a - 5, b + 5) if f in A and f + 1 in A and f + 1 not in C]
+        usual += [far(N[f], N[f + 1]) for f in fr[:-1] if f in N and f + 1 in N and f + 1 not in C]
+        if far(*pair) > JUMP + 1.5 * sorted(usual)[len(usual) // 2]:
+            bad.append(f"It jumps at {at:.2f} s, where the film {'goes over into the new pictures' if side == 'before' else 'goes on with its old pictures'}: camera, bodies and light "
+                       f"must {'start from' if side == 'before' else 'arrive at'} exactly what the film shows there, in a natural movement, not in one step.")
+    return bad, C
+
+
+def around(o, old, out):
+    """The film round the moment, up to where the shot changes: twelve pictures, and the changes of shot."""
+    from PIL import Image
+    fr = frames(o)
+    P = film(old, fr[0] - 48, fr[-1] + 72)
+    C = cuts(P)
+    end = next((f for f in C if f > fr[-1]), min(max(P), fr[-1] + 48))
+    a, z = max(min(P), fr[0] - 8), min(max(P), end + 2)
+    pick = sorted({int(round(a + (z - a) * i / 11)) for i in range(12)})
+    d = "/tmp/around"
+    os.makedirs(d, exist_ok=True)
+    run("ffmpeg", "-y", "-loglevel", "error", "-i", old, "-vf", f"fps={FPS},select='{'+'.join(f'eq(n,{f - 1})' for f in pick)}',scale=640:-2", "-vsync", "0", f"{d}/%02d.png")
+    files = []
+    for i, f in enumerate(pick):
+        p = f"{d}/{i + 1:02d}.png"
+        if f in range(fr[0], fr[-1] + 1):                              # the marked ones in a red frame
+            im = Image.open(p).convert("RGB")
+            q = Image.new("RGB", im.size, (230, 40, 40))
+            q.paste(im.crop((8, 8, im.width - 8, im.height - 8)), (8, 8))
+            q.save(p)
+        files.append(((f - 1) / FPS, p))
+    sheet(files, os.path.join(out, "sheet.jpg"), cols=4, w=480)
+    return [round((f - 1) / FPS, 4) for f in C]
+
+
 def publish(path, got, chapter, out):
     o = read(path)
     os.makedirs(out, exist_ok=True)
+    if o["kind"] == "around":
+        r = {"id": o["id"], "round": o["round"], "kind": "around", "from": o["from"], "to": o["to"], "ok": True}
+        try:
+            r["cuts"] = around(o, chapter_video(o), out)
+        except Exception as e:                                       # noqa: BLE001
+            r.update(ok=False, machine=True, error=f"The film round the moment could not be read: {e}"[-3000:])
+        with open(os.path.join(out, "run.json"), "w") as f:
+            json.dump(r, f, indent=1)
+        return print(json.dumps(r))
     fr = frames(o)
     have = [(f, os.path.join(got, f"{f:04d}.png")) for f in fr]
     have = [(f, p) for f, p in have if os.path.exists(p)]
@@ -83,12 +187,31 @@ def publish(path, got, chapter, out):
             pick = have if o["kind"] == "stills" else [have[int(i * (len(have) - 1) / 11)] for i in range(12)] if len(have) > 12 else have
             sheet([((f - 1) / FPS, p) for f, p in pick], os.path.join(out, "sheet.jpg"), cols=3 if len(pick) <= 9 else 4, w=640 if len(pick) <= 9 else 480)
         if r["ok"] and o["kind"] != "stills":
-            join(o, got, chapter, out)
+            bad, r["cuts"] = join(o, got, chapter, out)
+            if o["kind"] == "motion":                                 # with the film's own picture on each side, to see whether it flows
+                ends = [f for f in (fr[0] - 1, fr[-1] + 1) if f >= 1]
+                run("ffmpeg", "-y", "-loglevel", "error", "-i", "/tmp/chapter.mp4", "-vf", f"fps={FPS},select='{'+'.join(f'eq(n,{f - 1})' for f in ends)}',scale=960:-2", "-vsync", "0", "/tmp/film%d.png")
+                film_ = {f: f"/tmp/film{i + 1}.png" for i, f in enumerate(ends) if os.path.exists(f"/tmp/film{i + 1}.png")}
+                pick = [have[int(i * (len(have) - 1) / 9)] for i in range(10)] if len(have) > 10 else have
+                sheet([((f - 1) / FPS, p) for f, p in sorted([*pick, *film_.items()])], os.path.join(out, "sheet.jpg"), cols=4, w=480, film=set(film_.values()))
+            if bad:
+                r.update(ok=False, seam=True, error="The new moment does not fit into the film yet:\n" + "\n".join(bad))
     except Exception as e:                                           # noqa: BLE001  (the Studio must hear of it, whatever it was)
         r.update(ok=False, machine=True, error=f"Putting it together failed: {e}"[-3000:])
     with open(os.path.join(out, "run.json"), "w") as f:
         json.dump(r, f, indent=1)
     print(json.dumps({k: v for k, v in r.items() if k != "error"}), r.get("error", "")[-1500:])
+
+
+def chapter_video(o):
+    old = "/tmp/chapter.mp4"
+    for ref in [o.get("at"), o["video"]]:                              # the exact version first: a branch's newest file can be some minutes late there
+        url = "https://raw.githubusercontent.com/%s/%s/episode.mp4" % (os.environ.get("GITHUB_REPOSITORY", "BagiTheKing/two-worlds-bot"), ref)
+        if ref and subprocess.run(["curl", "-sSfL", "--retry", "4", "-o", old, url]).returncode == 0:
+            break
+    else:
+        raise RuntimeError("the chapter's video could not be fetched")
+    return old
 
 
 def join(o, got, chapter, out):
@@ -99,13 +222,15 @@ def join(o, got, chapter, out):
     a, b = o["from"], o["to"]
     moment = os.path.join(out, "moment.mp4")
     run(sys.executable, os.path.join(HERE, "..", "..", "src", "movie_assemble.py"), os.path.join(prep, "timeline.json"), got, "/tmp/moment.wav", moment, "--start", a, "--end", b)
-    old = "/tmp/chapter.mp4"
-    for ref in [o.get("at"), o["video"]]:                              # the exact version first: a branch's newest file can be some minutes late there
-        url = "https://raw.githubusercontent.com/%s/%s/episode.mp4" % (os.environ.get("GITHUB_REPOSITORY", "BagiTheKing/two-worlds-bot"), ref)
-        if ref and subprocess.run(["curl", "-sSfL", "--retry", "4", "-o", old, url]).returncode == 0:
-            break
-    else:
-        raise RuntimeError("the chapter's video could not be fetched")
+    old = chapter_video(o)
+    bad, C = [], []
+    before, after = guards(o)
+    if o["kind"] == "motion":
+        last = int(round(float(json.load(open(os.path.join(prep, "timeline.json")))["length"]) * FPS))
+        g = [f for f in before + after if f <= last and os.path.exists(os.path.join(got, f"{f:04d}.png"))]
+        lo, hi = min(g + [frames(o)[0]]), max(g + [frames(o)[-1]])
+        run(sys.executable, os.path.join(HERE, "..", "..", "src", "movie_assemble.py"), os.path.join(prep, "timeline.json"), got, "/tmp/moment.wav", "/tmp/wide.mp4", "--start", (lo - 1) / FPS, "--end", hi / FPS)
+        bad, C = seams(o, old, "/tmp/wide.mp4", lo)
     whole = os.path.join(out, "episode.mp4")
     for crf in (19, 23, 27):                                          # GitHub takes files up to 100 MB
         run("ffmpeg", "-y", "-loglevel", "error", "-i", old, "-i", moment, "-filter_complex",
@@ -113,6 +238,7 @@ def join(o, got, chapter, out):
             "-map", "[v]", "-map", "0:a?", "-c:a", "copy", "-c:v", "libx264", "-preset", "medium", "-crf", crf, "-pix_fmt", "yuv420p", "-movflags", "+faststart", whole)
         if os.path.getsize(whole) < 95e6:
             break
+    return bad, [round((f - 1) / FPS, 4) for f in C]
 
 
 if __name__ == "__main__":

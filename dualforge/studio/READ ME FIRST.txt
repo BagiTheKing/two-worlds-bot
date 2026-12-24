@@ -1,4 +1,4 @@
-DUALFORGE STUDIO 4.3
+DUALFORGE STUDIO 4.4
 Gemini does the heavy work, Claude does the thinking. You say what you want, once.
 
 START
