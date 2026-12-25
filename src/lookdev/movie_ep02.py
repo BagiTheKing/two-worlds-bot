@@ -33,7 +33,7 @@ sys.path.insert(0, os.path.join(HERE, ".."))
 import movie_ep00 as M                                                # noqa: E402
 import movie_ep01 as E1                                               # noqa: E402
 import movie_ep01_v10 as T                                            # noqa: E402  chapter 1 as the creator has it
-from ep10_entrance import FPS, lerp, ss                              # noqa: E402
+from ep10_entrance import FPS, back_out, lerp, ss                    # noqa: E402
 from kit.timeref import spread                                        # noqa: E402
 
 B = M.B
@@ -1071,8 +1071,11 @@ def lunge_end():
 
 
 def steve_spot(E, t):
-    if t < b("lunge") + 0.65:
+    if t < b("lunge") + 0.6:
         return gp(E, STEVE_DONT)
+    if t < b("steve_back"):
+        u = 0.04 * ss(22.25, 22.40, t) + 0.66 * back_out(ss(22.56, 22.92, t), 1.1)
+        return gp(E, STEVE_DONT.lerp(STEVE_BACKED, u))
     if t < b("chaos"):
         # he throws himself back as it leaps (most of the way at once), then keeps backing off, slowly
         u = 0.7 * ss(b("lunge") + 0.65, b("lunge") + 1.15, t) + 0.3 * ss(b("lunge") + 1.6, b("steve_back", 1), t)
@@ -1111,6 +1114,157 @@ def _cruise(u, a=0.2):
     return vm * (u - a / 2)
 
 
+_Z2_SPLINES = {}
+
+
+def _z2_film_pos(E, t):
+    """Exact film position of zombie 2 (seamless curve entry at 21.54 and Noob's gaze in hit_slow)."""
+    per = _personas()[2]
+    x_out, after, _ = ZOMBIES[2]
+    t0 = z_out(2)
+    t_front = t0 + 1.0
+    front = gp(E, Vector((x_out, PORTAL.y - 0.8, 0)))
+    a = gp(E, after)
+    v = 0.95 * per.speed
+    d1 = (a - front).length
+    t_arr = t_front + d1 / v
+    if t < t_arr:
+        return front.lerp(a, _cruise((t - t_front) / (t_arr - t_front)))
+    return a
+
+
+def _hermite_build(pts, tangs, scales, n_sub=80):
+    """Arc-length lookup table for a C1 multi-segment 2D cubic Hermite spline."""
+    segs = []
+    cum = [0.0]
+    samples = []
+    for i in range(len(pts) - 1):
+        p0, p1 = Vector((pts[i][0], pts[i][1])), Vector((pts[i + 1][0], pts[i + 1][1]))
+        c0, c1 = scales[i]
+        m0 = Vector((tangs[i][0], tangs[i][1])).normalized() * c0
+        m1 = Vector((tangs[i + 1][0], tangs[i + 1][1])).normalized() * c1
+        segs.append((p0, p1, m0, m1))
+        prev = p0
+        for j in range(1, n_sub + 1):
+            u = j / n_sub
+            u2, u3 = u * u, u * u * u
+            q = (2 * u3 - 3 * u2 + 1) * p0 + (u3 - 2 * u2 + u) * m0 + (-2 * u3 + 3 * u2) * p1 + (u3 - u2) * m1
+            cum.append(cum[-1] + (q - prev).length)
+            samples.append((i, u))
+            prev = q
+    return segs, cum, samples
+
+
+def _hermite_eval(table, s):
+    """Evaluate (2D pos, 2D unit tangent) at arc length s in [0, L]."""
+    segs, cum, samples = table
+    L = cum[-1]
+    s = _clamp(s, 0.0, L)
+    if s <= 0.0:
+        p0, p1, m0, m1 = segs[0]
+        return p0.copy(), m0.normalized()
+    if s >= L:
+        p0, p1, m0, m1 = segs[-1]
+        return p1.copy(), m1.normalized()
+    lo, hi = 0, len(cum) - 1
+    while lo + 1 < hi:
+        mid = (lo + hi) // 2
+        if cum[mid] <= s:
+            lo = mid
+        else:
+            hi = mid
+    seg_i, u1 = samples[lo]
+    n_sub = len(samples) // len(segs)
+    u0 = u1 - 1.0 / n_sub
+    ds = cum[hi] - cum[lo]
+    f = (s - cum[lo]) / ds if ds > 1e-12 else 0.0
+    u = u0 + (u1 - u0) * f
+    p0, p1, m0, m1 = segs[seg_i]
+    u2, u3 = u * u, u * u * u
+    pos = (2 * u3 - 3 * u2 + 1) * p0 + (u3 - 2 * u2 + u) * m0 + (-2 * u3 + 3 * u2) * p1 + (u3 - u2) * m1
+    dp = (6 * u2 - 6 * u) * p0 + (3 * u2 - 4 * u + 1) * m0 + (-6 * u2 + 6 * u) * p1 + (3 * u2 - 2 * u) * m1
+    return pos, dp.normalized()
+
+
+def _z2_state(E, st, t):
+    """Pure-time flanking route for zombie 2 over 21.54..26.55: clears Z1 and the portal right column,
+    flanks cleanly on screen-left in fear, walks SSW in hit_see, and returns off-screen to a(-2.0, -0.4)."""
+    per = _personas()[2]
+    x_out, after, _ = ZOMBIES[2]
+    t0 = z_out(2)
+    t_front = t0 + 1.0
+    front = gp(E, Vector((x_out, PORTAL.y - 0.8, 0)))
+    a = gp(E, after)
+    v = 0.95 * per.speed
+    d1 = (a - front).length
+    t_arr = t_front + d1 / v
+    u_2154 = (21.54 - t_front) / (t_arr - t_front)
+    w0 = front.lerp(a, _cruise(u_2154))
+    du_dt = (1.25 * u_2154 / 0.2 if u_2154 < 0.2 else (1.25 * (1.0 - u_2154) / 0.2 if u_2154 > 0.8 else 1.25)) / (t_arr - t_front)
+    v_2154 = d1 * du_dt
+    t_film = Vector((a.x - front.x, a.y - front.y)).normalized()
+    ph_2154 = (21.54 - t0) * v / STRIDE
+    hx, hy = -0.20, 3.35
+    key = (round(w0.x, 4), round(w0.y, 4), round(a.x, 4), round(a.y, 4))
+    if key not in _Z2_SPLINES:
+        sp_a = _hermite_build(
+            [(w0.x, w0.y), (-1.35, 2.66), (-0.38, 2.86), (hx, hy)],
+            [(t_film.x, t_film.y), (0.99, 0.08), (0.68, 0.73), (0.35, 0.94)],
+            [(0.55, 0.75), (0.90, 0.90), (0.50, 0.50)],
+        )
+        sp_bc = _hermite_build(
+            [(hx, hy), (-0.48, 2.60), (-0.58, 1.30), (a.x, a.y)],
+            [(-0.28, -0.75), (-0.20, -0.98), (-0.45, -0.89), (-1.42, -1.70)],
+            [(0.72, 0.72), (1.15, 1.15), (1.95, 1.95)],
+        )
+        _Z2_SPLINES[key] = (sp_a, sp_bc, sp_bc[1][80])
+    sp_a, sp_bc, L_B = _Z2_SPLINES[key]
+    p_h = gp(E, Vector((hx, hy, 0.0)))
+    if t < 23.50:
+        L_A = sp_a[1][-1]
+        T_A = 23.50 - 21.54
+        tau = (t - 21.54) / T_A
+        v0 = v_2154 * T_A / L_A
+        s_frac = (v0 - 2.0) * tau ** 3 + (3.0 - 2.0 * v0) * tau ** 2 + v0 * tau
+        pos, tan = _hermite_eval(sp_a, s_frac * L_A)
+        st["p"] = gp(E, Vector((pos.x, pos.y, 0.0)))
+        st["yaw"] = _yaw(tan)
+        st["phase"] = lerp(ph_2154, 2.5, s_frac)
+        return st
+    if t < 24.42:
+        y_arr = _yaw(Vector((0.35, 0.94)))
+        y_st = _yaw(steve_spot(E, t) - p_h)
+        st["p"] = p_h
+        st["phase"] = None
+        st["yaw"] = y_arr + _wrap(y_st - y_arr) * ss(23.50, 23.95, t)
+        return st
+    if t < 26.35:
+        L_BC = sp_bc[1][-1]
+        T_B = 25.22 - 24.42
+        T_C = 26.35 - 25.22
+        L_C = L_BC - L_B
+        if t < 25.22:
+            u1 = (t - 24.42) / T_B
+            s = L_B * (u1 * u1 * (2.0 - u1))
+        else:
+            u2 = (t - 25.22) / T_C
+            v1 = (L_B / T_B) * T_C / L_C
+            s = L_B + L_C * ((v1 - 2.0) * u2 ** 3 + (3.0 - 2.0 * v1) * u2 ** 2 + v1 * u2)
+        pos, tan = _hermite_eval(sp_bc, s)
+        st["p"] = gp(E, Vector((pos.x, pos.y, 0.0)))
+        y_tan = _yaw(tan)
+        y_hold_end = _yaw(steve_spot(E, 24.42) - p_h)
+        st["yaw"] = y_tan + _wrap(y_hold_end - y_tan) * (1.0 - ss(24.42, 24.62, t))
+        st["phase"] = 2.5 * (s / L_BC)
+        return st
+    y_end = _yaw(Vector((-1.42, -1.70)))
+    y_film = _yaw(steve_spot(E, t) - a)
+    st["p"] = a
+    st["phase"] = None
+    st["yaw"] = y_end + _wrap(y_film - y_end) * ss(26.35, 26.55, t)
+    return st
+
+
 def zombie_state(E, k, t):
     """Where zombie k is and what it is doing: p, yaw, phase (None standing), arms_up, lean, look, lunge, lift
     (the suck), flail, glow, and 'cling' (the last one, held on the frame)."""
@@ -1145,6 +1299,8 @@ def zombie_state(E, k, t):
     sk = b("suck") + 0.45 + 0.35 * min(k, 3)
     if k == 1 and t >= b("lunge") + 0.6 and t < b("chaos"):
         return _lunge_state(E, st, a, t)
+    if k == 2 and 21.54 <= t < 26.55:
+        return _z2_state(E, st, t)
     if t < t_arr:
         u = _cruise((t - t_front) / (t_arr - t_front))
         st["p"] = front.lerp(a, u)
@@ -1205,12 +1361,51 @@ def zombie_state(E, k, t):
 
 
 def _lunge_state(E, st, a, t):
-    """The eager one goes for Steve: two lurching steps, the leap with its arms up and out, the miss (he has
-    backed off), the stumble, the recovery where he was."""
+    """The eager one goes for Steve: one heavy lurching step, a deep gather, an explosive chest-led lunge with
+    planted feet and clamping arms, momentum recovery, and smooth blend back into the film pose by 23.64."""
     l0 = b("lunge") + 0.6
     leap = l0 + 0.5
     land = leap + 0.32
     e = gp(E, lunge_end())
+    if t < 23.64:
+        s_step = 0.25 / max(1e-6, (e - a).length)
+        u_l = _clamp((t - 22.56) / (22.74 - 22.56), 0.0, 1.0)
+        s_path = s_step * ss(l0, 22.40, t) + (1.0 - s_step) * (1.0 - (1.0 - u_l) ** 3)
+        st["p"] = a.lerp(e, s_path)
+        st["phase"] = None
+        new_lean = 20.0 - 4.0 * ss(22.34, 22.54, t) + 6.0 * ss(22.56, 22.72, t) - 6.0 * ss(22.80, 23.08, t)
+        c_step = 6.0 * ss(l0, 22.38, t)
+        c_gath = lerp(c_step, -10.0, ss(22.38, 22.54, t))
+        c_lunge = c_gath + 38.0 * back_out(_clamp((t - 22.56) / 0.28, 0.0, 1.0), 1.9)
+        chest_add = lerp(c_lunge, 6.0, ss(22.84, 23.12, t))
+        a_base = 20.0 * ss(l0, 22.40, t) + 4.0 * ss(22.40, 22.54, t) + 6.0 * (1.0 - (1.0 - u_l) ** 3)
+        a_r = a_base * (1.0 - ss(22.82, 23.08, t))
+        a_l = -a_base * (1.0 - ss(22.86, 23.08, t))
+        wf = lerp(75.0, 88.0, ss(l0, 22.38, t))
+        wf = lerp(wf, 45.0, ss(22.38, 22.54, t))
+        wf = lerp(wf, 94.0, 1.0 - (1.0 - _clamp((t - 22.56) / 0.14, 0.0, 1.0)) ** 3)
+        wf = lerp(wf, 70.0, ss(22.84, 23.12, t))
+        ao = lerp(5.0, 16.0, ss(22.36, 22.56, t))
+        ao = lerp(ao, -15.0, ss(22.65, 22.72, t))
+        ao = lerp(ao, 6.0, ss(22.84, 23.10, t))
+        y_ea = _yaw(e - a)
+        new_yaw = y_ea + _wrap(_yaw(steve_spot(E, t) - st["p"]) - y_ea) * ss(22.80, 23.944, t)
+        new_glow = lerp(10.5, 9.0, ss(l0, 22.38, t)) + 3.0 * ss(22.40, 22.56, t) * (1.0 - ss(22.60, 22.82, t))
+        mix = ss(23.40, 23.64, t)
+        old_lunge = 1.0 - ss(land, land + 0.7, t)
+        old_lean = HUNCH + 22 * (1 - ss(land, land + 0.6, t)) + 6 * math.exp(-((t - land - 0.1) / 0.1) ** 2)
+        old_yaw = y_ea + _wrap(_yaw(steve_spot(E, t) - e) - y_ea) * ss(land + 0.2, land + 1.0, t)
+        st["lean"] = lerp(new_lean, old_lean, mix)
+        st["lunge"] = lerp(0.0, old_lunge, mix)
+        st["yaw"] = new_yaw + _wrap(old_yaw - new_yaw) * mix
+        st["glow"] = lerp(new_glow, 9.0, mix)
+        rp_rad = math.radians(4.0 + st["lean"] + 10.0 * st["lunge"])
+        st["lunge_w"] = 1.0 - mix
+        st["legs"] = (a_r, a_l)
+        st["hip"] = L_HIP["Z"] * (max(math.cos(math.radians(a_r)), math.cos(math.radians(a_l))) - math.cos(rp_rad))
+        st["chest_add"] = chest_add
+        st["arms"] = (wf, ao)
+        return st
     mid = a.lerp(e, 0.45)
     gather = HUNCH + 6 - 10 * math.exp(-((min(t, leap) - leap + 0.06) / 0.08) ** 2)     # it gathers itself
     w = ss(leap - 0.05, leap + 0.12, t)                                              # then throws itself (no snap)
@@ -1393,6 +1588,23 @@ def zombies(E, t):
         pz, bob = zombie_pose(pers[k], t, st["phase"], st["arms_up"], st["lean"], look, st["lunge"], st["flail"])
         pz["root_yaw"] = yaw
         pz["head_nod"] = pz.get("head_nod", 0) - 0.8 * st["lean"]          # hunched, but its face up: it looks at you
+        if k == 1 and st.get("lunge_w", 0.0) > 0.0:
+            lw = st["lunge_w"]
+            ca = st["chest_add"]
+            pz["chest_lean"] = pz.get("chest_lean", 0.0) + ca * lw
+            pz["head_nod"] = pz.get("head_nod", 0.0) - 0.85 * ca * lw
+            rp = pz["root_pitch"]
+            a_r, a_l = st["legs"]
+            for key, ang in (("leg_r", a_r), ("leg_l", a_l)):
+                f0 = pz.get(key, {})
+                pz[key] = dict(f0, fwd=lerp(f0.get("fwd", 0.0), ang + rp, lw))
+            base_pitch = rp + pz["chest_lean"]
+            wf, ao = st["arms"]
+            for key in ("arm_r", "arm_l"):
+                f0 = pz.get(key, {})
+                pz[key] = dict(f0, fwd=lerp(f0.get("fwd", 0.0), wf + base_pitch, lw),
+                               out=lerp(f0.get("out", 0.0), ao, lw))
+            bob += st["hip"] * lw
         if st["phase"] is not None and st["lift"] <= 0:
             # planted feet (the gait): the legs from the distance walked, the hips riding up and down over them
             pz["root_roll"] *= 0.35
@@ -2029,7 +2241,7 @@ def gait_rigid(E, who, t, pz, keys, pitch=0.0):
     return drop * w
 
 
-GAIT_VERSION = 6
+GAIT_VERSION = 7
 
 
 def _gait_noob(E, t, p, pz):
@@ -2232,6 +2444,50 @@ def steve(E, t):
         face.update({"both_ps": 0.6})
         if t < b("pour_out"):
             face = dict(SF["stunned"])
+        w_pose = ss(22.15, 22.35, t) * (1.0 - ss(24.42, 24.80, t))
+        if w_pose > 0.0:
+            from ep09_new import flat, unflat
+            sp_base = flat(E.lib["idle (Benly 2.2)"])
+            sp_base.update(flat(pz))
+            film_pz = unflat(sp_base)
+            w_br = ss(22.35, 22.56, t)
+            r_snap = back_out(_clamp((t - 22.56) / 0.20, 0.0, 1.0), 1.7)
+            w_rc = ss(22.56, 22.70, t)
+            w_gd = ss(22.76, 22.95, t)
+            nod0 = _nod_to(p, watch) * 0.5
+            ch_lean = lerp(-8.0 - 14.0 * r_snap, -6.0, w_gd)
+            ch_twist = lerp(lerp(-6.0, -14.0, w_rc), -10.0, w_gd)
+            h_nod = lerp(lerp(nod0, -12.0, w_rc), nod0, w_gd)
+            h_drop = lerp(lerp(0.11, 0.16, ss(22.56, 22.72, t)), 0.14, w_gd)
+            sr_fwd = lerp(lerp(lerp(48.0, 54.0, w_br), 72.0, w_rc), 64.0, w_gd)
+            sr_elb = lerp(lerp(lerp(66.0, 74.0, w_br), 88.0, w_rc), 82.0, w_gd)
+            sr_out = lerp(lerp(lerp(10.0, 6.0, w_br), -2.0, w_rc), 2.0, w_gd)
+            sr_tw = lerp(lerp(lerp(-22.0, -26.0, w_br), -35.0, w_rc), -32.0, w_gd)
+            sl_fwd = lerp(lerp(lerp(52.0, 60.0, w_br), 85.0, w_rc), 70.0, w_gd)
+            sl_out = lerp(lerp(lerp(24.0, 26.0, w_br), 28.0, w_rc), 22.0, w_gd)
+            sl_elb = lerp(lerp(lerp(48.0, 42.0, w_br), 35.0, w_rc), 50.0, w_gd)
+            new_pz = {
+                "root_yaw": 0.0,
+                "chest_lean": ch_lean,
+                "chest_twist": ch_twist,
+                "head_turn": 0.0,
+                "head_tilt": 0.0,
+                "head_nod": h_nod,
+                "hips_drop": h_drop,
+                "arm_sr": {"fwd": sr_fwd, "elbow": sr_elb, "out": sr_out, "twist": sr_tw},
+                "arm_sl": {"fwd": sl_fwd, "out": sl_out, "elbow": sl_elb, "twist": -8.0},
+                "foot_sl": {"x": -0.08, "y": 0.0, "z": 0.0, "yaw": -8.0},
+                "foot_sr": {"x": 0.08, "y": 0.0, "z": 0.0, "yaw": 8.0},
+            }
+            pz = mix_pose(film_pz, new_pz, w_pose)
+            face.setdefault("bb_squeeze", 0.0)
+            new_face = dict(SF["scared"])
+            new_face.update({
+                "both_to": 0.45, "both_tm": 0.50, "both_ti": 0.45, "both_ps": 0.45,
+                "bb_raise": 0.6, "bb_squeeze": 0.4,
+                "m_o": lerp(0.75, 0.62, ss(22.90, 23.30, t)),
+            })
+            face = mix_face(face, new_face, w_pose)
     elif t < b("notice"):
         # the chaos: pushed back, flinging his arms, dodging
         u = ss(b("chaos"), b("chaos") + 1.8, t)
@@ -2389,8 +2645,36 @@ def steve(E, t):
             pz["foot_sl"] = {"y": 0.3, "z": 0.2}
             pz["foot_sr"] = {"y": 0.45, "z": 0.3}
         face = dict(SF["scared"])
+    p_ground_z = p.z
     if not getattr(E, "gait_recording", False):
         p = gait_steve(E, t, p, pz)
+        w_feet = ss(22.15, 22.35, t) * (1.0 - ss(22.98, 23.12, t))
+        if w_feet > 0.0:
+            u_dir = STEVE_BACKED - STEVE_DONT
+            u_dir = Vector((u_dir.x, u_dir.y, 0.0)).normalized()
+            u0 = _clamp((t - 22.25) / 0.15, 0.0, 1.0)
+            u1 = _clamp((t - 22.54) / 0.08, 0.0, 1.0)
+            u2 = _clamp((t - 22.62) / 0.10, 0.0, 1.0)
+            u3 = _clamp((t - 22.72) / 0.16, 0.0, 1.0)
+            s_sl = 0.064 * ss(0.0, 1.0, u0) + (0.68 - 0.064) * ss(0.0, 1.0, u1) + (1.14 - 0.68) * ss(0.0, 1.0, u3)
+            s_sr = 1.08 * ss(0.0, 1.0, u2)
+            z_sl = 0.05 * math.sin(math.pi * u0) + 0.15 * math.sin(math.pi * u1) + 0.15 * math.sin(math.pi * u3)
+            z_sr = 0.15 * math.sin(math.pi * u2)
+            yw = math.radians(yaw)
+            cy, sy = math.cos(yw), math.sin(yw)
+            lat = Vector((cy, sy, 0.0)) * (0.10 / STEVE_FOOT)
+            base0 = Vector((STEVE_DONT.x, STEVE_DONT.y, 0.0))
+            p_xy = Vector((p.x, p.y, 0.0))
+            for key, s_f, z_f, sgn in (("foot_sl", s_sl, z_sl, -1.0), ("foot_sr", s_sr, z_sr, 1.0)):
+                fw = base0 + u_dir * s_f + lat * sgn
+                d = fw - p_xy
+                lx = (d.x * cy + d.y * sy) * STEVE_FOOT
+                ly = (-d.x * sy + d.y * cy) * STEVE_FOOT
+                f0 = pz.get(key, {})
+                pz[key] = dict(f0, x=lerp(f0.get("x", 0.0), lx, w_feet),
+                               y=lerp(f0.get("y", 0.0), ly, w_feet),
+                               z=lerp(f0.get("z", 0.0), z_f, w_feet))
+            p = Vector((p.x, p.y, lerp(p.z, p_ground_z, w_feet)))
     pz = life(E, "steve", alive(pz, t, 21), face, t, 21)
     w = ss(b("look_up") + 0.05, b("look_up") + 0.65, t)
     if w < 1:                                                     # from v10's last pose
@@ -2476,7 +2760,8 @@ def noob(E, t):
             pz = {"arm_sl": {"out": 60 + 25 * math.sin(tt * 5.0), "fwd": 25}, "arm_sr": {"out": 40, "fwd": 70 + 20 * hop},
                   "head_nod": -4, "chest_lean": -4 * hop}
             if near:
-                zd = near[-1]["p"] - p
+                zp = gp(E, ZOMBIES[2][1]) if b("hit_slow") <= t < b("hit") else (_z2_film_pos(E, t) if 21.54 <= t < b("hit_slow") else near[-1]["p"])
+                zd = zp - p
                 pz["head_turn"] = _clamp(_wrap(_yaw(zd) - yaw), -60, 60)
             if t >= b("hit_slow"):
                 cube = E.hit_cube.matrix_world.translation
