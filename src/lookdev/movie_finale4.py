@@ -485,7 +485,8 @@ def _void_fx(W):
     f = m_("MINIMUM", m_("MAXIMUM", f, 0.0), 1.0)
     f = m_("MULTIPLY", m_("MULTIPLY", f, f), m_("SUBTRACT", 3.0, m_("MULTIPLY", f, 2.0)))
     lift = m_("ADD", top, 6.0)
-    z_terr = m_("SUBTRACT", Z, m_("MULTIPLY", lift, m_("SUBTRACT", 1.0, f)))
+    skirt = m_("MULTIPLY", m_("LESS_THAN", Z, m_("SUBTRACT", top, 0.05)), 9.0)       # a rising block's sides reach further down: never a slot into the dark between two of them
+    z_terr = m_("SUBTRACT", Z, m_("MULTIPLY", m_("ADD", lift, skirt), m_("SUBTRACT", 1.0, f)))
     z_veg = m_("SUBTRACT", Z, m_("MULTIPLY", m_("MULTIPLY", gi.outputs["veg"], 14.0), m_("SUBTRACT", 1.0, f)))    # trees come up out of the ground, whole
     vw = m_("GREATER_THAN", gi.outputs["veg"], 0.0)
     z_new = m_("ADD", m_("MULTIPLY", z_terr, m_("SUBTRACT", 1.0, vw)), m_("MULTIPLY", z_veg, vw))
@@ -527,6 +528,7 @@ def _void_fx(W):
     W.vfx_ids = ids
     # the rim: every material of the rising world glows gold where its block is still rising (restore_f < 1)
     done = set()
+    W.vfx_soil = []
     for ob, md, veg in W.vfx:
         for slot in ob.material_slots:
             m = slot.material
@@ -557,6 +559,24 @@ def _void_fx(W):
             nt.links.new(gt.outputs[0], mul.inputs[1])
             b.inputs["Emission Color"].default_value = hexc("#FFB748")
             nt.links.new(mul.outputs[0], b.inputs["Emission Strength"])
+            if veg or not any(k in m.name.lower() for k in ("grass_top", "grass_side", "grass_block", "dirt", "stone", "sand", "gravel")) or "leaves" in m.name.lower():
+                continue
+            geo = nt.nodes.new("ShaderNodeNewGeometry")          # seen from inside, through a gap between two rising blocks: earth, not black
+            use = nt.nodes.new("ShaderNodeValue")
+            use.outputs[0].default_value = 0.0
+            W.vfx_soil.append(use)
+            bk = nt.nodes.new("ShaderNodeMath")
+            bk.operation = "MULTIPLY"
+            nt.links.new(geo.outputs["Backfacing"], bk.inputs[0])
+            nt.links.new(use.outputs[0], bk.inputs[1])
+            ce, me_, out = nt.nodes.new("ShaderNodeEmission"), nt.nodes.new("ShaderNodeMixShader"), next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL" and n.is_active_output)
+            ce.inputs["Color"].default_value = hexc("#5E3F2A")
+            ce.inputs["Strength"].default_value = 0.8
+            was = out.inputs["Surface"].links[0].from_socket
+            nt.links.new(bk.outputs[0], me_.inputs[0])
+            nt.links.new(was, me_.inputs[1])
+            nt.links.new(ce.outputs[0], me_.inputs[2])
+            nt.links.new(me_.outputs[0], out.inputs["Surface"])
 
 
 def void_fx_set(W, R, Wd, cx, cy, lag=0.0):
@@ -565,6 +585,8 @@ def void_fx_set(W, R, Wd, cx, cy, lag=0.0):
     if getattr(W, "vfx_now", None) == now:                   # unchanged: the big world is not rebuilt every frame
         return
     W.vfx_now = now
+    for n in W.vfx_soil:                                     # (only while the ground rises)
+        n.outputs[0].default_value = 1.0 if 0 < R < 1e4 else 0.0
     for ob, md, veg in W.vfx:
         ins = md.properties.inputs if hasattr(md, "properties") else None
         for k, v in (("R", max(0.0, R - lag) if veg else R), ("Wd", Wd), ("Cx", cx), ("Cy", cy), ("veg", veg)):

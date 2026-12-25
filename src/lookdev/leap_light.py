@@ -98,7 +98,7 @@ def noob_face(v):
     if k == "K":                                             # shut tight on the push, then at peace
         p = ss(IN0 - 0.1, IN0 + 0.15, v)
         q = ss(IN1, IN1 + 0.4, v)
-        kind.update({"both_open": 1.0 - 0.98 * p if p < 0.9 else 0.0, "both_ti": -0.08 - 0.22 * p * (1 - q), "m_arch": mix(mix(-0.2, 0.30, p), -0.34, q), "m_w": mix(1.6, 1.9, q)})
+        kind.update({"both_open": 1.0 - 0.98 * p if p < 0.9 else 0.0, "both_to": 0.12 - 0.30 * p * (1 - q), "both_ti": -0.08 + 0.30 * p * (1 - q), "m_arch": mix(mix(-0.2, -0.12, p), -0.34, q), "m_w": mix(1.6, 1.9, q)})
         return kind
     o = ss(BURST + 0.02, BURST + 0.2, v)
     kind.update({"both_ti": -0.08, "both_open": 0.0 if v < BURST + 0.03 else 1.0, "both_h": 1.9, "both_ps": 1.1, "m_arch": mix(-0.34, 0.1, o), "m_o": 0.75 * o, "m_w": mix(1.9, 1.5, o)})
@@ -113,7 +113,7 @@ EYE = Vector((-9.3, -30.45, GROUND))                         # the void, still o
 
 def ember(v):
     """The light in him, from the block going in to the burst: it never goes out, and it grows once."""
-    return ss(IN0 + 0.35, IN1, v) * (0.34 + 0.05 * math.sin(v * 5.0)) + 0.66 * ss(IN1 + 0.35, BURST, v)
+    return ss(IN0 + 0.35, IN1, v) * (0.55 + 0.03 * math.sin(v * 5.0)) + 0.45 * ss(IN1, BURST, v)
 
 
 def thrown(v):
@@ -261,7 +261,7 @@ def stage(st, t, h):
         q = n["quat"]
         f_, h_ = q @ Vector((0, -1, 0)), q @ Z
         w = ss(BURST - 0.05, BURST + 0.3, v)
-        dark = 1 - 0.88 * ss(IN1 - 0.25, IN1 + 0.35, v)      # with it gone into him there is next to no light left
+        dark = 1 - 0.30 * ss(IN1 - 0.25, BURST, v)           # the light only moves into him: it never drops
         L = [{"loc": c + f_ * 1.45 + h_ * 0.35, "to": c + h_ * 0.85, "energy": 46 * dark * (1 - w), "color": "#FFD9A0", "size": 0.7},
              {"loc": c + Vector((-1.8, 1.9, 1.6)), "to": c + h_ * 0.4, "energy": 150 * mix(0.45, 1, dark) * (1 - w), "color": "#7C74FF", "size": 1.2},
              {"loc": c + Vector((1.9, -2.2, -1.2)), "to": c, "energy": 80 * mix(0.35, 1, dark) * (1 - w), "color": "#FF4FC8", "size": 1.2},
@@ -556,6 +556,16 @@ def hole_build(E, L):
         E.sc.collection.objects.link(ob)
         L["void_lamps"].append((ob, z, e_))
         L["all"].append(ob)
+    not_him = bpy.data.collections.get("not_him")            # (they light the walls and the storm, never him: he falls right past them)
+    if not_him is None:
+        not_him = bpy.data.collections.new("not_him")
+        for o in bpy.data.objects:
+            if o.type == "MESH" and o.name.startswith("noob_"):
+                not_him.objects.link(o)
+        for q in not_him.collection_objects:
+            q.light_linking.link_state = "EXCLUDE"
+    for ob, *_ in L["void_lamps"]:
+        ob.light_linking.receiver_collection = not_him
 
 
 def hole(E, r, v):
@@ -575,7 +585,7 @@ def hole(E, r, v):
             ob.location = EYE + Vector((0.45 * r * math.cos(i * 2.1 + v * 0.5), 0.45 * r * math.sin(i * 2.1 + v * 0.5), z * (0.35 + 0.65 * min(1.0, r / 14))))
             ob.data.energy = e_ * (r / 14) ** 2 * (1 + 0.12 * math.sin(v * 7 + i))
     now = round(r, 3) if on else None
-    if now == L["hole_now"]:
+    if now == L["hole_now"] or (E.sc.frame_subframe > 1e-4 and on and L["hole_now"] is not None):       # (cut once a picture: cut anew inside the shutter, the ground smears across it)
         return
     L["hole_now"] = now
     for ob, md, clear, walls in L["hole"]:
@@ -728,8 +738,8 @@ def mend(E, v):
         ob.location = home + Vector((-1.2 + 0.5 * dr.x, (home.y + 26.5) * 0.9 + 0.5 * dr.y, -5.5)) * e + Z * 0.05 * math.sin(math.pi * lin(0.72, 1.0, p))
         ob.rotation_quaternion = Quaternion(ax, 1.7 * w * e)
     for i, (o, m) in enumerate(E.leap_posts):                # the posts last
-        p = lin(VO + 0.60 + 0.15 * i, VO + 1.40 + 0.15 * i, v)
-        e = (1 - p) ** 2.2
+        p = lin(VO + 0.45 + 0.12 * i, VO + 1.55 + 0.12 * i, v)
+        e = 1 - ss(0, 1, p) if p < 1 else 0.0
         o.hide_render = p <= 0.0
         o.matrix_world = Matrix.Translation(Vector((-1.0, (i * 2 - 1) * 1.6, -5.0)) * e + Z * 0.05 * math.sin(math.pi * lin(0.72, 1.0, p))) @ m @ Matrix.Rotation(2.4 * e, 4, "Y")
 
@@ -817,8 +827,8 @@ def glow(E, path, v):
                 beam += np.clip(np.sin(th * f + sp * v * 2 + ph), 0, 1) ** 7
             reach = 1.2 + 9 * d
             g = on * (1.4 * np.exp(-(r / (0.30 + 0.62 * ss(0.35, 1.4, d))) ** 2) + 0.75 * beam * np.exp(-r / reach) * np.clip(r / 0.5, 0, 1) + (0.30 + 0.25 * ss(0.8, 1.8, d)) * np.exp(-r / (1.5 + 5 * d)))
-            z = ss(IN1, IN1 + 0.45, v)                       # (it draws in, from the block's own glow to the ember in his chest)
-            g += (1 - on) * (0.46 * (1 - z) * (0.8 * np.exp(-(r / 0.9) ** 2) + 0.5 * np.exp(-r / 1.2)) + 0.62 * z * ember(v) * np.exp(-(r / 0.42) ** 2))
+            z = ss(IN1, BURST, v)                            # (the block's own glow, now his: it only ever grows)
+            g += (1 - on) * ((0.46 + 0.04 * z) * (mix(0.8, 0.45, z) * np.exp(-(r / mix(0.9, 0.7, z)) ** 2) + 0.5 * np.exp(-r / 1.2)) + 0.45 * z * np.exp(-(r / 0.42) ** 2))
     col = np.array([1.0, 0.80, 0.46] if k != "0" else [1.0, 0.36, 0.86], np.float32)
     g = np.clip(g, 0, 2)[..., None]
     a = 1 - (1 - a) * (1 - np.clip(g * col, 0, 1))
