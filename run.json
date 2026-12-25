@@ -1,0 +1,12 @@
+{
+ "id": "ep03-0222-7fec",
+ "round": 6,
+ "kind": "motion",
+ "from": 22.25,
+ "to": 24.291666666666668,
+ "ok": false,
+ "frames": 49,
+ "of": 49,
+ "machine": true,
+ "error": "Putting it together failed: the chapter's video could not be fetched"
+}
