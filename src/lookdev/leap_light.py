@@ -592,7 +592,7 @@ def his_sun(E, power):
         ob.data.energy = sun.data.energy * power
 
 
-def hole(E, r, v):
+def hole(E, r, v, shut=False):
     """The void open in the ground, r metres wide from its middle to its edge; None: this picture has none of it."""
     L = E.leap
     on = r is not None and r > 0.25
@@ -608,15 +608,16 @@ def hole(E, r, v):
         for i, (ob, z, e_) in enumerate(L["void_lamps"]):
             ob.location = EYE + Vector((0.45 * r * math.cos(i * 2.1 + v * 0.5), 0.45 * r * math.sin(i * 2.1 + v * 0.5), z * (0.35 + 0.65 * min(1.0, r / 14))))
             ob.data.energy = e_ * (r / 14) ** 2 * (1 + 0.12 * math.sin(v * 7 + i))
-    now = round(r, 3) if on else None
+    now = round(r, 3) if on else ("shut" if shut else None)
     if now == L["hole_now"] or (E.sc.frame_subframe > 1e-4 and on and L["hole_now"] is not None):       # (cut once a picture: cut anew inside the shutter, the ground smears across it)
         return
     L["hole_now"] = now
     for ob, md, clear, walls in L["hole"]:
+        on = r is not None and r > 0.25 or shut and clear is None         # (closed again: the trees it took stay gone)
         md.show_render = md.show_viewport = on
         ob.cycles.use_deform_motion = not (on and v >= VP - 1.0)      # (the ground is still by then, and its cut has a new shape every picture: blurred, one shape smears into the next)
         if on:
-            vals = {"Hx": UNDER.x - EYE.x, "Hy": UNDER.y - EYE.y, "Hr": r if clear is not None else 0.0, "clear": clear if clear is not None else R0 + 3.0, "walls": walls}
+            vals = {"Hx": UNDER.x - EYE.x, "Hy": UNDER.y - EYE.y, "Hr": r if clear is not None and r else 0.0, "clear": clear if clear is not None else R0 + 3.0, "walls": walls}
             ins = md.properties.inputs if hasattr(md, "properties") else None
             for k, x in vals.items():
                 if ins is not None:

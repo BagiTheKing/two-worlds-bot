@@ -33,7 +33,7 @@ VOID, OUT = "CDEFG", "ABHIJK"
 AX = Q.AXIS
 EYE = Q.EYE
 LEDGE = Q.LEDGE
-DECK = Vector((6.55, -27.25, 11.0))                          # where the Noob comes down
+DECK = Vector((7.10, -27.10, 11.0))                          # where the Noob comes down
 GRIP = Vector((0.0, -0.36, -1.02))                           # the shirt in Patch's claws, in his own frame (each claw 0.26 to its side)
 
 
@@ -50,7 +50,7 @@ def day(w):
 
 def eye_r(w):
     """And from outside (in metres)."""
-    return keys(w, [(0.0, Q.R1), (4.5, 7.4)]) if w < WC else mix(3.4, 0.0, ss(WH + 0.12, SHUT, w) ** 1.5)
+    return keys(w, [(0.0, Q.R1), (2.6, 8.3), (4.5, 4.4)]) if w < WC else mix(3.4, 0.0, ss(WH + 0.12, SHUT, w) ** 1.5)
 
 
 # ------------------------------------------------------------------ where they are
@@ -83,7 +83,7 @@ def patch_q(w):
     if w < CATCH + 0.6:
         f = (c - p).normalized()
         dive = lie(Vector((0.55, -0.35, 0.35)) if w > WD else (0.3, -1, 0.1), f)
-        return dive.slerp(hang_q(w), ss(CATCH - 0.10, CATCH + 0.42, w))
+        return dive.slerp(hang_q(w), ss(CATCH + 0.02, CATCH + 0.50, w))
     return hang_q(w)
 
 
@@ -99,9 +99,14 @@ def hang_q(w):
     return lie((0.12 * math.sin(s * 2.4) * math.exp(-max(0, s) / 1.4) + shiver, 0.10, 1), (0.05, -1, mix(-0.28, 0.12, ss(11.7, 12.3, w))))
 
 
-OFFS = [(WC, Vector((0.7, -0.3, 13.6))), (WD, Vector((0.9, -0.2, 4.6))), (8.30, Vector((0.95, 0.05, 1.95))), (MISS, Vector((0.80, 0.05, 1.62))), (9.12, Vector((0.75, 0.1, 2.75))), (CATCH, Vector((0.45, 0.42, 1.10)))]
+OFFS = [(WC, Vector((0.7, -0.3, 13.6))), (WD, Vector((0.9, -0.2, 4.6))), (8.30, Vector((0.80, -0.10, 2.55))), (MISS, Vector((0.62, -0.10, 2.22))), (9.12, Vector((0.75, 0.1, 3.05))), (CATCH, Vector((0.45, 0.42, 1.10)))]
 Z1 = limp(CATCH).z + 1.10
 LOW = Z1 - 3.3
+
+
+def dive_eye(w):
+    """B: the lens, going over the edge after him."""
+    return Vector((1.25, -26.75, 14.6)).lerp(Vector((-5.2, -28.9, -24.0)), lin(WB, WC, w) ** 1.9)
 
 
 def patch_p(w):
@@ -111,7 +116,13 @@ def patch_p(w):
         s = max(0.0, w - TIP)
         z = -2.2 * s - 11.0 * s * s                          # (the ground is 57 m under the ledge)
         k = ss(0.1, 1.7, s)
-        return Vector((mix(a.x - 1.1 * ss(0, 0.5, s), EYE.x, k), mix(a.y - 0.6 * ss(0, 0.5, s), EYE.y, k), a.z + z))
+        p = Vector((mix(a.x - 1.1 * ss(0, 0.5, s), EYE.x, k), mix(a.y - 0.6 * ss(0, 0.5, s), EYE.y, k), a.z + z))
+        if w >= WB:                                          # straight down into it, as we see it from over him
+            e = dive_eye(w)
+            u = lin(e.z, EYE.z, p.z)
+            on = e.lerp(EYE, u) + Vector((0.9, 0.35, 0)) * (1 - u) * (1 + 0.4 * math.sin(3 * s))
+            p.x, p.y = on.x, on.y
+        return p
     if w < CATCH:
         return limp(w) + keys(w, OFFS)
     s = w - CATCH
@@ -125,7 +136,7 @@ def patch_p(w):
         return Vector((mix(x, AX.x, k) + wob * math.sin(w * 9), mix(y, AX.y, k), z))
     if w < WI:                                               # out of the ring, up past us
         s = w - WH
-        return EYE + Vector((0.5 * s, 0.8 * s, -3.6 + 25.0 * s - 5.4 * s * s))
+        return EYE + Vector((0.5 * s, 0.8 * s, -3.6 + 17.5 * s - 3.6 * s * s))
     up = lin(WI + 0.35, 18.55, w)
     e = 1 - (1 - up) ** 2.4
     a = Vector((1.2, -27.15, 3.0)).lerp(Vector((1.9, -27.15, 14.9)), e)
@@ -145,8 +156,8 @@ def camera_at(v):
         return {"loc": loc, "look": p.lerp(Vector((3.3, -25.9, 12.2)), mix(0.40, 0.10, u)) - Z * 0.03, "lens": 32, "roll": mix(-4, 2, u), "fstop": 3.2, "focus": (p - loc).length}
     if k == "B":                                             # over the edge after him
         s = w - WB
-        loc = Vector((1.25, -26.75, 14.6)).lerp(Vector((-6.6, -29.4, -31.0)), lin(0.0, 1.0, s / (WC - WB)) ** 1.9) + shake(w, 0.03 + 0.05 * s, 11.0)
-        return {"loc": loc, "look": loc.lerp(EYE, 0.3) if s > 0.5 else loc + (EYE - loc).lerp((p - loc) * 3, 0.3 * (1 - s / 0.5)), "lens": mix(26, 21, ss(0.2, 1.6, s)), "fstop": 9.0, "focus": 12.0, "up": Vector((-0.55 + 0.5 * s, 0.8, 0.0))}
+        loc = dive_eye(w) + shake(w, 0.03 + 0.05 * s, 11.0)
+        return {"loc": loc, "look": loc.lerp(EYE, 0.3) if s > 0.5 else loc + (EYE - loc) * mix(1.0, 0.3, s / 0.5), "lens": mix(26, 21, ss(0.2, 1.6, s)), "fstop": 9.0, "focus": 12.0, "up": Vector((-0.55 + 0.5 * s, 0.8, 0.0))}
     c = limp(w)
     if k == "C":                                             # under him, falling with him, looking up the well
         u = lin(WC, WD, w)
@@ -156,13 +167,14 @@ def camera_at(v):
         u = lin(WD, WE, w)
         m = c.lerp(p, 0.5)
         loc = c + Vector((mix(-0.9, 0.7, u), mix(-4.6, -3.7, u), mix(-0.6, 0.5, ss(0, 1, u)))) + shake(w, 0.02, 8.0)
-        return {"loc": loc, "look": c.lerp(m, 0.75 if w < 8.2 else mix(0.75, 0.55, ss(8.6, 9.2, w))), "lens": mix(24, 28, u), "roll": mix(-9, 8, u), "fstop": 5.0, "focus": (c - loc).length}
+        return {"loc": loc, "look": c.lerp(m, mix(0.92, 0.80, ss(8.6, 9.2, w))) - Z * 0.1, "lens": mix(19, 23, ss(7.3, 8.5, w)), "roll": mix(-9, 8, u), "fstop": 5.0, "focus": (c - loc).length}
     if k == "E":                                             # close: we sink past them as he takes the weight
         s = w - CATCH
         m = (c + Z * 0.7) if s < 0 else (limp(CATCH) + Z * 0.7).lerp(p - Z * 1.0, ss(0, 0.5, s)) + Z * (0 if s > 0.5 else 0)
         jolt = 0.12 * math.exp(-max(0, s) / 0.18) * (s >= 0)
-        loc = m + Vector((mix(-1.9, 0.6, ss(WE, WF, w)), mix(-3.5, -3.0, ss(WE, WF, w)), mix(0.9, -0.55, ss(WE, WF, w)))) + shake(w, 0.012 + jolt, 21.0)
-        return {"loc": loc, "look": m, "lens": 28, "roll": mix(7, -4, ss(WE, WF, w)), "fstop": 4.0, "focus": (m - loc).length}
+        u = ss(WE, WF, w)                                    # (from under him: his face, and the claws coming down behind it out of the day)
+        loc = m + Vector((mix(2.5, 1.5, u), mix(-2.7, -3.1, u), mix(-2.1, -0.75, u))) + shake(w, 0.012 + jolt, 21.0)
+        return {"loc": loc, "look": m, "lens": 25, "roll": mix(10, -3, u), "fstop": 4.0, "focus": (m - loc).length}
     if k == "F":                                             # ahead of them, flying up backwards
         u = lin(WF, WG, w)
         d = mix(3.0, 3.9, ss(0, 0.8, u))
@@ -174,11 +186,11 @@ def camera_at(v):
         loc = p + Vector((mix(0.9, 0.3, u), mix(-1.2, -0.5, u), mix(-4.2, -6.5, u))) + shake(w, 0.05, 19.0)
         return {"loc": loc, "look": Vector((AX.x, AX.y, 0)).lerp(p, 0.35), "lens": 24, "fstop": 8.0, "focus": 5.0, "up": Vector((0.3, 1, 0))}
     if k == "H":                                             # outside, over the ring; then up after them
-        up = ss(15.62, 16.25, w)
+        up = 0.42 * ss(15.45, 15.9, w) + 0.58 * ss(16.08, 16.7, w)      # (both in the picture until it has shut)
         jolt = 0.16 * math.exp(-max(0, w - SHUT) / 0.25) * (w >= SHUT)
         loc = EYE + Vector((7.4, -8.2, 5.2)) + shake(w, 0.012 + jolt, 19.0)
         tgt = (EYE - Z * 0.5).lerp(p, up)
-        return {"loc": loc, "look": loc + ((tgt - loc).normalized()) * 5, "lens": mix(26, 46, ss(15.7, 17.1, w)), "fstop": 11.0, "focus": 12.0}
+        return {"loc": loc, "look": loc + ((tgt - loc).normalized()) * 5, "lens": mix(21, 40, ss(16.15, 17.2, w)), "fstop": 14.0, "focus": 12.0}
     if k == "I":
         u = ss(WI, WJ, w)
         loc = Vector((8.35, -28.55, 12.15)).lerp(Vector((8.75, -28.95, 12.45)), u) + shake(w, 0.010 + 0.05 * math.exp(-max(0, w - 19.35) / 0.2) * (w > 19.35), 7.0)
@@ -186,8 +198,8 @@ def camera_at(v):
         return {"loc": loc, "look": a.lerp(Vector((4.4, -27.0, 12.7)), ss(17.8, 18.6, w)).lerp(DECK + Z * 1.25, ss(18.95, 19.5, w)), "lens": 25, "fstop": 5.6, "focus": (Vector((4.2, -26.6, 12)) - loc).length}
     if k == "J":                                             # from over them, coming down: is he...?
         u = ss(WJ, WK, w)
-        loc = DECK + Vector((mix(0.55, 0.25, u), mix(-2.15, -1.75, u), mix(2.75, 2.25, u))) + shake(w, 0.006, 1.5)
-        return {"loc": loc, "look": DECK + Vector((-0.22, 0.42, 0.42)), "lens": mix(27, 30, u), "fstop": 5.0, "focus": (DECK + Vector((-0.6, 0.2, 0.5)) - loc).length}
+        loc = DECK + Vector((mix(0.75, 0.45, u), mix(-1.95, -1.60, u), mix(1.10, 0.98, u))) + shake(w, 0.006, 1.5)
+        return {"loc": loc, "look": DECK + Vector((-0.42, 0.55, mix(0.86, 0.92, u))), "lens": mix(25, 29, u), "fstop": 5.0, "focus": (DECK + Vector((-0.55, 0.8, 1.2)) - loc).length}
     u = ss(WK, END, w)                                       # K: over him, his face; his eyes open
     h = DECK + Vector((-0.45, 0.06, 0.50))                    # (measured: where his head lies)
     loc = h + Vector((mix(0.42, 0.30, u), mix(-0.62, -0.50, u), mix(1.55, 1.35, u))) + shake(w, 0.006, 1.3)
@@ -197,9 +209,19 @@ def camera_at(v):
 # ------------------------------------------------------------------ the stage
 def noob_pose(w):
     s, c_ = math.sin(w * 3.1), math.sin(w * 2.3 + 1)
-    if w < CATCH:                                            # limp: the wind has his arms and legs
-        return {"chest_lean": -10 + 3 * s, "head_nod": -14 + 4 * c_, "head_tilt": 8 * s, "arm_sl": {"fwd": -28 + 9 * s, "out": 62 + 8 * c_}, "arm_sr": {"fwd": -20 - 9 * c_, "out": 50 + 7 * s},
+    if w < CATCH + 0.30:                                     # limp: the wind has his arms and legs
+        g = 0.0 if w < WD else 0.5 * math.sin(w * 1.7)
+        free = {"chest_lean": -10 + 3 * s, "head_nod": -14 + 4 * c_, "head_tilt": 8 * s, "arm_sl": {"fwd": -28 + 9 * s, "out": 62 + 8 * c_}, "arm_sr": {"fwd": -20 - 9 * c_, "out": 50 + 7 * s},
                 "leg_sl": {"fwd": -18 + 10 * s, "out": 14}, "leg_sr": {"fwd": -30 - 9 * c_, "out": 10}}
+        if w <= CATCH + 0.05:                                # (two pictures of nothing as the claws close; then the whip)
+            return free
+        got, u = caught(w), ss(CATCH + 0.05, CATCH + 0.30, w)
+        return {q: ({j: mix(x.get(j, 0), got[q].get(j, 0), u) for j in x} if isinstance(x, dict) else mix(x, got[q], u)) for q, x in free.items()}
+    return caught(w) if w < WH + 5 else {}
+
+
+def caught(w):
+    s, c_ = math.sin(w * 3.1), math.sin(w * 2.3 + 1)
     if w < WH + 5:
         e = w - CATCH                                        # the jerk: his limbs go on down, whip up, and hang
         wh = math.exp(-e / 0.55) * math.cos(e * 7.5)
@@ -215,7 +237,7 @@ def noob_pose(w):
 def noob_face(w):
     f = {"both_to": 0.05, "both_ti": 0.0, "both_tm": 0.0, "both_ps": 1.0, "both_h": 1.7, "both_px": 0.0, "both_py": 0.0, "both_open": 0.0, "m_arch": 0.10, "m_o": 0.0, "m_w": 1.2}
     if w >= WK:
-        o = ss(23.05, 23.25, w) * 0.45 + 0.55 * ss(23.55, 23.8, w)
+        o = float(w >= 23.15)                               # (never half open: the lids then slant like a scowl)
         if 23.38 < w < 23.5 or 24.3 < w < 24.42:
             o = 0.0
         f.update({"both_open": o, "both_px": 0.9 * ss(23.8, 24.0, w), "both_to": mix(-0.22, 0.0, ss(23.7, 24.3, w)), "both_ti": mix(0.24, 0.0, ss(23.7, 24.3, w)), "m_arch": mix(0.02, -0.30, ss(23.9, 24.5, w)), "m_w": mix(1.2, 1.5, ss(23.9, 24.5, w))})
@@ -252,12 +274,12 @@ def steve(st, w):
         f.update({"m_o": 0.3 + 0.3 * a})
     elif k in "JK":                                          # down beside him
         d = ss(WJ - 0.1, WJ + 0.45, w)
-        sh = 3.5 * math.sin((w - 20.4) * 15) * ss(20.4, 20.5, w) * (1 - ss(21.1, 21.25, w))      # shakes him
+        sh = 9 * math.sin((w - 20.4) * 13) * ss(20.4, 20.5, w) * (1 - ss(21.25, 21.45, w))      # shakes him
         s["loc"] = DECK + Vector((-0.55, mix(1.6, 1.12, d), 0))
         s["yaw"] = 0
-        p.update({"root_yaw": 0, "hips_drop": 0.62 * d, "chest_lean": 26 * d + 0.4 * sh, "head_nod": 24 * d, "head_turn": 14, "arm_sr": {"fwd": 62 + sh, "out": 6, "elbow": 10}, "arm_sl": {"fwd": 56 + sh, "out": 4, "elbow": 12},
+        p.update({"root_yaw": 0, "hips_drop": 0.62 * d, "chest_lean": 24 * d + 0.5 * sh, "head_nod": 2 * d + 6 * ss(21.4, 21.9, w), "head_turn": 12, "arm_sr": {"fwd": 62 + sh, "out": 6, "elbow": 10}, "arm_sl": {"fwd": 56 + sh, "out": 4, "elbow": 12},
                   "leg_sl": {"fwd": 14 * d, "knee": 104 * d, "out": 8}, "leg_sr": {"fwd": 4 * d, "knee": 94 * d, "out": 8}})
-        f.update({"m_o": 0.18, "both_py": -0.6})
+        f.update({"m_o": 0.42 - 0.3 * ss(21.4, 21.9, w), "both_py": -0.75, "both_px": -0.2, "bb_raise": 1.9, "bb_tilt": -1.6, "m_arch": 0.7})
     s["face"].update(f)
 
 
@@ -266,20 +288,19 @@ GONE = Vector((0, 0, -400))
 
 def noob_at(w):
     """His chest, his turn and his pose, as long as nothing holds him."""
-    if w < 1.4:
+    if w < WC:                                               # (4/5's fall goes on, down in the hole)
         v = V0 + w
         a = 0.5 + 0.75 * (v - Q.VP)
         x = math.sin(v * 3.1)
-        return Q.fallen(v), lie(Vector((math.cos(a), math.sin(a), 0.35)), Vector((0.2 * math.sin(a), 0.2, 1))), {"chest_lean": -14, "head_nod": -22, "arm_sl": {"fwd": 26 + 8 * x, "out": 58 + 8 * x}, "arm_sr": {"fwd": 34 - 8 * x, "out": 48}, "leg_sl": {"fwd": 22 + 9 * x, "out": 14}, "leg_sr": {"fwd": 6 - 9 * x, "out": 14}}
-    if w < WC:
-        return GONE, Quaternion(), {}
+        far = Q.fallen(Q.END).lerp(EYE - Z * 24, 0.55 * (1 - math.exp(-w / 1.6)))
+        return far, lie(Vector((math.cos(a), math.sin(a), 0.35)), Vector((0.2 * math.sin(a), 0.2, 1))), {"chest_lean": -14, "head_nod": -22, "arm_sl": {"fwd": 26 + 8 * x, "out": 58 + 8 * x}, "arm_sr": {"fwd": 34 - 8 * x, "out": 48}, "leg_sl": {"fwd": 22 + 9 * x, "out": 14}, "leg_sr": {"fwd": 6 - 9 * x, "out": 14}}
     if w < CATCH:
         return limp(w), noob_q(w), noob_pose(w)
     if w < WI:                                               # hanging: the swing dies down; the climb presses him straight
         s = w - CATCH
         sw = 0.55 * math.exp(-s / 1.1) * math.cos(s * 4.4) + 0.06 * math.sin(w * 6)
         hang = lie((-0.9 * sw, 0.18, 1), (0.10, -1, 0.10))
-        return None, noob_q(CATCH).slerp(hang, ss(0.0, 0.42, s)), noob_pose(w)
+        return None, noob_q(CATCH).slerp(hang, ss(0.05, 0.50, s)), noob_pose(w)
     if w < 19.38:
         sw = 0.16 * math.sin(w * 4) + 0.35 * ss(18.5, 19.1, w)
         return None, lie((sw, 0.12, 1), (0.92, -0.45, 0.1)), noob_pose(w)
@@ -288,7 +309,7 @@ def noob_at(w):
     q = hang.slerp(LYING, d)
     c = (DECK + Vector((-0.2, 0, 1.25))).lerp(DECK + Z * 0.36, d ** 1.4) + Z * 0.05 * math.sin(math.pi * lin(19.66, 19.8, w))
     br = 0.8 * math.sin(w * 2.2)
-    roll = 7 * math.sin((w - 20.4) * 15) * ss(20.4, 20.5, w) * (1 - ss(21.1, 21.25, w))
+    roll = 17 * math.sin((w - 20.4) * 13 - 0.5) * ss(20.4, 20.5, w) * (1 - ss(21.25, 21.45, w))
     tn = 16 * ss(23.75, 24.05, w)
     return c, q, {"chest_lean": 6 * (1 - d) + br, "head_nod": 24 * (1 - d) - 4 * d, "head_turn": -10 * d + 0.6 * roll + tn, "head_tilt": 5, "arm_sl": {"fwd": mix(10, -4, d), "out": mix(12, 34, d)}, "arm_sr": {"fwd": mix(2, -4, d), "out": mix(12, 46, d)},
                   "leg_sl": {"fwd": mix(10, 2, d), "out": 9}, "leg_sr": {"fwd": mix(-8, 5, d), "out": 12}}
@@ -489,6 +510,20 @@ def collar(E):
     return E.N.torso.matrix_world @ E.shirt
 
 
+def hand_up(E):
+    """The end of the arm the wind holds highest."""
+    best = None
+    for a in E.N.arms.values():
+        for ch in [a] + list(a.children_recursive):
+            if ch.type == "MESH" and not ch.hide_render and not ch.name.startswith(("light_", "leap", "cell")):
+                c = [ch.matrix_world @ Vector(b) for b in ch.bound_box]
+                top = sorted(c, key=lambda p: -p.z)[:4]
+                p = sum(top, Vector()) / 4
+                if best is None or p.z > best.z:
+                    best = p
+    return best
+
+
 def effects(E, t):
     import ep10_p13_patch as P13
     v, L = t - B.T0, E.leap
@@ -502,8 +537,9 @@ def effects(E, t):
         ob.hide_render = True
     if k in OUT:
         Q.glass(E, True)
-        Q.hole(E, eye_r(w) if k in "ABH" and not (k == "H" and w > SHUT) else None, v)
-        for ob in E.light_ground:
+        Q.hole(E, eye_r(w) if k in "ABH" and not (k == "H" and w > SHUT) else None, v, shut=True)
+        Q.his_sun(E, mix(0.30, 0.06, ss(0, 4.2, w)) if k in "AB" else None)
+        for ob in E.light_ground + L.get("tufts", []):
             ob.hide_render = False
     else:
         for ob in L["clouds"]:
@@ -519,10 +555,10 @@ def effects(E, t):
     m = root.matrix_world.copy()
     inv = m.inverted()
     if held(w):                                              # he hangs exactly from the claws
-        a = ss(CATCH - 0.08, CATCH + 0.06, w)
-        E.N.root.location = E.N.root.location + (m @ GRIP - collar(E)) * a if w > CATCH + 0.06 or w >= WF else E.N.root.location.lerp(E.N.root.location + (m @ GRIP - collar(E)), a)
+        a = ss(CATCH - 0.08, CATCH + 0.24, w)
+        E.N.root.location = E.N.root.location + (m @ GRIP - collar(E)) * a if w > CATCH + 0.24 else E.N.root.location.lerp(E.N.root.location + (m @ GRIP - collar(E)), a)
         bpy.context.view_layer.update()
-    k_arm = ss(6.7, 8.2, w) * (1 - ss(19.55, 20.25, w))
+    k_arm = ss(6.7, 8.2, w) * (1 - ss(19.75, 20.60, w))
     if w < WC:
         k_arm = 0.0
     sh = collar(E)
@@ -536,10 +572,12 @@ def effects(E, t):
         fwd = Vector((0.16 * sx, -0.95, -0.25))
         reach = ss(7.75, 8.4, w) if side == "r" else ss(9.15, 9.6, w)
         tgt = rest.lerp(fwd, ss(7.6, 8.2, w)).lerp(near, reach)
-        if side == "r" and MISS - 0.12 < w < 9.5:            # the swipe closes short of him
-            tgt = tgt.lerp(near + (Vector((0, 0, 0)) - near).normalized() * 0.42, ss(MISS - 0.12, MISS, w) * (1 - ss(9.2, 9.5, w)))
+        if side == "r" and w < 9.6:                          # the swipe: for his hand, and short of it: open air between the two
+            hd = inv @ hand_up(E)
+            gap = keys(w, [(7.75, 1.1), (8.35, 0.62), (MISS, 0.20), (8.80, 0.34), (9.2, 0.9)])
+            tgt = rest.lerp(fwd, ss(7.6, 8.2, w)).lerp(hd - hd.normalized() * gap, reach).lerp(near, ss(9.3, 9.6, w))
         if w > 19.38:
-            tgt = near.lerp(rest, ss(19.38, 19.7, w))
+            tgt = near.lerp(rest, ss(19.38, 19.95, w))
         grip = max(ss(MISS - 0.06, MISS + 0.02, w) * (1 - ss(8.95, 9.15, w)) if side == "r" else 0.0, ss(CATCH - 0.06, CATCH + 0.02, w) * (1 - ss(19.32, 19.42, w)))
         P13.chain(E, side, m, *P13.ik(P13.SHOULDER[side], tgt, P13.OUTV[side]), k_arm, grip=grip, sparks=w < 9)
     # the jets
@@ -548,6 +586,10 @@ def effects(E, t):
     base = (q @ Vector((0, 0, -1))).normalized()
     if WC - 2.3 < w < CATCH:                                 # diving, they stream back up behind him
         base = (base * 0.25 - vel.normalized()).normalized() if vel.length > 0.5 else base
+    if held(w):                                              # with him under it the jet is two, out to the sides and past him
+        flip = ss(CATCH - 0.08, CATCH + 0.22, w)
+        rt = (q @ Vector((1, 0, 0))).normalized()
+        base = (Z * (1 - flip) * 1.2 + base * flip).normalized()
     lev = thrust(w)
     vent = m @ Vector((0, 0, -0.25))
     if WC - 2.3 < w < CATCH:
@@ -557,8 +599,12 @@ def effects(E, t):
         ob.hide_render = lev < 0.03
         if ob.hide_render:
             continue
-        p = vent + d * (0.05 + 0.16 * x * lev) + base * (0.04 + 1.7 * x * lev)
-        B._streak(ob, p, base, sz * (1 - x) ** 0.7 * min(1, 0.4 + 0.5 * lev), 2.0 + 2.5 * lev)
+        bs, vt = base, vent
+        if held(w):
+            sd = 1 if ph > 0.5 else -1
+            bs, vt = (base + rt * 0.85 * sd * flip).normalized(), vent + rt * 0.20 * sd * flip
+        p = vt + d * (0.05 + 0.16 * x * lev) + bs * (0.04 + 1.7 * x * lev)
+        B._streak(ob, p, bs, sz * (1 - x) ** 0.7 * min(1, 0.4 + 0.5 * lev), 2.0 + 2.5 * lev)
         if (p - eye).length < 0.9:
             ob.hide_render = True
     L["jet_light"].hide_render = lev < 0.03
@@ -570,7 +616,7 @@ def effects(E, t):
         ob.hide_render = k not in "CDEFG"
         if ob.hide_render:
             continue
-        z = (ph * 26 - c.z * 0.75) % 26 - 13
+        z = (ph * 26 - c.z * 1.7) % 26 - 13
         p = Vector((AX.x + math.cos(a) * d, AX.y + math.sin(a) * d, c.z + z))
         vz = 4.6 if w < CATCH else abs(vel.z)
         B._streak(ob, p, Z, sz, 3 + 2.2 * vz)

@@ -17,17 +17,21 @@ SR = A.SR
 rng = np.random.default_rng(51)
 WB, WC, WD, WE, WF, WG, WH, WI, WJ, WK = 2.60, 4.50, 7.20, 9.40, 11.90, 14.20, 15.30, 17.30, 19.60, 22.40          # rescue.py
 TIP, MISS, CATCH, SHUT = 2.30, 8.62, 9.95, 15.95
-WL, WM, WN, WO, WP, WQ, WR, WS, WU, WV, WW, LUNGE, BLACK, CRED = 25.60, 31.30, 34.20, 36.20, 38.80, 42.00, 44.70, 51.00, 56.00, 62.10, 65.10, 69.72, 70.45, 71.00      # after.py
+WL, WM, WN, WO, WP, WQ, WR, WS, WU, WV, WW, LUNGE, BLACK, CRED = 25.60, 31.30, 34.20, 36.20, 38.80, 41.80, 42.90, 51.00, 56.00, 62.10, 65.10, 69.72, 70.45, 71.00      # after.py
 END = 84.0
 SAY = {"patch_allow": 0.60, "noob_back": 26.70, "steve_jumped": 29.10, "noob_bridge": 31.85, "noob_duck": 36.75, "patch_did": 39.70, "steve_null": 43.00, "noob_void": 47.10,
        "null_fix": 57.50, "null_back": 62.75, "null_finish": 65.80}
-GAIN = {"noob_duck": 0.95}
+GAIN = {"noob_duck": 0.95, "patch_allow": 1.55}
 N = int((END + 0.4) * SR)
 T = np.arange(N) / SR
 
 
 def curve(ks):
     return np.interp(T, [k for k, _ in ks], [v for _, v in ks])
+
+
+# no ducking under a line, ever: one level for the whole of a scene, and slow ramps between scenes
+LEVEL = curve([(0, .66), (2.0, .66), (WB, .92), (WC, 1.0), (WI, 1.0), (WJ, 1.0), (WL, 1.25), (WP, 1.25), (WR, 1.75), (50, 1.75), (WS + 3, .95), (WU, .95), (WU + 1.5, .62), (66.5, .62), (LUNGE - .15, 1.0), (END, 1.0)])
 
 
 def noise(lo, hi):
@@ -39,7 +43,7 @@ def score():
     out = np.zeros(N + 8 * SR)
     put = lambda c, at, g: M.place(out, c, at, g)
     # the dread 4/5 left; then he makes up his mind, and the drums go with him
-    put(M.strings([D - 28, D - 16, D - 13, D - 9], 2.6, bright=0.4, attack=0.05), 0.0, 0.50)
+    put(M.strings([D - 28, D - 16, D - 13, D - 9], 2.6, bright=0.4, attack=0.05), 0.0, 0.66)
     put(M.brass([D - 24, D - 17, D - 12], 0.9, bright=0.55, attack=0.25), 1.55, 0.34)
     put(M.timpani(D - 24, 1.0), TIP, 0.9)
     at, i = TIP, 0
@@ -81,13 +85,15 @@ def score():
     for m, a, v in ((D + 4, 23.10, .36), (D + 7, 23.62, .38), (D + 12, 24.15, .42), (D + 11, 24.95, .34), (D + 7, 25.45, .34)):
         put(M.piano(m, 3.0, v), a, 0.80)
     put(M.strings([D - 12, D - 5, D, D + 4], 3.6, bright=0.3, attack=1.2), 23.2, 0.30)
-    # the talk: plucked, light, out of the way of the words
+    # the talk: a warm bed that never stops, and plucked notes, light, out of the way of the words
+    for ch, a, d in (([D - 24, D - 12, D - 5], 25.6, 4.2), ([D - 19, D - 12, D - 3], 29.2, 2.9), ([D - 15, D - 8, D - 3], 31.6, 2.6), ([D - 17, D - 10, D - 5], 33.6, 1.6)):
+        put(M.strings(ch, d, bright=0.28, attack=0.7), a, 0.46)
     chords = ([D - 12, D - 5, D + 4], [D - 7, D, D + 5], [D - 3, D + 4, D + 9], [D - 5, D + 2, D + 7])
     for j in range(5):
         a = 27.0 + 1.8 * j
         for q, m in enumerate(chords[j % 4]):
-            put(M.guitar(m, 1.7, 0.45), a + 0.02 * q, 0.22)
-        put(M.guitar(chords[j % 4][2] + 0, 1.2, 0.35), a + 0.9, 0.16)
+            put(M.guitar(m, 1.7, 0.45), a + 0.02 * q, 0.30)
+        put(M.guitar(chords[j % 4][2] + 0, 1.2, 0.35), a + 0.9, 0.24)
     # pulled in; the duck
     put(M.strings([D - 12, D - 5, D, D + 4, D + 7], 1.5, bright=0.45, attack=0.35), 34.35, 0.42)
     for j, m in enumerate((D + 4, D + 7, D + 9, D + 12)):
@@ -122,12 +128,12 @@ def score():
     tune = ((D + 7, 0.0), (D + 12, 0.5), (D + 11, 1.0), (D + 7, 1.5), (D + 9, 2.2), (D + 5, 3.0), (D + 4, 4.4), (D + 7, 4.9), (D + 12, 5.4), (D + 16, 6.0), (D + 14, 6.6), (D + 11, 7.5), (D + 12, 8.8))
     for j in range(5):
         ch = seq[j % 4] if j < 4 else seq[0]
-        a = CRED + 1.0 + 2.2 * j
+        a = CRED + 0.3 + 2.2 * j
         put(M.strings(ch, 2.5 if j < 4 else 3.4, bright=0.4, attack=0.3), a, 0.36)
         for q in range(8 if j < 4 else 4):
             put(M.guitar(ch[q % 4], 1.4, 0.5), a + 0.275 * q, 0.16)
     for m, a in tune:
-        put(M.piano(m, 2.6, 0.42), CRED + 1.0 + a, 0.7)
+        put(M.piano(m, 2.6, 0.42), CRED + 0.3 + a, 0.7)
     out = M.reverb(out, 2.2, 0.28, 5)[:N]
     return out / np.abs(out).max()
 
@@ -223,7 +229,6 @@ def main(out):
     with open(os.path.join(src, "timeline.json")) as f:
         tl = json.load(f)
     dry, wet, lines = np.zeros(N), np.zeros(N + 6 * SR), []
-    duck = np.zeros(N)
     for q in tl["lines"]:
         at = SAY[q["name"]]
         seg = x[int(q["start"] * SR):int((q["end"] + 0.14) * SR)].copy()
@@ -235,13 +240,11 @@ def main(out):
         big = q["who"] == "null"
         M.place(wet, M.reverb(np.concatenate([seg, np.zeros(3 * SR)]), 3.0 if big else 1.2, 0.6 if big else 0.3, 9), at, 1.3 if big else 0.35)
         d = q["end"] - q["start"]
-        duck = np.maximum(duck, np.interp(T, [at - 0.25, at + 0.05, at + d, at + d + 0.5], [0, 1, 1, 0]))
         lines.append({**q, "start": at, "end": round(at + d, 3), "caption": False})
     mix = bed() * 0.72 + 0.62 * score()
     mix *= curve([(0, .92), (.25, 1), (END, 1)])
     mix = np.tanh(mix * 1.15)
-    duck = duck * duck * (3 - 2 * duck)
-    mix = mix / np.abs(mix).max() * 0.86 * (1 - 0.42 * duck) + dry * 0.66 + wet[:N] * 0.16
+    mix = mix / np.abs(mix).max() * 0.86 * LEVEL + dry * 0.66 + wet[:N] * 0.16
     mix = np.tanh(mix * 1.05)
     mix = mix / np.abs(mix).max() * 0.87
     mix *= np.interp(T, [END - 1.2, END + 0.2], [1, 0])

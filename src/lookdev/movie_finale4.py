@@ -491,8 +491,11 @@ def _void_fx(W):
     vw = m_("GREATER_THAN", gi.outputs["veg"], 0.0)
     z_new = m_("ADD", m_("MULTIPLY", z_terr, m_("SUBTRACT", 1.0, vw)), m_("MULTIPLY", z_veg, vw))
     com = nd.new("ShaderNodeCombineXYZ")
-    L(X, com.inputs[0])
-    L(Y, com.inputs[1])
+    # a tree still coming up slides inside the ground, its sides in the very plane of the blocks' sides: two faces in one place
+    # are black. So it stands 4 mm further in until it has settled
+    inn = m_("MULTIPLY", m_("MULTIPLY", vw, m_("LESS_THAN", f, 0.99999)), 0.004)
+    L(m_("ADD", X, m_("MULTIPLY", inn, m_("SIGN", dx))), com.inputs[0])
+    L(m_("ADD", Y, m_("MULTIPLY", inn, m_("SIGN", dy))), com.inputs[1])
     L(z_new, com.inputs[2])
     cap = nd.new("GeometryNodeCaptureAttribute")
     cap.domain = "FACE"

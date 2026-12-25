@@ -25,7 +25,7 @@ import rescue as R
 from leap import Z, keys, lin, mix, shake, ss
 
 V0 = 45.0
-WL, WM, WN, WO, WP, WQ, WR, WS, WU, WV, WW, BLACK, END = 25.60, 31.30, 34.20, 36.20, 38.80, 42.00, 44.70, 51.00, 56.00, 62.10, 65.10, 70.45, 71.00
+WL, WM, WN, WO, WP, WQ, WR, WS, WU, WV, WW, BLACK, END = 25.60, 31.30, 34.20, 36.20, 38.80, 41.80, 42.90, 51.00, 56.00, 62.10, 65.10, 70.45, 71.00
 STARTS = (WM, WN, WO, WP, WQ, WR, WS, WU, WV, WW)
 CUTS = [V0 + x for x in (WL,) + STARTS]
 SAY = {"noob_back": 26.70, "steve_jumped": 29.10, "noob_bridge": 31.85, "noob_duck": 36.75, "patch_did": 39.70, "steve_null": 43.00, "noob_void": 47.10,
@@ -35,6 +35,7 @@ DARK = "UVW"
 DECK = R.DECK
 SEAT = DECK + Vector((0.42, 0, 0))                           # where he sits up
 QUACK, SCOOP = 35.55, 37.70
+TUFT = Vector((0.25, -1.75, 0))                              # the tall grass the duck comes out of
 EDGE_S, EDGE_N = Vector((3.62, -26.03, 11.0)), Vector((3.62, -27.13, 11.0))     # the two of them at the end of the dock
 LAIR = Q.DEEP + Vector((0, 0, 9.0))                          # where he was blown apart
 KN = 0.62                                                    # his size there
@@ -79,16 +80,16 @@ def camera_at(v):
         return {"loc": loc, "look": h + Vector((-0.05, 0.40, 0.02)), "lens": 32, "fstop": 3.6, "focus": (h - loc).length}
     if k == "O":                                             # on the ground, behind the duck; it goes up into his arms, and we with it
         u = ss(37.3, 38.3, w)
-        loc = DECK + Vector((3.35, -1.55, 0.42)).lerp(Vector((2.65, -1.35, 0.95)), u) + shake(w, 0.007, 1.7)
-        return {"loc": loc, "look": DECK + Vector((0.9, -0.05, 0.62)).lerp(Vector((0.5, 0.35, 1.08)), u), "lens": 28, "fstop": 5.0, "focus": mix((duck_walk(min(w, SCOOP)) - loc).length, (h - loc).length, u)}
-    if k == "P":                                             # Patch in front, the two of them behind him
-        p = patch_p(w)
-        loc = p + Vector((mix(1.55, 1.42, ss(WP, WQ, w)), -1.05, -0.05)) + shake(w, 0.006, 1.6)
-        return {"loc": loc, "look": p + Vector((-0.20, 0.42, -0.24)), "lens": 30, "fstop": 3.2, "focus": (p - loc).length}
+        loc = DECK + Vector((3.45, -1.75, 0.50)).lerp(Vector((2.65, -1.35, 0.95)), u) + shake(w, 0.007, 1.7)
+        return {"loc": loc, "look": DECK + Vector((0.9, -0.45, 0.55)).lerp(Vector((0.5, 0.35, 1.08)), u), "lens": 28, "fstop": 5.0, "focus": mix((duck_walk(min(w, SCOOP)) - loc).length, (h - loc).length, u)}
+    if k == "P":                                             # the three of them, Patch coming up beside them
+        u, p = ss(WP, WQ, w), patch_p(w)
+        loc = DECK + Vector((mix(3.45, 3.15, u), mix(-0.10, 0.10, u), 1.42)) + shake(w, 0.006, 1.6)
+        return {"loc": loc, "look": DECK + Vector((0.75, 1.02, 1.20)), "lens": 30, "fstop": 3.2, "focus": (p - loc).length}
     if k == "Q":                                             # behind them, going out over their heads
         u = ss(WQ, WR, w)
-        loc = Vector((mix(6.5, 6.0, u), mix(-26.93, -26.68, u), mix(12.55, 12.85, u))) + shake(w, 0.006, 1.0)
-        return {"loc": loc, "look": Vector((0.0, -26.53, 11.30)), "lens": 23, "fstop": 7.0, "focus": (EDGE_S + Z - loc).length}
+        loc = Vector((mix(2.15, 1.95, u), mix(-30.1, -29.8, u), 12.40)) + shake(w, 0.006, 1.0)
+        return {"loc": loc, "look": Vector((2.95, -26.6, 11.95)), "lens": 27, "fstop": 7.0, "focus": (EDGE_S + Z - loc).length}
     if k == "R":                                             # out over the drop, their faces
         u = ss(WR, WS, w)
         loc = Vector((mix(0.55, 0.95, u), mix(-27.73, -27.33, u), mix(12.15, 12.10, u))) + shake(w, 0.006, 1.0)
@@ -107,8 +108,8 @@ def camera_at(v):
         return {"loc": loc, "look": hd + Vector((0, 0, mix(-0.9, -0.25, u))), "lens": 34, "fstop": 6.0, "focus": (hd - loc).length}
     if k == "V":                                             # from under his hand
         u = ss(WV, WW, w)
-        loc = LAIR + Vector((mix(-4.6, -3.8, u), mix(-10.6, -9.6, u), mix(0.2, 0.5, u))) + shake(w, 0.02, 2.4)
-        return {"loc": loc, "look": LAIR + Vector((0.2, -0.8, 5.1)), "lens": 23, "roll": mix(-6, -3, u), "fstop": 8.0, "focus": 9.0}
+        loc = LAIR + Vector((mix(-3.4, -2.6, u), mix(-8.4, -7.4, u), mix(-0.9, -0.6, u))) + shake(w, 0.02, 2.4)
+        return {"loc": loc, "look": LAIR + Vector((0.1, -1.4, 5.3)), "lens": 22, "roll": mix(-6, -3, u), "fstop": 8.0, "focus": 9.0}
     u = ss(WW, 69.5, w)
     g = max(0.0, w - LUNGE)
     loc = LAIR + Vector((mix(-0.5, 0.1, u), -mix(6.6, 5.2, u), 5.5)) + shake(w, 0.015 + 0.10 * min(1, g * 3), 3.0 + 14 * (g > 0))
@@ -146,11 +147,12 @@ def noob(n, w, k):
                   head_turn=-44 * look_s * up * (1 - 0.55 * point) - 14 * seen * (1 - hold), head_tilt=8 * shrug + 9 * ss(32.7, 33.0, w) * (1 - ss(34.1, 34.4, w)) - 14 * hug * (1 - seen))
         for a, s in (("arm_sl", 1), ("arm_sr", -1)):
             fwd = mix(6, 14, up) + 46 * hands + 5 * x(w * 3 + s) * hands + 28 * shrug + 34 * hug + 70 * reach + 52 * hold
-            out = mix(34, 14, up) - 12 * hands + 24 * shrug - 20 * hug + 14 * reach - 30 * hold
+            out = mix(34, 14, up) - 12 * hands + 24 * shrug - 20 * hug + 14 * reach - 30 * ss(37.95, 38.3, w) + 10 * bend
             pz[a] = {"fwd": fwd, "out": out}
         pz["arm_sr"] = {"fwd": mix(pz["arm_sr"]["fwd"], 34 + 4 * x((w - 32) * 7), point), "out": mix(pz["arm_sr"]["out"], 26, point)}
         if hold > 0:                                         # a squeeze, side to side
-            pz["chest_side"] = 6 * x((w - SCOOP) * 6.5) * ss(37.9, 38.3, w) * (1 - ss(40.0, 41.0, w))
+            pz["chest_side"] = 6 * x((w - SCOOP) * 6.5) * ss(38.1, 38.4, w) * (1 - ss(40.0, 41.0, w))
+        pz["chest_side"] = pz.get("chest_side", 0) + 16 * ss(36.75, 37.3, w) * (1 - ss(37.75, 38.15, w))
         n["pose"] = pz
         daze = 1 - ss(27.2, 27.9, w)
         joy = ss(36.45, 36.7, w)
@@ -215,28 +217,27 @@ def steve(E, s, w, k):
 
 
 def patch_p(w):
-    low = DECK + Vector((1.55, 0.95, 0.34))
+    low = DECK + Vector((1.35, 1.80, 0.34))
     bob = Z * 0.045 * math.sin(w * 2.6)
     if w < WP:
-        return low + Vector((-0.20, 0.85, 0)) * (w >= WL)     # (out of the way of what we look at: he is resting in the grass)
-    if w < WQ:                                               # up into the air again, not quite steady
-        a = DECK + Vector((1.45, -1.85, 0.55))
-        return a.lerp(DECK + Vector((1.45, -1.85, 1.72)), 1 - (1 - lin(WP - 0.3, 39.55, w)) ** 2.2) + bob + Vector((0.05, 0.02, 0)) * math.sin(w * 7) * (1 - ss(39, 40, w))
-    return (Vector((1.9, -25.2, 12.45)) if w < WR else Vector((3.75, -25.35, 12.75))) + bob
+        return low                                           # (out of the way of what we look at: he is resting in the grass)
+    if w < WQ:                                               # up into the air again from where he lay, not quite steady
+        return low.lerp(DECK + Vector((1.30, 1.90, 1.50)), ss(WP, 39.75, w)) + bob * ss(39, 40, w) + Vector((0.05, 0.02, 0)) * math.sin(w * 7) * ss(WP, 39, w) * (1 - ss(39.2, 40.2, w))
+    return Vector((3.75, -25.35, 12.75)) + bob
 
 
 def patch_q(w):
     if w < WP:
         return Quaternion((0, 0, 1), math.radians(-60)) @ Quaternion((1, 0, 0), math.radians(8))
     if w < WQ:                                               # a wobble; to us; a last look over at them
-        yw = mix(35, 48, ss(39.0, 39.5, w)) + 20 * ss(41.15, 41.6, w)
+        yw = mix(-60, 44, ss(WP + 0.15, 39.45, w)) - 38 * ss(40.95, 41.4, w)
         return Quaternion((0, 0, 1), math.radians(yw)) @ Quaternion((0, 1, 0), math.radians(12 * math.sin(w * 5) * (1 - ss(39.2, 40, w)) + 7 * said("patch_did", w))) @ Quaternion((1, 0, 0), math.radians(-4))
     return Quaternion((0, 0, 1), math.radians(-90 + 20 * ss(46.8, 47.4, w))) @ Quaternion((1, 0, 0), math.radians(4))
 
 
 def duck_walk(w):
-    u = lin(36.0, 37.45, w)
-    return DECK + Vector((2.55, -0.75, 0)).lerp(Vector((1.22, -0.18, 0)), u)
+    u = lin(36.25, 37.45, w)
+    return DECK + (TUFT + Vector((-0.80, -0.45, 0))).lerp(Vector((1.12, -0.98, 0)), u)
 
 
 # ------------------------------------------------------------------ Null
@@ -249,7 +250,7 @@ def null_at(w):
     g = max(0.0, w - LUNGE)
     if w >= WW:
         p = p + Vector((0, -mix(0, 0.5, ss(WW, LUNGE, w)) + 0.35 * math.sin(math.pi * lin(LUNGE - 0.28, LUNGE + 0.05, w)) - 11.0 * g ** 1.7, -0.25 * g))
-    lean = {"U": 12, "V": 16, "W": 8}[shot(w + V0)] + 26 * ss(0, 0.4, g)
+    lean = {"U": 12, "V": 22, "W": 8}[shot(w + V0)] + 26 * ss(0, 0.4, g)
     return p, lean
 
 
@@ -293,11 +294,52 @@ def stage(st, t, h):
     if k == "S":
         lk["dark"] = ss(WU - 0.16, WU - 0.02, w)
     if k in DARK:
-        lk["dark"] = 1 - ss(WU, WU + 0.5, w) if w < WU + 0.6 else float(w >= BLACK)
+        lk["dark"] = 1 - ss(WU, WU + 0.5, w) if w < WU + 0.6 else ss(69.84, 69.95, w)           # (his mouth closes over us: dark, and the roar goes on in it to BLACK)
 
 
 # ------------------------------------------------------------------ what this file brings: the duck, the crack, Null
+def tufts(E, L):
+    """Tall grass of this world's own, by the fence: the duck comes out of it (it stands there from the first)."""
+    import numpy as np
+    src = E.W.plants.data
+    n = len(src.vertices)
+    co = np.empty(n * 3, np.float32)
+    src.vertices.foreach_get("co", co)
+    co = co.reshape(-1, 3)
+    cell = np.floor(co[:, :2]).astype(int)
+    key = (cell[:, 0] + 500) * 1000 + cell[:, 1] + 500
+    order = np.argsort(key)
+    best = None
+    for m in np.split(order, np.nonzero(np.diff(key[order]))[0] + 1):
+        z = co[m, 2]
+        h, s = z.max() - z.min(), np.ptp(co[m, :2], axis=0).min()
+        if 0.7 < h < 1.05 and s > 0.6 and (best is None or len(m) > best[0]):
+            best = (len(m), key[m[0]], co[m].min(0), co[m].max(0))
+    print("TUFT", best, flush=True)
+    if best is None:
+        return
+    import bmesh
+    bm = bmesh.new()
+    bm.from_mesh(src)
+    keep = key == best[1]
+    bmesh.ops.delete(bm, geom=[v for v, k in zip(bm.verts, keep) if not k], context="VERTS")
+    bmesh.ops.translate(bm, verts=bm.verts, vec=(-(best[2][0] + best[3][0]) / 2, -(best[2][1] + best[3][1]) / 2, -best[2][2]))
+    me = bpy.data.meshes.new("duck_tuft")
+    bm.to_mesh(me)
+    bm.free()
+    for m in src.materials:
+        me.materials.append(m)
+    for i, (x, y, a, s) in enumerate(((0.10, -0.42, 0.3, 1.0), (-0.42, 0.10, 1.9, 0.9), (0.52, -0.55, 2.6, 0.85), (-0.55, -0.60, 4.0, 1.05))):
+        ob = bpy.data.objects.new(f"duck_tuft_{i}", me)
+        ob.location, ob.rotation_euler, ob.scale = DECK + TUFT + Vector((x, y, 0)), (0, 0, a), (s, s, s)
+        E.sc.collection.objects.link(ob)
+        L["tufts"].append(ob)
+        L["all"].append(ob)
+
+
 def build(E, L):
+    L["tufts"] = []
+    tufts(E, L)
     import importlib
     import numpy as np
     if not hasattr(E, "duck"):
@@ -322,6 +364,7 @@ def build(E, L):
             q = p + Vector((math.cos(a), math.sin(a), 0)) * ln
             w2 = wd * (1 - (i + 1) / n) + 0.006
             nrm = Vector((-math.sin(a), math.cos(a), 0))
+            p0, p = p, p - Vector((math.cos(a), math.sin(a), 0)) * wd * 0.8          # (into the piece before: no gap where it bends)
             for z, g, mi in ((0.0, 0.05, 1), (0.012, -0.012, 0)):
                 j = len(vs)
                 vs.extend([tuple(p - nrm * (wd + g) + Z * z), tuple(p + nrm * (wd + g) + Z * z), tuple(q + nrm * (w2 + g) + Z * z), tuple(q - nrm * (w2 + g) + Z * z)])
@@ -372,6 +415,8 @@ def build(E, L):
 
 def quiet(E):
     L = E.leap
+    for ob in L["tufts"]:
+        ob.hide_render = E.sc.frame_current < (B.T0 + 60) * 24
     L["crack"].hide_render = L["crack_l"].hide_render = True
     for it in L["null_bits"]:
         it[0].hide_render = True
@@ -395,6 +440,8 @@ def before(E, v):
 
 def duck(E, w, k):
     vis = 36.0 <= w < WU
+    for ob in E.leap["tufts"]:
+        ob.hide_render = k in DARK
     for ch in E.duck_parts:
         ch.hide_render = not vis
     if not vis:
@@ -402,9 +449,9 @@ def duck(E, w, k):
     N = E.N
     turn0 = 0.0 if E.duck_len_axis == "x" else math.pi / 2
     walk = duck_walk(w)
-    d = duck_walk(37.45) - duck_walk(36.0)
+    d = duck_walk(37.45) - duck_walk(36.25)
     yaw = math.atan2(d.y, d.x) + turn0
-    step = math.sin(w * 15) * (w < 37.45)
+    step = math.sin(w * 15) * (36.25 < w < 37.45)
     ground = walk + Z * (E.duck_z0 + 0.02 * abs(step))
     q0 = Quaternion((0, 0, 1), yaw) @ Quaternion((1, 0, 0), math.radians(8 * step))
     tq = N.torso.matrix_world.to_quaternion()
@@ -413,8 +460,9 @@ def duck(E, w, k):
     if k in "QRS":
         hold = N.torso.matrix_world @ Vector((0, -0.95, 0.42))
     qh = Quaternion((0, 0, 1), math.atan2(front.y, front.x) - (0.9 if k in "NOP" else -0.5) + turn0) @ Quaternion((1, 0, 0), math.radians(-8))
-    a = ss(SCOOP - 0.12, 38.15, w)
-    E.duck.location = ground.lerp(hold, a)
+    a = ss(SCOOP - 0.10, 38.20, w)                           # up beside his leg, over it, and in to his chest
+    over = Vector((ground.x - 0.1, ground.y - 0.02, hold.z + 0.22))
+    E.duck.location = ground.lerp(over, ss(0, 0.55, a)).lerp(hold, ss(0.45, 1.0, a))
     E.duck.rotation_quaternion = q0.slerp(qh, a)
 
 
@@ -440,35 +488,36 @@ def null(E, w, k, v):
     g = max(0.0, w - LUNGE)
     sp = max(said(n_, w) for n_ in ("null_fix", "null_back", "null_finish"))
     twitch = random.Random(int(w * 12) * 31)
-    jerk = twitch.uniform(-1, 1) * (twitch.random() < 0.16)
-    X.neck.rotation_euler = (math.radians(mix(16, -2, ss(56.8, 57.6, w)) if k == "U" else 6 - 14 * ss(0, 0.3, g)), 0, math.radians((8 * ss(63.0, 63.4, w) if k == "V" else 5 * math.sin(w * 0.8)) + 9 * jerk))
-    up = ss(63.0, 64.2, w) if k == "V" else 0.0              # his hand comes up, whole again, and closes
+    jerk = sum(s_ * (ss(b, b + 0.09, w)) for b, s_ in ((59.35, 1.0), (61.45, -1.5), (64.1, 1.2), (66.95, -1.2), (68.95, 0.8)))      # his head snaps over, and stays there
+    X.neck.rotation_euler = (math.radians(mix(16, 4, ss(56.8, 57.6, w)) if k == "U" else 8 - 16 * ss(0, 0.3, g)), math.radians((-11 + 15 * jerk) * (1 - ss(0, 0.25, g))), math.radians(6 * math.sin(w * 0.8) + 5 * jerk))
+    up = 0.25 * ss(62.4, 64.6, w) if k == "V" else 0.0     # his arm comes up beside him, whole again, never across his face
     grab = ss(LUNGE - 0.05, LUNGE + 0.28, w)
     for side, s in (("sl", 1), ("sr", -1)):
         one = up if side == "sl" else 0.0
-        X.arms[side].rotation_euler = (math.radians(mix(-14, -62, one) - 92 * grab + 3 * math.sin(w * 1.1 + s)), math.radians(s * (mix(10, 20, one) + 6 * grab)), 0)
-        X.forearms[side].rotation_euler = (math.radians(mix(-12, -58, one) + 20 * grab), 0, 0)
+        X.arms[side].rotation_euler = (math.radians(mix(-14, -24, one) - 92 * grab + 3 * math.sin(w * 1.1 + s)), math.radians(s * (mix(10, 58, one) + 6 * grab)), 0)
+        X.forearms[side].rotation_euler = (math.radians(mix(-12, -72, one) + 20 * grab), 0, 0)
     sm = ss(69.0, 69.35, w)
     mo = mouth(E, "null", v)
     eyes = 1.0 if not blink(w, 59.3) else 0.2
-    if w < 68.95:                                            # a mouth that hangs, until the last word
+    if w < 57.35 or abs(w - 59.40) < 0.05 or abs(w - 61.50) < 0.05 or abs(w - 66.99) < 0.05:      # two eyes; the grin; a tear as his head snaps
         import numpy as np
         from movie_finale5 import null_face_px
         rnd = random.Random(int(w * 24) * 7919)
-        torn = 68.86 <= w or (sp > 0.5 and rnd.random() < 0.03)
+        torn = w > 57.35
         px = null_face_px(("glitch", 1.0) if torn else ("frown", round(mo * 2) / 2, rnd.choice((-1, 1)) if mo > 0.45 and int(w * 24) % 3 == 0 else 0), rnd)
         if w < 57.35 or eyes < 1:                            # the eyes alone, at first
             px[17:] *= w >= 57.35
-            px[:17] *= (w >= 56.6) * (eyes >= 1)
+            px[:17] *= (w >= 56.5) * (eyes >= 1)
         rgba = np.zeros((EN.FH, EN.FW, 4), np.float32)
         rgba[..., 0], rgba[..., 3] = px[:EN.FH, :EN.FW], 1
         E.null_face.pixels.foreach_set(rgba[::-1].ravel())
         E.null_face.update()
     else:
-        EN.draw_face(E.null_face, smile=1.0, open_=min(1.0, 0.75 * sm + 0.25 * grab), wide=0.25 + 0.75 * sm, eyes=1.0)
+        talk = min(1.0, 1.25 * mo)
+        EN.draw_face(E.null_face, smile=1.0, open_=min(1.0, max(0.36 + 0.42 * talk, 0.75 * sm + 0.25 * grab)), wide=0.45 + 0.55 * max(sm, 0.4 * talk), eyes=eyes)
     flick = 1.0 if not (56.6 < w < 57.3 and math.sin(w * 90) > 0.2) else 0.25
-    E.null_power.default_value = mix(0.10, 0.62, ss(56.9, 58.6, w)) * flick * (0.86 + 0.28 * mo + 0.4 * sm)
-    lit = ss(57.1, 59.2, w)
+    E.null_power.default_value = (mix(0.16, 0.62, ss(56.9, 58.6, w)) if w >= 56.55 else 0.0) * flick * (0.86 + 0.28 * mo + 0.4 * sm)
+    lit = ss(57.1, 59.2, w) * {"U": 1.0, "V": 1.9, "W": 1.0}[k]
     for ob, rel, en in L["null_l"]:
         ob.hide_render = False
         ob.location = LAIR + rel
@@ -513,17 +562,17 @@ def effects(E, t):
         for ob in L["clouds"]:
             ray = hd - eye
             at = (ob.location - eye).dot(ray) / ray.length_squared
-            ob.hide_render = (ob.location - eye).length < 2.2 * max(ob.scale) or (0 < at < 1.25 and (ob.location - eye - ray * at).length < 3.4 + max(ob.scale)) or ob.name.startswith("leap_bank")
+            ob.hide_render = (ob.location - eye).length < 2.2 * max(ob.scale) or (0 < at < 1.25 and (ob.location - eye - ray * at).length < 3.4 + max(ob.scale)) or ob.name.startswith("leap_bank") or (ob.location - LAIR).length < 24
         for ob in (E.W.sun, E.I.sun, E.key, E.fog):
             ob.hide_render = True
-        dim = 0.02 + 0.09 * ss(57.0, 59.5, w)
+        dim = 0.008 + 0.018 * ss(57.0, 59.5, w)              # (the black he had behind him the first time)
         for i, ob in enumerate(L["well"]):
             if "e0" not in ob.data:
                 ob.data["e0"] = ob.data.energy
             ob.data.energy = ob.data["e0"] * dim
         null(E, w, k, v)
         return
-    Q.hole(E, None, v)
+    Q.hole(E, None, v, shut=True)
     for ob in E.light_ground:
         ob.hide_render = False
     duck(E, w, k)
@@ -558,8 +607,8 @@ def glow(E, path, v):
     if k in DARK:
         q = world_to_camera_view(E.sc, E.cam, head_c(w) - Z * (1.6 if k == "V" else 0.6))
         rr = np.hypot(xx - q.x * W, yy - (1 - q.y) * h) / (E.cam.data.lens / 36 * W / max(0.3, q.z))
-        a = a * (1 - (1 - 0.55 * ss(57.0, 60.0, w)) * (1 - np.exp(-(rr / (4.6 if k == "V" else 3.0)) ** 2)))[..., None]     # the dark round him
-        halo(head_c(w), 2.6, 0.22 * ss(57.0, 58.6, w) * (1 + 0.8 * mouth(E, "null", v)), (0.95, 0.12, 0.90))
+        a = a * (1 - (1 - 0.12 * ss(57.0, 60.0, w)) * (1 - np.exp(-(rr / (4.6 if k == "V" else 3.0)) ** 2)))[..., None]     # the dark round him
+        halo(head_c(w), 2.2, 0.15 * ss(57.0, 58.6, w) * (1 + 0.8 * mouth(E, "null", v)), (0.95, 0.12, 0.90))
     dk = E.st["look"].get("dark") or 0
     if dk:
         a = a * (1 - dk)
