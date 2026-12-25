@@ -189,9 +189,9 @@ def camera_at(v):
         loc = DECK + Vector((mix(0.55, 0.25, u), mix(-2.15, -1.75, u), mix(2.75, 2.25, u))) + shake(w, 0.006, 1.5)
         return {"loc": loc, "look": DECK + Vector((-0.22, 0.42, 0.42)), "lens": mix(27, 30, u), "fstop": 5.0, "focus": (DECK + Vector((-0.6, 0.2, 0.5)) - loc).length}
     u = ss(WK, END, w)                                       # K: over him, his face; his eyes open
-    h = DECK + Vector((-0.80, -0.04, 0.50))
+    h = DECK + Vector((-0.45, 0.06, 0.50))                    # (measured: where his head lies)
     loc = h + Vector((mix(0.42, 0.30, u), mix(-0.62, -0.50, u), mix(1.55, 1.35, u))) + shake(w, 0.006, 1.3)
-    return {"loc": loc, "look": h + Vector((0.06, 0.02, 0.0)), "lens": 32, "fstop": 2.8, "focus": (h + Z * 0.25 - loc).length, "up": Vector((-1, 0.35, 0.2))}
+    return {"loc": loc, "look": h + Vector((0.14, -0.06, 0.0)), "lens": 38, "fstop": 2.8, "focus": (h + Z * 0.25 - loc).length, "up": Vector((-1, 0.35, 0.2))}
 
 
 # ------------------------------------------------------------------ the stage
@@ -218,7 +218,7 @@ def noob_face(w):
         o = ss(23.05, 23.25, w) * 0.45 + 0.55 * ss(23.55, 23.8, w)
         if 23.38 < w < 23.5 or 24.3 < w < 24.42:
             o = 0.0
-        f.update({"both_open": o, "both_px": 0.9 * ss(23.8, 24.0, w), "m_arch": mix(0.10, -0.30, ss(23.9, 24.5, w)), "m_w": mix(1.2, 1.5, ss(23.9, 24.5, w))})
+        f.update({"both_open": o, "both_px": 0.9 * ss(23.8, 24.0, w), "both_to": mix(-0.22, 0.0, ss(23.7, 24.3, w)), "both_ti": mix(0.24, 0.0, ss(23.7, 24.3, w)), "m_arch": mix(0.02, -0.30, ss(23.9, 24.5, w)), "m_w": mix(1.2, 1.5, ss(23.9, 24.5, w))})
     return f
 
 

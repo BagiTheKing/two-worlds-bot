@@ -248,7 +248,7 @@ def main(out):
     sf.write(os.path.join(out, "audio.flac"), mix.astype(np.float32), SR)
     sf.write(os.path.join(out, "voice.flac"), dry.astype(np.float32), SR)
     B = (("ledge", 0, WB), ("dive", WB, WC), ("well", WC, WD), ("miss", WD, WE), ("catch", WE, WF), ("climb", WF, WH), ("shut", WH, WI), ("back", WI, WJ), ("is_he", WJ, WL), ("back_line", WL, WN), ("hug", WN, WO), ("duck", WO, WP), ("we_did_it", WP, WQ), ("dock_end", WQ, WS), ("crack", WS, WU), ("null", WU, CRED), ("credits", CRED, END))
-    t = {"id": "movie_finale5", "fps": 24, "length": END, "pre": -45.0, "lines": lines, "beats": {k: [a, b] for k, a, b in B},
+    t = {"id": "movie_finale5", "fps": 24, "length": END, "pre": -45.0, "lines": lines, "cast": {}, "impacts": [], "fx_times": {}, "assemble": {"vignette": [[0, 99, 0.45]]}, "beats": {k: [a, b] for k, a, b in B},
          "overlays": [{"type": "watermark", "text": "@GLITCHBOUND2469", "start": 0.0, "end": CRED}], "vignette_off": [[0.0, WC, 0.05], [WH, WU, 0.05]]}
     with open(os.path.join(out, "timeline.json"), "w") as f:
         json.dump(t, f, indent=1)

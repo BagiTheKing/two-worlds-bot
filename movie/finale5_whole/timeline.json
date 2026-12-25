@@ -105,6 +105,18 @@
    "end": 69.53
   }
  ],
+ "cast": {},
+ "impacts": [],
+ "fx_times": {},
+ "assemble": {
+  "vignette": [
+   [
+    0,
+    99,
+    0.45
+   ]
+  ]
+ },
  "beats": {
   "ledge": [
    0,
