@@ -589,10 +589,17 @@ def _hologram(E):
 
 def _dragon(E, assets):
     from dragon import build_dragon, upgrade_skin
+    from fix_ep03_0222_7fec import build_dragon_v2
     E.D = build_dragon(E.sc, assets, scale=DRAGON_SCALE)
     upgrade_skin(E.D.mat)
     E.D.root.location = (0, 0, -400)
     E.D.meshes = [ob for ob in E.D.root.children_recursive if ob.type == "MESH"]
+    E.D2 = build_dragon_v2(E.sc, assets, scale=DRAGON_SCALE)
+    E.D2.root.location = (0, 0, -400)
+    E.D2.meshes = [ob for ob in E.D2.root.children_recursive if ob.type == "MESH"]
+    for ob in E.D2.meshes:
+        ob.hide_render = True
+    E.Dact = E.D
 
 
 def _checker(E):
@@ -809,12 +816,12 @@ def freeze_time(t):
 
 
 def dragon_head(E):
-    return E.D.head.matrix_world.translation
+    return getattr(E, "Dact", E.D).head.matrix_world.translation
 
 
 def neck_top(E, k, up=0.0):
     """The top of neck segment k (0 by the shoulders .. 4 by the head), `up` metres above it."""
-    D = E.D
+    D = getattr(E, "Dact", E.D)
     m = D.neck[k].matrix_world
     return m @ Vector((0, 0, 0.3125)) + (m.to_3x3().normalized() @ Vector((0, 0, 1))) * up
 
@@ -826,11 +833,26 @@ def dragon_seat(E):
 
 def dragon(E, t):
     from dragon import pose_dragon
-    D = E.D
+    from fix_ep03_0222_7fec import pose_dragon_v2
     if t < b("burst") - 0.3:
-        D.root.location = (0, 0, -400)
+        E.D.root.location = (0, 0, -400)
+        E.D2.root.location = (0, 0, -400)
+        for ob in E.D.meshes:
+            ob.hide_render = False
+        for ob in E.D2.meshes:
+            ob.hide_render = True
+        E.Dact = E.D
         bpy.context.view_layer.update()
         return
+    act = which(t)[0] == "jump"
+    D = E.D2 if act else E.D
+    other = E.D if act else E.D2
+    E.Dact = D
+    other.root.location = (0, 0, -400)
+    for ob in other.meshes:
+        ob.hide_render = True
+    for ob in D.meshes:
+        ob.hide_render = False
     te = freeze_time(t)
     frozen = t >= b("freeze")
     p = _dragon_pos(E, te)
@@ -888,6 +910,9 @@ def dragon(E, t):
         for side, sx in (("l", 1), ("r", -1)):
             D.wing[side].rotation_euler.z += math.radians(-sx * 70 * fold)
             D.tip[side].rotation_euler.z += math.radians(-sx * 75 * fold)
+    if D is E.D2:
+        pose_dragon_v2(D, flap, amp=amp, glide=glide, fold=fold, bank_deg=bank)
+        heave += 0.07 * (1.0 - glide) * amp * math.cos(2.0 * math.pi * flap)
     D.root.location = p + Vector((0, 0, heave))
     D.root.rotation_euler = (math.radians(pitch), math.radians(bank), math.radians(yaw))
     if not frozen:
@@ -900,8 +925,9 @@ def dragon(E, t):
         on = (k * 7919 % 13) / 13.0 < 0.25 + 0.5 * u
         if t < b("glitch") + 0.12 or t >= b("glitch", 1) - 1.8:
             on = True                                    # held to the last frame: Episode 4 picks up the glitched dragon
-    for ob in D.meshes:
-        ob.material_slots[0].material = E.checker if on else D.mat
+    if D is E.D:
+        for ob in D.meshes:
+            ob.material_slots[0].material = E.checker if on else D.mat
     bpy.context.view_layer.update()
 
 
@@ -1104,7 +1130,7 @@ def steve(E, t):
     face = dict(SF["flat"])
     pz = {"arm_sr": {"fwd": 8, "out": 16, "elbow": 12}, "arm_sl": {"fwd": 10, "out": 8, "elbow": 20}}
     lie = 0.0
-    dragon_at = dragon_head(E) if E.D.root.location.z > -100 else Vector((5, -15, 12))
+    dragon_at = dragon_head(E) if getattr(E, "Dact", E.D).root.location.z > -100 else Vector((5, -15, 12))
     if t < b("tear"):
         return _tumble(E, t, "steve")
     if t < b("drop") + 0.3:
