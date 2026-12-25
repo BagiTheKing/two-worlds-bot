@@ -566,6 +566,30 @@ def hole_build(E, L):
             q.light_linking.link_state = "EXCLUDE"
     for ob, *_ in L["void_lamps"]:
         ob.light_linking.receiver_collection = not_him
+    him = bpy.data.collections.get("him_only") or bpy.data.collections.new("him_only")
+    for o in not_him.objects:
+        if o.name not in him.objects:
+            him.objects.link(o)
+    sd = E.W.sun.data.copy()                                 # his own sun, in the hole: the edge, cut anew every picture, would flicker over him
+    sd.name = "his_sun"
+    ob = L["his_sun"] = bpy.data.objects.new("his_sun", sd)
+    ob.matrix_world = E.W.sun.matrix_world.copy()
+    ob.hide_render = True
+    E.sc.collection.objects.link(ob)
+    L["all"].append(ob)
+    ob.light_linking.receiver_collection = ob.light_linking.blocker_collection = him
+
+
+def his_sun(E, power):
+    """In the hole he has the sun to himself: power 1 at the brim, 0 in the deep; None: the world's own sun lights him."""
+    ob, sun = E.leap["his_sun"], E.W.sun
+    ob.hide_render = power is None or power <= 0
+    want = None if power is None else bpy.data.collections["not_him"]
+    if sun.light_linking.receiver_collection != want:
+        sun.light_linking.receiver_collection = want
+    if not ob.hide_render:
+        ob.rotation_euler, ob.data.color = sun.rotation_euler, sun.data.color
+        ob.data.energy = sun.data.energy * power
 
 
 def hole(E, r, v):
@@ -590,6 +614,7 @@ def hole(E, r, v):
     L["hole_now"] = now
     for ob, md, clear, walls in L["hole"]:
         md.show_render = md.show_viewport = on
+        ob.cycles.use_deform_motion = not (on and v >= VP - 1.0)      # (the ground is still by then, and its cut has a new shape every picture: blurred, one shape smears into the next)
         if on:
             vals = {"Hx": UNDER.x - EYE.x, "Hy": UNDER.y - EYE.y, "Hr": r if clear is not None else 0.0, "clear": clear if clear is not None else R0 + 3.0, "walls": walls}
             ins = md.properties.inputs if hasattr(md, "properties") else None
@@ -706,6 +731,7 @@ def effects(E, t):
     for ob in E.light_ground:                                # (from low on the ledge its far cliffs only glare white between the trees)
         ob.hide_render = k == "O"
     hole(E, mix(R0, R1, lin(VP, END, v)) if k == "P" else None, v)
+    his_sun(E, mix(1.0, 0.30, ss(43.2, END, v)) if k == "P" else None)
 
 
 def quiet(E):
@@ -713,6 +739,7 @@ def quiet(E):
     glass(E, False)
     if E.leap["hole_now"] is not None:
         hole(E, None, 0.0)
+    his_sun(E, None)
 
 
 def glass(E, day):
