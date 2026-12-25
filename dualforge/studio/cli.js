@@ -9,6 +9,10 @@ const path = require('path');
 const WIN = process.platform === 'win32';
 const NAME = { gemini: 'agy', claude: 'claude' };
 const SAFE_ARG = /^[^"%\r\n&|<>^!]*$/;
+// Gemini's list has two columns now: an ID and a name. Only the name is a model's name to it (an older choice may hold both).
+const columns = (m) => String(m || '').trim().split(/\t+| {2,}/).map((x) => x.trim()).filter(Boolean);
+const modelName = (m) => columns(m).pop() || '';
+const ownLevel = (m) => /(?:-|\()(?:low|medium|high|xhigh|max|extra)\)?$/i.test(modelName(m));      // the name says how long it thinks: nothing to add
 const cache = {};
 
 function execP(file, args, opt = {}) {
@@ -106,6 +110,17 @@ function kill(child) {
  */
 async function run(o) {
   if (o.who !== 'gemini') return once(o);
+  o = { ...o, model: modelName(o.model) };
+  try { return await withoutCommands(o); } catch (e) {
+    // the names changed since the choice was made: the same model under its other name, without the person
+    if (!/not recognized as a known model|invalid model selection/i.test(e.message)) throw e;
+    const other = (await rows(o.settings)).find((r) => r.includes(o.model))?.find((x) => x !== o.model);
+    if (!other) throw e;
+    o.onLog?.('its model is called ' + other + ' now');
+    return withoutCommands({ ...o, model: other });
+  }
+}
+async function withoutCommands(o) {
   // Gemini works here with its own file tools only. If it reaches for a terminal command all the same, that is refused (nobody is
   // there to say yes) and it may stop without a word: then it is told so and goes on where it was, without the person.
   let p = NO_COMMANDS + o.prompt, session = o.session;
@@ -144,7 +159,7 @@ async function once(o) {
   } else {
     if (has('--output-format')) args.push('--output-format', /json/.test(I.help) && !/stream-json/.test(I.help) ? 'json' : 'stream-json');
     if (o.model) args.push('--model', o.model);
-    if (o.effort && has('--effort')) args.push('--effort', o.effort);
+    if (o.effort && !ownLevel(o.model) && has('--effort')) args.push('--effort', o.effort);
     if (has('--mode')) args.push('--mode', o.mode === 'edit' ? 'accept-edits' : 'plan');
     if (o.session && has('--conversation')) args.push('--conversation', o.session);
     const shim = WIN && /\.(cmd|bat)$/i.test(I.exe);
@@ -217,11 +232,12 @@ async function quota(settings) {
   return (r.out || r.err || 'No answer.').trim().slice(0, 4000);
 }
 
-async function models(settings) {
+const models = async (settings) => [...new Set((await rows(settings)).map((r) => r[r.length - 1]))];
+async function rows(settings) {
   const I = await info('gemini', settings);
   if (!I.exe) return [];
   const c = command(I.exe, ['models']), r = await execP(c.file, c.args, { ...c.opt, env: env() });
-  return r.code ? [] : r.out.replace(/\x1b\[[0-9;]*m/g, '').split(/\r?\n/).map((x) => x.trim().replace(/^[-*•]\s*/, '')).filter((x) => x && x.length < 60 && SAFE_ARG.test(x)).slice(0, 40);
+  return r.code ? [] : r.out.replace(/\x1b\[[0-9;]*m/g, '').split(/\r?\n/).map((x) => x.trim().replace(/^[-*•]\s*/, '')).filter((x) => x && x.length < 120 && SAFE_ARG.test(x)).map(columns).slice(0, 60);
 }
 
-module.exports = { models, run, info, json, kill, execP, hide, quota, WIN };
+module.exports = { models, modelName, ownLevel, run, info, json, kill, execP, hide, quota, WIN };

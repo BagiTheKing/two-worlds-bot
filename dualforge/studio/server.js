@@ -21,7 +21,7 @@ const phone = require('./phone');
 const fix = require('./fix');
 
 const SERVER = process.env.DUALFORGE_SERVER === '1';
-const VERSION = '4.7', HERE = __dirname, DATA = process.env.DUALFORGE_DATA || path.join(HERE, 'data');
+const VERSION = '4.8', HERE = __dirname, DATA = process.env.DUALFORGE_DATA || path.join(HERE, 'data');
 const PORT = +process.env.DUALFORGE_PORT || 4321, KEY = crypto.randomBytes(18).toString('base64url');
 const OWN = ['server.js', 'cli.js', 'team.js', 'cloud.js', 'media.js', 'flow.js', 'fix.js', 'phone.js', 'ctl.js', 'icon.png', 'inter.woff2', 'inter-license.txt', 'index.html', 'presets.json', 'READ ME FIRST.txt', 'Start_DualForge.bat'];
 fs.mkdirSync(DATA, { recursive: true });
@@ -32,6 +32,7 @@ const SF = path.join(DATA, 'settings.json');
 const list = readJson(path.join(HERE, 'models.json'), {});                         // (names of models live only here, on your computer)
 let S = { repo: 'BagiTheKing/two-worlds-bot', toolsBranch: 'claude/elegant-archimedes-wszq7r', level: 'balanced', folder: '', folders: [], check: '', minutes: 30, handsFree: true, autoPush: false, pictures: 'plan', filmForClaude: false, teamPictures: true, moneyCap: 5, phone: false, projects: [], home: path.join(os.homedir(), 'DualForge Projects'), claudeCap: 0, claudeEffort: '', geminiEffort: '', geminiFixEffort: 'high', claudePath: '', geminiPath: '', ...readJson(SF, {}) };
 S.models = { claudeBig: '', claudeLight: '', geminiRead: '', geminiBuild: '', geminiImage: '', geminiVideo: '', geminiFix: '', ...list.start, ...S.models };
+for (const k of Object.keys(S.models)) if (k.startsWith('gemini')) S.models[k] = cli.modelName(S.models[k]);     // (a choice made when the list still showed ID and name together)
 if (SERVER) S.phone = true;
 const getS = () => S;
 team.start(DATA, getS);
