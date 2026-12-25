@@ -35,7 +35,7 @@ DARK = "UVW"
 DECK = R.DECK
 SEAT = DECK + Vector((0.42, 0, 0))                           # where he sits up
 QUACK, SCOOP = 35.55, 37.70
-EDGE_S, EDGE_N = Vector((3.62, -26.45, 11.0)), Vector((3.62, -27.55, 11.0))     # the two of them at the end of the dock
+EDGE_S, EDGE_N = Vector((3.62, -26.03, 11.0)), Vector((3.62, -27.13, 11.0))     # the two of them at the end of the dock
 LAIR = Q.DEEP + Vector((0, 0, 9.0))                          # where he was blown apart
 KN = 0.62                                                    # his size there
 SP = 0.483                                                   # the Noob's scale
@@ -87,15 +87,15 @@ def camera_at(v):
         return {"loc": loc, "look": p + Vector((-0.20, 0.42, -0.24)), "lens": 30, "fstop": 3.2, "focus": (p - loc).length}
     if k == "Q":                                             # behind them, going out over their heads
         u = ss(WQ, WR, w)
-        loc = Vector((mix(6.5, 6.0, u), mix(-27.35, -27.10, u), mix(12.55, 12.85, u))) + shake(w, 0.006, 1.0)
-        return {"loc": loc, "look": Vector((0.0, -26.95, 11.30)), "lens": 23, "fstop": 7.0, "focus": (EDGE_S + Z - loc).length}
+        loc = Vector((mix(6.5, 6.0, u), mix(-26.93, -26.68, u), mix(12.55, 12.85, u))) + shake(w, 0.006, 1.0)
+        return {"loc": loc, "look": Vector((0.0, -26.53, 11.30)), "lens": 23, "fstop": 7.0, "focus": (EDGE_S + Z - loc).length}
     if k == "R":                                             # out over the drop, their faces
         u = ss(WR, WS, w)
-        loc = Vector((mix(0.55, 0.95, u), mix(-28.15, -27.75, u), mix(12.15, 12.10, u))) + shake(w, 0.006, 1.0)
-        return {"loc": loc, "look": Vector((3.6, mix(-26.90, -27.05, u), mix(12.05, 12.12, u))), "lens": 31, "fstop": 3.6, "focus": (EDGE_N + Z - loc).length}
+        loc = Vector((mix(0.55, 0.95, u), mix(-27.73, -27.33, u), mix(12.15, 12.10, u))) + shake(w, 0.006, 1.0)
+        return {"loc": loc, "look": Vector((3.6, mix(-26.48, -26.63, u), mix(12.05, 12.12, u))), "lens": 31, "fstop": 3.6, "focus": (EDGE_N + Z - loc).length}
     if k == "S":
         u = lin(WS, WU, w)
-        a, b = Vector((2.65, -27.75, 10.75)), CRACK + Vector((0.5, -0.7, 3.4))
+        a, b = Vector((2.65, -27.33, 10.75)), CRACK + Vector((0.5, -0.7, 3.4))
         e = ss(0.04, 0.62, u) ** 1.15
         loc = a.lerp(b, e).lerp(CRACK + Z * 0.35, ss(0.80, 0.99, u) ** 2.2) + shake(w, 0.006 + 0.05 * math.sin(math.pi * e) + 0.03 * beat(w), 6.0)
         look = Vector((-2.0, -28.4, 4.0)).lerp(CRACK, ss(0.0, 0.16, u))
