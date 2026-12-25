@@ -389,6 +389,7 @@ def build(E, L):
         d = Vector((r.gauss(0, 1), r.gauss(0, 1), r.gauss(0, 1))).normalized()
         L["sparks"].append((ob, d, r.uniform(5, 20), r.uniform(0.02, 0.07), r.uniform(0, 0.5)))
         L["all"].append(ob)
+    E.light_ground = [getattr(E.W, n) for n in ("terrain", "logs", "leaves", "far", "plants")]
     hole_build(E, L)
     if not hasattr(E, "light_own"):
         E.light_own = (E.cell.scale.copy(), E.cell_head.scale.copy(), [(o, o.location.copy(), o.rotation_euler.z) for o in E.world_objs])
