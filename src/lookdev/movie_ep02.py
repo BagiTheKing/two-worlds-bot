@@ -1204,39 +1204,39 @@ def _z2_state(E, st, t):
     v_2154 = d1 * du_dt
     t_film = Vector((a.x - front.x, a.y - front.y)).normalized()
     ph_2154 = (21.54 - t0) * v / STRIDE
-    hx, hy = -0.20, 3.35
-    key = (round(w0.x, 4), round(w0.y, 4), round(a.x, 4), round(a.y, 4))
+    hx, hy = -0.42, 3.06
+    key = (round(w0.x, 4), round(w0.y, 4), round(a.x, 4), round(a.y, 4), hx, hy)
     if key not in _Z2_SPLINES:
         sp_a = _hermite_build(
-            [(w0.x, w0.y), (-1.35, 2.66), (-0.38, 2.86), (hx, hy)],
-            [(t_film.x, t_film.y), (0.99, 0.08), (0.68, 0.73), (0.35, 0.94)],
-            [(0.55, 0.75), (0.90, 0.90), (0.50, 0.50)],
+            [(w0.x, w0.y), (-1.60, 2.66), (-1.00, 2.68), (hx, hy)],
+            [(t_film.x, t_film.y), (0.99, -0.05), (0.98, 0.18), (0.76, 0.65)],
+            [(0.45, 0.55), (0.58, 0.58), (0.58, 0.58)],
         )
         sp_bc = _hermite_build(
-            [(hx, hy), (-0.48, 2.60), (-0.58, 1.30), (a.x, a.y)],
-            [(-0.28, -0.75), (-0.20, -0.98), (-0.45, -0.89), (-1.42, -1.70)],
-            [(0.72, 0.72), (1.15, 1.15), (1.95, 1.95)],
+            [(hx, hy), (-0.60, 2.28), (-0.58, 1.30), (a.x, a.y)],
+            [(-0.18, -0.78), (-0.08, -0.99), (-0.45, -0.89), (-1.42, -1.70)],
+            [(0.72, 0.72), (0.92, 0.92), (1.95, 1.95)],
         )
         _Z2_SPLINES[key] = (sp_a, sp_bc, sp_bc[1][80])
     sp_a, sp_bc, L_B = _Z2_SPLINES[key]
     p_h = gp(E, Vector((hx, hy, 0.0)))
-    if t < 23.50:
+    if t < 23.55:
         L_A = sp_a[1][-1]
-        T_A = 23.50 - 21.54
+        T_A = 23.55 - 21.54
         tau = (t - 21.54) / T_A
         v0 = v_2154 * T_A / L_A
         s_frac = (v0 - 2.0) * tau ** 3 + (3.0 - 2.0 * v0) * tau ** 2 + v0 * tau
         pos, tan = _hermite_eval(sp_a, s_frac * L_A)
         st["p"] = gp(E, Vector((pos.x, pos.y, 0.0)))
         st["yaw"] = _yaw(tan)
-        st["phase"] = lerp(ph_2154, 2.5, s_frac)
+        st["phase"] = lerp(ph_2154, 2.0, s_frac)
         return st
     if t < 24.42:
-        y_arr = _yaw(Vector((0.35, 0.94)))
+        y_arr = _yaw(Vector((0.76, 0.65)))
         y_st = _yaw(steve_spot(E, t) - p_h)
         st["p"] = p_h
         st["phase"] = None
-        st["yaw"] = y_arr + _wrap(y_st - y_arr) * ss(23.50, 23.95, t)
+        st["yaw"] = y_arr + _wrap(y_st - y_arr) * ss(23.55, 24.00, t)
         return st
     if t < 26.35:
         L_BC = sp_bc[1][-1]
@@ -1375,17 +1375,17 @@ def _lunge_state(E, st, a, t):
         st["phase"] = None
         new_lean = 20.0 - 4.0 * ss(22.34, 22.54, t) + 6.0 * ss(22.56, 22.72, t) - 6.0 * ss(22.80, 23.08, t)
         c_step = 6.0 * ss(l0, 22.38, t)
-        c_gath = lerp(c_step, -10.0, ss(22.38, 22.54, t))
-        c_lunge = c_gath + 38.0 * back_out(_clamp((t - 22.56) / 0.28, 0.0, 1.0), 1.9)
+        c_gath = lerp(c_step, -14.0, ss(22.38, 22.54, t))
+        c_lunge = c_gath + 42.0 * back_out(_clamp((t - 22.56) / 0.28, 0.0, 1.0), 1.9)
         chest_add = lerp(c_lunge, 6.0, ss(22.84, 23.12, t))
         a_base = 20.0 * ss(l0, 22.40, t) + 4.0 * ss(22.40, 22.54, t) + 6.0 * (1.0 - (1.0 - u_l) ** 3)
         a_r = a_base * (1.0 - ss(22.82, 23.08, t))
         a_l = -a_base * (1.0 - ss(22.86, 23.08, t))
         wf = lerp(75.0, 88.0, ss(l0, 22.38, t))
-        wf = lerp(wf, 45.0, ss(22.38, 22.54, t))
+        wf = lerp(wf, 34.0, ss(22.38, 22.54, t))
         wf = lerp(wf, 94.0, 1.0 - (1.0 - _clamp((t - 22.56) / 0.14, 0.0, 1.0)) ** 3)
         wf = lerp(wf, 70.0, ss(22.84, 23.12, t))
-        ao = lerp(5.0, 16.0, ss(22.36, 22.56, t))
+        ao = lerp(5.0, 20.0, ss(22.36, 22.56, t))
         ao = lerp(ao, -15.0, ss(22.65, 22.72, t))
         ao = lerp(ao, 6.0, ss(22.84, 23.10, t))
         y_ea = _yaw(e - a)
@@ -2241,7 +2241,7 @@ def gait_rigid(E, who, t, pz, keys, pitch=0.0):
     return drop * w
 
 
-GAIT_VERSION = 7
+GAIT_VERSION = 8
 
 
 def _gait_noob(E, t, p, pz):
@@ -2459,13 +2459,14 @@ def steve(E, t):
             ch_twist = lerp(lerp(-6.0, -14.0, w_rc), -10.0, w_gd)
             h_nod = lerp(lerp(nod0, -12.0, w_rc), nod0, w_gd)
             h_drop = lerp(lerp(0.11, 0.16, ss(22.56, 22.72, t)), 0.14, w_gd)
-            sr_fwd = lerp(lerp(lerp(48.0, 54.0, w_br), 72.0, w_rc), 64.0, w_gd)
-            sr_elb = lerp(lerp(lerp(66.0, 74.0, w_br), 88.0, w_rc), 82.0, w_gd)
-            sr_out = lerp(lerp(lerp(10.0, 6.0, w_br), -2.0, w_rc), 2.0, w_gd)
-            sr_tw = lerp(lerp(lerp(-22.0, -26.0, w_br), -35.0, w_rc), -32.0, w_gd)
-            sl_fwd = lerp(lerp(lerp(52.0, 60.0, w_br), 85.0, w_rc), 70.0, w_gd)
-            sl_out = lerp(lerp(lerp(24.0, 26.0, w_br), 28.0, w_rc), 22.0, w_gd)
-            sl_elb = lerp(lerp(lerp(48.0, 42.0, w_br), 35.0, w_rc), 50.0, w_gd)
+            sr_fwd = lerp(lerp(lerp(18.0, 22.0, w_br), 24.0, w_rc), 24.0, w_gd)
+            sr_elb = lerp(lerp(lerp(32.0, 38.0, w_br), 46.0, w_rc), 46.0, w_gd)
+            sr_out = lerp(lerp(lerp(-4.0, -6.0, w_br), -8.0, w_rc), -6.0, w_gd)
+            sr_tw = lerp(lerp(lerp(26.0, 34.0, w_br), 42.0, w_rc), 40.0, w_gd)
+            sl_fwd = lerp(lerp(lerp(36.0, 44.0, w_br), 72.0, w_rc), 44.0, w_gd)
+            sl_out = lerp(lerp(lerp(14.0, 12.0, w_br), 18.0, w_rc), 8.0, w_gd)
+            sl_elb = lerp(lerp(lerp(54.0, 64.0, w_br), 48.0, w_rc), 76.0, w_gd)
+            sl_tw = lerp(lerp(lerp(8.0, 16.0, w_br), 10.0, w_rc), 22.0, w_gd)
             new_pz = {
                 "root_yaw": 0.0,
                 "chest_lean": ch_lean,
@@ -2475,7 +2476,7 @@ def steve(E, t):
                 "head_nod": h_nod,
                 "hips_drop": h_drop,
                 "arm_sr": {"fwd": sr_fwd, "elbow": sr_elb, "out": sr_out, "twist": sr_tw},
-                "arm_sl": {"fwd": sl_fwd, "out": sl_out, "elbow": sl_elb, "twist": -8.0},
+                "arm_sl": {"fwd": sl_fwd, "out": sl_out, "elbow": sl_elb, "twist": sl_tw},
                 "foot_sl": {"x": -0.08, "y": 0.0, "z": 0.0, "yaw": -8.0},
                 "foot_sr": {"x": 0.08, "y": 0.0, "z": 0.0, "yaw": 8.0},
             }
