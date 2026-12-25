@@ -334,7 +334,7 @@ def _make_part_mesh(col, full_name, parent, boxes, mat, scale, bevel=True, orien
         bv = ob.modifiers.new("bevel", "BEVEL")
         bv.width = 0.02 / max(scale, 1e-3) * PX * 16 * 0.4
         bv.segments = 2
-        bv.clamp_overlap = True
+        bv.use_clamp_overlap = True
     return ob
 
 
