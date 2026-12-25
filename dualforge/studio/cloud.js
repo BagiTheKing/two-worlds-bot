@@ -209,6 +209,11 @@ async function workspace(dir, sha, b, only) {
 }
 async function leave(dir) { if (fs.existsSync(dir)) await git(['worktree', 'remove', '--force', dir], { ok: true }); fs.rmSync(dir, { recursive: true, force: true }); await git(['worktree', 'prune'], { ok: true }); }
 async function pushCode(dir, sha, b) { if (!/^fix\/[a-z0-9-]+$/.test(b) || !/^[0-9a-f]{40}$/.test(sha)) throw new Error('That is not a fix.'); await git(['push', '-q', 'origin', `+${sha}:refs/heads/${b}`]); }
+/** A parcel for the person's other Studio (already locked by the caller): one file on a branch of its own, gone once it is fetched. */
+const PARCEL = 'studio-move';
+async function park(bytes) { await open(); const sha = await commit(null, { 'parcel.bin': bytes }, 'DualForge Studio: moving house'); await git(['push', '-q', 'origin', `+${sha}:refs/heads/${PARCEL}`]); }
+async function parked() { await open(); delete memos.heads; const H = await heads(); if (!H[PARCEL]) throw new Error('Nothing is waiting to be moved. Press “Move my fixes” in the other Studio first.'); await fetchB(PARCEL); const b = await show(PARCEL, 'parcel.bin', true); if (!b?.length) throw new Error('GitHub did not give me the parcel. Try again in a minute.'); return b; }
+async function unpark() { await git(['push', '-q', 'origin', `:refs/heads/${PARCEL}`], { ok: true }); delete memos.heads; }
 async function order(name, job) {
   if (!NAME.test(name.slice(0, 50)) || !/^[a-z0-9-]+$/.test(name)) throw new Error('That is not an order.');
   const sha = await commit(await fetchB(await tools()), { [`dualforge/fix/${name}.json`]: JSON.stringify(job, null, 1) }, `Fix the film: render ${name}`);
@@ -246,4 +251,4 @@ async function update(dir, names) {
   names.forEach((f, i) => { const p = path.join(dir, f), now = fs.existsSync(p) ? fs.readFileSync(p) : null; if (L[i].length && (!now || same(now) !== same(L[i]))) { if (now) fs.writeFileSync(p + '.old', now); fs.writeFileSync(p, L[i]); done.push(f); } });
   return { changed: done };
 }
-module.exports = { chapters, repairs, timeline, video, workspace, leave, pushCode, order, machines, done, answer, films, filmPictures, filmBack, start, state, read, send, accept, picture, update, forget: () => { for (const k of Object.keys(memos)) delete memos[k]; } };
+module.exports = { park, parked, unpark, chapters, repairs, timeline, video, workspace, leave, pushCode, order, machines, done, answer, films, filmPictures, filmBack, start, state, read, send, accept, picture, update, forget: () => { for (const k of Object.keys(memos)) delete memos[k]; } };

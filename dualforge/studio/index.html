@@ -462,7 +462,7 @@ const spread = (a, b, n) => Array.from({length: n}, (_, i) => a + (b - a) * (0.0
 async function fixHome() {
   page.oninput = page.onchange = null; marking = null;
   page.replaceChildren(el("h1", {}, "Fix the film"), el("p", {className: "hint"}, "Watch an episode. When something is wrong, press the button and say it in your own words. Gemini films a better version, you choose, then Gemini and Claude build it in Blender and put it back in the episode."),
-    el("div", {id: "writer"}), el("div", {className: "row chips", id: "chaps"}), el("div", {id: "watch"}), el("div", {id: "overall"}), el("div", {id: "together"}), el("div", {id: "fixes"}));
+    el("div", {id: "writer"}), el("div", {className: "row chips", id: "chaps"}), el("div", {id: "watch"}), el("div", {id: "overall"}), el("div", {id: "away"}), el("div", {id: "together"}), el("div", {id: "fixes"}), el("div", {id: "move"}));
   await Promise.all([fixes(), (async () => { film = await api("/api/fix/film"); chips(); if (chap && film.chapters.some(c => c.id === chap)) await watch(chap); else $("#watch").replaceChildren(el("p", {className: "note"}, "Choose an episode.")) })(), writer()]);
 }
 function chips() { $("#chaps")?.replaceChildren(...film.chapters.map(c => { const n = X.list.filter(x => x.chapter === c.id && x.stage !== "kept").length; return el("button", {...(c.id === chap ? {ariaPressed: "true", className: "go"} : {}), onclick: busy(() => watch(c.id))}, c.name + (n ? ` (${n})` : "")) })) }
@@ -527,7 +527,7 @@ async function fixes() {
   const have = new Map([...box.children].map(n => [n.dataset.k, n])), rank = x => ["choose", "ready", "stopped"].includes(x.stage) ? 0 : x.stage === "kept" ? 3 : x.inLine || x.queued ? 2 : 1;
   const L = [...X.list].sort((a, b) => rank(a) - rank(b) || (rank(a) === 3 ? b.at - a.at : a.at - b.at)).map(x => { const C = X.clips.filter(m => m.fix === x.id), k = JSON.stringify([x.id, x.stage, x.why, x.version, x.code, x.trouble, x.inLine, x.queued, x.talk.length, x.prompt, C.map(m => [m.id, m.state, m.why]), X.needs, X.signing]), n = have.get(k) || card(x, C); n.dataset.k = k; moveBar(n, x, C.find(m => m.state === "making")?.doing); return n });
   const same = L.length === box.children.length && L.every((n, i) => box.children[i] === n); if (!same) box.replaceChildren(...(L.length ? [el("h3", {}, "Your fixes")] : []), ...L);
-  together();
+  together(); moving();
 }
 /** What is happening, in plain words: who, which step, how long already, how far. */
 const STEPS = [["scout", "Gemini finds the code"], ["around", "GitHub shows the film round it"], ["plan", "Claude plans the shot"], ["answer", "Gemini checks the plan"], ["build", "Gemini writes the Blender code"], ["stills", "GitHub renders test pictures"], ["look", "Gemini looks at them"], ["motion", "GitHub renders the moving shot and checks that it joins the film"], ["judge", "Claude marks it"]];
@@ -544,6 +544,21 @@ function moveBar(n, x, filming) {
   p.querySelector(".doing").textContent = t.join(" · "); const g = p.querySelector(".gh"); g.hidden = !M?.url; if (M?.url) g.href = M.url;
 }
 setInterval(() => { if (view === "fix" && !document.hidden && X.list.some(x => !["choose", "ready", "kept", "stopped"].includes(x.stage))) fixes().catch(() => {}) }, 10000);
+/** The fixes can go on in the person's other Studio, for example the server that is always on. Only one of the two works on them. */
+let moveKey = "";
+function moving() {
+  const top = $("#away"), end = $("#move"); if (!top || !end) return; for (const q of ["#overall", "#together"]) $(q).hidden = !!X.away;
+  const k = JSON.stringify([X.away, !X.list.length]); if (k === moveKey && end.childElementCount + top.childElementCount) return; moveKey = k;
+  if (X.away) {
+    top.replaceChildren(el("div", {className: "note ok"}, el("b", {}, "Your fixes are packed for your other Studio."), el("p", {}, "There, open “Fix the film”, then “Move my fixes” at the bottom, and type this code:"), el("p", {style: "font-size:1.6em;letter-spacing:.06em;margin:6px 0"}, el("b", {id: "movecode"}, X.away.code || "one moment…")), el("p", {}, "Once they are there, you can close this Studio and switch the computer off.")),
+      el("div", {className: "row"}, el("button", {onclick: busy(async () => { if (!confirm("Go on here? Do this only if the other Studio is not working on them.")) return; await api("/api/fix/stay", {}); await fixes(); })}, "Carry on here instead")));
+    return end.replaceChildren();
+  }
+  top.replaceChildren(); const code = el("input", {placeholder: "XXXX-XXXX-XXXX-XXXX", ariaLabel: "The code from the other Studio", autocomplete: "off", style: "max-width:240px"});
+  end.replaceChildren(el("details", {}, el("summary", {}, "Move my fixes"), el("p", {className: "hint"}, SERVER ? "Bring the fixes from the Studio on your computer: press “Pack my fixes” there, and type its code here. They go on here, also with the computer off." : "They stop when this computer is off. On your own always-on server they go on by themselves. What is built and what you chose moves along; a fix that is half way has its code written again. AI clips stay here."),
+    ...(X.list.length ? [el("div", {className: "row"}, el("button", {onclick: busy(async () => { say("Packing. This can take a minute."); await api("/api/fix/moveout", {}); await fixes(); $("#away").scrollIntoView({block: "center"}); })}, "Pack my fixes"), el("span", {className: "hint"}, "to go on in the other Studio"))] : []),
+    el("div", {className: "row"}, code, el("button", {onclick: busy(async () => { const r = await api("/api/fix/movein", {code: code.value}); say(`${r.count} ${r.count === 1 ? "fix goes" : "fixes go"} on here now.`); await fixes(); })}, "Bring them here"))));
+}
 /** All at once: start every mark that waits for a choice, see the episode with everything that is built, keep them all. */
 let togetherKey = "";
 function together() {

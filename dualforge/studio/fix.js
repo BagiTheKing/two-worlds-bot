@@ -23,6 +23,7 @@ function start(dir, getSettings) {
   fs.mkdirSync(DIR, { recursive: true });
   try { list = JSON.parse(fs.readFileSync(F, 'utf8')); } catch { list = []; }
   for (const x of list) if (x.stage === 'stopped' && AT_WORK.includes(x.back) && REFUSED.test(x.why || '')) { x.stage = x.back; delete x.why; x.tries = 0; }   // stopped by a refused command: the Studio handles that itself now
+  try { away = JSON.parse(fs.readFileSync(AWAY(), 'utf8')); } catch { away = null; }
   setInterval(tick, every).unref(); setTimeout(tick, 2000).unref();
 }
 function save() { fs.writeFileSync(F + '.tmp', JSON.stringify(list)); fs.renameSync(F + '.tmp', F); bus.emit('fix'); }
@@ -116,6 +117,47 @@ async function decide(d) {
 }
 
 // ---- the road
+/** Built anew from the code of its chapter; what the person said and chose stays. */
+function fresh(y) { Object.assign(y, { stage: 'line', since: Date.now(), looks: 0, judges: 0, verdicts: [], session: null, base: null, built: 0, pct: 11 }); for (const k of ['next', 'back', 'why', 'retryAt', 'plan', 'todo', 'error', 'sha', 'version', 'began', 'machines', 'passed', 'open', 'unjoined', 'inLine', 'queued']) delete y[k]; }
+// ---- moving house: the fixes go on in the person's other Studio (a server that is always on), and only in one of the two at a time.
+// They travel over GitHub, locked with a code that only the person sees: the repository may be public.
+let away = null;
+const AWAY = () => path.join(DIR, 'away.json'), ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', keyOf = (code, salt) => crypto.scryptSync(code, salt, 32);
+const mine = (f) => (...a) => { if (away) throw new Error('Your fixes go on in your other Studio now. To work here again, press “Carry on here instead” first.'); return f(...a); };
+async function moveOut() {
+  if (away) return { code: away.code };
+  if (!list.length) throw new Error('There is no fix to move yet.');
+  away = { code: '' };                                                                  // from here nothing new starts
+  try {
+    const x = talking; if (x) { const was = x.stage; x.halt = true; cli.kill(x.child); for (let i = 0; talking && i < 60; i++) await new Promise((r) => setTimeout(r, 500)); if (x.stage === 'stopped') { x.stage = x.back || was; delete x.why; delete x.back; } }
+    const files = {}; let size = 0;
+    for (const y of list) for (const n of fs.existsSync(place(y)) ? fs.readdirSync(place(y)) : []) if (/^[\w-]+\.(jpg|patch|json|md|txt)$/.test(n)) { const b = fs.readFileSync(place(y, n)); if ((size += b.length) > 60e6) throw new Error('The pictures of your fixes are too big to move.'); files[`${y.id}/${n}`] = b.toString('base64'); }
+    const M = settings().models || {}, L = path.join(DIR, 'lessons.json');
+    const text = JSON.stringify({ v: 1, repo: settings().repo, list, files, lessons: fs.existsSync(L) ? fs.readFileSync(L, 'utf8') : '', writer: M.geminiFix || '', effort: settings().geminiFixEffort || '' });
+    const raw = Array.from({ length: 16 }, () => ABC[crypto.randomInt(ABC.length)]).join(''), salt = crypto.randomBytes(16), iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', keyOf(raw, salt), iv);
+    const body = Buffer.concat([c.update(require('zlib').gzipSync(text)), c.final()]);
+    await cloud.park(Buffer.concat([salt, iv, c.getAuthTag(), body]));
+    away = { code: raw.match(/.{4}/g).join('-'), at: Date.now() }; fs.writeFileSync(AWAY(), JSON.stringify(away), { mode: 0o600 }); save(); return { code: away.code };
+  } catch (e) { away = null; save(); tick(); throw e; }
+}
+async function moveIn(code) {
+  const raw = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (raw.length !== 16) throw new Error('The code has 16 letters and numbers.');
+  const b = await cloud.parked(); let p;
+  try { const d = crypto.createDecipheriv('aes-256-gcm', keyOf(raw, b.subarray(0, 16)), b.subarray(16, 28)); d.setAuthTag(b.subarray(28, 44)); p = JSON.parse(require('zlib').gunzipSync(Buffer.concat([d.update(b.subarray(44)), d.final()]))); } catch { throw new Error('That code does not open it. Look at it once more in the other Studio.'); }
+  if (talking && p.list.some((y) => y.id === talking.id)) throw new Error('One of these fixes is being worked on here already.');
+  for (const y of p.list) if (!/^[a-z0-9-]+$/.test(y.id)) throw new Error('This parcel is broken.');
+  for (const [n, t] of Object.entries(p.files)) { const [id, f] = n.split('/'); if (!p.list.some((y) => y.id === id) || !/^[\w-]+\.(jpg|patch|json|md|txt)$/.test(f)) continue; fs.mkdirSync(path.join(DIR, id), { recursive: true }); fs.writeFileSync(path.join(DIR, id, f), Buffer.from(t, 'base64')); }
+  if (p.lessons) fs.writeFileSync(path.join(DIR, 'lessons.json'), p.lessons);
+  const got = new Set(p.list.map((y) => y.id)); for (const y of p.list) await cloud.leave(place(y, 'code')).catch(() => {});
+  list = [...p.list, ...list.filter((y) => !got.has(y.id))];
+  for (const y of p.list) {                                                             // the code half written stayed behind: that one is built again; all that is built or chosen stays
+    delete y.checking; y.session = null; fs.mkdirSync(place(y), { recursive: true });
+    const s = y.stage === 'stopped' ? y.back : y.stage; if (MID.includes(s) && !(s === 'around' && !y.understood)) { fresh(y); say(y, 'machine', 'It goes on in this Studio now. This one was half way, so its Blender code is written again.'); }
+  }
+  away = null; fs.rmSync(AWAY(), { force: true }); adopted = false; save(); await cloud.unpark().catch(() => {}); setTimeout(tick, 50);
+  return { count: p.list.length, writer: p.writer, effort: p.effort };
+}
+function stayHere() { away = null; fs.rmSync(AWAY(), { force: true }); cloud.unpark().catch(() => {}); for (const y of list) if (MID.includes(y.stage) && y.stage !== 'around' && !fs.existsSync(place(y, 'code', '.git'))) fresh(y); save(); setTimeout(tick, 50); }
 /** A fix that was repaired by hand in the repository (dualforge/film/repairs.json) takes the place of the one here; what was built upon the old one is built again. */
 async function adopt() {
   for (const p of list.length ? await cloud.repairs() : []) {
@@ -127,12 +169,12 @@ async function adopt() {
     const late = list.filter((y) => y !== x && (y.over || []).includes(x.id) && !['final', 'kept'].includes(y.stage));
     Object.assign(x, { marked: x.marked || [x.from, x.to], from: p.from, to: p.to, sha: it.sha, base: p.base, from0: c.sha0, over: [], video: p.video, at0: p.at, version: p.version, result: p.result, repair: p.version, stage: 'ready', built: Date.now(), since: Date.now(), passed: true, open: [], todo: null, summary: p.summary, verdicts: [...(x.verdicts || []), { verdict: 'pass', mark: p.mark, problems: [] }] });
     for (const k of ['why', 'back', 'retryAt', 'next', 'inLine', 'machines', 'unjoined', 'began']) delete x[k]; say(x, 'claude', p.summary);
-    for (const y of late) { Object.assign(y, { stage: 'line', since: Date.now(), looks: 0, judges: 0, verdicts: [], session: null, base: null, built: 0, pct: 11 }); for (const k of ['next', 'back', 'why', 'retryAt', 'plan', 'todo', 'error', 'sha', 'version', 'began', 'machines', 'passed', 'open', 'unjoined']) delete y[k]; say(y, 'machine', `The fix before this one (${clock(x.from)}) was repaired, so this one is built again upon it.`); }
+    for (const y of late) { fresh(y); say(y, 'machine', `The fix before this one (${clock(x.from)}) was repaired, so this one is built again upon it.`); }
   }
 }
 let adopted = false;
 async function tick() {
-  if (!DIR || adopted === null) return;
+  if (!DIR || adopted === null || away) return;
   if (!adopted && !talking && list.length) { adopted = null; try { await Promise.race([adopt(), new Promise((_, n) => setTimeout(() => n(new Error('slow')), 60000).unref())]); } catch { /* no network: at the next start */ } adopted = true; }
   for (const x of list.filter((y) => CLOUD.includes(y.stage) && !y.checking)) { x.checking = true; Object.defineProperty(x, 'checking', { enumerable: false }); wait(x).catch((e) => { x.trouble = e.message; }).finally(() => { x.checking = false; }); }
   if (talking) return;
@@ -505,5 +547,5 @@ function left() {
   const one = T.reduce((a, b) => a + b, 0) / T.length, by = {}; for (const x of W) by[x.chapter] = (by[x.chapter] || 0) + one * (1 - progress(x) / 100);
   return Math.max(...Object.values(by));
 }
-const state = () => ({ left: left(), list: list.map((x) => ({ ...brief(x), doing: x === talking ? x.doing : undefined, pct: progress(x) })), writer: settings().models?.geminiFix || '' });
-module.exports = { start, bus, film, mark, again, choose, decide, state, busy: () => !!talking, file: (id, n) => { const p = /^[a-z0-9-]+$/.test(id) && ['before.jpg', 'around.jpg', 'scene.jpg', 'wish.jpg', 'now.jpg'].includes(n) ? path.join(DIR, id, n) : ''; return p && fs.existsSync(p) ? { path: p, type: 'image/jpeg' } : null; }, _test: (o) => { run = o.run || run; every = o.every || every; }, tick };
+const state = () => ({ away: away && { code: away.code, at: away.at }, left: left(), list: list.map((x) => ({ ...brief(x), doing: x === talking ? x.doing : undefined, pct: progress(x) })), writer: settings().models?.geminiFix || '' });
+module.exports = { start, bus, film, mark: mine(mark), again: mine(again), choose: mine(choose), decide: mine(decide), moveOut, moveIn, stayHere, state, busy: () => !!talking, file: (id, n) => { const p = /^[a-z0-9-]+$/.test(id) && ['before.jpg', 'around.jpg', 'scene.jpg', 'wish.jpg', 'now.jpg'].includes(n) ? path.join(DIR, id, n) : ''; return p && fs.existsSync(p) ? { path: p, type: 'image/jpeg' } : null; }, _test: (o) => { run = o.run || run; every = o.every || every; }, tick };

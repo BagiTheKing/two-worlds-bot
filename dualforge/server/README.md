@@ -29,6 +29,17 @@ You do the set-up once, in about 15 minutes. After that everything happens on th
 
 If it stops half way, run the same line again: it goes on where it was.
 
+## Bring your fixes along
+
+"Fix the film" can go on on the server while your computer is off. Do this once:
+
+1. On the computer: "Update the Studio" in Settings, and start it again.
+2. There, open "Fix the film", at the bottom "Move my fixes", and press "Pack my fixes". A code appears.
+3. On the phone, in the Studio of the server: "Fix the film", at the bottom "Move my fixes", type the code, press "Bring them here".
+
+What is built and what you chose moves along. A fix that was half way has its code written again. After that you can switch the
+computer off. The parcel travels over GitHub locked with that code, and is removed when it has arrived. AI clips stay on the computer.
+
 ## Later
 
 | Type on the server | What it does |

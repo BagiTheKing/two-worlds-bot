@@ -21,7 +21,7 @@ const phone = require('./phone');
 const fix = require('./fix');
 
 const SERVER = process.env.DUALFORGE_SERVER === '1';
-const VERSION = '4.4', HERE = __dirname, DATA = process.env.DUALFORGE_DATA || path.join(HERE, 'data');
+const VERSION = '4.5', HERE = __dirname, DATA = process.env.DUALFORGE_DATA || path.join(HERE, 'data');
 const PORT = +process.env.DUALFORGE_PORT || 4321, KEY = crypto.randomBytes(18).toString('base64url');
 const OWN = ['server.js', 'cli.js', 'team.js', 'cloud.js', 'media.js', 'flow.js', 'fix.js', 'phone.js', 'ctl.js', 'icon.png', 'index.html', 'presets.json', 'READ ME FIRST.txt', 'Start_DualForge.bat'];
 fs.mkdirSync(DATA, { recursive: true });
@@ -195,6 +195,8 @@ const POST = {
   '/api/media/drop': async (d) => media.drop(d.id), '/api/media/project': async (d) => { const f = d.folder || S.folder; if (!f || !fs.existsSync(f)) throw new Error('Choose a project first.'); return media.toProject(d.id, f); },
   '/api/film/signin': async () => media.signIn(), '/api/film/stop': async () => media.stopFilm(), '/api/film/claude': async (d) => { S.filmForClaude = !!d.on; writeJson(SF, S); filmsNow.at = 0; if (d.on) { cloud.forget(); lookForFilms(); } },
   '/api/fix/mark': async (d) => fix.mark(d), '/api/fix/again': async (d) => { fix.again(d); }, '/api/fix/choose': async (d) => { fix.choose(d); }, '/api/fix/decide': async (d) => { await fix.decide(d); },
+  '/api/fix/moveout': async () => fix.moveOut(), '/api/fix/stay': async () => { fix.stayHere(); },
+  '/api/fix/movein': async (d) => { const r = await fix.moveIn(d.code); if (r.writer) { S.models = { ...S.models, geminiFix: r.writer }; if (r.effort) S.geminiFixEffort = r.effort; writeJson(SF, S); } return { count: r.count }; },
   '/api/key': async (d) => { media.setKey(d.key); return media.state(); },
   '/api/phone/on': async (d) => { if (SERVER && !d.on) throw new Error('On your server the phone is the only way in, so this door stays open. Unlink a phone instead.'); S.phone = !!d.on; writeJson(SF, S); await phoneDoor(); },
   '/api/phone/code': async () => { await phoneDoor(); const ips = doors(); if (!ips.length) throw new Error(SERVER ? 'Tailscale is not connected on the server. Type there:  sudo studio signin tailscale' : 'This computer is not on a network right now.'); const c = phone.newCode(); return { code: c, doors: ips.map((x) => { const at = `http://${x.ip}:${PORT + 1}`; return { at, away: x.away, qr: phone.qr(at + '/pair?c=' + c) }; }) }; },
