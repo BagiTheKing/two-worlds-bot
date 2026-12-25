@@ -1187,7 +1187,7 @@ def _hermite_eval(table, s):
 
 
 def _z2_state(E, st, t):
-    """Pure-time flanking route for zombie 2 over 21.54..26.55: clears Z1 and the portal right column,
+    """Pure-time flanking route for zombie 2 over 21.54..26.20: clears Z1 and the portal right column,
     flanks cleanly on screen-left in fear, walks SSW in hit_see, and returns off-screen to a(-2.0, -0.4)."""
     per = _personas()[2]
     x_out, after, _ = ZOMBIES[2]
@@ -1246,10 +1246,10 @@ def _z2_state(E, st, t):
         st["phase"] = None
         st["yaw"] = y_arr + _wrap(y_st - y_arr) * ss(23.60, 24.02, t)
         return st
-    if t < 26.05:
+    if t < 26.00:
         L_BC = sp_bc[1][-1]
         T_B = 25.22 - 24.42
-        T_C = 26.05 - 25.22
+        T_C = 26.00 - 25.22
         L_C = L_BC - L_B
         if t < 25.22:
             u1 = (t - 24.42) / T_B
@@ -1266,10 +1266,12 @@ def _z2_state(E, st, t):
         st["phase"] = 2.5 * (s / L_BC)
         return st
     y_end = _yaw(Vector((-1.42, -1.70)))
-    y_film = _yaw(steve_spot(E, t) - a)
+    y_path = _yaw(a - front)
+    y_st = _yaw(steve_spot(E, t) - a)
+    y_film = y_path + _wrap(y_st - y_path) * ss(t_arr, t_arr + 0.9, t)
     st["p"] = a
     st["phase"] = None
-    st["yaw"] = y_end + _wrap(y_film - y_end) * ss(26.05, 26.25, t)
+    st["yaw"] = y_end + _wrap(y_film - y_end) * ss(26.00, 26.20, t)
     return st
 
 
@@ -1307,7 +1309,7 @@ def zombie_state(E, k, t):
     sk = b("suck") + 0.45 + 0.35 * min(k, 3)
     if k == 1 and t >= b("lunge") + 0.6 and t < b("chaos"):
         return _lunge_state(E, st, a, t)
-    if k == 2 and 21.54 <= t < 26.25:
+    if k == 2 and 21.54 <= t < 26.20:
         return _z2_state(E, st, t)
     if t < t_arr:
         u = _cruise((t - t_front) / (t_arr - t_front))
@@ -2249,7 +2251,7 @@ def gait_rigid(E, who, t, pz, keys, pitch=0.0):
     return drop * w
 
 
-GAIT_VERSION = 10
+GAIT_VERSION = 11
 
 
 def _gait_noob(E, t, p, pz):
@@ -2777,8 +2779,8 @@ def noob(E, t):
                   "head_nod": -4, "chest_lean": -4 * hop}
             if near:
                 zp = near[-1]["p"]
-                if 21.54 <= t < 26.25:
-                    zp = gp(E, ZOMBIES[2][1]) if t >= b("hit_slow") else _z2_film_pos(E, t)
+                if 21.54 <= t < 26.20:
+                    zp = _z2_film_pos(E, t)
                 zd = zp - p
                 pz["head_turn"] = _clamp(_wrap(_yaw(zd) - yaw), -60, 60)
             if t >= b("hit_slow"):
