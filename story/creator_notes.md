@@ -556,5 +556,7 @@ What it means for every session:
 - **Wrong:** Patch's mechanical arms, the shaking. The level is the new 4/5 and 1/5.
 - The creator's preview (what it is supposed to look like) is the plan for the rebuild. It did not arrive with the message: get it and write its
   shot list frame by frame BEFORE building anything. Don't rebuild from guesses.
+- It has arrived since (their Short of 5/5, 51 s). Its shots, what was wrong before and the plan for version 4: `story/movie/finale5_v4.md`. The rescue
+  (arms, catch, the earth closing) is built and shown alone first.
 - A review PASS again meant "no visible faults", not "good". Prove ONE shot against the preview, 1/5 and 4/5 before building the rest.
 - Not an approval of 4/5 for full quality: ask nothing, render nothing in full quality until they say so.
