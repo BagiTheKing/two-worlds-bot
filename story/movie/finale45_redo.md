@@ -84,5 +84,24 @@ Null's pieces in the first shot are simulated (they fall, bounce off tiles and p
 Render: `render_episode.yml` with `new_look=src/lookdev/leap.py`, `prep_dir=movie/leap`, `movie_end=20.95`, `movie_id=movie_leap` (-> `preview-movie_leap`). Sound: `tools/leap_sound.py movie/leap`.
 The far world is moved 17 m off for this sequence (`FAR`), so there is nowhere to land.
 
-**v7 (2026-12-24) passed the independent review** and is with the creator. Next time this is rendered: keep the wire cubes off Patch in 14.3-14.9 (one drifts over it at 14.42-14.50);
+**v7 (2026-12-24) passed the independent review, and the creator approved it** ("THAT WAS PERFECT"). Next time this is rendered: keep the wire cubes off Patch in 14.3-14.9 (one drifts over it at 14.42-14.50);
 Patch a little higher in 8.46-11.1. Still to do: the join with the scene before it, and the end fade comes out once it is joined to what follows.
+
+## The whole chapter 4/5 (from 2026-12-25)
+
+47.5 s. The approved leap (v7) sits in it untouched, 2.5 s in. Times of the chapter:
+
+| s | Shot |
+|---|---|
+| 0.0-2.5 | out of 3/5's purple: Null bursts deep in the void; his pieces and the block with the face fly up past the lens |
+| 2.5-23.45 | the leap, as approved (table above, plus 2.5 s) |
+| 23.45-27.85 | falling, the block in his arms, he smiles: "Now I can bring everything back to normal." |
+| 27.85-30.5 | he turns away and folds round it; it goes into him |
+| 30.5-33.1 | he turns to light, from the chest outwards |
+| 33.1-34.7 | Steve and Patch at the edge shield their eyes; the light reaches them |
+| 34.7-41.1 | the world comes back from the light, near to far |
+| 41.1-44.1 | the broken bridge mends; Steve walks to the edge |
+| 44.1-47.5 | from above, past Steve: the void is still open, and the Noob falls in it. 5/5 starts here |
+
+Code: `src/lookdev/leap.py` + `leap_light.py`; sound: `tools/finale4_sound.py` -> `movie/finale4_whole` (`pre` 2.5). Quick render (540p) joined from
+the opening's own frames and `preview-movie_finale4_redo` (45 s, without the opening). The full 1080p render comes after the creator's approval.
