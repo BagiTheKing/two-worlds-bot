@@ -1204,39 +1204,47 @@ def _z2_state(E, st, t):
     v_2154 = d1 * du_dt
     t_film = Vector((a.x - front.x, a.y - front.y)).normalized()
     ph_2154 = (21.54 - t0) * v / STRIDE
-    hx, hy = -0.42, 3.06
+    hx, hy = -0.50, 2.82
     key = (round(w0.x, 4), round(w0.y, 4), round(a.x, 4), round(a.y, 4), hx, hy)
     if key not in _Z2_SPLINES:
         sp_a = _hermite_build(
-            [(w0.x, w0.y), (-1.60, 2.66), (-1.00, 2.68), (hx, hy)],
-            [(t_film.x, t_film.y), (0.99, -0.05), (0.98, 0.18), (0.76, 0.65)],
-            [(0.45, 0.55), (0.58, 0.58), (0.58, 0.58)],
+            [(w0.x, w0.y), (-1.82, 2.65), (-1.25, 2.65), (hx, hy)],
+            [(t_film.x, t_film.y), (0.98, -0.15), (0.99, 0.14), (0.94, 0.34)],
+            [(0.32, 0.38), (0.55, 0.55), (0.72, 0.72)],
         )
         sp_bc = _hermite_build(
-            [(hx, hy), (-0.60, 2.28), (-0.58, 1.30), (a.x, a.y)],
-            [(-0.18, -0.78), (-0.08, -0.99), (-0.45, -0.89), (-1.42, -1.70)],
-            [(0.72, 0.72), (0.92, 0.92), (1.95, 1.95)],
+            [(hx, hy), (-0.62, 2.15), (-0.58, 1.30), (a.x, a.y)],
+            [(-0.12, -0.67), (-0.05, -0.99), (-0.45, -0.89), (-1.42, -1.70)],
+            [(0.62, 0.62), (0.80, 0.80), (1.95, 1.95)],
         )
         _Z2_SPLINES[key] = (sp_a, sp_bc, sp_bc[1][80])
     sp_a, sp_bc, L_B = _Z2_SPLINES[key]
     p_h = gp(E, Vector((hx, hy, 0.0)))
-    if t < 23.55:
+    if t < 23.60:
         L_A = sp_a[1][-1]
-        T_A = 23.55 - 21.54
-        tau = (t - 21.54) / T_A
-        v0 = v_2154 * T_A / L_A
-        s_frac = (v0 - 2.0) * tau ** 3 + (3.0 - 2.0 * v0) * tau ** 2 + v0 * tau
-        pos, tan = _hermite_eval(sp_a, s_frac * L_A)
+        T1 = 22.80 - 21.54
+        T2 = 23.60 - 22.80
+        v_mid = 0.85
+        s_mid = min(0.75 * L_A, 0.5 * (v_2154 + v_mid) * T1)
+        if t < 22.80:
+            dt = t - 21.54
+            s = v_2154 * dt + 0.5 * (v_mid - v_2154) * dt * dt / T1
+        else:
+            u2 = (t - 22.80) / T2
+            L_rem = max(1e-4, L_A - s_mid)
+            v1 = v_mid * T2 / L_rem
+            s = s_mid + L_rem * ((v1 - 2.0) * u2 ** 3 + (3.0 - 2.0 * v1) * u2 ** 2 + v1 * u2)
+        pos, tan = _hermite_eval(sp_a, s)
         st["p"] = gp(E, Vector((pos.x, pos.y, 0.0)))
         st["yaw"] = _yaw(tan)
-        st["phase"] = lerp(ph_2154, 2.0, s_frac)
+        st["phase"] = lerp(ph_2154, 2.0, s / L_A)
         return st
     if t < 24.42:
-        y_arr = _yaw(Vector((0.76, 0.65)))
+        y_arr = _yaw(Vector((0.94, 0.34)))
         y_st = _yaw(steve_spot(E, t) - p_h)
         st["p"] = p_h
         st["phase"] = None
-        st["yaw"] = y_arr + _wrap(y_st - y_arr) * ss(23.55, 24.00, t)
+        st["yaw"] = y_arr + _wrap(y_st - y_arr) * ss(23.60, 24.02, t)
         return st
     if t < 26.35:
         L_BC = sp_bc[1][-1]
@@ -2241,7 +2249,7 @@ def gait_rigid(E, who, t, pz, keys, pitch=0.0):
     return drop * w
 
 
-GAIT_VERSION = 8
+GAIT_VERSION = 9
 
 
 def _gait_noob(E, t, p, pz):
@@ -2459,10 +2467,10 @@ def steve(E, t):
             ch_twist = lerp(lerp(-6.0, -14.0, w_rc), -10.0, w_gd)
             h_nod = lerp(lerp(nod0, -12.0, w_rc), nod0, w_gd)
             h_drop = lerp(lerp(0.11, 0.16, ss(22.56, 22.72, t)), 0.14, w_gd)
-            sr_fwd = lerp(lerp(lerp(18.0, 22.0, w_br), 24.0, w_rc), 24.0, w_gd)
-            sr_elb = lerp(lerp(lerp(32.0, 38.0, w_br), 46.0, w_rc), 46.0, w_gd)
+            sr_fwd = lerp(lerp(lerp(18.0, 22.0, w_br), 24.0, w_rc), 19.0, w_gd)
+            sr_elb = lerp(lerp(lerp(30.0, 36.0, w_br), 42.0, w_rc), 32.0, w_gd)
             sr_out = lerp(lerp(lerp(-4.0, -6.0, w_br), -8.0, w_rc), -6.0, w_gd)
-            sr_tw = lerp(lerp(lerp(26.0, 34.0, w_br), 42.0, w_rc), 40.0, w_gd)
+            sr_tw = lerp(lerp(lerp(26.0, 34.0, w_br), 42.0, w_rc), 38.0, w_gd)
             sl_fwd = lerp(lerp(lerp(36.0, 44.0, w_br), 72.0, w_rc), 44.0, w_gd)
             sl_out = lerp(lerp(lerp(14.0, 12.0, w_br), 18.0, w_rc), 8.0, w_gd)
             sl_elb = lerp(lerp(lerp(54.0, 64.0, w_br), 48.0, w_rc), 76.0, w_gd)
