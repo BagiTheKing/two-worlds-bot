@@ -547,3 +547,14 @@ What it means for every session:
 - "these should be naturally in the tool, i can't afford asking you each time, when a problem is detected it should be taken in
   the whole context not the single shot." The tool finds the cause, looks at the whole scene and the story round it, corrects
   the fault for as long as it shows, and also in the other shots where the same fault appears, without being asked.
+
+### FINALE 5/5, third version (passed review): REJECTED (2026-12-25)
+
+> "no i didn't like it, here is a preview of what it is supposed to look like but better, some ideas are good like the closing of earth right before he get out but the execution is wrong and cheap not very thoughtful as in 4/5 or 1/5, the mechanic arms and the chaking and so many bad things i feel tired just thinking about the amout of errors makes me wanna quit"
+
+- **Keep the idea:** the earth closes right before he gets out. Its execution must be redone.
+- **Wrong:** Patch's mechanical arms, the shaking. The level is the new 4/5 and 1/5.
+- The creator's preview (what it is supposed to look like) is the plan for the rebuild. It did not arrive with the message: get it and write its
+  shot list frame by frame BEFORE building anything. Don't rebuild from guesses.
+- A review PASS again meant "no visible faults", not "good". Prove ONE shot against the preview, 1/5 and 4/5 before building the rest.
+- Not an approval of 4/5 for full quality: ask nothing, render nothing in full quality until they say so.

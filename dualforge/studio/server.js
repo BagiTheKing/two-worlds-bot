@@ -32,7 +32,7 @@ const SF = path.join(DATA, 'settings.json');
 const list = readJson(path.join(HERE, 'models.json'), {});                         // (names of models live only here, on your computer)
 let S = { repo: 'BagiTheKing/two-worlds-bot', toolsBranch: 'claude/elegant-archimedes-wszq7r', level: 'balanced', folder: '', folders: [], check: '', minutes: 30, handsFree: true, autoPush: false, pictures: 'plan', filmForClaude: false, teamPictures: true, moneyCap: 5, phone: false, projects: [], home: path.join(os.homedir(), 'DualForge Projects'), claudeCap: 0, claudeEffort: '', geminiEffort: '', geminiFixEffort: 'high', claudePath: '', geminiPath: '', ...readJson(SF, {}) };
 S.models = { claudeBig: '', claudeLight: '', geminiRead: '', geminiBuild: '', geminiImage: '', geminiVideo: '', geminiFix: '', ...list.start, ...S.models };
-for (const k of Object.keys(S.models)) if (k.startsWith('gemini')) S.models[k] = cli.modelName(S.models[k]);     // (a choice made when the list still showed ID and name together)
+for (const k of Object.keys(S.models)) if (/^gemini(Read|Build|Fix)$/.test(k)) S.models[k] = cli.modelName(S.models[k]);     // (a choice made when the list still showed ID and name together)
 if (SERVER) S.phone = true;
 const getS = () => S;
 team.start(DATA, getS);
