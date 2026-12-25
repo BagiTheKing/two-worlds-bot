@@ -117,9 +117,9 @@ the dock comes back board by board from the cliff; the void is a real hole cut i
 | s | Shot |
 |---|---|
 | 0.0-2.6 | Patch over the edge, Steve beside him: fright, one look down, then his eye narrows: "I will not allow this."; he tips over |
-| 2.6-4.5 | straight down after him, into the hole as it shrinks |
+| 2.6-4.5 | straight down after him, over the hole all the way, and into it as it shrinks |
 | 4.5-7.2 | inside, from under the Noob: limp; the daylight gets small above him; one blue star comes down out of it |
-| 7.2-9.4 | Patch's arms unfold; he reaches, and misses by a hand |
+| 7.2-9.4 | Patch's arms unfold; he reaches for his hand, and misses it: open air between the two |
 | 9.4-11.9 | the lunge; he has him by the shirt; the weight still drags them down |
 | 11.9-15.3 | the climb, the dark coming up under them, the slit of day |
 | 15.3-17.3 | they burst out as it slams shut, and up past the island's edge |
@@ -128,11 +128,20 @@ the dock comes back board by board from the cliff; the void is a real hole cut i
 | 25.6-31.3 | he sits up: "...So. I'm back?"; Steve on his knees: "You jumped off a cliff." |
 | 31.3-34.2 | "...Technically, a bridge." |
 | 34.2-38.8 | Steve pulls him in; a quack; the duck out of the grass: "MY DUCK!" |
-| 38.8-42.0 | Patch, up again: "We did it, guys." |
-| 42.0-51.0 | at the end of the dock: "What do you think happens to Null... in the void?" "What do you think happens to anyone in the void?" |
+| 38.8-41.8 | the three of them, Patch coming up from the grass beside Steve: "We did it, guys." |
+| 41.8-51.0 | at the end of the dock, from the side and then their faces: "What do you think happens to Null... in the void?" "What do you think happens to anyone in the void?" |
 | 51.0-56.0 | down from their feet to where it closed: a crack, beating like a heart; into it |
 | 56.0-71.0 | the dark: two eyes, then the Null of 1/5, his pieces coming back to him, no faces glowing in his body any more: "All I wanted was to fix this world." "I'll be back." "And next time, I'll finish it."; the grin, and he comes for us |
 | 71.0-84.0 | credits |
 
 Code: `src/lookdev/rescue.py` (0-25.6), `src/lookdev/after.py` (25.6-71), `credits_card.py`; sound: `tools/finale5_sound.py movie/finale5_whole`; join: `tools/finale5_join.py`.
 Render: `render_episode.yml` with `new_look=src/lookdev/leap.py`, `prep_dir=movie/finale5_whole`, `new_range=0-71`, `movie_end=71`, `movie_id=movie_finale5_redo`.
+
+### After 5/5's first review (2026-12-25)
+
+- Null has 1/5's face again (narrow eyes, torn grin, tilted head, near-black behind him); no wide-eyed frown, no strobing face.
+- The mouth closes over us at 69.95: black; the camera never goes through his head.
+- Sound: no ducking under the lines, one level per scene with slow ramps.
+- Trees the void took stay gone where it closed (`hole(..., shut=True)`), so the crack lies in open grass.
+- The cut ground never blurs: its shape changes every picture, and motion blur smeared one shape into the next. Test hole shots with blur ON.
+- A tree still rising stands 4 mm off the ground's planes: two faces in one plane render black.
