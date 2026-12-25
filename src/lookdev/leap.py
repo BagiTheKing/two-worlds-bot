@@ -37,10 +37,16 @@ def rest(v):
     return v < -1e-6 or v >= LEAP_END - 1e-6
 
 
+def part(v):
+    """The file that plays the rest: 4/5's (leap_light.py), then 5/5's rescue (rescue.py)."""
+    import leap_light
+    import rescue
+    return rescue if v >= END - 1e-6 else leap_light
+
+
 def shot(v):
     if rest(v):
-        import leap_light
-        return leap_light.shot(v)
+        return part(v).shot(v)
     return "ABCDEFGHI"[sum(v >= x - 1e-6 for x in (VB, VC, VD, VE, VF, VG, VH, VI))]
 
 
@@ -388,7 +394,7 @@ def inside(v, b):
 def stage(st, t, h):
     v = t - T0
     if rest(v):
-        return LL.stage(st, t, h)
+        return part(v).stage(st, t, h)
     u, k = clock(v), shot(v)
     c, q = chest(u), turn(u)
     n = st["noob"]
@@ -459,7 +465,7 @@ def stage(st, t, h):
 
 
 def camera(st, t, h):
-    return (LL.camera_at if rest(t - T0) else camera_at)(t - T0)
+    return (part(t - T0).camera_at if rest(t - T0) else camera_at)(t - T0)
 
 
 # ------------------------------------------------------------------ sparks, the shock ring, lightning, planks, clouds
@@ -934,7 +940,7 @@ def _streak(ob, p, v, w, stretch):
 
 def effects(E, t):
     if rest(t - T0):
-        return LL.effects(E, t)
+        return part(t - T0).effects(E, t)
     for ob in E.leap["shell"] + [E.leap["burst"]] + E.leap["eye"] + E.leap["sun_in_him"] + [q[0] for q in E.leap["sparks"]]:
         ob.hide_render = True
     v, L = t - T0, E.leap
@@ -1020,7 +1026,7 @@ def effects(E, t):
 def halo(E, path, v):
     """The light in the air round the block."""
     if rest(v):
-        return LL.glow(E, path, v)
+        return part(v).glow(E, path, v)
     import numpy as np
     from bpy_extras.object_utils import world_to_camera_view
     from PIL import Image
@@ -1050,25 +1056,28 @@ def halo(E, path, v):
 def install(F, E):
     """The chapter's renderer, playing this sequence instead of its own shots."""
     import sys
-    global LL, E_
+    global LL, RS, E_
     me = sys.modules["leap"] = sys.modules[__name__]
     import leap_light as LL
+    import rescue as RS
     E_ = E                                                   # (the stage, for a camera that measures on it)
     E.F4_AT = F.WORLD_AT
     if not hasattr(F, "_leap_apply"):
         F._leap_apply, F._leap_finish = F.apply, F.finish
-    F.which = lambda t: ("S4", T0 - 3, T0 + END)
+    F.which = lambda t: ("S4", T0 - 3, T0 + RS.V0 + RS.END + 60)
     F.card = lambda shot: me
     for q in F.T:                                            # the chapter's own clock stands still: nothing of it plays here
         if q not in ("s1", "length", "end"):
             F.T[q] = 1e5
     build(E)
     LL.build(E, E.leap)
+    RS.build(E, E.leap)
 
     def apply(E_, t, shot=None):
         v = t - T0
-        LL.before(E_, v)
-        look = F._leap_apply(E_, t, "S8" if v >= LEAP_END and LL.shot(v) == "N" else "S4")
+        RS.quiet(E_)
+        part(v).before(E_, v)
+        look = F._leap_apply(E_, t, "S8" if LEAP_END <= v < END and LL.shot(v) == "N" else "S4")
         effects(E_, t)
         bpy.context.view_layer.update()
         return look
