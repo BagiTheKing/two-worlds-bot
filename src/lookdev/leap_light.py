@@ -441,7 +441,7 @@ def hole_build(E, L):
     # the cut
     g = bpy.data.node_groups.new("void_hole", "GeometryNodeTree")
     g.interface.new_socket("Geometry", in_out="INPUT", socket_type="NodeSocketGeometry")
-    for nme in ("Hx", "Hy", "Hr", "clear", "walls"):
+    for nme in ("Hx", "Hy", "Hr", "clear", "walls", "burn"):
         g.interface.new_socket(nme, in_out="INPUT", socket_type="NodeSocketFloat")
     g.interface.new_socket("Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
     N, K = g.nodes.new, g.links.new
@@ -479,7 +479,7 @@ def hole_build(E, L):
     burn = N("GeometryNodeStoreNamedAttribute")              # the blocks at the edge glow (the rising world's own gold)
     burn.data_type, burn.domain = "FLOAT", "FACE"
     burn.inputs["Name"].default_value = "restore_f"
-    K(left, burn.inputs["Geometry"]); K(m("MULTIPLY", m("LESS_THAN", hd(), 2.6), gi.outputs["walls"]), burn.inputs["Selection"])
+    K(left, burn.inputs["Geometry"]); K(m("MULTIPLY", m("LESS_THAN", hd(), 2.6), m("MULTIPLY", gi.outputs["walls"], gi.outputs["burn"])), burn.inputs["Selection"])
     K(m("ADD", 0.70, m("MULTIPLY", 0.105, m("MAXIMUM", hd(), 0.0))), burn.inputs["Value"])
     near = cut(left, m("GREATER_THAN", hd(), 5.0))           # its walls: the edge itself, drawn down
     mg = N("GeometryNodeMergeByDistance")
@@ -592,7 +592,7 @@ def his_sun(E, power):
         ob.data.energy = sun.data.energy * power
 
 
-def hole(E, r, v, shut=False):
+def hole(E, r, v, shut=False, burn=1.0):
     """The void open in the ground, r metres wide from its middle to its edge; None: this picture has none of it."""
     L = E.leap
     on = r is not None and r > 0.25
@@ -608,7 +608,7 @@ def hole(E, r, v, shut=False):
         for i, (ob, z, e_) in enumerate(L["void_lamps"]):
             ob.location = EYE + Vector((0.45 * r * math.cos(i * 2.1 + v * 0.5), 0.45 * r * math.sin(i * 2.1 + v * 0.5), z * (0.35 + 0.65 * min(1.0, r / 14))))
             ob.data.energy = e_ * (r / 14) ** 2 * (1 + 0.12 * math.sin(v * 7 + i))
-    now = round(r, 3) if on else ("shut" if shut else None)
+    now = round(r, 3) + 1000 * (burn < 0.5) if on else ("shut" if shut else None)
     if now == L["hole_now"] or (E.sc.frame_subframe > 1e-4 and on and L["hole_now"] is not None):       # (cut once a picture: cut anew inside the shutter, the ground smears across it)
         return
     L["hole_now"] = now
@@ -617,7 +617,7 @@ def hole(E, r, v, shut=False):
         md.show_render = md.show_viewport = on
         ob.cycles.use_deform_motion = not (on and v >= VP - 1.0)      # (the ground is still by then, and its cut has a new shape every picture: blurred, one shape smears into the next)
         if on:
-            vals = {"Hx": UNDER.x - EYE.x, "Hy": UNDER.y - EYE.y, "Hr": r if clear is not None and r else 0.0, "clear": clear if clear is not None else R0 + 3.0, "walls": walls}
+            vals = {"Hx": UNDER.x - EYE.x, "Hy": UNDER.y - EYE.y, "Hr": r if clear is not None and r else 0.0, "clear": clear if clear is not None else R0 + 3.0, "walls": walls, "burn": burn}
             ins = md.properties.inputs if hasattr(md, "properties") else None
             for k, x in vals.items():
                 if ins is not None:
