@@ -1,0 +1,210 @@
+{
+ "id": "movie_finale5",
+ "fps": 24,
+ "length": 84.0,
+ "pre": -45.0,
+ "lines": [
+  {
+   "name": "patch_allow",
+   "who": "patch",
+   "text": "I will not allow this.",
+   "vo": false,
+   "caption": false,
+   "start": 0.6,
+   "end": 2.47
+  },
+  {
+   "name": "noob_back",
+   "who": "noob",
+   "text": "...So. I'm back?",
+   "vo": false,
+   "caption": false,
+   "start": 26.7,
+   "end": 29.18
+  },
+  {
+   "name": "steve_jumped",
+   "who": "steve",
+   "text": "You jumped off a cliff.",
+   "vo": false,
+   "caption": false,
+   "start": 29.1,
+   "end": 31.154
+  },
+  {
+   "name": "noob_bridge",
+   "who": "noob",
+   "text": "...Technically, a bridge.",
+   "vo": false,
+   "caption": false,
+   "start": 31.85,
+   "end": 33.87
+  },
+  {
+   "name": "noob_duck",
+   "who": "noob",
+   "text": "MY DUCK!",
+   "vo": false,
+   "caption": false,
+   "caption_size": 150,
+   "start": 36.75,
+   "end": 38.191
+  },
+  {
+   "name": "patch_did",
+   "who": "patch",
+   "text": "We did it, guys.",
+   "vo": false,
+   "caption": false,
+   "start": 39.7,
+   "end": 41.033
+  },
+  {
+   "name": "steve_null",
+   "who": "steve",
+   "text": "What do you think happens to Null... in the void?",
+   "vo": false,
+   "caption": false,
+   "start": 43.0,
+   "end": 46.241
+  },
+  {
+   "name": "noob_void",
+   "who": "noob",
+   "text": "What do you think happens to anyone in the void?",
+   "vo": false,
+   "caption": false,
+   "start": 47.1,
+   "end": 49.778
+  },
+  {
+   "name": "null_fix",
+   "who": "null",
+   "text": "All I wanted was to fix this world.",
+   "vo": false,
+   "caption": false,
+   "start": 57.5,
+   "end": 61.3
+  },
+  {
+   "name": "null_back",
+   "who": "null",
+   "text": "I'll be back.",
+   "vo": false,
+   "caption": false,
+   "start": 62.75,
+   "end": 64.92
+  },
+  {
+   "name": "null_finish",
+   "who": "null",
+   "text": "And next time, I'll finish it.",
+   "vo": false,
+   "caption": false,
+   "start": 65.8,
+   "end": 69.53
+  }
+ ],
+ "cast": {},
+ "impacts": [],
+ "fx_times": {},
+ "assemble": {
+  "vignette": [
+   [
+    0,
+    99,
+    0.45
+   ]
+  ]
+ },
+ "beats": {
+  "ledge": [
+   0,
+   2.6
+  ],
+  "dive": [
+   2.6,
+   4.5
+  ],
+  "well": [
+   4.5,
+   7.2
+  ],
+  "miss": [
+   7.2,
+   9.4
+  ],
+  "catch": [
+   9.4,
+   11.9
+  ],
+  "climb": [
+   11.9,
+   15.3
+  ],
+  "shut": [
+   15.3,
+   17.3
+  ],
+  "back": [
+   17.3,
+   19.6
+  ],
+  "is_he": [
+   19.6,
+   25.6
+  ],
+  "back_line": [
+   25.6,
+   34.2
+  ],
+  "hug": [
+   34.2,
+   36.2
+  ],
+  "duck": [
+   36.2,
+   38.8
+  ],
+  "we_did_it": [
+   38.8,
+   41.8
+  ],
+  "dock_end": [
+   41.8,
+   51.0
+  ],
+  "crack": [
+   51.0,
+   56.0
+  ],
+  "null": [
+   56.0,
+   71.0
+  ],
+  "credits": [
+   71.0,
+   84.0
+  ]
+ },
+ "overlays": [
+  {
+   "type": "watermark",
+   "text": "@GLITCHBOUND2469",
+   "start": 0.0,
+   "end": 71.0
+  }
+ ],
+ "vignette_off": [
+  [
+   0.0,
+   4.5,
+   0.05
+  ],
+  [
+   15.3,
+   56.0,
+   0.05
+  ]
+ ]
+}
