@@ -21,7 +21,7 @@ const phone = require('./phone');
 const fix = require('./fix');
 
 const SERVER = process.env.DUALFORGE_SERVER === '1';
-const VERSION = '4.6', HERE = __dirname, DATA = process.env.DUALFORGE_DATA || path.join(HERE, 'data');
+const VERSION = '4.7', HERE = __dirname, DATA = process.env.DUALFORGE_DATA || path.join(HERE, 'data');
 const PORT = +process.env.DUALFORGE_PORT || 4321, KEY = crypto.randomBytes(18).toString('base64url');
 const OWN = ['server.js', 'cli.js', 'team.js', 'cloud.js', 'media.js', 'flow.js', 'fix.js', 'phone.js', 'ctl.js', 'icon.png', 'inter.woff2', 'inter-license.txt', 'index.html', 'presets.json', 'READ ME FIRST.txt', 'Start_DualForge.bat'];
 fs.mkdirSync(DATA, { recursive: true });
@@ -223,6 +223,18 @@ function phoneRule(p, d) {
   if (p === '/api/job/new') { if (d.check && d.check !== S.check) throw new Error('A test command can only be written on the computer.'); for (const f of [...(d.folders || []), d.folder].filter(Boolean)) if (!S.folders.includes(f)) throw new Error('That folder has to be chosen on the computer first.'); }
   if (p === '/api/media/project' && d.folder && !S.folders.includes(d.folder)) throw new Error('That folder has to be chosen on the computer first.');
 }
+// While there is work the computer does not fall asleep (its screen may); as soon as there is none, or the Studio closes, it may again.
+let awake = null;
+function keepAwake() {
+  const work = !SERVER && (running.size > 0 || fix.working() || media.busy() || [...team.jobs.values()].some((j) => j.state === 'working' || j.state === 'queued'));
+  if (!work && awake) { awake.kill(); awake = null; }
+  if (!work || awake) return;
+  const ps = "Add-Type -Namespace W -Name P -MemberDefinition '[DllImport(\"kernel32.dll\")] public static extern uint SetThreadExecutionState(uint f);'; [void][W.P]::SetThreadExecutionState(2147483649); [void][Console]::In.ReadLine()";
+  const c = process.platform === 'win32' ? ['powershell.exe', ['-NoProfile', '-EncodedCommand', Buffer.from(ps, 'utf16le').toString('base64')]] : process.platform === 'darwin' ? ['caffeinate', ['-i', '-w', String(process.pid)]] : null;
+  if (!c) return;
+  try { const p = require('child_process').spawn(c[0], c[1], { stdio: ['pipe', 'ignore', 'ignore'], windowsHide: true }); awake = p; p.stdin.on('error', () => {}); p.on('error', () => {}); p.on('close', () => { if (awake === p) awake = null; }); p.unref(); } catch { /* then it sleeps as set */ }
+}
+setInterval(keepAwake, 30000).unref();
 const doors = () => phone.address().filter((x) => !SERVER || x.away);                 // a server is on the open internet: only Tailscale's address, never the public one
 let phoneServer = null, quiet = null;
 function restartWhenQuiet() {                                                        // the service starts it again; work that is going on is finished first
