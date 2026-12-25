@@ -31,7 +31,7 @@ def curve(ks):
 
 
 # no ducking under a line, ever: one level for the whole of a scene, and slow ramps between scenes
-LEVEL = curve([(0, .66), (2.0, .66), (WB, .92), (WC, 1.0), (WI, 1.0), (WJ, 1.0), (WL, 1.25), (WP, 1.25), (WR, 1.75), (50, 1.75), (WS + 3, .95), (WU, .95), (WU + 1.5, .62), (66.5, .62), (LUNGE - .15, 1.0), (END, 1.0)])
+LEVEL = curve([(0, .66), (0.5, .52), (2.0, .52), (WB, .92), (WC, 1.0), (WI, 1.0), (WJ, 1.0), (WL, .80), (31.0, .80), (WM + .3, 1.0), (WP, .95), (WR, 1.38), (50, 1.38), (WS + 3, .95), (WU, .95), (WU + 1.5, .62), (66.5, .62), (LUNGE - .15, 1.0), (END, 1.0)])
 
 
 def noise(lo, hi):

@@ -147,3 +147,11 @@ Render: `render_episode.yml` with `new_look=src/lookdev/leap.py`, `prep_dir=movi
 - A tree still rising stands 4 mm off the ground's planes: two faces in one plane render black.
 
 4/5 passed its independent review on the fourth pass (2026-12-25) and was sent to the creator; their approval comes before any 1080p render. Left as they are: the two dock posts rise in about 4 pictures, some trees start stretched, his smile is faint at 28.5-29.7 s.
+
+### After 5/5's second review (2026-12-25)
+
+- The catch is seen from the side of his head: the claws reach him in the open, he falls on to the end of Patch's arms over 7 pictures.
+- The jets' direction is never measured across a cut; they swing round through the sides, one each way.
+- Steve turns to us as they fly over him, and runs: he never flips at the cut to 19.6.
+- The duck hops into his lap by itself, in front of his open arm; then both arms close round it.
+- Null's eyes: two plain blinks, the head's light steady; the grin is drawn from the middle out.

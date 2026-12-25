@@ -28,7 +28,7 @@ V0 = 45.0
 WB, WC, WD, WE, WF, WG, WH, WI, WJ, WK, END = 2.60, 4.50, 7.20, 9.40, 11.90, 14.20, 15.30, 17.30, 19.60, 22.40, 25.60
 CUTS = [V0 + x for x in (0.0, WB, WC, WD, WE, WF, WG, WH, WI, WJ, WK)]
 SAY = {"patch_allow": 0.60}
-TIP, MISS, CATCH, SHUT = 2.30, 8.62, 9.95, 15.95             # he tips over; the claw closes on air; on the shirt; the void is shut
+TIP, MISS, CATCH, SHUT, TAUT = 2.30, 8.62, 9.95, 15.95, 10.30             # he tips over; the claw closes on air; on the shirt; the void is shut
 VOID, OUT = "CDEFG", "ABHIJK"
 AX = Q.AXIS
 EYE = Q.EYE
@@ -99,8 +99,8 @@ def hang_q(w):
     return lie((0.12 * math.sin(s * 2.4) * math.exp(-max(0, s) / 1.4) + shiver, 0.10, 1), (0.05, -1, mix(-0.28, 0.12, ss(11.7, 12.3, w))))
 
 
-OFFS = [(WC, Vector((0.7, -0.3, 13.6))), (WD, Vector((0.9, -0.2, 4.6))), (8.30, Vector((0.80, -0.10, 2.55))), (MISS, Vector((0.62, -0.10, 2.22))), (9.12, Vector((0.75, 0.1, 3.05))), (CATCH, Vector((0.45, 0.42, 1.10)))]
-Z1 = limp(CATCH).z + 1.10
+OFFS = [(WC, Vector((0.7, -0.3, 13.6))), (WD, Vector((0.9, -0.2, 4.6))), (8.30, Vector((0.80, -0.10, 2.55))), (MISS, Vector((0.62, -0.10, 2.22))), (9.12, Vector((0.75, 0.1, 3.05))), (9.62, Vector((0.05, 0.36, 1.70))), (CATCH, Vector((-0.18, 0.42, 1.16)))]
+Z1 = limp(CATCH).z + 1.16
 LOW = Z1 - 3.3
 
 
@@ -126,7 +126,7 @@ def patch_p(w):
     if w < CATCH:
         return limp(w) + keys(w, OFFS)
     s = w - CATCH
-    x, y = limp(CATCH).x + 0.45, limp(CATCH).y + 0.42
+    x, y = limp(CATCH).x - 0.18, limp(CATCH).y + 0.42
     if w < WH:
         z = Z1 - 4.6 * 0.75 * (1 - math.exp(-s / 0.75)) + 0.10 * (1 - math.exp(-s / 0.75))
         u = max(0.0, w - 11.75)
@@ -170,17 +170,17 @@ def camera_at(v):
         return {"loc": loc, "look": c.lerp(m, mix(0.92, 0.80, ss(8.6, 9.2, w))) - Z * 0.1, "lens": mix(19, 23, ss(7.3, 8.5, w)), "roll": mix(-9, 8, u), "fstop": 5.0, "focus": (c - loc).length}
     if k == "E":                                             # close: we sink past them as he takes the weight
         s = w - CATCH
-        m = (c + Z * 0.7) if s < 0 else (limp(CATCH) + Z * 0.7).lerp(p - Z * 1.0, ss(0, 0.5, s)) + Z * (0 if s > 0.5 else 0)
+        m = c + Z * 0.62 if s < 0 else (c + Z * 0.62).lerp(p - Z * 1.05, ss(0, 0.42, s))
         jolt = 0.12 * math.exp(-max(0, s) / 0.18) * (s >= 0)
         u = ss(WE, WF, w)                                    # (from under him: his face, and the claws coming down behind it out of the day)
-        loc = m + Vector((mix(2.5, 1.5, u), mix(-2.7, -3.1, u), mix(-2.1, -0.75, u))) + shake(w, 0.012 + jolt, 21.0)
-        return {"loc": loc, "look": m, "lens": 25, "roll": mix(10, -3, u), "fstop": 4.0, "focus": (m - loc).length}
+        loc = m + Vector((mix(-2.5, -1.7, u), mix(-2.6, -3.0, u), mix(-1.5, -0.75, u))) + shake(w, 0.012 + jolt, 21.0)
+        return {"loc": loc, "look": m, "lens": 24, "roll": mix(-10, 3, u), "fstop": 4.0, "focus": (m - loc).length}
     if k == "F":                                             # ahead of them, flying up backwards
         u = lin(WF, WG, w)
         d = mix(3.0, 3.9, ss(0, 0.8, u))
-        a = mix(-0.35, 0.45, u)
+        a = mix(0.42, -0.40, u)
         loc = p + Vector((math.sin(a) * d, -math.cos(a) * d, mix(0.2, 2.3, ss(0, 0.8, u)))) + shake(w, 0.035, 17.0)
-        return {"loc": loc, "look": p + Vector((0, 0, -0.80)), "lens": mix(27, 23, u), "roll": mix(-6, 7, u), "fstop": 5.0, "focus": (p - Z - loc).length}
+        return {"loc": loc, "look": p + Vector((0, 0, -0.80)), "lens": mix(27, 23, u), "roll": mix(6, -7, u), "fstop": 5.0, "focus": (p - Z - loc).length}
     if k == "G":                                             # under them, looking up: they fly from us to the slit
         u = lin(WG, WH, w)
         loc = p + Vector((mix(0.9, 0.3, u), mix(-1.2, -0.5, u), mix(-4.2, -6.5, u))) + shake(w, 0.05, 19.0)
@@ -266,17 +266,18 @@ def steve(st, w):
     elif k == "I":                                           # on his knees at the edge; the gust; he comes up off them, arms out for him
         a = ss(17.85, 18.15, w)
         r = ss(18.45, 19.15, w)
-        s["loc"] = (LEDGE + Vector((-0.85, 0.35, 0))).lerp(Vector((5.15, -25.35, 11)), ss(17.95, 19.2, w))
-        s["yaw"] = -90 - 62 * r
+        s["loc"] = (LEDGE + Vector((-0.85, 0.35, 0))).lerp(Vector((6.30, -25.42, 11)), ss(18.35, 19.62, w))
+        s["yaw"] = -90 + 118 * ss(18.30, 18.95, w)           # (he turns with them as they pass over, on this side: his face to us; and runs)
+        run = 34 * math.sin((w - 18.4) * 15) * ss(18.45, 18.7, w) * (1 - ss(19.35, 19.58, w))
         p.update({"root_yaw": 0, "hips_drop": mix(0.42, 0.06, ss(17.85, 18.4, w)), "chest_lean": mix(44, -16, a) + 20 * r, "head_nod": mix(20, -24, a) + 20 * r, "head_turn": 0,
-                  "arm_sr": {"fwd": mix(30, 92, a) - 10 * r, "out": mix(20, 34, a), "elbow": mix(30, 40, a)}, "arm_sl": {"fwd": mix(30, 84, a) - 10 * r, "out": mix(20, 36, a), "elbow": mix(30, 46, a)},
-                  "leg_sl": {"fwd": mix(50, 22, a) * (1 - r), "knee": mix(60, 10, a)}, "leg_sr": {"fwd": mix(-18, -26, a) * (1 - r), "knee": mix(70, 20, a)}})
+                  "arm_sr": {"fwd": mix(30, 92, a) - 30 * r, "out": mix(20, 34, a) - 26 * r, "elbow": mix(30, 40, a) - 28 * r}, "arm_sl": {"fwd": mix(30, 84, a) - 28 * r, "out": mix(20, 36, a) - 30 * r, "elbow": mix(30, 46, a) - 32 * r},
+                  "leg_sl": {"fwd": mix(50, 22, a) * (1 - r) + run, "knee": mix(60, 10, a) * (1 - r) + max(0, -run)}, "leg_sr": {"fwd": mix(-18, -26, a) * (1 - r) - run, "knee": mix(70, 20, a) * (1 - r) + max(0, run)}})
         f.update({"m_o": 0.3 + 0.3 * a})
     elif k in "JK":                                          # down beside him
         d = ss(WJ - 0.1, WJ + 0.45, w)
         sh = 9 * math.sin((w - 20.4) * 13) * ss(20.4, 20.5, w) * (1 - ss(21.25, 21.45, w))      # shakes him
         s["loc"] = DECK + Vector((-0.55, mix(1.6, 1.12, d), 0))
-        s["yaw"] = 0
+        s["yaw"] = 28 * (1 - d)
         p.update({"root_yaw": 0, "hips_drop": 0.62 * d, "chest_lean": 24 * d + 0.5 * sh, "head_nod": 2 * d + 6 * ss(21.4, 21.9, w), "head_turn": 12, "arm_sr": {"fwd": 62 + sh, "out": 6, "elbow": 10}, "arm_sl": {"fwd": 56 + sh, "out": 4, "elbow": 12},
                   "leg_sl": {"fwd": 14 * d, "knee": 104 * d, "out": 8}, "leg_sr": {"fwd": 4 * d, "knee": 94 * d, "out": 8}})
         f.update({"m_o": 0.42 - 0.3 * ss(21.4, 21.9, w), "both_py": -0.75, "both_px": -0.2, "bb_raise": 1.9, "bb_tilt": -1.6, "m_arch": 0.7})
@@ -296,6 +297,9 @@ def noob_at(w):
         return far, lie(Vector((math.cos(a), math.sin(a), 0.35)), Vector((0.2 * math.sin(a), 0.2, 1))), {"chest_lean": -14, "head_nod": -22, "arm_sl": {"fwd": 26 + 8 * x, "out": 58 + 8 * x}, "arm_sr": {"fwd": 34 - 8 * x, "out": 48}, "leg_sl": {"fwd": 22 + 9 * x, "out": 14}, "leg_sr": {"fwd": 6 - 9 * x, "out": 14}}
     if w < CATCH:
         return limp(w), noob_q(w), noob_pose(w)
+    if w < TAUT:                                             # the claws are on him, and he falls on to the end of Patch's arms (effects takes him there)
+        s = w - CATCH
+        return limp(w), noob_q(CATCH).slerp(lie((-0.9 * (0.55 * math.exp(-s / 1.1) * math.cos(s * 4.4) + 0.06 * math.sin(w * 6)), 0.18, 1), (0.10, -1, 0.10)), ss(0.05, 0.50, s)), noob_pose(w)
     if w < WI:                                               # hanging: the swing dies down; the climb presses him straight
         s = w - CATCH
         sw = 0.55 * math.exp(-s / 1.1) * math.cos(s * 4.4) + 0.06 * math.sin(w * 6)
@@ -555,8 +559,8 @@ def effects(E, t):
     m = root.matrix_world.copy()
     inv = m.inverted()
     if held(w):                                              # he hangs exactly from the claws
-        a = ss(CATCH - 0.08, CATCH + 0.24, w)
-        E.N.root.location = E.N.root.location + (m @ GRIP - collar(E)) * a if w > CATCH + 0.24 else E.N.root.location.lerp(E.N.root.location + (m @ GRIP - collar(E)), a)
+        a = ss(CATCH - 0.03, TAUT, w)                        # (from where he is to the end of the arms, never in one picture)
+        E.N.root.location = E.N.root.location + (m @ GRIP - collar(E)) * a
         bpy.context.view_layer.update()
     k_arm = ss(6.7, 8.2, w) * (1 - ss(19.75, 20.60, w))
     if w < WC:
@@ -582,18 +586,24 @@ def effects(E, t):
         P13.chain(E, side, m, *P13.ik(P13.SHOULDER[side], tgt, P13.OUTV[side]), k_arm, grip=grip, sparks=w < 9)
     # the jets
     q = m.to_3x3()
-    vel = (patch_p(w + 0.02) - patch_p(w - 0.02)) / 0.04 if shot(v + 0.02) == shot(v - 0.02) else Z * 0
+    w0, w1 = (x if shot(V0 + x) == k else w for x in (w - 0.02, w + 0.02))       # (never across a cut: the jets would turn round for one picture)
+    vel = (patch_p(w1) - patch_p(w0)) / max(1e-4, w1 - w0)
     base = (q @ Vector((0, 0, -1))).normalized()
-    if WC - 2.3 < w < CATCH:                                 # diving, they stream back up behind him
+    down = base.copy()
+    if WC - 2.3 < w < TAUT:                                  # diving, they stream back up behind him
         base = (base * 0.25 - vel.normalized()).normalized() if vel.length > 0.5 else base
     if held(w):                                              # with him under it the jet is two, out to the sides and past him
         flip = ss(CATCH - 0.08, CATCH + 0.22, w)
         rt = (q @ Vector((1, 0, 0))).normalized()
-        base = (Z * (1 - flip) * 1.2 + base * flip).normalized()
+        up_ = ((base if w < TAUT else -down) * (1 - flip) - down * flip).normalized()
+        rt = (rt - up_ * rt.dot(up_)).normalized()
+        base = up_ * (1 - 2 * flip)
     lev = thrust(w)
     vent = m @ Vector((0, 0, -0.25))
-    if WC - 2.3 < w < CATCH:
+    if WC - 2.3 < w < CATCH - 0.08:
         vent = m.translation + base * 0.30
+    elif held(w) and flip < 1:
+        vent = (m.translation + up_ * 0.30).lerp(vent, flip)
     for ob, ph, d, sp, sz in L["jets"]:
         x = (ph + w * 3.4 * sp) % 1.0
         ob.hide_render = lev < 0.03
@@ -602,7 +612,8 @@ def effects(E, t):
         bs, vt = base, vent
         if held(w):
             sd = 1 if ph > 0.5 else -1
-            bs, vt = (base + rt * 0.85 * sd * flip).normalized(), vent + rt * 0.20 * sd * flip
+            th = math.radians(140) * flip                    # (they swing round through the sides, one each way)
+            bs, vt = up_ * math.cos(th) + rt * sd * math.sin(th), vent + rt * 0.20 * sd * flip
         p = vt + d * (0.05 + 0.16 * x * lev) + bs * (0.04 + 1.7 * x * lev)
         B._streak(ob, p, bs, sz * (1 - x) ** 0.7 * min(1, 0.4 + 0.5 * lev), 2.0 + 2.5 * lev)
         if (p - eye).length < 0.9:

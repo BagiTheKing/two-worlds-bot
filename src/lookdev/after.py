@@ -34,7 +34,7 @@ LEN = {"noob_back": 2.48, "steve_jumped": 2.05, "noob_bridge": 2.02, "noob_duck"
 DARK = "UVW"
 DECK = R.DECK
 SEAT = DECK + Vector((0.42, 0, 0))                           # where he sits up
-QUACK, SCOOP = 35.55, 37.70
+QUACK, SCOOP = 35.55, 37.50
 TUFT = Vector((0.25, -1.75, 0))                              # the tall grass the duck comes out of
 EDGE_S, EDGE_N = Vector((3.62, -26.03, 11.0)), Vector((3.62, -27.13, 11.0))     # the two of them at the end of the dock
 LAIR = Q.DEEP + Vector((0, 0, 9.0))                          # where he was blown apart
@@ -109,7 +109,7 @@ def camera_at(v):
     if k == "V":                                             # from under his hand
         u = ss(WV, WW, w)
         loc = LAIR + Vector((mix(-3.4, -2.6, u), mix(-8.4, -7.4, u), mix(-0.9, -0.6, u))) + shake(w, 0.02, 2.4)
-        return {"loc": loc, "look": LAIR + Vector((0.1, -1.4, 5.3)), "lens": 22, "roll": mix(-6, -3, u), "fstop": 8.0, "focus": 9.0}
+        return {"loc": loc, "look": LAIR + Vector((0.1, -1.4, 5.75)), "lens": 21, "roll": mix(-6, -3, u), "fstop": 8.0, "focus": 9.0}
     u = ss(WW, 69.5, w)
     g = max(0.0, w - LUNGE)
     loc = LAIR + Vector((mix(-0.5, 0.1, u), -mix(6.6, 5.2, u), 5.5)) + shake(w, 0.015 + 0.10 * min(1, g * 3), 3.0 + 14 * (g > 0))
@@ -139,16 +139,17 @@ def noob(n, w, k):
         point = ss(31.75, 32.15, w) * (1 - ss(33.75, 34.15, w))
         hug = ss(34.45, 34.95, w) * (1 - ss(36.3, 36.6, w))
         seen = ss(35.55, 35.85, w)
-        bend = ss(37.25, 37.62, w) * (1 - ss(37.78, 38.3, w))
-        hold = ss(37.5, 37.72, w)
-        reach = ss(36.7, 37.0, w) * (1 - hold)
+        bend = 0.35 * ss(37.1, 37.4, w) * (1 - ss(37.9, 38.3, w))
+        hold = ss(37.98, 38.28, w)                           # his arms close round it
+        wide = ss(37.10, 37.42, w) * (1 - hold)              # he opens his arm to it, out to the side, clear of its way
+        reach = ss(36.7, 37.0, w) * (1 - max(hold, wide))
         lean = mix(-84, 4, up) - 5 * math.sin(math.pi * lin(26.35, 26.8, w)) + 1.4 * br + 30 * bend + 5 * reach
         pz = dict(sit, chest_lean=lean, head_nod=mix(-4, 6, up) + 20 * hands + 14 * bend + 9 * hold * (1 - bend) - 4 * point,
                   head_turn=-44 * look_s * up * (1 - 0.55 * point) - 14 * seen * (1 - hold), head_tilt=8 * shrug + 9 * ss(32.7, 33.0, w) * (1 - ss(34.1, 34.4, w)) - 14 * hug * (1 - seen))
         for a, s in (("arm_sl", 1), ("arm_sr", -1)):
             fwd = mix(6, 14, up) + 46 * hands + 5 * x(w * 3 + s) * hands + 28 * shrug + 34 * hug + 70 * reach + 52 * hold
-            out = mix(34, 14, up) - 12 * hands + 24 * shrug - 20 * hug + 14 * reach - 30 * ss(37.95, 38.3, w) + 10 * bend
-            pz[a] = {"fwd": fwd, "out": out}
+            out = mix(34, 14, up) - 12 * hands + 24 * shrug - 20 * hug + 14 * reach - 30 * ss(38.12, 38.42, w) + 10 * bend
+            pz[a] = {"fwd": mix(fwd, 4 if s < 0 else 44, wide), "out": mix(out, 76 if s < 0 else 12, wide)}
         pz["arm_sr"] = {"fwd": mix(pz["arm_sr"]["fwd"], 34 + 4 * x((w - 32) * 7), point), "out": mix(pz["arm_sr"]["out"], 26, point)}
         if hold > 0:                                         # a squeeze, side to side
             pz["chest_side"] = 6 * x((w - SCOOP) * 6.5) * ss(38.1, 38.4, w) * (1 - ss(40.0, 41.0, w))
@@ -460,10 +461,11 @@ def duck(E, w, k):
     if k in "QRS":
         hold = N.torso.matrix_world @ Vector((0, -0.95, 0.42))
     qh = Quaternion((0, 0, 1), math.atan2(front.y, front.x) - (0.9 if k in "NOP" else -0.5) + turn0) @ Quaternion((1, 0, 0), math.radians(-8))
-    a = ss(SCOOP - 0.10, 38.20, w)                           # up beside his leg, over it, and in to his chest
-    over = Vector((ground.x - 0.1, ground.y - 0.02, hold.z + 0.22))
-    E.duck.location = ground.lerp(over, ss(0, 0.55, a)).lerp(hold, ss(0.45, 1.0, a))
-    E.duck.rotation_quaternion = q0.slerp(qh, a)
+    a = lin(SCOOP, 37.98, w)                                 # a hop: up beside his leg, over it, down in his lap
+    p = ground.lerp(hold, ss(0.12, 0.95, a))
+    p.z = mix(ground.z, hold.z, ss(0, 0.55, a)) + 0.34 * math.sin(math.pi * a) - 0.07 * math.sin(math.pi * lin(SCOOP - 0.12, SCOOP + 0.02, w))
+    E.duck.location = p
+    E.duck.rotation_quaternion = q0.slerp(qh, ss(0.1, 0.95, a)) @ Quaternion((1, 0, 0), math.radians(-16 * math.sin(2 * math.pi * a)))
 
 
 def null(E, w, k, v):
@@ -499,15 +501,21 @@ def null(E, w, k, v):
     sm = ss(69.0, 69.35, w)
     mo = mouth(E, "null", v)
     eyes = 1.0 if not blink(w, 59.3) else 0.2
-    if w < 57.35 or abs(w - 59.40) < 0.05 or abs(w - 61.50) < 0.05 or abs(w - 66.99) < 0.05:      # two eyes; the grin; a tear as his head snaps
+    if w < 57.62:                                            # two eyes, that blink twice; then the grin, drawn from the middle out
+        import numpy as np
+        on = w >= 56.55 and not 56.86 <= w < 56.96 and not 57.12 <= w < 57.20
+        EN.draw_face(E.null_face, smile=1.0, open_=0.36, wide=0.45, eyes=1.0 if on else 0.0)
+        px = np.empty((EN.FH, EN.FW, 4), np.float32)
+        E.null_face.pixels.foreach_get(px.ravel())
+        far = np.abs(np.arange(EN.FW) - EN.FW // 2) > 14 * lin(57.36, 57.60, w) - 1
+        px[::-1][18:, far, :2] = 0
+        E.null_face.pixels.foreach_set(px.ravel())
+        E.null_face.update()
+    elif abs(w - 59.40) < 0.05 or abs(w - 61.50) < 0.05 or abs(w - 66.99) < 0.05:      # two eyes; the grin; a tear as his head snaps
         import numpy as np
         from movie_finale5 import null_face_px
         rnd = random.Random(int(w * 24) * 7919)
-        torn = w > 57.35
-        px = null_face_px(("glitch", 1.0) if torn else ("frown", round(mo * 2) / 2, rnd.choice((-1, 1)) if mo > 0.45 and int(w * 24) % 3 == 0 else 0), rnd)
-        if w < 57.35 or eyes < 1:                            # the eyes alone, at first
-            px[17:] *= w >= 57.35
-            px[:17] *= (w >= 56.5) * (eyes >= 1)
+        px = null_face_px(("glitch", 1.0), rnd)
         rgba = np.zeros((EN.FH, EN.FW, 4), np.float32)
         rgba[..., 0], rgba[..., 3] = px[:EN.FH, :EN.FW], 1
         E.null_face.pixels.foreach_set(rgba[::-1].ravel())
@@ -515,8 +523,7 @@ def null(E, w, k, v):
     else:
         talk = min(1.0, 1.25 * mo)
         EN.draw_face(E.null_face, smile=1.0, open_=min(1.0, max(0.36 + 0.42 * talk, 0.75 * sm + 0.25 * grab)), wide=0.45 + 0.55 * max(sm, 0.4 * talk), eyes=eyes)
-    flick = 1.0 if not (56.6 < w < 57.3 and math.sin(w * 90) > 0.2) else 0.25
-    E.null_power.default_value = (mix(0.16, 0.62, ss(56.9, 58.6, w)) if w >= 56.55 else 0.0) * flick * (0.86 + 0.28 * mo + 0.4 * sm)
+    E.null_power.default_value = (mix(0.16, 0.62, ss(56.9, 58.6, w)) * ss(56.30, 56.55, w)) * (0.86 + 0.28 * mo + 0.4 * sm)
     lit = ss(57.1, 59.2, w) * {"U": 1.0, "V": 1.9, "W": 1.0}[k]
     for ob, rel, en in L["null_l"]:
         ob.hide_render = False
