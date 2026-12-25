@@ -38,9 +38,12 @@ def rest(v):
 
 
 def part(v):
-    """The file that plays the rest: 4/5's (leap_light.py), then 5/5's rescue (rescue.py)."""
+    """The file that plays the rest: 4/5's (leap_light.py), then 5/5's rescue (rescue.py) and what follows it (after.py)."""
     import leap_light
     import rescue
+    if v >= END + rescue.END - 1e-6:
+        import after
+        return after
     return rescue if v >= END - 1e-6 else leap_light
 
 
@@ -1057,15 +1060,17 @@ def halo(E, path, v):
 def install(F, E):
     """The chapter's renderer, playing this sequence instead of its own shots."""
     import sys
-    global LL, RS, E_
+    global LL, RS, AF, E_, CUTS
     me = sys.modules["leap"] = sys.modules[__name__]
     import leap_light as LL
     import rescue as RS
+    import after as AF
+    CUTS = sorted(set(CUTS) | {T0 + x for x in RS.CUTS + AF.CUTS})
     E_ = E                                                   # (the stage, for a camera that measures on it)
     E.F4_AT = F.WORLD_AT
     if not hasattr(F, "_leap_apply"):
         F._leap_apply, F._leap_finish = F.apply, F.finish
-    F.which = lambda t: ("S4", T0 - 3, T0 + RS.V0 + RS.END + 60)
+    F.which = lambda t: ("S4", T0 - 3, T0 + AF.V0 + AF.END + 60)
     F.card = lambda shot: me
     for q in F.T:                                            # the chapter's own clock stands still: nothing of it plays here
         if q not in ("s1", "length", "end"):
@@ -1073,10 +1078,12 @@ def install(F, E):
     build(E)
     LL.build(E, E.leap)
     RS.build(E, E.leap)
+    AF.build(E, E.leap)
 
     def apply(E_, t, shot=None):
         v = t - T0
         RS.quiet(E_)
+        AF.quiet(E_)
         LL.quiet(E_)
         part(v).before(E_, v)
         look = F._leap_apply(E_, t, "S8" if LEAP_END <= v < END and LL.shot(v) == "N" else "S4")
@@ -1098,7 +1105,7 @@ def lips(E, tl, voice):                                     # (tl["pre"]: the se
         o = int(round((T0 - tl.get("pre", 0)) * 24))
         E.mouth = {w: {f + o: m for f, m in fr.items()} for w, fr in _lipsync(tl, voice).items()}
         for fr, m in E.mouth.get("steve", {}).items():       # he shouts it across the abyss
-            if fr / 24 - T0 >= VH - 0.1 and m.get("m_o", 0) > 0.12:
+            if VH - 0.1 <= fr / 24 - T0 < LEAP_END and m.get("m_o", 0) > 0.12:
                 m.update({"m_o": min(1.0, 1.5 * m["m_o"] + 0.25), "m_w": 1.25 * m["m_w"]})
         print("LEAP lips", {w: len(fr) for w, fr in E.mouth.items()}, flush=True)
 

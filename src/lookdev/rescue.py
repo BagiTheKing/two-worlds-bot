@@ -50,7 +50,7 @@ def day(w):
 
 def eye_r(w):
     """And from outside (in metres)."""
-    return keys(w, [(0.0, Q.R1), (4.5, 7.4)]) if w < WC else mix(2.2, 0.0, ss(WH + 0.25, SHUT, w) ** 1.6)
+    return keys(w, [(0.0, Q.R1), (4.5, 7.4)]) if w < WC else mix(3.4, 0.0, ss(WH + 0.12, SHUT, w) ** 1.5)
 
 
 # ------------------------------------------------------------------ where they are
@@ -109,7 +109,7 @@ def patch_p(w):
         a = Vector((2.35, -25.45, 12.15)) + Z * 0.05 * math.sin(w * 3) + Vector((-0.35, -0.05, 0.12)) * ss(0.7, 2.0, w)
         a += Vector((0.16, 0.05, 0.16)) * math.sin(math.pi * lin(TIP - 0.42, TIP + 0.02, w))
         s = max(0.0, w - TIP)
-        z = -2.2 * s - 7.6 * s * s
+        z = -2.2 * s - 11.0 * s * s                          # (the ground is 57 m under the ledge)
         k = ss(0.1, 1.7, s)
         return Vector((mix(a.x - 1.1 * ss(0, 0.5, s), EYE.x, k), mix(a.y - 0.6 * ss(0, 0.5, s), EYE.y, k), a.z + z))
     if w < CATCH:
@@ -125,7 +125,7 @@ def patch_p(w):
         return Vector((mix(x, AX.x, k) + wob * math.sin(w * 9), mix(y, AX.y, k), z))
     if w < WI:                                               # out of the ring, up past us
         s = w - WH
-        return EYE + Vector((0.5 * s, 0.8 * s, -9.0 + 27.0 * s - 1.6 * s * s))
+        return EYE + Vector((0.5 * s, 0.8 * s, -3.6 + 25.0 * s - 5.4 * s * s))
     up = lin(WI + 0.35, 18.55, w)
     e = 1 - (1 - up) ** 2.4
     a = Vector((1.2, -27.15, 3.0)).lerp(Vector((1.9, -27.15, 14.9)), e)
@@ -145,7 +145,7 @@ def camera_at(v):
         return {"loc": loc, "look": p.lerp(Vector((3.3, -25.9, 12.2)), mix(0.40, 0.10, u)) - Z * 0.03, "lens": 32, "roll": mix(-4, 2, u), "fstop": 3.2, "focus": (p - loc).length}
     if k == "B":                                             # over the edge after him
         s = w - WB
-        loc = Vector((1.25, -26.75, 14.6)).lerp(Vector((-4.8, -29.0, -14.5)), ss(0.0, 1.0, s / (WC - WB)) ** 1.35) + shake(w, 0.03 + 0.05 * s, 11.0)
+        loc = Vector((1.25, -26.75, 14.6)).lerp(Vector((-6.6, -29.4, -31.0)), lin(0.0, 1.0, s / (WC - WB)) ** 1.9) + shake(w, 0.03 + 0.05 * s, 11.0)
         return {"loc": loc, "look": loc.lerp(EYE, 0.3) if s > 0.5 else loc + (EYE - loc).lerp((p - loc) * 3, 0.3 * (1 - s / 0.5)), "lens": mix(26, 21, ss(0.2, 1.6, s)), "fstop": 9.0, "focus": 12.0, "up": Vector((-0.55 + 0.5 * s, 0.8, 0.0))}
     c = limp(w)
     if k == "C":                                             # under him, falling with him, looking up the well
@@ -174,24 +174,24 @@ def camera_at(v):
         loc = p + Vector((mix(0.9, 0.3, u), mix(-1.2, -0.5, u), mix(-4.2, -6.5, u))) + shake(w, 0.05, 19.0)
         return {"loc": loc, "look": Vector((AX.x, AX.y, 0)).lerp(p, 0.35), "lens": 24, "fstop": 8.0, "focus": 5.0, "up": Vector((0.3, 1, 0))}
     if k == "H":                                             # outside, over the ring; then up after them
-        up = ss(15.92, 16.45, w)
+        up = ss(15.62, 16.25, w)
         jolt = 0.16 * math.exp(-max(0, w - SHUT) / 0.25) * (w >= SHUT)
         loc = EYE + Vector((7.4, -8.2, 5.2)) + shake(w, 0.012 + jolt, 19.0)
         tgt = (EYE - Z * 0.5).lerp(p, up)
-        return {"loc": loc, "look": loc + ((tgt - loc).normalized()) * 5, "lens": mix(25, 30, up), "fstop": 11.0, "focus": 12.0}
+        return {"loc": loc, "look": loc + ((tgt - loc).normalized()) * 5, "lens": mix(26, 46, ss(15.7, 17.1, w)), "fstop": 11.0, "focus": 12.0}
     if k == "I":
         u = ss(WI, WJ, w)
         loc = Vector((8.35, -28.55, 12.15)).lerp(Vector((8.75, -28.95, 12.45)), u) + shake(w, 0.010 + 0.05 * math.exp(-max(0, w - 19.35) / 0.2) * (w > 19.35), 7.0)
         a = Vector((3.4, -26.7, 12.15))
-        return {"loc": loc, "look": a.lerp(Vector((4.4, -27.0, 12.7)), ss(17.8, 18.6, w)).lerp(DECK + Z * 1.1, ss(18.7, 19.4, w)), "lens": 25, "fstop": 5.6, "focus": (Vector((4.2, -26.6, 12)) - loc).length}
-    if k == "J":                                             # low in the grass, along him
+        return {"loc": loc, "look": a.lerp(Vector((4.4, -27.0, 12.7)), ss(17.8, 18.6, w)).lerp(DECK + Z * 1.25, ss(18.95, 19.5, w)), "lens": 25, "fstop": 5.6, "focus": (Vector((4.2, -26.6, 12)) - loc).length}
+    if k == "J":                                             # from over them, coming down: is he...?
         u = ss(WJ, WK, w)
-        loc = DECK + Vector((mix(-2.5, -2.2, u), mix(-2.75, -2.35, u), mix(0.75, 0.62, u))) + shake(w, 0.006, 1.5)
-        return {"loc": loc, "look": DECK + Vector((0.35, 0.25, mix(0.95, 0.80, u))), "lens": mix(27, 31, u), "fstop": 4.5, "focus": (DECK + Z * 0.5 - loc).length}
+        loc = DECK + Vector((mix(0.55, 0.25, u), mix(-2.15, -1.75, u), mix(2.75, 2.25, u))) + shake(w, 0.006, 1.5)
+        return {"loc": loc, "look": DECK + Vector((-0.22, 0.42, 0.42)), "lens": mix(27, 30, u), "fstop": 5.0, "focus": (DECK + Vector((-0.6, 0.2, 0.5)) - loc).length}
     u = ss(WK, END, w)                                       # K: over him, his face; his eyes open
-    h = DECK + Vector((-1.55, 0.0, 0.62))
-    loc = h + Vector((mix(-0.65, -0.45, u), mix(-1.05, -0.95, u), mix(1.45, 1.30, u))) + shake(w, 0.006, 1.3)
-    return {"loc": loc, "look": h + Vector((0.28, 0, -0.1)), "lens": 32, "fstop": 2.8, "focus": (h - loc).length, "up": Vector((-0.35, 1, 0.3))}
+    h = DECK + Vector((-0.80, -0.04, 0.50))
+    loc = h + Vector((mix(0.42, 0.30, u), mix(-0.62, -0.50, u), mix(1.55, 1.35, u))) + shake(w, 0.006, 1.3)
+    return {"loc": loc, "look": h + Vector((0.06, 0.02, 0.0)), "lens": 32, "fstop": 2.8, "focus": (h + Z * 0.25 - loc).length, "up": Vector((-1, 0.35, 0.2))}
 
 
 # ------------------------------------------------------------------ the stage
@@ -501,9 +501,10 @@ def effects(E, t):
     for ob in (E.cell, E.cell_head, E.cell_glow):
         ob.hide_render = True
     if k in OUT:
+        Q.glass(E, True)
         Q.hole(E, eye_r(w) if k in "ABH" and not (k == "H" and w > SHUT) else None, v)
         for ob in E.light_ground:
-            ob.hide_render = k in "IJK" and False
+            ob.hide_render = False
     else:
         for ob in L["clouds"]:
             ob.hide_render = (ob.location - eye).length < 1.9 * max(ob.scale) or ob.name.startswith("leap_bank")

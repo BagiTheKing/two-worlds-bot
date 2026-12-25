@@ -105,3 +105,34 @@ Patch a little higher in 8.46-11.1. Still to do: the join with the scene before 
 
 Code: `src/lookdev/leap.py` + `leap_light.py`; sound: `tools/finale4_sound.py` -> `movie/finale4_whole` (`pre` 2.5). Quick render (540p) joined from
 the opening's own frames and `preview-movie_finale4_redo` (45 s, without the opening). The full 1080p render comes after the creator's approval.
+
+**Second pass on 23.45-47.5 after the independent review (2026-12-25).** Kept: the approved leap, the opening. Changed: the block going in and the light are one unbroken shot and the light in
+him never goes out; his arms stay outside the block; the camera comes round under his face; the world's return is ground, then hills, then trees rising whole (no hoop, nothing see-through);
+the dock comes back board by board from the cliff; the void is a real hole cut in the ground 57 m down, with walls and the storm inside; the Noob falls into it from where he was.
+
+## Finale 5/5, from the first frame after 4/5 (from 2026-12-25)
+
+84 s: 71 s of film and 13 s of credits. The clock of the code: 5/5's second `w` is `v - 45`.
+
+| s | Shot |
+|---|---|
+| 0.0-2.6 | Patch over the edge, Steve beside him: fright, one look down, then his eye narrows: "I will not allow this."; he tips over |
+| 2.6-4.5 | straight down after him, into the hole as it shrinks |
+| 4.5-7.2 | inside, from under the Noob: limp; the daylight gets small above him; one blue star comes down out of it |
+| 7.2-9.4 | Patch's arms unfold; he reaches, and misses by a hand |
+| 9.4-11.9 | the lunge; he has him by the shirt; the weight still drags them down |
+| 11.9-15.3 | the climb, the dark coming up under them, the slit of day |
+| 15.3-17.3 | they burst out as it slams shut, and up past the island's edge |
+| 17.3-19.6 | behind Steve on the ledge: they come up in front of him, and down in the grass |
+| 19.6-25.6 | is he...? Steve shakes him; his face; his eyes open |
+| 25.6-31.3 | he sits up: "...So. I'm back?"; Steve on his knees: "You jumped off a cliff." |
+| 31.3-34.2 | "...Technically, a bridge." |
+| 34.2-38.8 | Steve pulls him in; a quack; the duck out of the grass: "MY DUCK!" |
+| 38.8-42.0 | Patch, up again: "We did it, guys." |
+| 42.0-51.0 | at the end of the dock: "What do you think happens to Null... in the void?" "What do you think happens to anyone in the void?" |
+| 51.0-56.0 | down from their feet to where it closed: a crack, beating like a heart; into it |
+| 56.0-71.0 | the dark: two eyes, then the Null of 1/5, his pieces coming back to him, no faces glowing in his body any more: "All I wanted was to fix this world." "I'll be back." "And next time, I'll finish it."; the grin, and he comes for us |
+| 71.0-84.0 | credits |
+
+Code: `src/lookdev/rescue.py` (0-25.6), `src/lookdev/after.py` (25.6-71), `credits_card.py`; sound: `tools/finale5_sound.py movie/finale5_whole`; join: `tools/finale5_join.py`.
+Render: `render_episode.yml` with `new_look=src/lookdev/leap.py`, `prep_dir=movie/finale5_whole`, `new_range=0-71`, `movie_end=71`, `movie_id=movie_finale5_redo`.
