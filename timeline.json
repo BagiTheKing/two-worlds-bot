@@ -1,0 +1,145 @@
+{
+ "id": "movie_finale4",
+ "fps": 24,
+ "length": 45.0,
+ "lines": [
+  {
+   "name": "noob_remember",
+   "who": "noob",
+   "text": "Steve, remember...",
+   "vo": false,
+   "caption": false,
+   "start": 4.75,
+   "end": 6.17
+  },
+  {
+   "name": "noob_player",
+   "who": "noob",
+   "text": "...I am a Roblox player.",
+   "vo": false,
+   "caption": false,
+   "start": 6.4,
+   "end": 8.074
+  },
+  {
+   "name": "steve_dont",
+   "who": "steve",
+   "text": "DON'T\u2014 We can find another way!",
+   "vo": false,
+   "caption": false,
+   "start": 8.65,
+   "end": 10.94
+  },
+  {
+   "name": "steve_noob",
+   "who": "steve",
+   "text": "NOOB!",
+   "vo": false,
+   "caption": false,
+   "start": 16.43,
+   "end": 18.105
+  },
+  {
+   "name": "noob_normal",
+   "who": "noob",
+   "text": "Now I can bring everything back to normal.",
+   "vo": false,
+   "caption": false,
+   "start": 21.75,
+   "end": 24.704
+  }
+ ],
+ "cast": {},
+ "overlays": [
+  {
+   "type": "watermark",
+   "text": "@GLITCHBOUND2469",
+   "start": 0.0,
+   "end": 45.4
+  }
+ ],
+ "impacts": [],
+ "fx_times": {},
+ "vignette_off": [
+  [
+   32.2,
+   41.550000000000004,
+   0.05
+  ]
+ ],
+ "assemble": {
+  "vignette": [
+   [
+    0,
+    99,
+    0.45
+   ]
+  ]
+ },
+ "beats": {
+  "block_flies": [
+   0,
+   4.0
+  ],
+  "noob_line": [
+   4.0,
+   8.45
+  ],
+  "steve_line": [
+   8.45,
+   11.1
+  ],
+  "block_falls": [
+   11.1,
+   12.3
+  ],
+  "leap": [
+   12.3,
+   14.3
+  ],
+  "reach": [
+   14.3,
+   14.9
+  ],
+  "catch": [
+   14.9,
+   16.6
+  ],
+  "noob_cry": [
+   16.6,
+   18.1
+  ],
+  "fall": [
+   18.1,
+   20.95
+  ],
+  "noob_normal": [
+   20.95,
+   25.35
+  ],
+  "into_him": [
+   25.35,
+   28.0
+  ],
+  "light": [
+   28.0,
+   30.6
+  ],
+  "edge": [
+   30.6,
+   32.2
+  ],
+  "world_back": [
+   32.2,
+   38.6
+  ],
+  "morning": [
+   38.6,
+   41.6
+  ],
+  "void_open": [
+   41.6,
+   45.0
+  ]
+ }
+}
