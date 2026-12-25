@@ -333,7 +333,7 @@ def stage(st, t, h):
              {"loc": c + Vector((-1.9, -2.8, -0.6)), "to": c, "energy": 190, "color": "#FFEBD6", "size": 2.0},
              {"loc": c + Vector((2.8, -0.6, -1.4)), "to": c, "energy": 120, "color": "#A24DFF", "size": 1.8}]
     elif k == "F":
-        L = [{"loc": g + Vector((1.2, 2.6, -2.2)), "to": g - Z * 0.6, "energy": 150, "color": "#D9CCFF", "size": 1.6}]
+        L = [{"loc": g + Vector((1.2, 2.6, -2.2)), "to": g - Z * 0.6, "energy": 70, "color": "#D9CCFF", "size": 1.6}]
     elif k == "G":
         L = [{"loc": EYE + Vector((0.3, -0.6, 4.4)), "to": g - Z * 0.4, "energy": 95, "color": "#FFF4E6", "size": 1.8}]
     elif k == "K":
@@ -651,7 +651,7 @@ def effects(E, t):
                 up = inv @ (m.translation + Vector((-0.30, -0.42, 1.05)))
                 tgt = flow(w, [(WD, Vector((-0.75, -0.65, -0.1))), (CATCH, Vector((-0.95, -0.35, 0.15))), (9.75, Vector((-0.92, -0.10, 0.62))), (10.5, Vector((-0.95, -0.25, 0.25)))]).lerp(up, ss(10.95, 11.55, w))
                 tgt = tgt.lerp(Vector((-0.92, -0.3, 0.15)), ss(OUT_AT + 0.02, OUT_AT + 0.2, w))
-                two = inv @ wrist(E) + Vector((-0.27, 0.16, -0.10))              # stuck: he takes him with the other one too, and pulls
+                two = inv @ (wrist(E) + Vector((-0.17, 0.14, 0.12)))              # stuck: he takes him with the other one too, and pulls
                 tgt = tgt.lerp(reach(two, "l"), ss(15.58, 15.72, w) * (1 - ss(16.65, 16.95, w)))
             arm(E, side, m, reach(tgt, side), ka, grip, w < UNFOLD + UNFOLD_L)      # (their clock stops with the arms: left on, the last ones hang there)
     # the flame: one, short, under him, and away from whoever hangs there
@@ -676,7 +676,7 @@ def effects(E, t):
         ob.scale = (0.085 * (1 - x) ** 0.7 * min(1.15, 0.55 + 0.4 * lev),) * 3
     L["jet_light"].hide_render = lev < 0.1
     L["jet_light"].location = vent + down * 0.25
-    L["jet_light"].data.energy = 26 * lev * (1.0 if k in VOID else 1.6 if k in "FG" else 0.5 if vent.z > EYE.z else 0.0)
+    L["jet_light"].data.energy = 26 * lev * (1.0 if k in VOID else 0.6 if k == "F" else 1.6 if k == "G" else 0.5 if vent.z > EYE.z else 0.0)
     # the well rushing by
     c = limp(w) if w < CATCH else patch_p(w)
     vz = abs((patch_p(w).z - patch_p(w - 0.02).z) / 0.02) if w > CATCH + 0.02 else 4.6 if w < WD else 8.0      # (looking back: ahead may be past a cut)
@@ -725,7 +725,7 @@ def glow(E, path, v):
         z = at(E.leap["jet_light"].location)
         if z:
             r = np.hypot(xx - z[0], yy - z[1]) / z[2]
-            add((0.30 if k in VOID else 0.16) * min(1.8, thrust(w)) * np.exp(-(r / 0.32) ** 2) + 0.05 * thrust(w) * np.exp(-r / 0.7), (0.35, 0.80, 1.0))
+            add((0.30 if k in VOID else 0.05 if k == "F" else 0.16) * min(1.8, thrust(w)) * np.exp(-(r / 0.32) ** 2) + 0.05 * thrust(w) * np.exp(-r / 0.7), (0.35, 0.80, 1.0))
     if k == "K" and w < FREE:                                # his light, coming up out of the gap before he does
         z = at(EYE + Z * 0.2)
         if z:
