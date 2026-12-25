@@ -1204,18 +1204,18 @@ def _z2_state(E, st, t):
     v_2154 = d1 * du_dt
     t_film = Vector((a.x - front.x, a.y - front.y)).normalized()
     ph_2154 = (21.54 - t0) * v / STRIDE
-    hx, hy = -0.50, 2.82
+    hx, hy = -0.26, 3.16
     key = (round(w0.x, 4), round(w0.y, 4), round(a.x, 4), round(a.y, 4), hx, hy)
     if key not in _Z2_SPLINES:
         sp_a = _hermite_build(
-            [(w0.x, w0.y), (-1.82, 2.65), (-1.25, 2.65), (hx, hy)],
-            [(t_film.x, t_film.y), (0.98, -0.15), (0.99, 0.14), (0.94, 0.34)],
-            [(0.32, 0.38), (0.55, 0.55), (0.72, 0.72)],
+            [(w0.x, w0.y), (-1.82, 2.65), (-1.10, 2.64), (hx, hy)],
+            [(t_film.x, t_film.y), (0.98, -0.15), (0.995, 0.10), (0.65, 0.76)],
+            [(0.32, 0.38), (0.65, 0.65), (0.95, 0.70)],
         )
         sp_bc = _hermite_build(
-            [(hx, hy), (-0.62, 2.15), (-0.58, 1.30), (a.x, a.y)],
-            [(-0.12, -0.67), (-0.05, -0.99), (-0.45, -0.89), (-1.42, -1.70)],
-            [(0.62, 0.62), (0.80, 0.80), (1.95, 1.95)],
+            [(hx, hy), (-0.54, 2.40), (-0.58, 1.30), (a.x, a.y)],
+            [(-0.28, -0.76), (-0.08, -0.99), (-0.45, -0.89), (-1.42, -1.70)],
+            [(0.72, 0.72), (1.02, 1.02), (1.95, 1.95)],
         )
         _Z2_SPLINES[key] = (sp_a, sp_bc, sp_bc[1][80])
     sp_a, sp_bc, L_B = _Z2_SPLINES[key]
@@ -1240,16 +1240,16 @@ def _z2_state(E, st, t):
         st["phase"] = lerp(ph_2154, 2.0, s / L_A)
         return st
     if t < 24.42:
-        y_arr = _yaw(Vector((0.94, 0.34)))
+        y_arr = _yaw(Vector((0.65, 0.76)))
         y_st = _yaw(steve_spot(E, t) - p_h)
         st["p"] = p_h
         st["phase"] = None
         st["yaw"] = y_arr + _wrap(y_st - y_arr) * ss(23.60, 24.02, t)
         return st
-    if t < 26.35:
+    if t < 26.05:
         L_BC = sp_bc[1][-1]
         T_B = 25.22 - 24.42
-        T_C = 26.35 - 25.22
+        T_C = 26.05 - 25.22
         L_C = L_BC - L_B
         if t < 25.22:
             u1 = (t - 24.42) / T_B
@@ -1269,7 +1269,7 @@ def _z2_state(E, st, t):
     y_film = _yaw(steve_spot(E, t) - a)
     st["p"] = a
     st["phase"] = None
-    st["yaw"] = y_end + _wrap(y_film - y_end) * ss(26.35, 26.55, t)
+    st["yaw"] = y_end + _wrap(y_film - y_end) * ss(26.05, 26.25, t)
     return st
 
 
@@ -1307,7 +1307,7 @@ def zombie_state(E, k, t):
     sk = b("suck") + 0.45 + 0.35 * min(k, 3)
     if k == 1 and t >= b("lunge") + 0.6 and t < b("chaos"):
         return _lunge_state(E, st, a, t)
-    if k == 2 and 21.54 <= t < 26.55:
+    if k == 2 and 21.54 <= t < 26.25:
         return _z2_state(E, st, t)
     if t < t_arr:
         u = _cruise((t - t_front) / (t_arr - t_front))
@@ -2249,7 +2249,7 @@ def gait_rigid(E, who, t, pz, keys, pitch=0.0):
     return drop * w
 
 
-GAIT_VERSION = 9
+GAIT_VERSION = 10
 
 
 def _gait_noob(E, t, p, pz):
@@ -2262,6 +2262,9 @@ def gait_record(E):
     """Every character's path, frame by frame (positions only: the rigs are not posed), saved to GAIT_FILE."""
     rec = {}
     real_s, real_n = M.set_steve, M.set_noob
+    saved_d = (E.D.root.location.copy(), tuple(E.D.root.rotation_euler))
+    saved_s = E.S.holder.location.copy()
+    saved_n = (E.N.root.location.copy(), tuple(E.N.root.scale))
 
     def fake_s(E_, loc, yaw, *a, **k):
         rec["S"] = (Vector(loc), yaw)
@@ -2293,6 +2296,10 @@ def gait_record(E):
     finally:
         M.set_steve, M.set_noob = real_s, real_n
         E.gait_recording = False
+        E.D.root.location, E.D.root.rotation_euler = saved_d
+        E.S.holder.location = saved_s
+        E.N.root.location, E.N.root.scale = saved_n
+        bpy.context.view_layer.update()
     data = {"version": GAIT_VERSION, "beats": {k: list(v) for k, v in B.items()}, "dt": GAIT_DT, "tracks": tracks}
     try:
         os.makedirs(os.path.dirname(GAIT_FILE), exist_ok=True)
@@ -2769,7 +2776,9 @@ def noob(E, t):
             pz = {"arm_sl": {"out": 60 + 25 * math.sin(tt * 5.0), "fwd": 25}, "arm_sr": {"out": 40, "fwd": 70 + 20 * hop},
                   "head_nod": -4, "chest_lean": -4 * hop}
             if near:
-                zp = gp(E, ZOMBIES[2][1]) if b("hit_slow") <= t < b("hit") else (_z2_film_pos(E, t) if 21.54 <= t < b("hit_slow") else near[-1]["p"])
+                zp = near[-1]["p"]
+                if 21.54 <= t < 26.25:
+                    zp = gp(E, ZOMBIES[2][1]) if t >= b("hit_slow") else _z2_film_pos(E, t)
                 zd = zp - p
                 pz["head_turn"] = _clamp(_wrap(_yaw(zd) - yaw), -60, 60)
             if t >= b("hit_slow"):
