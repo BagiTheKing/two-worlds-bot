@@ -106,6 +106,7 @@ def film(video, first, last):
     raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", video, "-vf", f"fps={FPS},trim=start_frame={max(0, first - 1)}:end_frame={last},scale={w}:{h}:flags=area,setpts=PTS-STARTPTS", "-vsync", "0",
                           "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE, check=True).stdout
     a = np.frombuffer(raw, np.uint8).reshape(-1, h, w, 3).astype(np.float32)
+    a[:, 72:86] = 0                                                  # the words under the older films: the new pictures have none (watermark only)
     return {max(1, first) + i: x for i, x in enumerate(a)}
 
 
@@ -114,6 +115,13 @@ def far(a, b):
     import numpy as np
     d = np.abs(a - b).mean(2).ravel()
     return float(np.sort(d)[-len(d) // 10:].mean())
+
+
+def spot(a, b):
+    """The strongest difference in one place: the grain and softness of a quick render stay under 10, a new shape or colour is far above."""
+    import numpy as np
+    d = np.abs(a - b)[:, :160].reshape(45, 2, 80, 2, 3).mean((1, 3)) if a.shape[0] == 90 else np.abs(a - b)
+    return float(np.sort(d.mean(2).ravel())[-12:].mean())
 
 
 def cuts(P):
@@ -138,9 +146,9 @@ def changed(o, old, new):
     seen = [int(round(float(t) * FPS)) + 1 for t in (o.get("seen") or [])[:60]]
     R, best = [], []
     for p, q in zip(S, S[1:]):
-        d = {f: far(A[f], B[f]) for f in range(p, q)}
+        d = {f: spot(A[f], B[f]) for f in range(p, q)}
         x = sorted(d.values())
-        if x[int(len(x) * 0.85)] > 6.0 or x[-1] > 9.0 or (any(p <= f < q for f in seen) and x[-1] > 4.5):
+        if x[int(len(x) * 0.85)] > 14.0 or x[-min(3, len(x))] > 18.0 or (any(p <= f < q for f in seen) and x[-1] > 12.0):
             top = max(d, key=lambda f: d[f] - 0.02 * abs(f - (p + q) / 2))
             best.append(top)
             if R and abs(R[-1][1] - (p - 1) / FPS) < 1e-6:
