@@ -424,7 +424,6 @@ def build(E, L):
         at.data[i].value = 1.0
     L["lid"] = [B._ob(E, f"rescue_block_{i}", me, None) for i in range(130)]
     L["all"].extend(L["lid"])
-    L["cells"] = None
     ld = bpy.data.lights.new("rescue_jet_light", "POINT")
     ld.color, ld.shadow_soft_size = (0.25, 0.75, 1.0), 0.25
     g = L["jet_light"] = bpy.data.objects.new("rescue_jet_light", ld)
@@ -514,35 +513,21 @@ def collar(E):
     return E.N.torso.matrix_world @ E.shirt
 
 
-def cells(E):
-    """The blocks the hole took, and when each comes back: from the rim in, faster and faster; the two in the middle last of all."""
-    L = E.leap
-    if L["cells"] is None:
-        dg = bpy.context.evaluated_depsgraph_get()
-        ev = E.W.terrain.evaluated_get(dg)
-        me, M = ev.to_mesh(), E.W.terrain.matrix_world
-        there = set()
-        for f in me.polygons:
-            c = M @ f.center
-            if (M.to_3x3() @ f.normal).z > 0.9 and abs(c.z - EYE.z) < 0.2:
-                there.add((round(c.x - EYE.x, 1), round(c.y - EYE.y, 1)))
-        ev.to_mesh_clear()
-        r, out = random.Random(5), []
-        for i in range(-8, 8):
-            for j in range(-8, 9):
-                q = (i + 0.5, float(j))
-                if q not in there and math.hypot(*q) < 8:
-                    out.append((math.hypot(q[0] * 0.8, q[1]) + r.uniform(0, 0.45), q))
-        out.sort(key=lambda x: -x[0])
-        rim, mid = out[:-2], out[-2:]
-        n = len(rim)
-        L["cells"] = []
-        for i, (d, q) in enumerate(rim):
-            u = i / max(1, n - 1)
-            L["cells"].append((q, mix(12.55, 15.22, u ** 0.80)))
-        L["cells"] += [(mid[0][1], SHUT - 0.05), (mid[1][1], SHUT)]
-        print("RESCUE cells", len(L["cells"]), [c for c in L["cells"]][-6:], flush=True)
-    return L["cells"]
+# The blocks the hole takes at RH, measured once on the cut ground, from the rim in; the two in the middle last of all.
+CELLS = [(4.5, -3), (3.5, -4), (2.5, 4), (3.5, -3), (-1.5, 4), (-0.5, 4), (-3.5, -3), (-4.5, -2), (3.5, 3), (-4.5, 1), (0.5, 4), (4.5, -2), (-0.5, -4), (-4.5,
+         -1), (-2.5, -3), (-4.5, 0), (2.5, -3), (-3.5, -2), (2.5, 3), (3.5, 2), (4.5, -1), (-3.5, 2), (-2.5, 3), (3.5, -2), (0.5, 3), (-3.5, 1), (1.5, -3),
+         (-1.5, -3), (3.5, -1), (-1.5, 3), (0.5, -3), (1.5, 3), (3.5, 0), (-0.5, 3), (-2.5, 2), (-0.5, -3), (-3.5, 0), (-3.5, -1), (3.5, 1), (2.5, -2), (2.5,
+         2), (-2.5, -2), (-1.5, 2), (1.5, 2), (-2.5, 1), (0.5, 2), (-1.5, -2), (2.5, 1), (-2.5, -1), (-0.5, 2), (-0.5, -2), (1.5, -2), (2.5, -1), (2.5, 0),
+         (0.5, -2), (-2.5, 0), (-1.5, -1), (1.5, 1), (-1.5, 1), (1.5, -1), (-1.5, 0), (-0.5, 1), (0.5, 1), (1.5, 0), (-0.5, -1), (0.5, -1), (0.5, 0), (-0.5, 0)]
+
+
+def locks():
+    """When each comes back: faster and faster."""
+    n = len(CELLS) - 2
+    return [(q, mix(12.55, 15.22, (i / (n - 1)) ** 0.80)) for i, q in enumerate(CELLS[:-2])] + [(CELLS[-2], SHUT - 0.05), (CELLS[-1], SHUT)]
+
+
+LOCKS = locks()
 
 
 def rise(s):
@@ -579,8 +564,7 @@ def effects(E, t):
     L["day_k"].outputs[0].default_value = day(w)
     # the earth closes
     if k in "FG":
-        bpy.context.view_layer.update()
-        C = cells(E)
+        C = LOCKS
         for ob, (q, at) in zip(L["lid"], C):
             s = w - at
             ob.hide_render = s < -0.26 or shut and False
