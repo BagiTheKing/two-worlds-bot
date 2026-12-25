@@ -2788,7 +2788,8 @@ def noob(E, t):
                 zd = zp - p
                 pz["head_turn"] = _clamp(_wrap(_yaw(zd) - yaw), -60, 60)
             if t >= b("hit_slow"):
-                cube = E.hit_cube.matrix_world.translation
+                # this frame's cube (matrix_world is not updated yet here: it would be the last rendered frame's)
+                cube = Vector(E.hit_cube.location) if t < 26.58 else E.hit_cube.matrix_world.translation
                 pz["head_turn"] = lerp(pz.get("head_turn", 0), _head_to(yaw, p, cube, 75), ss(b("hit_slow") + 0.4, b("hit_slow", 1), t) * 0.8)
             p = p + Vector((0, 0, 0.12 * hop))
             face = dict(NF["happy"])
