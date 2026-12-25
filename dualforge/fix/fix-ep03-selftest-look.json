@@ -1,0 +1,16 @@
+{
+ "id": "ep03-selftest-look",
+ "round": 1,
+ "kind": "motion",
+ "sha": "b23bfb15733bb0e19752c8ff7419bf349f970d36",
+ "look": "movie_ep03.py",
+ "prep": "movie/ep03_v5",
+ "video": "preview-movie_ep03_v5_360",
+ "at": "89cbc167154c6e592c7c3a28a594555ab6a4aac7",
+ "from": 3.4166666666666665,
+ "to": 5.291666666666667,
+ "whole": 59.875,
+ "times": [],
+ "seen": [3.8, 4.5, 23.2],
+ "patch": "dualforge/film/repairs/ep03-selftest-look.patch"
+}

@@ -8,6 +8,9 @@ shot (scene.jpg), and with where the shots change.
 `motion` also renders two pictures before and two after the moment with the new code. They must be the film's own pictures, and
 the moment must join them without a jump, or the fix goes back (run.json: ok false, seam true).
 
+`whole` (the chapter's length): a new look for someone, in every shot. `motion` then draws the whole chapter quickly, finds the shots that
+really changed (run.json: ranges) and puts only those into the film; `final` draws those again in full quality.
+
 ORDER: {id, round, kind: around|stills|motion|final, sha, look, prep, video, from, to, times}. `patch`: a repair of
 this repository's own, laid upon `sha`. `video` is the preview branch
 that holds the chapter as it is now (at: its exact commit); its sound is kept exactly. Only text and numbers are read from the order.
@@ -22,6 +25,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SIZE = {"around": (270, 1, 1), "stills": (540, 10, 2), "motion": (540, 10, 14), "final": (1080, 24, 20)}      # height, samples, machines
+WIDE = {"motion": 40, "final": 60}                             # machines, when it is the whole chapter
 FPS = 24
 
 
@@ -40,18 +44,27 @@ def read(path):
     o["from"], o["to"] = float(o["from"]), float(o["to"])
     if not 0 <= o["from"] < o["to"] <= 600 or o["to"] - o["from"] > 20:
         sys.exit("The marked moment is too long or has no length.")
+    o["whole"] = float(o.get("whole") or 0)
+    if not 0 <= o["whole"] <= 300:
+        sys.exit("This chapter is too long to draw as a whole.")
+    o["ranges"] = [[float(a), float(b)] for a, b in (o.get("ranges") or [])[:80]]
+    if any(not 0 <= a < b <= o["whole"] + 0.1 for a, b in o["ranges"]) or (o["whole"] and o["kind"] == "final" and not o["ranges"]):
+        sys.exit("This order has wrong shots.")
     return o
 
 
 def frames(o):
     if o["kind"] == "stills":
         return sorted({int(round(float(t) * FPS)) + 1 for t in o["times"][:8]})
+    if o["whole"] and o["kind"] in WIDE:
+        R = [[0, o["whole"]]] if o["kind"] == "motion" else o["ranges"]
+        return sorted({f for a, b in R for f in range(int(round(a * FPS)) + 1, int(round(b * FPS)) + 1)})
     return list(range(int(round(o["from"] * FPS)) + 1, int(round(o["to"] * FPS)) + 1))
 
 
 def guards(o):
     """Two pictures on each side of a moving moment: (before, after), as frame numbers."""
-    if o["kind"] != "motion":
+    if o["kind"] != "motion" or o["whole"]:
         return [], []
     fr = frames(o)
     return [f for f in (fr[0] - 2, fr[0] - 1) if f >= 1], [fr[-1] + 1, fr[-1] + 2]
@@ -60,6 +73,7 @@ def guards(o):
 def order(path):
     o = read(path)
     fr, (res, samples, machines) = [] if o["kind"] == "around" else frames(o), SIZE[o["kind"]]
+    machines = WIDE.get(o["kind"], machines) if o["whole"] else machines
     fr = sorted(fr + sum(guards(o), []))
     n = min(machines, len(fr))
     shards = [{"n": k, "times": ",".join("%.5f" % ((f - 1) / FPS) for f in fr[k::n])} for k in range(n)]
@@ -115,6 +129,27 @@ def cuts(P):
     return out
 
 
+def changed(o, old, new):
+    """The shots of the chapter that a new look really changed: [[from, to]], and the frame of each where it shows most."""
+    import numpy as np
+    A, B = film(old, 1, int(round(o["whole"] * FPS))), film(new, 1, 10 ** 6)
+    last = min(max(A), max(B))
+    S = sorted({1, *[c for c in cuts(A) if c <= last], last + 1})
+    seen = [int(round(float(t) * FPS)) + 1 for t in (o.get("seen") or [])[:60]]
+    R, best = [], []
+    for p, q in zip(S, S[1:]):
+        d = {f: far(A[f], B[f]) for f in range(p, q)}
+        x = sorted(d.values())
+        if x[int(len(x) * 0.85)] > 6.0 or x[-1] > 9.0 or (any(p <= f < q for f in seen) and x[-1] > 4.5):
+            top = max(d, key=lambda f: d[f] - 0.02 * abs(f - (p + q) / 2))
+            best.append(top)
+            if R and abs(R[-1][1] - (p - 1) / FPS) < 1e-6:
+                R[-1][1] = (q - 1) / FPS
+            else:
+                R.append([(p - 1) / FPS, (q - 1) / FPS])
+    return [[round(a, 5), round(b, 5)] for a, b in R], best, [round((c - 1) / FPS, 4) for c in S[1:-1]]
+
+
 SAME, JUMP = 10.0, 14.0                                       # (the same picture, rendered quickly, measures 2 to 4)
 
 
@@ -145,7 +180,7 @@ def seams(o, old, wide, first):
 def around(o, old, out):
     """The film round the moment, up to where the shot changes, and the scene; the changes of shot."""
     fr = frames(o)
-    P = film(old, fr[0] - 12 * FPS, fr[-1] + 12 * FPS)
+    P = film(old, 1, int(round(o["whole"] * FPS))) if o["whole"] else film(old, fr[0] - 12 * FPS, fr[-1] + 12 * FPS)
     C = cuts(P)
     end = min(next((f for f in C if f > fr[-1]), max(P)), fr[-1] + 48)
     a, z = max(min(P), fr[0] - 8), min(max(P), end + 2)
@@ -153,7 +188,7 @@ def around(o, old, out):
     S = sorted({min(P), *C, max(P) + 1})
     shots = [(p, q) for p, q in zip(S, S[1:]) if q - p >= 3]
     mid = (fr[0] + fr[-1]) / 2
-    shots = sorted(sorted(shots, key=lambda s: max(s[0] - mid, mid - s[1], 0))[:12])        # the twelve nearest shots, in order
+    shots = sorted(sorted(shots, key=lambda s: max(s[0] - mid, mid - s[1], 0))[:24 if o["whole"] else 12])        # the nearest shots, in order
     pictures(o, old, sorted({f for p, q in shots for f in (int(p + (q - p) * 0.25), int(p + (q - p) * 0.8))}), os.path.join(out, "scene.jpg"))
     return [round((f - 1) / FPS, 4) for f in C]
 
@@ -202,15 +237,18 @@ def publish(path, got, chapter, out):
             pick = have if o["kind"] == "stills" else [have[int(i * (len(have) - 1) / 11)] for i in range(12)] if len(have) > 12 else have
             sheet([((f - 1) / FPS, p) for f, p in pick], os.path.join(out, "sheet.jpg"), cols=3 if len(pick) <= 9 else 4, w=640 if len(pick) <= 9 else 480)
         if r["ok"] and o["kind"] != "stills":
-            bad, r["cuts"] = join(o, got, chapter, out)
-            if o["kind"] == "motion":                                 # with the film's own picture on each side, to see whether it flows
+            if o["whole"]:
+                bad = relook(o, got, chapter, out, r)
+            else:
+                bad, r["cuts"] = join(o, got, chapter, out)
+            if o["kind"] == "motion" and not o["whole"]:                                 # with the film's own picture on each side, to see whether it flows
                 ends = [f for f in (fr[0] - 1, fr[-1] + 1) if f >= 1]
                 run("ffmpeg", "-y", "-loglevel", "error", "-i", "/tmp/chapter.mp4", "-vf", f"fps={FPS},select='{'+'.join(f'eq(n,{f - 1})' for f in ends)}',scale=960:-2", "-vsync", "0", "/tmp/film%d.png")
                 film_ = {f: f"/tmp/film{i + 1}.png" for i, f in enumerate(ends) if os.path.exists(f"/tmp/film{i + 1}.png")}
                 pick = [have[int(i * (len(have) - 1) / 9)] for i in range(10)] if len(have) > 10 else have
                 sheet([((f - 1) / FPS, p) for f, p in sorted([*pick, *film_.items()])], os.path.join(out, "sheet.jpg"), cols=4, w=480, film=set(film_.values()))
             if bad:
-                r.update(ok=False, seam=True, error="The new moment does not fit into the film yet:\n" + "\n".join(bad))
+                r.update(ok=False, seam=True, error=("" if o["whole"] else "The new moment does not fit into the film yet:\n") + "\n".join(bad))
     except Exception as e:                                           # noqa: BLE001  (the Studio must hear of it, whatever it was)
         r.update(ok=False, machine=True, error=f"Putting it together failed: {e}"[-3000:])
     with open(os.path.join(out, "run.json"), "w") as f:
@@ -227,6 +265,40 @@ def chapter_video(o):
     else:
         raise RuntimeError("the chapter's video could not be fetched")
     return old
+
+
+def relook(o, got, chapter, out, r):
+    """Someone's new look: only the shots in which it shows go into the film; every other one stays the film's own picture."""
+    import soundfile as sf
+    prep = os.path.join(chapter, o["prep"])
+    x, sr = sf.read(os.path.join(prep, "audio.flac"))
+    sf.write("/tmp/moment.wav", x, sr)
+    new, old = "/tmp/new.mp4", chapter_video(o)
+    run(sys.executable, os.path.join(HERE, "..", "..", "src", "movie_assemble.py"), os.path.join(prep, "timeline.json"), got, "/tmp/moment.wav", new, "--start", 0, "--end", o["whole"])
+    if o["kind"] == "motion":
+        o["ranges"], best, r["cuts"] = changed(o, old, new)
+        if not o["ranges"]:
+            return ["The pictures are the same as before in every shot: the new look does not show anywhere."]
+        best = [best[int(i * (len(best) - 1) / 7)] for i in range(8)] if len(best) > 8 else best
+        files, was = [], set()                                        # shot by shot: the film, and the same picture with the new look
+        for f in best:
+            p, q = f"/tmp/was{f}.png", f"/tmp/new{f}.png"
+            for v, d in ((old, p), (new, q)):
+                run("ffmpeg", "-y", "-loglevel", "error", "-i", v, "-vf", f"fps={FPS},select='eq(n,{f - 1})',scale=960:-2", "-frames:v", 1, d)
+            was.add(p)
+            files += [((f - 1) / FPS, p), ((f - 1) / FPS, q)]
+        sheet(files, os.path.join(out, "sheet.jpg"), cols=4, w=480, film=was)
+    r["ranges"] = o["ranges"]
+    on = "+".join(f"gte(t,{a - .01:.4f})*lt(t,{b - .01:.4f})" for a, b in o["ranges"])
+    whole = os.path.join(out, "episode.mp4")
+    for crf in (19, 23, 27):
+        run("ffmpeg", "-y", "-loglevel", "error", "-i", old, "-i", new, "-filter_complex",
+            f"[0:v]fps={FPS},scale=1920:1080[b];[1:v]fps={FPS}[m];[b][m]overlay=eof_action=pass:enable='{on}'[v]",
+            "-map", "[v]", "-map", "0:a?", "-c:a", "copy", "-c:v", "libx264", "-preset", "medium", "-crf", crf, "-pix_fmt", "yuv420p", "-movflags", "+faststart", whole)
+        if os.path.getsize(whole) < 95e6:
+            break
+    run("ffmpeg", "-y", "-loglevel", "error", "-ss", f"{o['from']:.4f}", "-i", whole, "-t", f"{o['to'] - o['from']:.4f}", "-c:v", "libx264", "-crf", 18, "-pix_fmt", "yuv420p", "-c:a", "aac", "-movflags", "+faststart", os.path.join(out, "moment.mp4"))
+    return []
 
 
 def join(o, got, chapter, out):

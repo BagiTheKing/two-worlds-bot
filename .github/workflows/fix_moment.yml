@@ -39,7 +39,7 @@ jobs:
     needs: order
     if: ${{ needs.order.outputs.shards != '[]' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 345
     strategy:
       fail-fast: false
       matrix:
