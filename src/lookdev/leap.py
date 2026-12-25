@@ -25,7 +25,7 @@ from mathutils import Matrix, Quaternion, Vector
 
 T0, LEAP_END, END = 17.0, 20.95, 45.0                        # (the leap ends at LEAP_END; leap_light.py plays the rest)
 VB, VC, VD, VE, VF, VG, VH, VI = 4.0, 8.45, 11.1, 12.3, 14.3, 14.9, 16.6, 18.1      # the cuts, on the story clock
-CUTS = [T0 + x for x in (0.0, VB, VC, VD, VE, VF, VG, VH, VI, 20.95, 25.35, 28.0, 30.6, 32.2, 38.6, 41.6)]
+CUTS = [T0 + x for x in (0.0, VB, VC, VD, VE, VF, VG, VH, VI, 20.95, 25.35, 30.6, 32.2, 38.6, 41.6)]
 SHIFT, SHIFT_I = 9.75, 11.05                                 # story clock - leap clock
 SAY = {"noob_remember": 4.75, "noob_player": 6.40, "steve_dont": 8.65, "steve_noob": 16.43}
 OFF, CUT_C, HIT, GRAB, TIP, END_U = 3.3, 4.55, 5.15, 5.4, 6.95, 10.0                 # on the leap clock
@@ -830,6 +830,7 @@ def dock(E, u):
         ob.location = home + v * e - Z * 3.4 * e * e - Z * 0.10 * near
         ob.rotation_quaternion = Quaternion(ax, w * e + 0.10 * near * (1 if w > 2.7 else -1))
     for i, (o, m) in enumerate(E.leap_posts):
+        o.hide_render = False
         e = max(0.0, u - PLANT - 0.16 - 0.08 * i)
         o.matrix_world = Matrix.Translation(Vector((-1.0, (i * 2 - 1) * 0.5, 0.6)) * e - Z * 3.4 * e * e) @ m @ Matrix.Rotation((1.7 + i) * e, 4, "Y") if e > 0 else m
 
@@ -941,7 +942,7 @@ def _streak(ob, p, v, w, stretch):
 def effects(E, t):
     if rest(t - T0):
         return part(t - T0).effects(E, t)
-    for ob in E.leap["shell"] + [E.leap["burst"]] + E.leap["eye"] + E.leap["sun_in_him"] + [q[0] for q in E.leap["sparks"]]:
+    for ob in E.leap["shell"] + [E.leap["burst"]] + E.leap["sun_in_him"] + [q[0] for q in E.leap["sparks"]]:
         ob.hide_render = True
     v, L = t - T0, E.leap
     k_, u = shot(v), clock(v)
@@ -1076,6 +1077,7 @@ def install(F, E):
     def apply(E_, t, shot=None):
         v = t - T0
         RS.quiet(E_)
+        LL.quiet(E_)
         part(v).before(E_, v)
         look = F._leap_apply(E_, t, "S8" if LEAP_END <= v < END and LL.shot(v) == "N" else "S4")
         effects(E_, t)

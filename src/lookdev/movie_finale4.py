@@ -486,8 +486,8 @@ def _void_fx(W):
     f = m_("MULTIPLY", m_("MULTIPLY", f, f), m_("SUBTRACT", 3.0, m_("MULTIPLY", f, 2.0)))
     lift = m_("ADD", top, 6.0)
     z_terr = m_("SUBTRACT", Z, m_("MULTIPLY", lift, m_("SUBTRACT", 1.0, f)))
-    z_veg = m_("MULTIPLY", Z, f)
-    vw = gi.outputs["veg"]
+    z_veg = m_("SUBTRACT", Z, m_("MULTIPLY", m_("MULTIPLY", gi.outputs["veg"], 14.0), m_("SUBTRACT", 1.0, f)))    # trees come up out of the ground, whole
+    vw = m_("GREATER_THAN", gi.outputs["veg"], 0.0)
     z_new = m_("ADD", m_("MULTIPLY", z_terr, m_("SUBTRACT", 1.0, vw)), m_("MULTIPLY", z_veg, vw))
     com = nd.new("ShaderNodeCombineXYZ")
     L(X, com.inputs[0])
@@ -511,7 +511,8 @@ def _void_fx(W):
     st.domain = "FACE"
     st.inputs["Name"].default_value = "restore_f"
     L(sp.outputs[0], st.inputs["Geometry"])
-    L(cap.outputs["prog"], st.inputs["Value"])
+    pr = cap.outputs["prog"]                                 # (what grows only shimmers; the ground burns)
+    L(m_("ADD", m_("MULTIPLY", pr, m_("SUBTRACT", 1.0, vw)), m_("MULTIPLY", m_("ADD", 0.93, m_("MULTIPLY", pr, 0.07)), vw)), st.inputs["Value"])
     dg = nd.new("GeometryNodeDeleteGeometry")
     dg.domain = "FACE"
     L(st.outputs[0], dg.inputs["Geometry"])
@@ -519,7 +520,7 @@ def _void_fx(W):
     L(dg.outputs[0], go.inputs[0])
     ids = {it.name: it.identifier for it in g.interface.items_tree if it.item_type == "SOCKET" and it.in_out == "INPUT"}
     W.vfx = []
-    for ob, veg in ((W.terrain, 0), (W.logs, 1), (W.leaves, 1), (W.far, 0), (W.plants, 1)):
+    for ob, veg in ((W.terrain, 0), (W.logs, 1), (W.leaves, 1), (W.far, 0), (W.plants, 0.12)):
         md = ob.modifiers.new("restore_fx", "NODES")
         md.node_group = g
         W.vfx.append((ob, md, veg))
@@ -558,14 +559,15 @@ def _void_fx(W):
             nt.links.new(mul.outputs[0], b.inputs["Emission Strength"])
 
 
-def void_fx_set(W, R, Wd, cx, cy):
-    now = (float(R), float(Wd), float(cx), float(cy))
+def void_fx_set(W, R, Wd, cx, cy, lag=0.0):
+    """lag: how far behind the ground the trees and the grass come (m)."""
+    now = (float(R), float(Wd), float(cx), float(cy), float(lag))
     if getattr(W, "vfx_now", None) == now:                   # unchanged: the big world is not rebuilt every frame
         return
     W.vfx_now = now
     for ob, md, veg in W.vfx:
         ins = md.properties.inputs if hasattr(md, "properties") else None
-        for k, v in (("R", R), ("Wd", Wd), ("Cx", cx), ("Cy", cy), ("veg", veg)):
+        for k, v in (("R", max(0.0, R - lag) if veg else R), ("Wd", Wd), ("Cx", cx), ("Cy", cy), ("veg", veg)):
             ident = W.vfx_ids[k]
             if ins is not None:
                 getattr(ins, ident).value = float(v)
@@ -1270,8 +1272,8 @@ def restore(E, t, shot):
     wd = E.st["world"]
     R = wd.get("R", R)
     done = wd.get("done", u >= 1)
-    void_fx_set(W, R, wd.get("band", 4.0 + 0.1 * min(R, 400)), WORLD_AT.x + CLEAR.x, WORLD_AT.y + CLEAR.y)
-    set_hidden(E.wave_ring, not world or done)
+    void_fx_set(W, R, wd.get("band", 4.0 + 0.1 * min(R, 400)), WORLD_AT.x + CLEAR.x, WORLD_AT.y + CLEAR.y, wd.get("lag", 0.0))
+    set_hidden(E.wave_ring, not world or done or not wd.get("ring", True))
     if not E.wave_ring.hide_render:
         E.wave_ring.scale = (R, R, 1.0)
         E.wave_ring.location = E.clear_pt + Vector((0, 0, 1.2))

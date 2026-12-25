@@ -136,8 +136,8 @@ def opening():
     nz = lambda lo, hi: A.norm(A.band(rng.standard_normal(n), lo, hi))
     at = lambda x: x + PRE
     m = np.zeros(n)
-    m += 0.55 * nz(28, 95) * c([(-2.5, .0), (-2.1, .16), (BLOW - .05, .55), (BLOW, 1.1), (-1.0, .7), (0, .35), (1.1, 0)])
-    m += 0.30 * nz(200, 2200) * c([(-2.5, 0), (BLOW, .05), (BLOW + .1, .5), (-.9, .55), (-.24, 1.0), (0, .8), (.5, .2), (1.0, 0)])
+    m += 0.55 * nz(28, 95) * c([(-2.5, .16), (-2.1, .24), (BLOW - .05, .55), (BLOW, 1.1), (-1.0, .7), (0, .35), (1.1, 0)])
+    m += 0.30 * nz(200, 2200) * c([(-2.5, .035), (BLOW, .06), (BLOW + .1, .5), (-.9, .55), (-.24, 1.0), (0, .8), (.5, .2), (1.0, 0)])
     A.place(m, A.sfx_sub_drop(1.6), at(BLOW), 0.85)
     A.place(m, A.sfx_shatter(), at(BLOW + 0.05), 0.40)
     A.place(m, A.sfx_thump(44, 1.0, 0.6), at(BLOW), 0.95)
@@ -153,7 +153,7 @@ def opening():
     M.place(mu, M.brass([M.D - 24, M.D - 12], 1.6, bright=0.6, attack=0.9), at(BLOW), 0.35)
     mu = M.reverb(mu, 2.0, 0.3, 5)[:n]
     m = np.tanh((m * 0.8 + 0.55 * mu / np.abs(mu).max()) * 1.1)
-    return m / np.abs(m).max() * 0.80 * c([(-2.5, 0), (-2.42, 1), (.0, 1), (1.15, 0)])
+    return m / np.abs(m).max() * 0.80 * c([(-2.5, .35), (-2.2, 1), (.0, 1), (1.15, 0)])
 
 
 def main(leap, out):
@@ -168,10 +168,11 @@ def main(leap, out):
     x = x if x.ndim == 1 else x.mean(1)
     with open(os.path.join(src, "timeline.json")) as f:
         q = next(z for z in json.load(f)["lines"] if z["name"] == "noob_normal")
-    seg = x[int(q["start"] * SR):int(q["end"] * SR)].copy()
+    seg = x[int(q["start"] * SR):int((q["end"] + 0.10) * SR)].copy()
     e = int(0.012 * SR)
     seg[:e] *= np.linspace(0, 1, e)
-    seg[-e:] *= np.linspace(1, 0, e)
+    e = int(0.13 * SR)                                       # (the end of the last word rings out)
+    seg[-e:] *= np.linspace(1, 0, e) ** 0.7
     dry, wet = np.zeros(N), np.zeros(N + 5 * SR)
     at = SAY["noob_normal"]
     A.place(dry, seg, at, 1.0)

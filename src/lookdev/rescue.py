@@ -49,8 +49,8 @@ def day(w):
 
 
 def eye_r(w):
-    """And from outside (the scale of leap_light's rings: 1 = 1 m)."""
-    return keys(w, [(0.0, 7.0), (4.5, 5.6)]) if w < WC else mix(2.2, 0.0, ss(WH + 0.25, SHUT, w) ** 1.6)
+    """And from outside (in metres)."""
+    return keys(w, [(0.0, Q.R1), (4.5, 7.4)]) if w < WC else mix(2.2, 0.0, ss(WH + 0.25, SHUT, w) ** 1.6)
 
 
 # ------------------------------------------------------------------ where they are
@@ -501,9 +501,7 @@ def effects(E, t):
     for ob in (E.cell, E.cell_head, E.cell_glow):
         ob.hide_render = True
     if k in OUT:
-        L["eye_k"].outputs[0].default_value = max(0.01, eye_r(w))
-        for ob in L["eye"]:
-            ob.hide_render = k not in "ABH" or (k == "H" and w > SHUT)
+        Q.hole(E, eye_r(w) if k in "ABH" and not (k == "H" and w > SHUT) else None, v)
         for ob in E.light_ground:
             ob.hide_render = k in "IJK" and False
     else:
