@@ -844,7 +844,7 @@ def dragon(E, t):
         E.Dact = E.D
         bpy.context.view_layer.update()
         return
-    act = which(t)[0] == "jump"
+    act = which(t)[0] == "jump" and t < 24.27
     D = E.D2 if act else E.D
     other = E.D if act else E.D2
     E.Dact = D
