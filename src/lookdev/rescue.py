@@ -222,7 +222,7 @@ def swing(w):
 
 def noob_q(w):
     if w < CATCH:
-        r = 0.55 * (w - CATCH)                               # turning over, slowly
+        r = 1.25 * (w - CATCH)                               # turning over, slowly
         return lie((-1, 0.10 + 0.35 * math.sin(r), 0.10 + 0.30 * (w - CATCH) * 0.4), (0.0, -0.45 + 0.5 * math.sin(r), -0.9))
     a, s = swing(w), w - CATCH
     f = Vector((0.0, -0.45, -0.9)).lerp(Vector((0.12, -1.0, 0.05)), ss(0.05, 0.75, s))
@@ -230,9 +230,9 @@ def noob_q(w):
 
 
 def free_pose(w):
-    s, c = math.sin(w * 3.1), math.sin(w * 2.3 + 1)          # the wind has his arms and legs
-    return {"chest_lean": -10 + 3 * s, "head_nod": -12 + 4 * c, "head_tilt": 7 * s, "arm_sl": {"fwd": -30 + 8 * s, "out": 58 + 7 * c}, "arm_sr": {"fwd": -24 - 8 * c, "out": 48 + 6 * s},
-            "leg_sl": {"fwd": -20 + 9 * s, "out": 12}, "leg_sr": {"fwd": -30 - 8 * c, "out": 9}}
+    s, c = math.sin(w * 5.2), math.sin(w * 4.1 + 1)          # the wind has his arms and legs
+    return {"chest_lean": -10 + 4 * s, "head_nod": -12 + 7 * c, "head_tilt": 9 * s, "arm_sl": {"fwd": -30 + 15 * s, "out": 58 + 12 * c}, "arm_sr": {"fwd": -24 - 15 * c, "out": 48 + 11 * s},
+            "leg_sl": {"fwd": -20 + 14 * s, "out": 12}, "leg_sr": {"fwd": -30 - 13 * c, "out": 9}}
 
 
 def hung_pose(w):
@@ -465,10 +465,10 @@ def flash(w):
 THICK = {"s0": 1.45, "s1": 1.45, "s2": 1.45, "f0": 1.5, "f1": 1.5, "hand": 1.3, "socket": 1.15}
 
 
-def arm(E, side, m, target, k, grip):
+def arm(E, side, m, target, k, grip, sparks=True):
     """One arm to `target` (his own frame). Stouter than in the Short: they have to carry a man."""
     import ep10_p13_patch as P13
-    P13.chain(E, side, m, *P13.ik(P13.SHOULDER[side], target, P13.OUTV[side]), k, grip=grip, sparks=True)
+    P13.chain(E, side, m, *P13.ik(P13.SHOULDER[side], target, P13.OUTV[side]), k, grip=grip, sparks=sparks)
     if k <= 0:
         return
     A = E.arms[side]
@@ -515,10 +515,10 @@ def collar(E):
 
 # The blocks the hole takes at RH, measured once on the cut ground, from the rim in; the two in the middle last of all.
 CELLS = [(4.5, -3), (3.5, -4), (2.5, 4), (3.5, -3), (-1.5, 4), (-0.5, 4), (-3.5, -3), (-4.5, -2), (3.5, 3), (-4.5, 1), (0.5, 4), (4.5, -2), (-0.5, -4), (-4.5,
-         -1), (-2.5, -3), (-4.5, 0), (2.5, -3), (-3.5, -2), (2.5, 3), (3.5, 2), (4.5, -1), (-3.5, 2), (-2.5, 3), (3.5, -2), (0.5, 3), (-3.5, 1), (1.5, -3),
-         (-1.5, -3), (3.5, -1), (-1.5, 3), (0.5, -3), (1.5, 3), (3.5, 0), (-0.5, 3), (-2.5, 2), (-0.5, -3), (-3.5, 0), (-3.5, -1), (3.5, 1), (2.5, -2), (2.5,
-         2), (-2.5, -2), (-1.5, 2), (1.5, 2), (-2.5, 1), (0.5, 2), (-1.5, -2), (2.5, 1), (-2.5, -1), (-0.5, 2), (-0.5, -2), (1.5, -2), (2.5, -1), (2.5, 0),
-         (0.5, -2), (-2.5, 0), (-1.5, -1), (1.5, 1), (-1.5, 1), (1.5, -1), (-1.5, 0), (-0.5, 1), (0.5, 1), (1.5, 0), (-0.5, -1), (0.5, -1), (0.5, 0), (-0.5, 0)]
+         -1), (1.5, 3), (3.5, 0), (3.5, 1), (0.5, -3), (-2.5, -3), (-4.5, 0), (2.5, -3), (-3.5, -2), (2.5, 3), (3.5, 2), (4.5, -1), (-3.5, 2), (-2.5, 3), (3.5,
+         -2), (0.5, 3), (-3.5, 1), (1.5, -3), (-1.5, -3), (3.5, -1), (-1.5, 3), (-0.5, 3), (-2.5, 2), (-0.5, -3), (-3.5, 0), (-3.5, -1), (2.5, -2), (2.5, 2),
+         (-2.5, -2), (-1.5, 2), (1.5, 2), (-2.5, 1), (0.5, 2), (-1.5, -2), (2.5, 1), (-2.5, -1), (-0.5, 2), (-0.5, -2), (1.5, -2), (2.5, -1), (2.5, 0), (0.5,
+         -2), (-2.5, 0), (-1.5, -1), (1.5, 1), (-1.5, 1), (1.5, -1), (-1.5, 0), (-0.5, 1), (0.5, 1), (1.5, 0), (-0.5, -1), (0.5, -1), (0.5, 0), (-0.5, 0)]
 
 
 def locks():
@@ -551,6 +551,7 @@ def effects(E, t):
         Q.glass(E, True)
         shut = w > SHUT + 0.10
         Q.hole(E, eye_r(w) if k in "AB" else RH if k in "FG" and not shut else None, v, shut=True, burn=float(k in "AB"))
+        Q.wall_top(k == "G")
         Q.his_sun(E, mix(0.30, 0.06, ss(0, 4.2, w)) if k in "AB" else None)
         for ob in E.light_ground + L.get("tufts", []):
             ob.hide_render = False
@@ -618,7 +619,7 @@ def effects(E, t):
                 up = inv @ (m.translation + Vector((-0.30, -0.42, 1.05)))
                 tgt = flow(w, [(WD, Vector((-0.75, -0.65, -0.1))), (CATCH, Vector((-0.95, -0.35, 0.15))), (9.75, Vector((-0.92, -0.10, 0.62))), (10.5, Vector((-0.95, -0.25, 0.25)))]).lerp(up, ss(10.95, 11.55, w))
                 tgt = tgt.lerp(Vector((-0.92, -0.3, 0.15)), ss(OUT_AT + 0.05, OUT_AT + 0.5, w))
-            arm(E, side, m, reach(tgt, side), ka, grip)
+            arm(E, side, m, reach(tgt, side), ka, grip, w < UNFOLD + UNFOLD_L)      # (their clock stops with the arms: left on, the last ones hang there)
     # the flame: one, short, under him, and away from whoever hangs there
     lev = thrust(w)
     down = (m.to_3x3() @ Vector((0, 0, -1))).normalized()
@@ -642,7 +643,7 @@ def effects(E, t):
     L["jet_light"].data.energy = 26 * lev * (1.0 if k in VOID else 1.6 if k == "F" or w < OUT_AT else 0.5)
     # the well rushing by
     c = limp(w) if w < CATCH else patch_p(w)
-    vz = abs((patch_p(w + 0.02).z - patch_p(w).z) / 0.02) if w > CATCH else 4.6
+    vz = abs((patch_p(w).z - patch_p(w - 0.02).z) / 0.02) if w > CATCH + 0.02 else 4.6      # (looking back: ahead may be past a cut)
     for ob, a, d, ph, sz in L["rush"]:
         ob.hide_render = k not in VOID
         if ob.hide_render:
@@ -693,7 +694,7 @@ def glow(E, path, v):
         z = at(EYE + Z * 0.2)
         if z:
             r = np.hypot((xx - z[0]), (yy - z[1]) * 0.8) / z[2]
-            add(0.55 * ss(14.5, OUT_AT - 0.05, w) * (1 - ss(OUT_AT, SHUT, w)) * np.exp(-(r / 1.2) ** 2), (0.45, 0.85, 1.0))
+            add(0.20 * ss(14.9, OUT_AT - 0.05, w) * (1 - ss(OUT_AT, SHUT, w)) * np.exp(-(r / 0.75) ** 2), (0.45, 0.85, 1.0))
     if k == "E":                                             # the dark comes up after them
         s = ss(WE + 0.3, WF, w)
         edge = h * (1.16 - 0.34 * s) + h * 0.03 * np.sin(xx / W * 17 + w * 3) + h * 0.02 * np.sin(xx / W * 41 - w * 4)

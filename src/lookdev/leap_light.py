@@ -592,6 +592,15 @@ def his_sun(E, power):
         ob.data.energy = sun.data.energy * power
 
 
+def wall_top(dark):
+    """The top of the hole's walls: burning, or (seen from the meadow as the blocks come home) only the dark."""
+    for wm in bpy.data.materials:
+        if wm.name.startswith("void_wall"):
+            ramp = next(n for n in wm.node_tree.nodes if n.type == "VALTORGB").color_ramp.elements
+            for i, c in enumerate(((0.16, 0.02, 0.26, 1), (0.22, 0.025, 0.34, 1)) if dark else ((1.0, 0.40, 0.08, 1), (0.80, 0.16, 0.26, 1))):
+                ramp[i].color = c
+
+
 def hole(E, r, v, shut=False, burn=1.0):
     """The void open in the ground, r metres wide from its middle to its edge; None: this picture has none of it."""
     L = E.leap
