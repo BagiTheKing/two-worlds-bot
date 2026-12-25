@@ -155,3 +155,5 @@ Render: `render_episode.yml` with `new_look=src/lookdev/leap.py`, `prep_dir=movi
 - Steve turns to us as they fly over him, and runs: he never flips at the cut to 19.6.
 - The duck hops into his lap by itself, in front of his open arm; then both arms close round it.
 - Null's eyes: two plain blinks, the head's light steady; the grin is drawn from the middle out.
+
+5/5 passed its independent review on the third pass (2026-12-25) and was sent to the creator; their approval comes before any 1080p render. To do with that render: the Noob's arm starts its move 2-3 pictures earlier at 37.2 (it brushes the duck); Steve's run needs steps at 18.6-19.6 (sound); a gentler drop in level over the first second after 4/5.
