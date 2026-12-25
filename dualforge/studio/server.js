@@ -21,9 +21,9 @@ const phone = require('./phone');
 const fix = require('./fix');
 
 const SERVER = process.env.DUALFORGE_SERVER === '1';
-const VERSION = '4.5.1', HERE = __dirname, DATA = process.env.DUALFORGE_DATA || path.join(HERE, 'data');
+const VERSION = '4.6', HERE = __dirname, DATA = process.env.DUALFORGE_DATA || path.join(HERE, 'data');
 const PORT = +process.env.DUALFORGE_PORT || 4321, KEY = crypto.randomBytes(18).toString('base64url');
-const OWN = ['server.js', 'cli.js', 'team.js', 'cloud.js', 'media.js', 'flow.js', 'fix.js', 'phone.js', 'ctl.js', 'icon.png', 'index.html', 'presets.json', 'READ ME FIRST.txt', 'Start_DualForge.bat'];
+const OWN = ['server.js', 'cli.js', 'team.js', 'cloud.js', 'media.js', 'flow.js', 'fix.js', 'phone.js', 'ctl.js', 'icon.png', 'inter.woff2', 'inter-license.txt', 'index.html', 'presets.json', 'READ ME FIRST.txt', 'Start_DualForge.bat'];
 fs.mkdirSync(DATA, { recursive: true });
 
 const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8').replace(/^\uFEFF/, '')); } catch { return d; } };
@@ -245,6 +245,7 @@ const serve = async (req, res, byPhone) => {
   const u = new URL(req.url, 'http://127.0.0.1'), host = (req.headers.host || '').replace(/:\d+$/, '');
   if (!byPhone && !['127.0.0.1', 'localhost'].includes(host)) return give(res, 403, 'no', 'text/plain');
   if (u.pathname === '/manifest.json') return give(res, 200, { name: 'DualForge Studio', short_name: 'DualForge', start_url: '/', display: 'standalone', background_color: '#0b0e14', theme_color: '#0b0e14', icons: [{ src: '/icon.png', sizes: '512x512', type: 'image/png' }] });
+  if (u.pathname === '/inter.woff2') return give(res, 200, fs.existsSync(path.join(HERE, 'inter.woff2')) ? fs.readFileSync(path.join(HERE, 'inter.woff2')) : '', 'font/woff2');
   if (u.pathname === '/icon.png') return give(res, 200, fs.readFileSync(path.join(HERE, 'icon.png')), 'image/png');
   if (byPhone) {
     if (u.pathname === '/pair') {
