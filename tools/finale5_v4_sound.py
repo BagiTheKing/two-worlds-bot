@@ -14,13 +14,13 @@ import music as M                                                      # noqa: E
 
 SR = A.SR
 rng = np.random.default_rng(54)
-WC, WD, WE, WF, WG, WK, WH = 4.40, 8.20, 10.80, 12.60, 13.90, 15.30, 17.50                                  # rescue.py
-UNFOLD, UNFOLD_L, SWOOP, CATCH, TAUT, OUT_AT, STUCK, FREE, SHUT = 4.75, 2.40, 7.74, 9.30, 9.56, 15.34, 15.55, 15.88, 16.15
-END = 18.5
+WC, WD, WE, WF, WG, WK, WH = 4.40, 8.20, 10.80, 12.60, 13.90, 15.30, 17.70                                  # rescue.py
+UNFOLD, UNFOLD_L, SWOOP, CATCH, TAUT, OUT_AT, STUCK, FREE, SHUT = 4.75, 2.40, 7.74, 9.30, 9.56, 15.34, 15.55, 16.08, 16.35
+END = 18.7
 N = int(END * SR)
 T = np.arange(N) / SR
 CELLS = 66                                                             # (rescue.locks: how many come back before the last two)
-LOCKS = [12.30 + 2.96 * (i / 59) ** 0.95 for i in range(60)] + [15.36 + 0.09 * i for i in range(6)]
+LOCKS = [12.30 + 2.96 * (i / 59) ** 0.95 for i in range(60)] + [15.36 + 0.115 * i for i in range(6)]
 CALM = [(0, 1), (OUT_AT, 1), (STUCK, .60), (SHUT - .02, .72), (SHUT, 1.0), (END, 1)]
 
 
@@ -64,8 +64,8 @@ def score():
         put(M.brass([m - 12, m], d + 0.1, bright=0.8, attack=0.04), a, 0.42)
     # out, and he sticks: the chord hangs and shakes; he pulls; free; then the ground, and the day
     put(M.brass([D - 12, D - 5, D], 0.30, bright=0.8, attack=0.02), OUT_AT, 0.40)
-    for i in range(5):
-        put(M.strings([D - 24, D - 17, D - 11 + i // 2, D + 1 + i // 2], 0.10, bright=0.6 + 0.06 * i, attack=0.01), STUCK + 0.02 + 0.066 * i, 0.34 + 0.05 * i)
+    for i in range(8):
+        put(M.strings([D - 24, D - 17, D - 11 + i // 3, D + 1 + i // 3], 0.10, bright=0.6 + 0.06 * i, attack=0.01), STUCK + 0.02 + 0.066 * i, 0.32 + 0.035 * i)
     put(M.strings([D - 12, D - 5, D, D + 7], 0.30, bright=0.8, attack=0.02), FREE, 0.42)
     put(M.timpani(D - 24, 1.0), SHUT, 1.0)
     put(M.brass([D - 24, D - 12, D - 5, D, D + 4], 1.9, bright=0.8, attack=0.03), SHUT, 0.50)
@@ -78,7 +78,7 @@ def score():
 def bed():
     mix = np.zeros(N)
     place = lambda c, at, g: A.place(mix, c, at, g)
-    mix += 0.30 * noise(160, 1400) * curve([(0, .6), (WC, .9), (6.0, .6), (SWOOP, .55), (WD - .05, 1.2), (WD + .1, .7), (CATCH, .8), (10.4, .25), (11.2, .4), (WF - .02, 1.0), (13.15, 1.2), (WG - .02, .7), (WG + .02, .16), (OUT_AT - .05, .25), (OUT_AT + .05, .7), (STUCK, .2), (FREE, .5), (SHUT - .05, .3), (16.75, .8), (WH, .5), (END, .3)])
+    mix += 0.30 * noise(160, 1400) * curve([(0, .6), (WC, .9), (6.0, .6), (SWOOP, .55), (WD - .05, 1.2), (WD + .1, .7), (CATCH, .8), (10.4, .25), (11.2, .4), (WF - .02, 1.0), (13.15, 1.2), (WG - .02, .7), (WG + .02, .16), (OUT_AT - .05, .25), (OUT_AT + .05, .7), (STUCK, .2), (FREE, .5), (SHUT - .05, .3), (16.95, .8), (WH, .5), (END, .3)])
     mix += 0.34 * noise(30, 115) * curve([(0, .8), (WC, .9), (SWOOP, .8), (CATCH, .8), (TAUT, 1.2), (10.6, .7), (WF, 1.1), (WG, 1.0), (15.25, 1.3), (OUT_AT + .05, .5), (SHUT - .02, .3), (SHUT, 1.2), (SHUT + .6, .3), (WH, .1), (END, 0)])
     th = A.sfx_thruster(END - WC)
     th = A.band(th, 30, 1300) + 0.25 * A.band(th, 3200, 9000)             # (without its whine near 2300 Hz)
@@ -119,8 +119,8 @@ def bed():
     place(A.sfx_thump(92, 0.25, 0.8), STUCK, 0.75)
     place(A.sfx_servo(0.14, 1.4), 15.58, 0.30)
     place(A.sfx_clunk(1.2), 15.71, 0.60)
-    place(A.sfx_groan(0.35), 15.62, 0.34)
-    place(A.sfx_servo(0.30, 0.7), 15.68, 0.40)
+    place(A.sfx_groan(0.48), 15.64, 0.34)
+    place(A.sfx_servo(0.44, 0.7), 15.68, 0.40)
     place(A.sfx_thump(120, 0.16, 0.8), FREE, 0.60)
     place(A.sfx_whoosh(0.35), FREE - 0.05, 0.55)
     place(A.sfx_place(), SHUT - 0.10, 0.55)
@@ -128,7 +128,7 @@ def bed():
     place(A.sfx_sub_drop(1.4), SHUT, 0.70)
     for i in range(14):
         place(A.sfx_place(), SHUT + 0.22 + 0.7 * rng.random(), 0.06 + 0.08 * rng.random())
-    place(A.sfx_whoosh(0.8), 16.55, 0.55)
+    place(A.sfx_whoosh(0.8), 16.75, 0.55)
     return mix
 
 

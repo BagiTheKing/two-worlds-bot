@@ -9,9 +9,9 @@ E 10.80 from below, in front: his face, the Noob asleep, and far above the day t
 F 12.60 from down in the shaft: past us, to the hole; blocks lock along its rim
 G 13.90 looking down into it: they race up at us, the blocks close round them
 K 15.30 in the grass: out; the Noob sticks; one pull; free; and the last block slams shut under his shoes
-H 17.50 up the cliff; Steve hanging from the dock; the other hand takes him
-I 20.40 Steve's face
-J 21.70 one in each hand, over the valley, down on the grass
+H 17.70 up the cliff; Steve hanging from the dock; the other hand takes him
+I 20.60 Steve's face
+J 21.90 one in each hand, over the valley, down on the grass
 
 No camera noise anywhere: the lens is carried by whoever it follows. Movement runs through its keys (flow), never stops at them.
 leap.py hands every picture from v = 45 on to this file."""
@@ -26,12 +26,12 @@ import leap_light as Q
 from leap import Z, keys, lie, lin, mix, ss
 
 V0 = 45.0
-WB, WC, WD, WE, WF, WG, WK, WH, WI, WJ, END = 2.70, 4.40, 8.20, 10.80, 12.60, 13.90, 15.30, 17.50, 20.40, 21.70, 26.10
+WB, WC, WD, WE, WF, WG, WK, WH, WI, WJ, END = 2.70, 4.40, 8.20, 10.80, 12.60, 13.90, 15.30, 17.70, 20.60, 21.90, 26.30
 STARTS = (WB, WC, WD, WE, WF, WG, WK, WH, WI, WJ)
 CUTS = [V0 + x for x in (0.0,) + STARTS]
 SAY = {"patch_allow": 0.60}
-TIP, UNFOLD, UNFOLD_L, SWOOP, CATCH, TAUT, OUT_AT, SHUT = 2.30, 4.75, 2.40, 7.74, 9.30, 9.56, 15.34, 16.15
-STUCK, FREE = 15.55, 15.88                                   # the Noob wedged in the last gap
+TIP, UNFOLD, UNFOLD_L, SWOOP, CATCH, TAUT, OUT_AT, SHUT = 2.30, 4.75, 2.40, 7.74, 9.30, 9.56, 15.34, 16.35
+STUCK, FREE = 15.55, 16.08                                   # the Noob wedged in the last gap
 VOID, DAY = "CDE", "ABFGKHIJ"
 AX, EYE, LEDGE = Q.AXIS, Q.EYE, Q.LEDGE
 DECK = Vector((7.10, -27.10, 11.0))
@@ -103,7 +103,8 @@ def along(table, s, n=240):
     return table[i] + (table[i + 1] - table[i]) * (x - i)
 
 
-UPZ = [(WF, -17.6), (13.0, -14.2), (13.4, -11.0), (WG, -8.0), (14.6, -4.3), (15.1, -1.6), (OUT_AT, 0.3), (15.48, 1.10), (15.58, 1.34), (15.86, 1.46), (16.0, 2.3), (SHUT, 3.35), (16.4, 4.1), (16.65, 4.9), (16.95, 8.0), (WH, 17.0)]
+UPF = [(WF, -16.6), (12.9, -13.2), (13.3, -9.6), (WG, -5.4)]          # seen from below: past us and away, into the light
+UPZ = [(WF, -17.6), (13.0, -14.2), (13.4, -11.0), (WG, -7.6), (14.6, -4.3), (15.1, -1.6), (OUT_AT, 0.3), (15.48, 1.10), (15.58, 1.34), (15.76, 1.33), (15.86, 1.45), (15.94, 1.42), (16.06, 1.54), (16.2, 2.35), (SHUT, 3.35), (16.6, 4.05), (16.85, 4.75), (17.15, 7.2), (WH, 14.5)]
 
 
 def over_edge(w):
@@ -129,7 +130,7 @@ def patch_p(w):
         e = w - TAUT                                         # (the arm runs out: it pulls him down, once, and lets him back)
         dip = 0.34 * math.exp(-e / 0.28) * math.sin(e * 6.5) if e > 0 else 0.0
         return Vector((mix(q.x, AX.x, k) + 0.5 * dip, mix(q.y, AX.y, k), along(PATH, s) - dip))
-    return EYE + Vector((0.0, 0.0, flow(w, UPZ)))
+    return EYE + Vector((0.0, 0.0, flow(w, UPF if w < WG else UPZ)))
 
 
 TURN = [(WC, lie((0.10, -0.86, 0.5), (0, -0.5, -0.86))), (6.4, lie((-0.05, -0.82, 0.57), (0.03, -0.57, -0.82))), (7.55, lie((0.0, -0.77, 0.64), (0.0, -0.64, -0.77))), (8.0, lie((0.0, -0.9, 0.4), (0.1, -0.4, -0.9)))]
@@ -200,18 +201,18 @@ def camera_at(v):
         return {"loc": loc, "look": m + Vector((0.0, 0.0, mix(0.50, 0.75, u))), "lens": 20, "roll": mix(5, -2, u), "fstop": 5.6, "focus": (m - loc).length}
     if k == "F":
         u = lin(WF, WG, w)
-        loc = EYE + Vector((0.75, -1.9, -13.6 + 1.2 * u))
-        look = (EYE + Z * 0.5).lerp(p, 0.30 * ss(WF - 0.1, WF + 0.3, w) * (1 - ss(0.30, 0.75, u)))
-        return {"loc": loc, "look": look, "lens": 23, "fstop": 9.0, "focus": 9.0, "up": Vector((0.25, 1, 0))}
+        loc = EYE + Vector((0.25, 1.75, -13.6 + 1.0 * u))
+        look = (EYE + Z * 0.5).lerp(p, 0.42 * (1 - 0.7 * ss(0.30, 1.0, u)))
+        return {"loc": loc, "look": look, "lens": 22, "fstop": 9.0, "focus": 7.0, "up": Vector((0.12, 1, 0))}
     if k == "G":
         u = lin(WG, WK, w)
-        loc = EYE + Vector((mix(0.9, 0.4, u), mix(-3.1, -2.5, u), mix(4.3, 3.7, u)))
+        loc = EYE + Vector((mix(0.9, 0.4, u), mix(-3.0, -2.2, u), mix(4.4, 4.1, u)))
         return {"loc": loc, "look": EYE + Vector((0.0, 0.15, mix(-2.6, -0.4, u ** 1.5))), "lens": 24, "roll": mix(-6, 0, ss(0, 1, u)), "fstop": 7.0, "focus": 6.0}
     if k == "K":
-        u = ss(WK, 16.6, w)
-        loc = EYE + Vector((mix(2.15, 1.95, u), mix(-5.35, -5.05, u), mix(1.55, 1.40, u)))
-        up = flow(w, [(WK, 0.55), (15.5, 0.85), (FREE, 1.0), (SHUT, 1.45), (16.6, 1.75), (16.8, 3.0), (17.0, 6.0), (WH, 13.5)])
-        return {"loc": loc, "look": EYE + Vector((0, 0, up)), "lens": 25, "fstop": 7.0, "focus": 5.6}
+        u = ss(WK, 16.8, w)
+        loc = EYE + Vector((mix(2.2, 2.15, u), mix(-5.35, -5.85, u), mix(1.55, 1.35, u)))
+        up = flow(w, [(WK, 0.60), (15.5, 0.95), (FREE, 1.15), (SHUT, 1.95), (16.8, 2.45), (17.05, 3.6), (17.3, 5.8), (WH, 11.0)])
+        return {"loc": loc, "look": EYE + Vector((0, 0, up)), "lens": 24, "fstop": 7.0, "focus": 6.0}
     loc = EYE + Vector((3, -9, 20))
     return {"loc": loc, "look": p, "lens": 30, "fstop": 8.0, "focus": 9.0}
 
@@ -228,7 +229,7 @@ def swing(w):
 def noob_q(w):
     if w < CATCH:
         r = 1.25 * (w - CATCH)                               # turning over, slowly
-        return lie((-1, 0.10 + 0.35 * math.sin(r), 0.10 + 0.30 * (w - CATCH) * 0.4), (0.0, -0.45 + 0.5 * math.sin(r), -0.9))
+        return lie((-1, 0.10 + 0.55 * math.sin(r), 0.10 + 0.22 * (w - CATCH)), (0.0, -0.45 + 0.5 * math.sin(r), -0.9))
     a, s = swing(w), w - CATCH
     f = Vector((0.0, -0.45, -0.9)).lerp(Vector((0.12, -1.0, 0.05)), ss(0.05, 0.75, s))
     return lie((-math.sin(a), 0.10 * (1 - ss(0, 0.8, s)) + 0.04, math.cos(a)), f)
@@ -332,7 +333,7 @@ def stage(st, t, h):
              {"loc": c + Vector((-1.9, -2.8, -0.6)), "to": c, "energy": 190, "color": "#FFEBD6", "size": 2.0},
              {"loc": c + Vector((2.8, -0.6, -1.4)), "to": c, "energy": 120, "color": "#A24DFF", "size": 1.8}]
     elif k == "F":
-        L = [{"loc": g + Vector((1.4, -1.6, -2.6)), "to": g - Z, "energy": 90, "color": "#B9A0FF", "size": 1.6}]
+        L = [{"loc": g + Vector((1.2, 2.6, -2.2)), "to": g - Z * 0.6, "energy": 150, "color": "#D9CCFF", "size": 1.6}]
     elif k == "G":
         L = [{"loc": EYE + Vector((0.3, -0.6, 4.4)), "to": g - Z * 0.4, "energy": 95, "color": "#FFF4E6", "size": 1.8}]
     elif k == "K":
@@ -388,12 +389,22 @@ def build(E, L):
     K(bx, cb.inputs[0]); K(by, cb.inputs[1])
     K(cb.outputs[0], wn.inputs["Vector"]); K(cb.outputs[0], cl.inputs["Vector"])
     cl.inputs["Scale"].default_value = 0.45
-    rad = op("SQRT", op("ADD", op("MULTIPLY", bx, bx), op("MULTIPLY", by, by)))
+    cl2 = N("ShaderNodeTexNoise")
+    K(cb.outputs[0], cl2.inputs["Vector"])
+    cl2.inputs["Scale"].default_value = 0.30
+    L["day_real"] = N("ShaderNodeValue")                     # 0: the ring as he fell through it; 1: the opening as F shows it
+    real = L["day_real"].outputs[0]
+    rnd = op("SQRT", op("ADD", op("MULTIPLY", bx, bx), op("MULTIPLY", by, by)))
+    sqr = op("MAXIMUM", op("ABSOLUTE", op("MULTIPLY", bx, 1.12)), op("ABSOLUTE", by))
+    rad = op("ADD", op("MULTIPLY", rnd, op("SUBTRACT", 1.0, real)), op("MULTIPLY", op("ADD", op("MULTIPLY", sqr, 0.85), op("MULTIPLY", rnd, 0.22)), real))
     ang = op("ARCTAN2", by, bx)
     rr = op("SUBTRACT", op("ADD", rad, op("ADD", op("MULTIPLY", wn.outputs["Value"], 0.55), op("MULTIPLY", op("SINE", op("MULTIPLY", ang, 3.0)), 0.18))), R)    # metres outside the edge
     sky = mixc(op("GREATER_THAN", cl.outputs[0], 0.60), (0.13, 0.38, 0.95, 1), (0.92, 0.96, 1.0, 1))
     gold, dark = (1.0, 0.42, 0.06, 1), (0.05, 0.012, 0.13, 1)
     violet = (0.42, 0.06, 0.62, 1)
+    sky = mixc(real, sky, mixc(op("GREATER_THAN", cl2.outputs[0], 0.60), (0.15, 0.42, 0.95, 1), (0.75, 0.82, 0.90, 1)))
+    gold = mixc(real, gold, (0.20, 0.045, 0.05, 1))
+    violet = mixc(real, violet, (0.62, 0.12, 0.36, 1))
     col = mixc(op("GREATER_THAN", rr, 0.0), sky, mixc(op("GREATER_THAN", rr, 0.55), gold, mixc(op("GREATER_THAN", rr, 1.25), violet, mixc(op("GREATER_THAN", rr, 2.2), (0.12, 0.02, 0.28, 1), dark))))
     st_ = op("ADD", 0.10, op("ADD", op("MULTIPLY", op("LESS_THAN", rr, 0.0), 0.15), op("MULTIPLY", op("LESS_THAN", rr, 1.25), 0.9)))
     out, em = N("ShaderNodeOutputMaterial"), N("ShaderNodeEmission")
@@ -507,7 +518,7 @@ def thrust(w):
     """How hard he burns: on the dive, and with all he has against the weight."""
     if w < TIP:
         return 0.05
-    return flow(w, [(TIP, 0.5), (2.7, 1.0), (WC, 0.35), (SWOOP, 0.35), (WD, 0.8), (9.2, 0.5), (TAUT, 0.9), (9.9, 1.8), (10.6, 1.35), (11.3, 1.5), (WF, 2.0), (STUCK, 1.4), (15.75, 2.2), (SHUT, 1.8), (WH, 1.4)])
+    return flow(w, [(TIP, 0.5), (2.7, 1.0), (WC, 0.35), (SWOOP, 0.35), (WD, 0.8), (9.2, 0.5), (TAUT, 0.9), (9.9, 1.8), (10.6, 1.35), (11.3, 1.5), (WF, 2.0), (STUCK, 1.4), (15.75, 2.3), (SHUT, 1.8), (WH, 1.4)])
 
 
 def wrist(E):
@@ -519,9 +530,9 @@ def wrist(E):
             if ch.type == "MESH" and not ch.name.startswith(("light_", "leap", "cell")):
                 P += [inv @ (ch.matrix_world @ Vector(b)) for b in ch.bound_box]
         lo, hi = (Vector([f(p[i] for p in P) for i in range(3)]) for f in (min, max))
-        E.wrist = Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z + 0.10 * (hi.z - lo.z)))
+        E.wrist = Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z + 0.17 * (hi.z - lo.z)))
         print("RESCUE arm", [round(x, 2) for x in (*lo, *hi)], flush=True)
-    return A.matrix_world @ E.wrist
+    return A.matrix_world @ E.wrist + Vector((-0.03, -0.29, 0.0))         # (every lens is on that side: the hand lies round it in full view)
 
 
 # The blocks the hole takes at RH, measured once on the cut ground, from the rim in; the two in the middle last of all.
@@ -536,7 +547,7 @@ def locks():
     """When each comes back: faster and faster; the six round him while he sticks; and the two under his shoes."""
     n = len(CELLS) - 8
     return ([(q, mix(12.30, 15.26, (i / (n - 1)) ** 0.95)) for i, q in enumerate(CELLS[:n])]
-            + [(q, 15.36 + 0.09 * i) for i, q in enumerate(CELLS[n:-2])] + [(CELLS[-2], SHUT - 0.10), (CELLS[-1], SHUT)])
+            + [(q, 15.36 + 0.115 * i) for i, q in enumerate(CELLS[n:-2])] + [(CELLS[-2], SHUT - 0.10), (CELLS[-1], SHUT)])
 
 
 LOCKS = locks()
@@ -581,7 +592,9 @@ def effects(E, t):
                 ob.hide_render = (ob.location - eye - ray * x).length < 1.5 * max(ob.scale) + 11.0 * x
     L["day"].hide_render = k not in VOID
     L["day"].location = (AX.x, AX.y + (17.0 if k == "E" else 0.0), 1.0)        # (E looks up past them: it stands behind them there)
-    L["day_k"].outputs[0].default_value = day(w) if k != "E" else math.ceil(mix(11.0, 6.0, lin(WE, WF, w)) * 6) / 6
+    L["day_k"].outputs[0].default_value = day(w) if k != "E" else math.ceil(mix(5.6, 3.3, lin(WE, WF, w)) * 4) / 4
+    L["day"].scale = (2, 2, 1) if k == "E" else (1, 1, 1)    # (its blocks a metre wide, as the real ones)
+    L["day_real"].outputs[0].default_value = float(k == "E")
     # the earth closes
     if k in "FGK":
         C = LOCKS
@@ -638,8 +651,8 @@ def effects(E, t):
                 up = inv @ (m.translation + Vector((-0.30, -0.42, 1.05)))
                 tgt = flow(w, [(WD, Vector((-0.75, -0.65, -0.1))), (CATCH, Vector((-0.95, -0.35, 0.15))), (9.75, Vector((-0.92, -0.10, 0.62))), (10.5, Vector((-0.95, -0.25, 0.25)))]).lerp(up, ss(10.95, 11.55, w))
                 tgt = tgt.lerp(Vector((-0.92, -0.3, 0.15)), ss(OUT_AT + 0.02, OUT_AT + 0.2, w))
-                two = inv @ wrist(E) + Vector((-0.16, -0.12, 0.10))              # stuck: he takes him with the other one too, and pulls
-                tgt = tgt.lerp(reach(two, "l"), ss(15.58, 15.72, w) * (1 - ss(16.45, 16.75, w)))
+                two = inv @ wrist(E) + Vector((-0.27, 0.16, -0.10))              # stuck: he takes him with the other one too, and pulls
+                tgt = tgt.lerp(reach(two, "l"), ss(15.58, 15.72, w) * (1 - ss(16.65, 16.95, w)))
             arm(E, side, m, reach(tgt, side), ka, grip, w < UNFOLD + UNFOLD_L)      # (their clock stops with the arms: left on, the last ones hang there)
     # the flame: one, short, under him, and away from whoever hangs there
     lev = thrust(w)
@@ -658,7 +671,7 @@ def effects(E, t):
         if ob.hide_render:
             continue
         rr = 0.085 * (1 - x) ** 0.8
-        p = vent + (Quaternion(down, a + 2 * w) @ sd) * rr + down * (0.42 * min(lev, 1.0 if CATCH < w < 16.6 else 2.0) * x)
+        p = vent + (Quaternion(down, a + 2 * w) @ sd) * rr + down * (0.42 * min(lev, 1.0 if CATCH < w < 16.8 else 2.0) * x)
         ob.location, ob.rotation_quaternion = p, root.rotation_quaternion
         ob.scale = (0.085 * (1 - x) ** 0.7 * min(1.15, 0.55 + 0.4 * lev),) * 3
     L["jet_light"].hide_render = lev < 0.1
@@ -666,7 +679,7 @@ def effects(E, t):
     L["jet_light"].data.energy = 26 * lev * (1.0 if k in VOID else 1.6 if k in "FG" else 0.5 if vent.z > EYE.z else 0.0)
     # the well rushing by
     c = limp(w) if w < CATCH else patch_p(w)
-    vz = abs((patch_p(w).z - patch_p(w - 0.02).z) / 0.02) if w > CATCH + 0.02 else 4.6      # (looking back: ahead may be past a cut)
+    vz = abs((patch_p(w).z - patch_p(w - 0.02).z) / 0.02) if w > CATCH + 0.02 else 4.6 if w < WD else 8.0      # (looking back: ahead may be past a cut)
     for ob, a, d, ph, sz in L["rush"]:
         ob.hide_render = k not in VOID
         if ob.hide_render:
