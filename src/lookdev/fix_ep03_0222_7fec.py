@@ -80,8 +80,8 @@ def _map_range(nt, val, f0, f1, t0, t1, clamp=True):
 
 
 def _mat_skin():
-    """Deep obsidian-charcoal (linear ~0.025-0.055), voxel-snapped noise + subtle purple flecks,
-    procedural bump ~0.45, matte roughness ~0.68 varied per voxel, no clearcoat."""
+    """Deep obsidian-black (linear ~0.005-0.014 under Ep3 bright daylight), voxel-snapped noise
+    + subtle purple flecks, procedural bump ~0.50, matte roughness ~0.73 varied per voxel, no clearcoat."""
     m = bpy.data.materials.get("dragon_v2_skin")
     if m is not None:
         return m
@@ -108,8 +108,8 @@ def _mat_skin():
     comb2.inputs[1].default_value = 0.35
     L(comb.outputs[0], comb2.inputs[2])
 
-    # Deep obsidian-charcoal linear 0.024..0.055 with cool violet undertone
-    base_col = _mix_rgba(nt, comb2.outputs[0], (0.024, 0.021, 0.032, 1.0), (0.054, 0.047, 0.066, 1.0))
+    # Deep obsidian-black linear 0.005..0.014 with subtle cool violet undertone
+    base_col = _mix_rgba(nt, comb2.outputs[0], (0.005, 0.0045, 0.008, 1.0), (0.014, 0.012, 0.019, 1.0))
 
     # Subtle dark-amethyst purple obsidian flecks on ~6% of voxels
     gt = N("ShaderNodeMath")
@@ -119,19 +119,19 @@ def _mat_skin():
     fleck_fac = N("ShaderNodeMath")
     fleck_fac.operation = "MULTIPLY"
     L(gt.outputs[0], fleck_fac.inputs[0])
-    fleck_fac.inputs[1].default_value = 0.42
-    col_out = _mix_rgba(nt, fleck_fac.outputs[0], base_col, (0.14, 0.05, 0.24, 1.0))
+    fleck_fac.inputs[1].default_value = 0.32
+    col_out = _mix_rgba(nt, fleck_fac.outputs[0], base_col, (0.048, 0.015, 0.088, 1.0))
     L(col_out, bs.inputs["Base Color"])
 
-    # Per-voxel matte roughness centered around ~0.68
-    rough = _map_range(nt, v_fine, 0.0, 1.0, 0.60, 0.76)
+    # Per-voxel matte roughness (0.66..0.80) + low specular so bright sky never washes it grey
+    rough = _map_range(nt, v_fine, 0.0, 1.0, 0.66, 0.80)
     L(rough, bs.inputs["Roughness"])
     if "Specular IOR Level" in bs.inputs:
-        bs.inputs["Specular IOR Level"].default_value = 0.25
+        bs.inputs["Specular IOR Level"].default_value = 0.10
     if "Coat Weight" in bs.inputs:
         bs.inputs["Coat Weight"].default_value = 0.0
 
-    # Procedural bump (~0.45): voxel relief + fine obsidian grain
+    # Procedural bump (~0.50): voxel relief + fine obsidian grain
     nz = N("ShaderNodeTexNoise")
     nz.inputs["Scale"].default_value = 22.0
     nz.inputs["Detail"].default_value = 4.0
@@ -148,7 +148,7 @@ def _mat_skin():
     L(h_mix.outputs[0], h_tot.inputs[2])
 
     bp = N("ShaderNodeBump")
-    bp.inputs["Strength"].default_value = 0.45
+    bp.inputs["Strength"].default_value = 0.50
     bp.inputs["Distance"].default_value = 0.025
     L(h_tot.outputs[0], bp.inputs["Height"])
     L(bp.outputs["Normal"], bs.inputs["Normal"])
@@ -156,8 +156,8 @@ def _mat_skin():
 
 
 def _mat_plates():
-    """Contrasting lighter dark-slate obsidian (linear ~0.06-0.11) for horns, brow, spines,
-    ribs, wing bones/spars, teeth and claws."""
+    """Contrasting dark-slate obsidian (linear ~0.020-0.038 under Ep3 bright daylight) for horns,
+    brow, spines, ribs, wing bones/spars, teeth and claws."""
     m = bpy.data.materials.get("dragon_v2_plates")
     if m is not None:
         return m
@@ -182,14 +182,14 @@ def _mat_plates():
     comb2.inputs[1].default_value = 0.35
     L(comb.outputs[0], comb2.inputs[2])
 
-    # Lighter dark-slate obsidian linear ~0.062..0.112
-    col_out = _mix_rgba(nt, comb2.outputs[0], (0.062, 0.059, 0.078, 1.0), (0.112, 0.106, 0.132, 1.0))
+    # Contrasting dark-slate obsidian linear ~0.020..0.038
+    col_out = _mix_rgba(nt, comb2.outputs[0], (0.020, 0.019, 0.027, 1.0), (0.038, 0.036, 0.048, 1.0))
     L(col_out, bs.inputs["Base Color"])
 
-    rough = _map_range(nt, v_fine, 0.0, 1.0, 0.54, 0.66)
+    rough = _map_range(nt, v_fine, 0.0, 1.0, 0.58, 0.72)
     L(rough, bs.inputs["Roughness"])
     if "Specular IOR Level" in bs.inputs:
-        bs.inputs["Specular IOR Level"].default_value = 0.30
+        bs.inputs["Specular IOR Level"].default_value = 0.16
     if "Coat Weight" in bs.inputs:
         bs.inputs["Coat Weight"].default_value = 0.0
 
@@ -209,7 +209,7 @@ def _mat_plates():
     L(h_mix.outputs[0], h_tot.inputs[2])
 
     bp = N("ShaderNodeBump")
-    bp.inputs["Strength"].default_value = 0.42
+    bp.inputs["Strength"].default_value = 0.45
     bp.inputs["Distance"].default_value = 0.022
     L(h_tot.outputs[0], bp.inputs["Height"])
     L(bp.outputs["Normal"], bs.inputs["Normal"])
@@ -217,8 +217,8 @@ def _mat_plates():
 
 
 def _mat_membrane():
-    """Deep dark charcoal-violet matte wing membrane (~0.82 roughness, ~0.15 spec) mixed with
-    ~0.12 deep-violet Translucent BSDF. Uses Generated coords so texture sticks under armature."""
+    """Deep dark charcoal-violet matte wing membrane (~0.86 roughness, ~0.08 spec) mixed with
+    ~0.10 dark-plum Translucent BSDF. Uses Generated coords so texture sticks under armature."""
     m = bpy.data.materials.get("dragon_v2_membrane")
     if m is not None:
         return m
@@ -241,27 +241,27 @@ def _mat_membrane():
     nz_fine.inputs["Detail"].default_value = 3.0
     L(tc.outputs["Generated"], nz_fine.inputs["Vector"])
 
-    col_out = _mix_rgba(nt, nz.outputs["Fac"], (0.030, 0.016, 0.048, 1.0), (0.058, 0.032, 0.086, 1.0))
+    col_out = _mix_rgba(nt, nz.outputs["Fac"], (0.007, 0.004, 0.012, 1.0), (0.016, 0.009, 0.026, 1.0))
     L(col_out, bs.inputs["Base Color"])
-    bs.inputs["Roughness"].default_value = 0.82
+    bs.inputs["Roughness"].default_value = 0.86
     if "Specular IOR Level" in bs.inputs:
-        bs.inputs["Specular IOR Level"].default_value = 0.15
+        bs.inputs["Specular IOR Level"].default_value = 0.08
     if "Coat Weight" in bs.inputs:
         bs.inputs["Coat Weight"].default_value = 0.0
 
     bp = N("ShaderNodeBump")
-    bp.inputs["Strength"].default_value = 0.25
+    bp.inputs["Strength"].default_value = 0.28
     bp.inputs["Distance"].default_value = 0.015
     L(nz_fine.outputs["Fac"], bp.inputs["Height"])
     L(bp.outputs["Normal"], bs.inputs["Normal"])
 
     tr = N("ShaderNodeBsdfTranslucent")
-    tr.inputs["Color"].default_value = (0.16, 0.05, 0.26, 1.0)
+    tr.inputs["Color"].default_value = (0.038, 0.014, 0.065, 1.0)
     if "Normal" in tr.inputs:
         L(bp.outputs["Normal"], tr.inputs["Normal"])
 
     mx = N("ShaderNodeMixShader")
-    mx.inputs["Fac"].default_value = 0.12
+    mx.inputs["Fac"].default_value = 0.10
     L(bs.outputs["BSDF"], mx.inputs[1])
     L(tr.outputs["BSDF"], mx.inputs[2])
     L(mx.outputs["Shader"], out.inputs["Surface"])
@@ -269,17 +269,17 @@ def _mat_membrane():
 
 
 def _mat_eyes():
-    """Bright magenta-violet glowing voxel eyes (strength ~14)."""
+    """Rich magenta-violet glowing voxel eyes."""
     m = bpy.data.materials.get("dragon_v2_eyes")
     if m is not None:
         return m
     m = bpy.data.materials.new("dragon_v2_eyes")
     m.use_nodes = True
     bs = m.node_tree.nodes["Principled BSDF"]
-    bs.inputs["Base Color"].default_value = (0.90, 0.24, 1.0, 1.0)
+    bs.inputs["Base Color"].default_value = (0.80, 0.12, 1.0, 1.0)
     bs.inputs["Roughness"].default_value = 0.2
-    bs.inputs["Emission Color"].default_value = (0.95, 0.20, 1.0, 1.0)
-    bs.inputs["Emission Strength"].default_value = 14.0
+    bs.inputs["Emission Color"].default_value = (0.86, 0.10, 1.0, 1.0)
+    bs.inputs["Emission Strength"].default_value = 11.5
     return m
 
 
@@ -727,16 +727,18 @@ def build_dragon_v2(sc, assets, scale=0.5, name="dragon_v2", collection=None):
             (-lerp(1.0, 0.6, u), -h_t * 0.5 - lerp(5.6, 2.6, u), -0.8, lerp(2.0, 1.2, u), lerp(3.4, 1.6, u), lerp(4.6, 3.2, u)),
         ]
         if i == 10:
-            # Transition flanges leading into the tail fin
+            # Transition flanges and vertical serrated crests leading into the tail fin
             t_plates += [
                 (-6.5, -1.2, -1.0, 4.5, 2.4, 7.0),
                 (2.0, -1.2, -1.0, 4.5, 2.4, 7.0),
+                (-1.0, -7.2, 0.5, 2.0, 5.2, 7.0),
+                (-0.9, 1.8, 1.5, 1.8, 3.4, 6.0),
             ]
         elif i == 11:
-            # Spiked / flanged arrowhead tail fin
+            # Spiked / flanged arrowhead tail fin (bold in both dorsal and side profiles)
             t_skin += [
                 (-2.5, -2.0, -4.0, 5.0, 4.0, 13.0),
-                (-1.6, -1.4, 8.0, 3.2, 2.8, 6.5),
+                (-1.4, -1.2, 8.0, 2.8, 2.4, 8.5),
             ]
             t_plates += [
                 (-9.5, -1.2, -2.5, 7.5, 2.4, 8.0),
@@ -745,9 +747,10 @@ def build_dragon_v2(sc, assets, scale=0.5, name="dragon_v2", collection=None):
                 (6.5, -1.0, 2.5, 6.0, 2.0, 6.5),
                 (-6.5, -1.0, 5.0, 4.5, 2.0, 6.5),
                 (2.0, -1.0, 5.0, 4.5, 2.0, 6.5),
-                (-1.0, -6.5, 0.0, 2.0, 5.0, 11.0),
-                (-0.8, -4.2, 10.5, 1.6, 4.4, 6.0),
-                (-0.9, 1.4, 2.0, 1.8, 3.4, 8.0),
+                (-1.0, -9.8, -1.5, 2.0, 8.2, 11.5),
+                (-0.8, -7.6, 8.5, 1.6, 6.2, 7.5),
+                (-0.9, 1.4, 0.5, 1.8, 6.4, 10.5),
+                (-0.7, 0.8, 9.5, 1.4, 4.6, 6.5),
             ]
         add_part(f"tail_skin_{i}", p, t_skin, mat_skin)
         add_part(f"tail_plates_{i}", p, t_plates, mat_plates)
@@ -921,17 +924,17 @@ def pose_dragon_v2(D, flap, amp=1.0, glide=0.0, fold=0.0, bank_deg=0.0):
     fan = math.sin(ph - 0.35) * beat
 
     for side, sx in (("l", 1), ("r", -1)):
-        # Asymmetric wing lift: strong high arch on upstroke (+46 deg), controlled capped downstroke (<= -28 deg)
+        # Asymmetric wing lift: strong high arch on upstroke (+46 deg), full capped downstroke (-28/-22 deg)
         if w < 0.0:
             roll_u = -46.0 * w * beat + 6.0 * glide
         else:
-            roll_u = -26.0 * w * beat + 6.0 * glide
+            roll_u = -28.0 * w * beat + 6.0 * glide
         roll_u = max(-28.0, roll_u)
 
         if tw < 0.0:
             troll_u = -34.0 * tw * beat - 8.0 * up * beat + 4.0 * glide
         else:
-            troll_u = -20.0 * tw * beat - 8.0 * up * beat + 4.0 * glide
+            troll_u = -22.0 * tw * beat - 8.0 * up * beat + 4.0 * glide
         troll_u = max(-22.0, troll_u)
 
         # Keep inside/north wing (wing_l) cleanly clear of the blue terrace (z=0) and Steve during kill bank
@@ -952,7 +955,7 @@ def pose_dragon_v2(D, flap, amp=1.0, glide=0.0, fold=0.0, bank_deg=0.0):
         D.tip[side].rotation_euler = Euler(_rad(0.0, troll_u * sx, tsweep_u * sx), "XYZ")
 
         # Fan 3 finger spars open on downstroke (+d_th toward tail), fold back on upstroke (-d_th)
-        for k, (fan_deg, fold_deg) in enumerate(((15.0, 24.0), (10.5, 16.0), (5.5, 8.0))):
+        for k, (fan_deg, fold_deg) in enumerate(((17.0, 26.0), (12.0, 18.0), (6.0, 9.0))):
             d_th = fan_deg * fan - fold_deg * fold
             dz = -sx * math.radians(d_th)
             D.fingers[side][k].rotation_euler = Euler((0.0, 0.0, dz), "XYZ")
