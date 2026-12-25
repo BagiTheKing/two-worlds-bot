@@ -145,3 +145,5 @@ Render: `render_episode.yml` with `new_look=src/lookdev/leap.py`, `prep_dir=movi
 - Trees the void took stay gone where it closed (`hole(..., shut=True)`), so the crack lies in open grass.
 - The cut ground never blurs: its shape changes every picture, and motion blur smeared one shape into the next. Test hole shots with blur ON.
 - A tree still rising stands 4 mm off the ground's planes: two faces in one plane render black.
+
+4/5 passed its independent review on the fourth pass (2026-12-25) and was sent to the creator; their approval comes before any 1080p render. Left as they are: the two dock posts rise in about 4 pictures, some trees start stretched, his smile is faint at 28.5-29.7 s.
