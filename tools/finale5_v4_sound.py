@@ -1,4 +1,4 @@
-"""Finale 5/5 version 4: the sound of the rescue (C to G of src/lookdev/rescue.py), on its clock.
+"""Finale 5/5 version 4: the sound of the rescue (C to K of src/lookdev/rescue.py), on its clock.
     python tools/finale5_v4_sound.py OUT.wav [FROM TO]"""
 import os
 import sys
@@ -14,13 +14,14 @@ import music as M                                                      # noqa: E
 
 SR = A.SR
 rng = np.random.default_rng(54)
-WC, WD, WE, WF, WG, WH = 4.40, 8.20, 10.80, 12.60, 13.90, 17.00                                  # rescue.py
-UNFOLD, UNFOLD_L, SWOOP, CATCH, TAUT, OUT_AT, SHUT = 4.75, 2.40, 7.74, 9.30, 9.56, 15.34, 15.80
-END = 18.0
+WC, WD, WE, WF, WG, WK, WH = 4.40, 8.20, 10.80, 12.60, 13.90, 15.30, 17.50                                  # rescue.py
+UNFOLD, UNFOLD_L, SWOOP, CATCH, TAUT, OUT_AT, STUCK, FREE, SHUT = 4.75, 2.40, 7.74, 9.30, 9.56, 15.34, 15.55, 15.88, 16.15
+END = 18.5
 N = int(END * SR)
 T = np.arange(N) / SR
-CELLS = 66                                                             # (rescue.cells: how many come back before the last two)
-LOCKS = [12.55 + (15.22 - 12.55) * (i / (CELLS - 1)) ** 0.80 for i in range(CELLS)]
+CELLS = 66                                                             # (rescue.locks: how many come back before the last two)
+LOCKS = [12.30 + 2.96 * (i / 59) ** 0.95 for i in range(60)] + [15.36 + 0.09 * i for i in range(6)]
+CALM = [(0, 1), (OUT_AT, 1), (STUCK, .60), (SHUT - .02, .72), (SHUT, 1.0), (END, 1)]
 
 
 def curve(ks):
@@ -61,8 +62,11 @@ def score():
         i += 1
     for m, a, d in ((D - 5, 11.4, .36), (D, 11.76, .75), (D - 2, 12.6, .36), (D + 3, 12.96, .80), (D, 13.9, .3), (D + 5, 14.2, .60), (D + 7, 14.9, .42)):
         put(M.brass([m - 12, m], d + 0.1, bright=0.8, attack=0.04), a, 0.42)
-    # half a second of nothing but one voice as he is drawn through; then the ground, and the day
-    put(M.choir([D + 7, D + 12], 0.6), OUT_AT + 0.02, 0.22)
+    # out, and he sticks: the chord hangs and shakes; he pulls; free; then the ground, and the day
+    put(M.brass([D - 12, D - 5, D], 0.30, bright=0.8, attack=0.02), OUT_AT, 0.40)
+    for i in range(5):
+        put(M.strings([D - 24, D - 17, D - 11 + i // 2, D + 1 + i // 2], 0.10, bright=0.6 + 0.06 * i, attack=0.01), STUCK + 0.02 + 0.066 * i, 0.34 + 0.05 * i)
+    put(M.strings([D - 12, D - 5, D, D + 7], 0.30, bright=0.8, attack=0.02), FREE, 0.42)
     put(M.timpani(D - 24, 1.0), SHUT, 1.0)
     put(M.brass([D - 24, D - 12, D - 5, D, D + 4], 1.9, bright=0.8, attack=0.03), SHUT, 0.50)
     put(M.strings([D - 12, D, D + 4, D + 7, D + 12], 2.3, bright=0.6, attack=0.05), SHUT, 0.44)
@@ -74,11 +78,12 @@ def score():
 def bed():
     mix = np.zeros(N)
     place = lambda c, at, g: A.place(mix, c, at, g)
-    mix += 0.30 * noise(160, 1400) * curve([(0, .6), (WC, .9), (6.0, .6), (SWOOP, .55), (WD - .05, 1.2), (WD + .1, .7), (CATCH, .8), (10.4, .25), (11.2, .4), (WF - .02, 1.0), (13.15, 1.2), (WG - .02, .7), (WG + .02, .16), (OUT_AT - .05, .25), (OUT_AT + .05, .7), (SHUT - .1, .3), (16.3, .8), (WH, .5), (END, .3)])
-    mix += 0.34 * noise(30, 115) * curve([(0, .8), (WC, .9), (SWOOP, .8), (CATCH, .8), (TAUT, 1.2), (10.6, .7), (WF, 1.1), (WG, 1.0), (15.25, 1.3), (OUT_AT + .05, .35), (SHUT - .02, .3), (SHUT, 1.2), (SHUT + .6, .3), (WH, .1), (END, 0)])
+    mix += 0.30 * noise(160, 1400) * curve([(0, .6), (WC, .9), (6.0, .6), (SWOOP, .55), (WD - .05, 1.2), (WD + .1, .7), (CATCH, .8), (10.4, .25), (11.2, .4), (WF - .02, 1.0), (13.15, 1.2), (WG - .02, .7), (WG + .02, .16), (OUT_AT - .05, .25), (OUT_AT + .05, .7), (STUCK, .2), (FREE, .5), (SHUT - .05, .3), (16.75, .8), (WH, .5), (END, .3)])
+    mix += 0.34 * noise(30, 115) * curve([(0, .8), (WC, .9), (SWOOP, .8), (CATCH, .8), (TAUT, 1.2), (10.6, .7), (WF, 1.1), (WG, 1.0), (15.25, 1.3), (OUT_AT + .05, .5), (SHUT - .02, .3), (SHUT, 1.2), (SHUT + .6, .3), (WH, .1), (END, 0)])
     th = A.sfx_thruster(END - WC)
+    th = A.band(th, 30, 1300) + 0.25 * A.band(th, 3200, 9000)             # (without its whine near 2300 Hz)
     n = np.arange(len(th)) / SR + WC
-    place(th * np.interp(n, [WC, SWOOP, 8.0, 9.2, TAUT, 9.9, 10.6, WF, 13.2, WG, WG + .02, 15.1, OUT_AT, SHUT, WH, END], [.35, .35, 1, .5, .9, 1.7, 1.2, 1.8, 1.8, .9, .25, .6, 1.5, 1.2, .6, 0]), WC, 0.30)
+    place(th * np.interp(n, [WC, SWOOP, 8.0, 9.2, TAUT, 9.9, 10.6, WF, 13.2, WG, WG + .02, 15.1, OUT_AT, STUCK, 15.8, SHUT, WH, END], [.35, .35, 1, .5, .9, 1.7, 1.2, 1.8, 1.8, .9, .35, .8, 1.3, .8, 1.6, 1.1, .6, 0]), WC, 0.30)
     # the arms: his side opens, sleeve by sleeve, the forearms swing out, the hands turn in, a grip test
     for a, d, p, g in ((0.02, .35, 1.3, .34), (0.18, .6, .9, .34), (0.52, .42, .8, .40), (0.72, .32, 1.35, .32)):
         place(A.sfx_servo(d, p), UNFOLD + a * UNFOLD_L, g)
@@ -97,7 +102,9 @@ def bed():
     place(A.sfx_groan(1.2), TAUT + 0.05, 0.30)
     place(A.sfx_servo(1.0, 0.6), TAUT + 0.15, 0.36)
     place(A.sfx_servo(0.45, 1.1), 10.98, 0.28)
-    place(A.sfx_turbine(1.7), WF - 1.5, 0.45)
+    tb = A.sfx_turbine(1.7)
+    tb = A.band(tb * np.minimum(1, np.arange(len(tb))[::-1] / (0.45 * SR)), 60, 1500)       # (it goes out under the rush, it does not stop)
+    place(tb, WF - 1.5, 0.45)
     place(A.sfx_whoosh(0.7), 13.0 - 0.30, 0.80)
     # the earth: block after block
     for i, at in enumerate(LOCKS):
@@ -108,19 +115,27 @@ def bed():
             place(A.sfx_thump(80 - 18 * k, 0.22, 0.7), at, 0.26 + 0.24 * k)
     place(A.sfx_rumble_rise(2.6), OUT_AT - 2.62, 0.36)
     place(A.sfx_whoosh(0.5), OUT_AT - 0.10, 0.70)
-    place(A.sfx_thump(78, 0.3, 0.8), SHUT - 0.05, 0.40)
+    # stuck: a dull stop, the second hand, he strains, and he pops out
+    place(A.sfx_thump(92, 0.25, 0.8), STUCK, 0.75)
+    place(A.sfx_servo(0.14, 1.4), 15.58, 0.30)
+    place(A.sfx_clunk(1.2), 15.71, 0.60)
+    place(A.sfx_groan(0.35), 15.62, 0.34)
+    place(A.sfx_servo(0.30, 0.7), 15.68, 0.40)
+    place(A.sfx_thump(120, 0.16, 0.8), FREE, 0.60)
+    place(A.sfx_whoosh(0.35), FREE - 0.05, 0.55)
+    place(A.sfx_place(), SHUT - 0.10, 0.55)
     place(A.sfx_slam(1.4), SHUT, 0.95)
     place(A.sfx_sub_drop(1.4), SHUT, 0.70)
     for i in range(14):
         place(A.sfx_place(), SHUT + 0.22 + 0.7 * rng.random(), 0.06 + 0.08 * rng.random())
-    place(A.sfx_whoosh(0.8), 16.05, 0.55)
+    place(A.sfx_whoosh(0.8), 16.55, 0.55)
     return mix
 
 
 def main(out, a=WC, b=WH):
     mix = bed() * 0.80 + 0.62 * score()
     mix = np.tanh(mix * 1.15)
-    mix *= curve([(0, 1), (OUT_AT, 1), (OUT_AT + .1, .72), (SHUT - .02, .72), (SHUT, 1.0), (END, 1)])
+    mix *= curve(CALM)
     mix = np.tanh(mix * 1.05)
     x = mix[int(a * SR):int(b * SR)].copy()
     x *= np.interp(np.arange(len(x)) / SR, [0, .15, b - a - .35, b - a], [0, 1, 1, 0])

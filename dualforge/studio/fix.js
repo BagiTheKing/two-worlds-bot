@@ -23,6 +23,8 @@ function start(dir, getSettings) {
   fs.mkdirSync(DIR, { recursive: true });
   try { list = JSON.parse(fs.readFileSync(F, 'utf8')); } catch { list = []; }
   for (const x of list) if (x.stage === 'stopped' && AT_WORK.includes(x.back) && REFUSED.test(x.why || '')) { x.stage = x.back; delete x.why; x.tries = 0; }   // stopped by a refused command: the Studio handles that itself now
+  const early = ['around', 'plan', 'answer'];                                    // begun by an older Studio and not built yet: first sort out what matters in the clip
+  for (const x of list) if (!x.take && x.understood) { if (early.includes(x.stage)) x.stage = 'scout'; else if (x.stage === 'stopped' && early.includes(x.back)) x.back = 'scout'; if (early.includes(x.next)) x.next = 'scout'; }
   try { away = JSON.parse(fs.readFileSync(AWAY(), 'utf8')); } catch { away = null; }
   setInterval(tick, every).unref(); setTimeout(tick, 2000).unref();
 }
@@ -112,7 +114,7 @@ async function decide(d) {
   if (d.what === 'go') { if (x.stage !== 'stopped') return; delete x.halt; const b = x.back || 'scout'; if (b === 'final') { x.queued = true; return to(x, b); } if (!MID.includes(b)) return to(x, b); x.next = b; return to(x, 'line'); }
   if (x.stage !== 'ready') throw new Error('The Blender version is not ready yet.');
   if (d.what === 'keep') { to(x, 'final'); x.pct = 0; x.queued = true; save(); return; }
-  if (d.what === 'change') { if (note.length < 4) throw new Error('Say what should still change.'); say(x, 'you', note); Object.assign(x, { todo: [{ what: note }], looks: 0, judges: 0, notes: [...(x.notes || []), note], next: 'build' }); to(x, 'line'); x.pct = 0; save(); return; }
+  if (d.what === 'change') { if (note.length < 4) throw new Error('Say what should still change.'); say(x, 'you', note); Object.assign(x, { todo: [{ what: note }], looks: 0, judges: 0, notes: [...(x.notes || []), note], next: !x.take && /\b(look|design|colou?rs?|shape|skin|texture|redesign)\b/i.test(note) ? 'scout' : 'build' }); to(x, 'line'); x.pct = 0; save(); return; }
   throw new Error('I don\'t know that button.');
 }
 
