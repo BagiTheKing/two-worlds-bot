@@ -2987,13 +2987,6 @@ def cube_u(t):
     return min(1.0, 0.96 + (t - b("hit")) / 0.04 * 0.04)
 
 
-def _cube_drop(t):
-    """Fix window only: the cube eases down onto the film's own 26.58 s picture (pure function of t)."""
-    if 25.22 <= t < 26.58:
-        return 0.2 * ss(25.5, 26.58, t)
-    return 0.0
-
-
 def hit_cube(E, t):
     ob = E.hit_cube
     u = cube_u(t)
@@ -3005,7 +2998,7 @@ def hit_cube(E, t):
     tgt = gp(E, NOOB_BTN) + Vector((0, 0, 1.3))
     tgt = tgt + (mouth - tgt).normalized() * 0.45            # it stops on his face, it doesn't go into it
     if t < t1:
-        ob.location = mouth.lerp(tgt, u) + Vector((0, 0, 1.2 * math.sin(math.pi * u) - _cube_drop(t)))
+        ob.location = mouth.lerp(tgt, u) + Vector((0, 0, 1.2 * math.sin(math.pi * u)))
         ob.rotation_euler = (u * 7, u * 4, 0)
     else:
         dt = 0.6 * (t - t1)
@@ -3228,7 +3221,7 @@ def _cam(E, t, shot, t0, t1):
         hn = M.P6._head(E.N.face)
         f = _fwd(E.N.root)
         loc = _front_of(hn, f, 2.3, -1.1, -0.15)
-        cube = E.hit_cube.matrix_world.translation + Vector((0, 0, _cube_drop(t)))   # camera aims as the film does
+        cube = E.hit_cube.matrix_world.translation
         look = hn.lerp(cube, 0.3 * ss(t0, t1, t)) if cube.z > -100 else hn
         return loc, look, 30, 3.0, (hn - loc).length, 0.03
     if shot == "hit":
