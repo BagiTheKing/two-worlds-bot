@@ -54,3 +54,11 @@ as "what it is supposed to look like but better", and wants the earth closing ri
 | J | 21.2 | one in each hand, over the valley, down on the grass; the arms fold away |
 
 C to G is built first and shown to the creator alone.
+
+## The whole of version 4, as built (seconds of 5/5)
+0 the ledge: "I will not allow this.", Patch jumps, Steve reaches after him and goes over | 4.40 to 17.70 the approved rescue |
+17.70 up the cliff, Steve hangs from the plank, slips, is caught by the hair | 20.90 his face | 22.30 one in each hand, out between
+the two worlds | 24.90 down on the grass, the hands let go, the arms fold away, the Noob wakes | 28.20 "...So. I'm back?" |
+31.20 "You jumped off a cliff." | 33.95 "...Technically, a bridge.", a quack | 37.00 "MY DUCK!" | 41.70 "We did it, guys." |
+44.10 the four in the grass, the two questions | 50.00 the lens leaves them and goes down through the ground | 53.00 Null |
+67.45 black | 68.00 credits to 81.00

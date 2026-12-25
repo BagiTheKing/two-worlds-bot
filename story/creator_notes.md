@@ -560,3 +560,8 @@ What it means for every session:
   (arms, catch, the earth closing) is built and shown alone first.
 - A review PASS again meant "no visible faults", not "good". Prove ONE shot against the preview, 1/5 and 4/5 before building the rest.
 - Not an approval of 4/5 for full quality: ask nothing, render nothing in full quality until they say so.
+
+## 2026-12-25: Finale 5/5, the rescue scene (v7) approved
+The creator, after the 13 s scene (Patch's arms, the catch, the closing earth): "yes carry on with the rest of 5/5". Its frames
+(4.40 to 17.70 s) and its sound stay exactly as they were. Also asked: the tool should carry on for free on GitHub with the computer
+off, and be easy to use from the phone and from the computer.
