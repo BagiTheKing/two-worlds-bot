@@ -1204,7 +1204,7 @@ def _z2_state(E, st, t):
     v_2154 = d1 * du_dt
     t_film = Vector((a.x - front.x, a.y - front.y)).normalized()
     ph_2154 = (21.54 - t0) * v / STRIDE
-    hx, hy = -0.26, 3.16
+    hx, hy = -0.30, 3.22
     key = (round(w0.x, 4), round(w0.y, 4), round(a.x, 4), round(a.y, 4), hx, hy)
     if key not in _Z2_SPLINES:
         sp_a = _hermite_build(
@@ -1222,13 +1222,17 @@ def _z2_state(E, st, t):
     p_h = gp(E, Vector((hx, hy, 0.0)))
     if t < 23.60:
         L_A = sp_a[1][-1]
-        T1 = 22.80 - 21.54
+        T0 = 21.58 - 21.54
+        T1 = 22.80 - 21.58
         T2 = 23.60 - 22.80
         v_mid = 0.85
-        s_mid = min(0.75 * L_A, 0.5 * (v_2154 + v_mid) * T1)
-        if t < 22.80:
-            dt = t - 21.54
-            s = v_2154 * dt + 0.5 * (v_mid - v_2154) * dt * dt / T1
+        s0 = v_2154 * T0
+        s_mid = min(0.75 * L_A, s0 + 0.5 * (v_2154 + v_mid) * T1)
+        if t < 21.58:
+            s = v_2154 * (t - 21.54)
+        elif t < 22.80:
+            dt = t - 21.58
+            s = s0 + v_2154 * dt + 0.5 * (v_mid - v_2154) * dt * dt / T1
         else:
             u2 = (t - 22.80) / T2
             L_rem = max(1e-4, L_A - s_mid)
@@ -2251,7 +2255,7 @@ def gait_rigid(E, who, t, pz, keys, pitch=0.0):
     return drop * w
 
 
-GAIT_VERSION = 11
+GAIT_VERSION = 12
 
 
 def _gait_noob(E, t, p, pz):
