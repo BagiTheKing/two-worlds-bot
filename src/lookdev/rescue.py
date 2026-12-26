@@ -666,10 +666,12 @@ def flash(w):
 THICK = {"s0": 1.45, "s1": 1.45, "s2": 1.45, "f0": 1.5, "f1": 1.5, "hand": 1.3, "socket": 1.15}
 
 
-def arm(E, side, m, target, k, grip, sparks=True):
-    """One arm to `target` (his own frame). Stouter than in the Short: they have to carry a man."""
+def arm(E, side, m, target, k, grip, sparks=True, high=0.0):
+    """One arm to `target` (his own frame). Stouter than in the Short: they have to carry a man.
+    high: how far the elbow is held up over the arm (a hand that swings past its own side would flip it over)."""
     import ep10_p13_patch as P13
-    P13.chain(E, side, m, *P13.ik(P13.SHOULDER[side], target, P13.OUTV[side]), k, grip=grip, sparks=sparks)
+    El, H = P13.ik(P13.SHOULDER[side], target, P13.OUTV[side].lerp(Vector((0, 0, 1)), high))
+    P13.chain(E, side, m, El, H, k, grip=grip, sparks=sparks)
     if k <= 0:
         return
     A = E.arms[side]
@@ -895,7 +897,7 @@ def effects(E, t):
                         P13.chain(E, side, m, *P13.rest_pose(side), 0.0)
                         continue
                     ka = min(ka, 1 - lin(FOLD + 0.15, FOLD + 1.0, w))
-            arm(E, side, m, reach(tgt, side), ka, grip, w < UNFOLD + UNFOLD_L)      # (their clock stops with the arms: left on, the last ones hang there)
+            arm(E, side, m, reach(tgt, side), ka, grip, w < UNFOLD + UNFOLD_L, high=ss(18.6, 19.2, w) * (1 - ss(19.5, 19.66, w)) if side == "l" else 0.0)      # (their clock stops with the arms: left on, the last ones hang there)
     # the flame: one, short, under him, and away from whoever hangs there
     lev = thrust(w)
     down = (m.to_3x3() @ Vector((0, 0, -1))).normalized()
