@@ -1,4 +1,4 @@
-"""Finale 5/5: the rendered film (0 to 71 s), the credits after it, and the whole sound.
+"""Finale 5/5: the rendered film, the credits after it (from the beat "credits" of the timeline), and the whole sound.
     python tools/finale5_join.py FILM.mp4 movie/finale5_whole OUT.mp4"""
 import json
 import os
