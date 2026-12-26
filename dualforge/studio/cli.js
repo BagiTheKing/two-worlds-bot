@@ -46,15 +46,17 @@ async function info(who, settings = {}, fresh = false) {
   if (!fresh && cache[k]) return cache[k];
   const exe = await find(who, settings);
   if (!exe) return { exe: null, version: null, help: '' };
-  const one = async (a) => { const c = command(exe, [a]); const r = await execP(c.file, c.args, { ...c.opt, env: env() }); return r.out + r.err; };
+  const one = async (a) => { const c = command(exe, [a]); const r = await execP(c.file, c.args, { ...c.opt, env: env(who) }); return r.out + r.err; };
   const [v, help] = await Promise.all([one('--version'), one('--help')]);
   return (cache[k] = { exe, version: (v.trim().split(/\r?\n/)[0] || 'installed').slice(0, 60), help });
 }
 
-function env() {
+const own = { gemini: {}, claude: {} };                                         // (the night work on GitHub gives each its own key, and nobody the other's)
+function env(who) {
   const e = { ...process.env };
+  if (e.DUALFORGE_NIGHT) for (const k of Object.keys(e)) if (/^(GIT_CONFIG_|GITHUB_|ACTIONS_|RUNNER_)/.test(k)) delete e[k];
   for (const k of Object.keys(e)) if (k === 'CLAUDECODE' || k.startsWith('CLAUDE_CODE_ENTRYPOINT')) delete e[k];
-  return e;
+  return Object.assign(e, own[who]);
 }
 
 // ---- what each one prints while it works
@@ -173,7 +175,7 @@ async function once(o) {
   }
   const c = command(I.exe, args);
   return new Promise((ok, no) => {
-    const child = spawn(c.file, c.args, { cwd: o.cwd, env: env(), windowsHide: true, detached: !WIN, stdio: ['pipe', 'pipe', 'pipe'], ...c.opt });
+    const child = spawn(c.file, c.args, { cwd: o.cwd, env: env(o.who), windowsHide: true, detached: !WIN, stdio: ['pipe', 'pipe', 'pipe'], ...c.opt });
     o.hold?.(child);
     let text = '', plain = '', err = '', buf = '', late = false;
     const s = { session: o.session || null, last: '', final: null, bad: null, usage: null, delta(x) { text += x; o.onDelta?.(x); }, log(x) { o.onLog?.(x); } };
@@ -226,7 +228,7 @@ function json(t) {
 async function quota(settings) {
   const I = await info('gemini', settings);
   if (!I.exe) return 'Gemini is not installed on this computer.';
-  const ask = (...a) => { const c = command(I.exe, a); return execP(c.file, c.args, { ...c.opt, env: env() }); };
+  const ask = (...a) => { const c = command(I.exe, a); return execP(c.file, c.args, { ...c.opt, env: env('gemini') }); };
   let r = await ask('usage', '--json');
   if (r.code) r = await ask('usage');
   return (r.out || r.err || 'No answer.').trim().slice(0, 4000);
@@ -236,8 +238,8 @@ const models = async (settings) => [...new Set((await rows(settings)).map((r) =>
 async function rows(settings) {
   const I = await info('gemini', settings);
   if (!I.exe) return [];
-  const c = command(I.exe, ['models']), r = await execP(c.file, c.args, { ...c.opt, env: env() });
+  const c = command(I.exe, ['models']), r = await execP(c.file, c.args, { ...c.opt, env: env('gemini') });
   return r.code ? [] : r.out.replace(/\x1b\[[0-9;]*m/g, '').split(/\r?\n/).map((x) => x.trim().replace(/^[-*•]\s*/, '')).filter((x) => x && x.length < 120 && SAFE_ARG.test(x)).map(columns).slice(0, 60);
 }
 
-module.exports = { models, modelName, ownLevel, run, info, json, kill, execP, hide, quota, WIN };
+module.exports = { own, models, modelName, ownLevel, run, info, json, kill, execP, hide, quota, WIN };

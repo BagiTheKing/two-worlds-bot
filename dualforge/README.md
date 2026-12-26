@@ -63,6 +63,15 @@ all this, on their computer. It does this:
   A plan of the team may list `pictures`: they are made and put in place before the building starts.
 - **The phone** (`phone.js`). A second door on the home network, closed until a phone is linked: a code good once and for ten
   minutes gives that phone its own pass, kept here only as a hash. `phoneRule` in `server.js` lists what a phone may not do.
+- **At GitHub, with the computer off** (`night.js`, `net.js`, `box.js`, `.github/workflows/night.yml`). `lend` in `fix.js` hands all
+  fixes over; the branch `studio-state` holds how things stand (no history), the branch `studio-night` takes orders, and every order
+  starts a machine. It works as the Studio does, pushes the same `studio/fix-*` orders to the render machines, asks for new orders
+  every 20 s, ends when nothing is left, and after 4.9 h hands on to the next one. The page is the Studio's own `index.html` with
+  `net.js` in place of the server, published on `gh-pages`. Everything on the branches is locked (AES-256-GCM); the key is in the
+  link's `#` part, in the secret `NIGHT_KEY` and in the Studio's `data/night.json`. Secrets: `NIGHT_KEY`, `NIGHT_TOKEN` (fine-grained,
+  this repository only; the workflow's own token would not start the renders), `CLAUDE_CODE_OAUTH_TOKEN` and the free `GEMINI_API_KEY*`.
+  They reach `night.js` in a file that is read once and removed; each program gets only its own. Google's free keys do not serve its
+  strongest models: the engine asks each kind once a day, strongest first, and works with the first that answers.
 - **On a server** (`dualforge/server/`): `install.sh` puts the Studio, Claude and Gemini on a server of the creator's own, so the phone
   needs no computer. `DUALFORGE_SERVER=1` opens the phone's door only on the Tailscale address and lets a linked phone do everything;
   `ctl.js` is behind the command `studio` there. The guide is `dualforge/server/README.md`.

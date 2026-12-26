@@ -1,14 +1,136 @@
 'use strict';
-const fs = require('fs'), os = require('os'), path = require('path'), { execFileSync, spawnSync } = require('child_process');
-const keys = [1, 2, 3, 4].map((i) => process.env['GEMINI_API_KEY_' + i]).filter(Boolean);
-const base = { ...process.env }; for (const k of Object.keys(base)) if (/^(GEMINI_API_KEY|CLAUDE_CODE_OAUTH|NIGHT_KEY|GITHUB_PUSH)/.test(k)) delete base[k];
-fs.mkdirSync(path.join(os.homedir(), '.gemini/antigravity-cli'), { recursive: true });
-fs.writeFileSync(path.join(os.homedir(), '.gemini/antigravity-cli/settings.json'), JSON.stringify({ modelProvider: 'gemini' }));
-console.log('keys', keys.length, 'claude token', !!process.env.CLAUDE_CODE_OAUTH_TOKEN);
-const go = (k, args, cwd, s = 170) => { const r = spawnSync('agy', args, { cwd, env: { ...base, GEMINI_API_KEY: k }, encoding: 'utf8', timeout: s * 1000 }); console.log('>>> agy', args.join(' ').slice(0, 160), '->', r.status, r.signal || ''); console.log((r.stdout || '').slice(-2500)); console.log('ERR', (r.stderr || '').slice(-1500)); return r; };
-go(keys[0], ['--version']); go(keys[0], ['--help']);
-const m = go(keys[0], ['models']);
-const L = (m.stdout || '').split('\n').map((x) => x.trim().split(/\t+| {2,}/).pop()).filter((x) => /gemini/i.test(x));
-for (const name of L.slice(0, 5)) { const d = fs.mkdtempSync('/tmp/p'); go(keys[0], ['--output-format', 'json', '--model', name, '--mode', 'accept-edits', '-p', 'Write a file named hello.txt in this folder that holds the word yes, with your file tool, then answer done.'], d, 100); console.log('FILE', fs.readdirSync(d)); }
-for (const k of keys.slice(1)) go(k, ['--output-format', 'json', '-p', 'Answer with the one word: yes'], fs.mkdtempSync('/tmp/p'), 60);
-const c = spawnSync('claude', ['--version'], { encoding: 'utf8' }); console.log('claude', c.stdout, c.stderr);
+// The night work: the fixes go on at a machine of GitHub's while the person's computer is off. `node night.js` is that machine's side
+// (.github/workflows/night.yml); the Studio on the computer uses the functions at the end to hand them over and to take them back.
+// The branch studio-state holds where everything stands (locked, only the person's own page and Studio can read it); the branch
+// studio-night takes the person's orders, and every order starts the machine. It ends as soon as there is nothing left to do.
+const crypto = require('crypto');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const box = require('./box');
+const cloud = require('./cloud');
+
+const STATE = 'studio-state', DESK = 'studio-night', ORDERS = 'dualforge/night/orders', PAGE = ['net.js', 'icon.png', 'inter.woff2'];
+const orderName = () => `${ORDERS}/${Date.now()}-${crypto.randomBytes(3).toString('hex')}.json`;
+const order = async (key, what, d, anew) => cloud.put(DESK, { ...(anew ? { 'dualforge/night/tools.txt': (await cloud.tools()) + '\n' } : {}), [orderName()]: JSON.stringify({ b: box.lock(key, { do: what, d: d || {} }).toString('base64') }) }, 'DualForge: an order for the night work', anew);
+const read = async (key) => { const f = await cloud.take(STATE, 'state.bin'); return f?.['state.bin']?.length ? box.open(key, f['state.bin']) : null; };
+const pages = (P) => Object.fromEntries(Object.entries(P).map(([n, b]) => [`pics/${n}.bin`, b]));
+/** The page for the phone and the computer: the Studio's own page, told that it stands on the web. */
+async function site(here, repo) {
+  const files = Object.fromEntries(PAGE.map((f) => [f, fs.readFileSync(path.join(here, f))]));
+  files['index.html'] = Buffer.from(fs.readFileSync(path.join(here, 'index.html'), 'utf8').replace('%KEY%', '').replace('%PHONE%', '1').replaceAll('%SERVER%', '').replace('%WEB%', '1').replaceAll('"/icon.png"', '"icon.png"').replaceAll('(/inter.woff2)', '(inter.woff2)').replace('"/manifest.json"', '"manifest.json"').replace('<!--NET-->', '<script src="net.js"></script>'));
+  files['net.js'] = Buffer.from(files['net.js'].toString('utf8').replace('%REPO%', repo));
+  files['manifest.json'] = JSON.stringify({ name: 'DualForge Studio', short_name: 'DualForge', start_url: './', display: 'standalone', background_color: '#0b0e14', theme_color: '#0b0e14', icons: [{ src: 'icon.png', sizes: '512x512', type: 'image/png' }] }); files['.nojekyll'] = '\n';
+  const was = await cloud.take('gh-pages').catch(() => null);
+  if (was && Object.entries(files).every(([n, b]) => was[n] && Buffer.compare(was[n], Buffer.from(b)) === 0)) return;
+  await cloud.put('gh-pages', files, 'DualForge Studio: the page for phone and computer');
+}
+
+// ---- the computer's side
+/** Once: what GitHub needs goes into the repository's own safe, with the sign-in git has on this computer. */
+async function setUp({ key, github, claude, repo, here, first }) {
+  if (first && !(github && claude)) throw new Error('I need both lines.');
+  if (github && !/^(github_pat_|ghp_)\w{20,}$/.test(github)) throw new Error('The first line is not a key of GitHub. It starts with github_pat_');
+  if (claude && !/^sk-ant-oat[\w-]{40,}$/.test(claude.replace(/\s+/g, ''))) throw new Error('The second line is not the one from the Claude window. It starts with sk-ant-oat');
+  const git = await box.gitSignIn(); if (!git) throw new Error('Git on this computer is not signed in to GitHub. Sign in once with GitHub Desktop, then press Finish again.');
+  if (github) { const r = await box.github(github, 'GET', `/repos/${repo}`).catch(() => null); if (!r?.permissions?.push) throw new Error(`That GitHub key may not write to ${repo}. Make it again: choose “Only select repositories” and pick this one.`); }
+  await box.secret(git, repo, 'NIGHT_KEY', key); if (github) await box.secret(git, repo, 'NIGHT_TOKEN', github); if (claude) await box.secret(git, repo, 'CLAUDE_CODE_OAUTH_TOKEN', claude.replace(/\s+/g, ''));
+  if (github) await cloud.put(STATE, { 'door.bin': box.lock(key, { token: github }) }, 'DualForge: the page may come in', false, true);
+  await site(here, repo); return box.site(git, repo);
+}
+async function hand(key, goods, papers, settings, film) {
+  const S = { models: settings.models, geminiFixEffort: settings.geminiFixEffort, geminiEffort: settings.geminiEffort, claudeEffort: settings.claudeEffort, minutes: settings.minutes, repo: settings.repo, toolsBranch: settings.toolsBranch };
+  const old = await cloud.take(STATE, 'pics').catch(() => null) || {}, files = {}, now = pages(papers);
+  for (const [n, b] of Object.entries(now)) files[n] = box.lock(key, b); for (const n of Object.keys(old)) if (!now[n]) files[n] = null;
+  files['state.bin'] = box.lock(key, { v: 1, home: 'github', at: Date.now(), since: Date.now(), seen: [], chain: 0, run: null, ...goods, settings: S, film, view: null });
+  await cloud.put(STATE, files, 'DualForge: where everything stands', false, true); await order(key, 'go', {}, true);
+}
+/** Taken back: the machine on GitHub is told to put everything down first. */
+async function back(key, tell = () => {}) {
+  let s = await read(key); if (!s) throw new Error('I found nothing of yours on GitHub.');
+  if (s.home === 'github' && s.run && Date.now() - s.at < 15 * 60000) {
+    await order(key, 'stop'); const t0 = Date.now();
+    while (s.home === 'github') { if (Date.now() - t0 > 6 * 60000) throw new Error('GitHub has not put your fixes down yet. Try again in a few minutes.'); tell(); await new Promise((r) => setTimeout(r, 8000)); s = await read(key); }
+  }
+  const pics = await cloud.take(STATE, 'pics') || {}, files = {}; for (const [n, b] of Object.entries(pics)) files[n.slice(5, -4)] = box.open(key, b, true).toString('base64');
+  return { s, parcel: { all: true, list: s.list, lessons: s.lessons, files }, done: () => cloud.put(STATE, { 'state.bin': box.lock(key, { ...s, home: 'computer', run: null, at: Date.now() }) }, 'DualForge: back on the computer', false, true) };
+}
+
+// ---- GitHub's side
+async function work() {
+  const f = process.env.NIGHT_FILE, own = JSON.parse(fs.readFileSync(f, 'utf8')); fs.rmSync(f, { force: true });
+  for (const k of ['key', 'token']) if (!own[k]) throw new Error('The set-up is not finished: open the Studio on the computer, “Fix the film”, “Go on without this computer”.');
+  process.env.DUALFORGE_NIGHT = '1';
+  const basic = Buffer.from('x-access-token:' + own.token).toString('base64'); console.log('::add-mask::' + basic);
+  Object.assign(process.env, { GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'http.https://github.com/.extraheader', GIT_CONFIG_VALUE_0: 'AUTHORIZATION: basic ' + basic });
+  const cli = require('./cli'), media = require('./media'), D = fs.mkdtempSync(path.join(os.tmpdir(), 'night-')), t0 = Date.now(), log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
+  let S = { repo: process.env.NIGHT_REPO, toolsBranch: process.env.NIGHT_TOOLS, models: {}, minutes: 30 };
+  cloud.start(D, () => S);
+  let st = await read(own.key); if (!st) return log('Nothing is laid down here.');
+  S = { ...S, ...st.settings, claudePath: '', geminiPath: '' };
+  // the two: Claude on the person's plan, Gemini with the repository's own keys, one after the other when one is used up for now
+  if (own.claude) cli.own.claude = { CLAUDE_CODE_OAUTH_TOKEN: own.claude };
+  const keys = (own.gemini || []).filter(Boolean), HOURS = 3600000; cli.own.gemini = { GEMINI_API_KEY: keys[0] || '' };
+  const g = path.join(os.homedir(), '.gemini', 'antigravity-cli'); fs.mkdirSync(g, { recursive: true }); fs.writeFileSync(path.join(g, 'settings.json'), JSON.stringify({ modelProvider: 'gemini' }));
+  // Which Gemini a free key may use is Google's choice and changes: ask each kind once, the strongest first, and work with the first that answers
+  const names = (await cli.models(S).catch(() => [])).map((n) => n.split('\t')[0].trim()).filter((n) => /gemini/i.test(n)), kind = (n) => n.replace(/[- (]+(xhigh|high|medium|low)\)?$/i, ''), kinds = [...new Set(names.map(kind))], strong = (k) => names.find((n) => kind(n) === k && /[- (]high\)?$/i.test(n)) || names.find((n) => kind(n) === k);
+  const real = cli.run, tired = {}, open = (k) => keys.map((_, i) => i).filter((i) => !(tired[k + i] > Date.now()));
+  let gem = null;
+  const ask = async (o, m) => {                                                    // every key in turn; one that has nothing left rests for an hour
+    for (const i of open(kind(m || ''))) { cli.own.gemini = { GEMINI_API_KEY: keys[i] }; try { return await real({ ...o, model: m }); } catch (e) { if (e.kind !== 'limit') throw e; tired[kind(m || '') + i] = Date.now() + HOURS; } }
+    throw Object.assign(new Error('Google\'s free share for Gemini is used up for now.'), { kind: 'limit' });
+  };
+  const choose = async () => {
+    const first = kinds.indexOf(st.freeAt > Date.now() - 24 * HOURS ? kind(st.free || '') : ''), L = first > 0 ? [...kinds.slice(first), ...kinds.slice(0, first)] : kinds;
+    for (const k of L) if (open(k).length) try { await ask({ who: 'gemini', cwd: D, prompt: 'Answer with the one word: yes', mode: 'read', minutes: 3, settings: S }, strong(k)); gem = strong(k); if (gem !== st.free) st.freeAt = Date.now(); st.free = gem; log('Gemini works with', gem); return; } catch (e) { log(k, 'is not free here now:', e.kind || e.message.slice(0, 80)); }
+    gem = null;
+  };
+  cli.run = async (o) => {
+    if (o.who !== 'gemini') return real(o);
+    for (let k = 0; ; k++) { if (!gem) await choose(); if (!gem) throw Object.assign(new Error('Google\'s free share for Gemini is used up for now.'), { kind: 'limit' }); try { return await ask(o, gem); } catch (e) { if (e.kind !== 'limit' || k >= kinds.length) throw e; gem = null; } }
+  };
+  media.start(D, () => S);
+  const fix = require('./fix'); fix.start(D, () => S);
+  for (const x of st.list) { if (x.ai && !x.understood) x.ai = false; }                     // (films are made on the person's computer)
+  const pics = await cloud.take(STATE, 'pics') || {}, sent = {}, files = {}, sum = (b) => crypto.createHash('sha1').update(b).digest('hex');
+  for (const [n, b] of Object.entries(pics)) { const t = box.open(own.key, b, true); files[n.slice(5, -4)] = t.toString('base64'); sent[n] = sum(t); }
+  await fix.unpack({ all: true, list: st.list, lessons: st.lessons, files });
+  const seen = new Set(st.seen || []), troubles = st.troubles || []; let last = '', lastAt = 0, stop = false, calm = 0, film = null, moved = false;
+  const save = async (over = {}) => {
+    film = await fix.film().catch(() => film);
+    const view = { ...fix.state(), away: null }, now = pages(fix.papers()), out = {};
+    const body = JSON.stringify([view.list.map(({ pct, machines, doing, ...x }) => x), [...seen], troubles, over]), beat = JSON.stringify(view.list.map((x) => [x.pct, x.machines]));
+    if (Date.now() - lastAt < 240000 && (body + beat === last || (body === last.slice(0, body.length) && Date.now() - lastAt < 100000))) return;
+    for (const [n, b] of Object.entries(now)) { const h = sum(b); if (sent[n] !== h) { out[n] = box.lock(own.key, b); sent[n] = h; } } for (const n of Object.keys(sent)) if (!now[n]) { out[n] = null; delete sent[n]; }
+    st = { ...st, ...fix.goods(), seen: [...seen].slice(-300), troubles: troubles.slice(-5), settings: st.settings, film, view, gemini: gem, at: Date.now(), run: { since: t0 }, ...over };
+    await cloud.put(STATE, { ...out, 'state.bin': box.lock(own.key, st) }, 'DualForge: where everything stands', false, true); if (last && body !== last.slice(0, body.length)) moved = true; last = body + beat; lastAt = Date.now();
+  };
+  const DO = { go: () => {}, stop: () => { stop = true; }, mark: (d) => fix.mark({ ...d, direct: true }), choose: (d) => fix.choose(d), decide: (d) => fix.decide(d) };
+  const orders = async () => {
+    const L = await cloud.take(DESK, ORDERS, (p) => seen.has(path.basename(p)) || !p.endsWith('.json') || +path.basename(p).split('-')[0] < st.since - 3600000) || {};
+    for (const p of Object.keys(L).sort()) {
+      const id = path.basename(p); seen.add(id);
+      try { const o = box.open(own.key, Buffer.from(JSON.parse(L[p].toString('utf8')).b, 'base64')); if (!Object.hasOwn(DO, o.do)) throw new Error('I don\'t know this order.'); log('an order:', o.do); await DO[o.do](o.d || {}); calm = 0; }
+      catch (e) { troubles.push({ id, at: Date.now(), text: e.message }); log('an order that did not work'); }
+    }
+  };
+  const busy = () => fix.busy() || fix.working();
+  if (st.home !== 'github') { log('Everything is on the computer.'); return end(0); }
+  log(`${st.list.length} fixes, ${keys.length} Gemini keys, Claude ${own.claude ? 'is there' : 'is not signed in'}`);
+  await site(__dirname, S.repo).catch((e) => log('the page was not renewed:', e.message));
+  for (;;) {
+    try { await orders(); await save(); } catch (e) { log('GitHub did not take it, once more soon:', e.message.slice(0, 200)); }
+    if (stop) { await fix.hush(); fix.rest(); await save({ home: 'computer', run: null }); log('Put down for the computer.'); return end(0); }
+    calm = busy() ? 0 : calm + 1;
+    if (calm > 8) { await save({ run: null }); log('Nothing left to do.'); return end(0); }                       // (a few minutes more, in case the person has just seen something)
+    if (Date.now() - t0 > (+process.env.NIGHT_HOURS || 4.9) * HOURS) {
+      fix.rest(); for (let i = 0; fix.busy() && i < 80; i++) await new Promise((r) => setTimeout(r, 15000)); await fix.hush();
+      const chain = moved ? 0 : (st.chain || 0) + 1; await save({ run: null, chain });
+      if (chain < 3) await order(own.key, 'go'); log('My time is up; the next machine goes on.'); return end(0);
+    }
+    await new Promise((r) => setTimeout(r, +process.env.NIGHT_EVERY || 20000));
+  }
+  function end(code) { process.exit(code); }
+}
+module.exports = { setUp, hand, back, read, site };
+if (require.main === module) work().catch((e) => { console.error(e.message); process.exit(1); });

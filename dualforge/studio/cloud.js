@@ -108,17 +108,17 @@ async function read(name) {
   if (!o.job && H[s]) { await fetchB(s); o.job = parse(await show(s, `dualforge/inbox/${name}.json`)); }
   return o;
 }
-async function commit(parent, files, message, second, tree) {
+async function commit(parent, files, message, second, tree, alone) {
   const ix = path.join(DATA, 'index_' + crypto.randomBytes(4).toString('hex')), env = { GIT_INDEX_FILE: ix };
   try {
     if (!tree) {
       await git(parent ? ['read-tree', parent] : ['read-tree', '--empty'], { env });
-      for (const [p, t] of Object.entries(files)) { const blob = await git(['hash-object', '-w', '--stdin'], { input: t }); await git(['update-index', '--add', '--cacheinfo', `100644,${blob},${p}`], { env }); }
+      for (const [p, t] of Object.entries(files)) { if (t === null) { await git(['update-index', '--force-remove', p], { env }); continue; } const blob = await git(['hash-object', '-w', '--stdin'], { input: t }); await git(['update-index', '--add', '--cacheinfo', `100644,${blob},${p}`], { env }); }
       tree = await git(['write-tree', '--missing-ok'], { env });
     }
   } finally { fs.rmSync(ix, { force: true }); }
   const n = { GIT_AUTHOR_NAME: 'DualForge Studio', GIT_AUTHOR_EMAIL: 'studio@localhost', GIT_COMMITTER_NAME: 'DualForge Studio', GIT_COMMITTER_EMAIL: 'studio@localhost' };
-  return git(['commit-tree', tree, ...(parent ? ['-p', parent] : []), ...(second ? ['-p', second] : [])], { input: message, env: (await git(['config', 'user.email'], { ok: true })) ? {} : n });
+  return git(['commit-tree', tree, ...(parent && !alone ? ['-p', parent] : []), ...(second ? ['-p', second] : [])], { input: message, env: (await git(['config', 'user.email'], { ok: true })) ? {} : n });
 }
 async function send(name, job) {
   if (!NAME.test(name)) throw new Error('The job\'s name: small letters, numbers and dashes only.');
@@ -213,6 +213,20 @@ async function pushCode(dir, sha, b) { if (!/^fix\/[a-z0-9-]+$/.test(b) || !/^[0
 const PARCEL = 'studio-move';
 async function park(bytes) { await open(); const sha = await commit(null, { 'parcel.bin': bytes }, 'DualForge Studio: moving house'); await git(['push', '-q', 'origin', `+${sha}:refs/heads/${PARCEL}`]); }
 async function parked() { await open(); delete memos.heads; const H = await heads(); if (!H[PARCEL]) throw new Error('Nothing is waiting to be moved. Press “Move my fixes” in the other Studio first.'); await fetchB(PARCEL); const b = await show(PARCEL, 'parcel.bin', true); if (!b?.length) throw new Error('GitHub did not give me the parcel. Try again in a minute.'); return b; }
+// ---- the night work: what is laid down on a branch of its own, by the Studio, by the machine on GitHub and by the phone
+async function put(b, files, message, anew, alone) {                             // anew: the branch starts again from the tools' branch; alone: it keeps no history, only how things stand
+  await open();
+  for (let k = 0; ; k++) {
+    delete memos.heads; const H = await heads(), from = anew ? await fetchB(await tools()) : H[b] ? await fetchB(b) : null, sha = await commit(from, files, message, null, null, alone);
+    try { await git(['push', '-q', ...(alone ? [`--force-with-lease=refs/heads/${b}:${from ? H[b] : ''}`] : []), 'origin', `${anew ? '+' : ''}${sha}:refs/heads/${b}`]); delete memos.heads; return sha; } catch (e) { if (k >= 4 || !/reject|fetch first|non-fast|failed to push|cannot lock|stale info/i.test(e.message)) throw e; await new Promise((r) => setTimeout(r, 1000 * 2 ** k)); }
+  }
+}
+/** Files of a branch under a folder, as {path: bytes}; those that `skip` names are left out. */
+async function take(b, dir, skip = () => false) {
+  await open(); delete memos.heads; if (!(await heads())[b]) return null; await fetchB(b);
+  const L = (await git(['ls-tree', '-r', '--name-only', `refs/studio/${b}`, ...(dir ? ['--', dir] : [])])).split('\n').filter((p) => p && !skip(p)), out = {};
+  await bring(b, L); for (const p of L) out[p] = await show(b, p, true); return out;
+}
 async function unpark() { await git(['push', '-q', 'origin', `:refs/heads/${PARCEL}`], { ok: true }); delete memos.heads; }
 async function order(name, job) {
   if (!NAME.test(name.slice(0, 50)) || !/^[a-z0-9-]+$/.test(name)) throw new Error('That is not an order.');
@@ -251,4 +265,4 @@ async function update(dir, names) {
   names.forEach((f, i) => { const p = path.join(dir, f), now = fs.existsSync(p) ? fs.readFileSync(p) : null; if (L[i].length && (!now || same(now) !== same(L[i]))) { if (now) fs.writeFileSync(p + '.old', now); fs.writeFileSync(p, L[i]); done.push(f); } });
   return { changed: done };
 }
-module.exports = { park, parked, unpark, chapters, repairs, timeline, video, workspace, leave, pushCode, order, machines, done, answer, films, filmPictures, filmBack, start, state, read, send, accept, picture, update, forget: () => { for (const k of Object.keys(memos)) delete memos[k]; } };
+module.exports = { put, take, tools, park, parked, unpark, chapters, repairs, timeline, video, workspace, leave, pushCode, order, machines, done, answer, films, filmPictures, filmBack, start, state, read, send, accept, picture, update, forget: () => { for (const k of Object.keys(memos)) delete memos[k]; } };

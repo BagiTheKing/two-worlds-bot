@@ -76,7 +76,7 @@ async function mark(d) {
   if (end - from > 12) throw new Error('That is a long moment. Mark 12 seconds at most; mark the rest as a second one.');
   const pic = picture(d.sheet); if (!pic) throw new Error('I could not take the pictures of that moment. Play it once, then mark it again.');
   const id = `${c.id}-${String(Math.round(from * 10)).padStart(4, '0')}-${crypto.randomBytes(2).toString('hex')}`;
-  const x = { id, chapter: c.id, name: c.name, from, to: end, words: words.slice(0, 3000), circled: !!d.circled, stage: 'around', since: Date.now(), ai: d.ai !== false, talk: [], at: Date.now(), round: 0, looks: 0, judges: 0, from0: c.sha0, base: c.sha, video: c.video, branch: c.branch, look: c.look, prep: c.prep };
+  const x = { id, chapter: c.id, name: c.name, from, to: end, words: words.slice(0, 3000), circled: !!d.circled, stage: 'around', since: Date.now(), ai: d.ai !== false && !d.direct, ...(d.direct ? { direct: true } : {}), talk: [], at: Date.now(), round: 0, looks: 0, judges: 0, from0: c.sha0, base: c.sha, video: c.video, branch: c.branch, look: c.look, prep: c.prep };
   fs.mkdirSync(place(x), { recursive: true }); fs.writeFileSync(place(x, 'before.jpg'), pic);
   list.unshift(x); say(x, 'you', words); tick();
   return { id };
@@ -125,15 +125,14 @@ function fresh(y) { Object.assign(y, { stage: 'line', since: Date.now(), looks: 
 // They travel over GitHub, locked with a code that only the person sees: the repository may be public.
 let away = null;
 const AWAY = () => path.join(DIR, 'away.json'), ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', keyOf = (code, salt) => crypto.scryptSync(code, salt, 32);
-const mine = (f) => (...a) => { if (away) throw new Error('Your fixes go on in your other Studio now. To work here again, press “Carry on here instead” first.'); return f(...a); };
+const mine = (f) => (...a) => { if (away) throw new Error((away.night ? 'Your fixes go on at GitHub now: use the page there.' : 'Your fixes go on in your other Studio now.') + ' To work here again, press “Carry on here instead” first.'); return f(...a); };
 async function moveOut() {
   if (away) return { code: away.code };
   if (!list.length) throw new Error('There is no fix to move yet.');
   away = { code: '' };                                                                  // from here nothing new starts
   try {
-    const x = talking; if (x) { const was = x.stage; x.halt = true; cli.kill(x.child); for (let i = 0; talking && i < 60; i++) await new Promise((r) => setTimeout(r, 500)); if (x.stage === 'stopped') { x.stage = x.back || was; delete x.why; delete x.back; } }
-    const files = {}; let size = 0;
-    for (const y of list) for (const n of fs.existsSync(place(y)) ? fs.readdirSync(place(y)) : []) if (/^[\w-]+\.(jpg|patch|json|md|txt)$/.test(n)) { const b = fs.readFileSync(place(y, n)); if ((size += b.length) > 60e6) throw new Error('The pictures of your fixes are too big to move.'); files[`${y.id}/${n}`] = b.toString('base64'); }
+    await hush();
+    const files = {}; let size = 0; for (const [n, b] of Object.entries(papers())) { if ((size += b.length) > 60e6) throw new Error('The pictures of your fixes are too big to move.'); files[n] = b.toString('base64'); }
     const M = settings().models || {}, L = path.join(DIR, 'lessons.json');
     const text = JSON.stringify({ v: 1, repo: settings().repo, list, files, lessons: fs.existsSync(L) ? fs.readFileSync(L, 'utf8') : '', writer: M.geminiFix || '', effort: settings().geminiFixEffort || '' });
     const raw = Array.from({ length: 16 }, () => ABC[crypto.randomInt(ABC.length)]).join(''), salt = crypto.randomBytes(16), iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', keyOf(raw, salt), iv);
@@ -146,19 +145,36 @@ async function moveIn(code) {
   const raw = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (raw.length !== 16) throw new Error('The code has 16 letters and numbers.');
   const b = await cloud.parked(); let p;
   try { const d = crypto.createDecipheriv('aes-256-gcm', keyOf(raw, b.subarray(0, 16)), b.subarray(16, 28)); d.setAuthTag(b.subarray(28, 44)); p = JSON.parse(require('zlib').gunzipSync(Buffer.concat([d.update(b.subarray(44)), d.final()]))); } catch { throw new Error('That code does not open it. Look at it once more in the other Studio.'); }
-  if (talking && p.list.some((y) => y.id === talking.id)) throw new Error('One of these fixes is being worked on here already.');
-  for (const y of p.list) if (!/^[a-z0-9-]+$/.test(y.id)) throw new Error('This parcel is broken.');
-  for (const [n, t] of Object.entries(p.files)) { const [id, f] = n.split('/'); if (!p.list.some((y) => y.id === id) || !/^[\w-]+\.(jpg|patch|json|md|txt)$/.test(f)) continue; fs.mkdirSync(path.join(DIR, id), { recursive: true }); fs.writeFileSync(path.join(DIR, id, f), Buffer.from(t, 'base64')); }
-  if (p.lessons) fs.writeFileSync(path.join(DIR, 'lessons.json'), p.lessons);
-  const got = new Set(p.list.map((y) => y.id)); for (const y of p.list) await cloud.leave(place(y, 'code')).catch(() => {});
-  list = [...p.list, ...list.filter((y) => !got.has(y.id))];
-  for (const y of p.list) {                                                             // the code half written stayed behind: that one is built again; all that is built or chosen stays
-    delete y.checking; y.session = null; fs.mkdirSync(place(y), { recursive: true });
-    const s = y.stage === 'stopped' ? y.back : y.stage; if (MID.includes(s) && !(s === 'around' && !y.understood)) { fresh(y); say(y, 'machine', 'It goes on in this Studio now. This one was half way, so its Blender code is written again.'); }
-  }
-  away = null; fs.rmSync(AWAY(), { force: true }); adopted = false; save(); await cloud.unpark().catch(() => {}); setTimeout(tick, 50);
+  await unpack(p); await cloud.unpark().catch(() => {});
   return { count: p.list.length, writer: p.writer, effort: p.effort };
 }
+/** Whoever is at work stops, and its fix goes back to the step it was in. */
+async function hush() { const x = talking; if (!x) return; const was = x.stage; x.halt = true; cli.kill(x.child); for (let i = 0; talking && i < 60; i++) await new Promise((r) => setTimeout(r, 500)); if (x.stage === 'stopped') { x.stage = x.back || was; delete x.why; delete x.back; } }
+/** The pictures and notes of all fixes: {'<fix>/<file>': bytes}. */
+function papers() { const o = {}; for (const y of list) for (const n of fs.existsSync(place(y)) ? fs.readdirSync(place(y)) : []) if (PAPER.test(n)) o[`${y.id}/${n}`] = fs.readFileSync(place(y, n)); return o; }
+const PAPER = /^[\w-]+\.(jpg|patch|json|md|txt)$/;
+const goods = () => ({ list, lessons: fs.existsSync(lessonsF()) ? fs.readFileSync(lessonsF(), 'utf8') : '' });
+/** What another Studio packed: {list, files (base64), lessons}. */
+async function unpack(p) {
+  if (talking && p.list.some((y) => y.id === talking.id)) throw new Error('One of these fixes is being worked on here already.');
+  for (const y of p.list) if (!/^[a-z0-9-]+$/.test(y.id)) throw new Error('This parcel is broken.');
+  for (const [n, t] of Object.entries(p.files)) { const [id, f] = n.split('/'); if (!p.list.some((y) => y.id === id) || !PAPER.test(f || '')) continue; fs.mkdirSync(path.join(DIR, id), { recursive: true }); fs.writeFileSync(path.join(DIR, id, f), Buffer.from(t, 'base64')); }
+  if (p.lessons) fs.writeFileSync(path.join(DIR, 'lessons.json'), p.lessons);
+  const got = new Set(p.list.map((y) => y.id)); for (const y of p.list) await cloud.leave(place(y, 'code')).catch(() => {});
+  list = p.all ? p.list : [...p.list, ...list.filter((y) => !got.has(y.id))]; resting = true;
+  for (const y of p.list) {                                                             // the code half written stayed behind: that one is built again; all that is built or chosen stays
+    delete y.checking; y.session = null; fs.mkdirSync(place(y), { recursive: true });
+    const s = y.stage === 'stopped' ? y.back : y.stage;
+    if (['stills', 'look', 'motion', 'judge', 'hand'].includes(s) && y.sha && y.sha !== y.base && y.plan) {                  // its code is on GitHub already: it goes on right there
+      try { await cloud.workspace(place(y, 'code'), y.sha, 'fix/' + y.id, PARTS(y)); await cli.hide(place(y, 'code')); continue; } catch { /* then it is built again */ }
+    }
+    if (MID.includes(s) && !(s === 'around' && !y.understood)) { fresh(y); say(y, 'machine', 'It goes on in this Studio now. This one was half way, so its Blender code is written again.'); }
+  }
+  away = null; fs.rmSync(AWAY(), { force: true }); adopted = false; resting = false; save(); setTimeout(tick, 50);
+}
+/** Handed over to GitHub (night.js), and back. */
+async function lend(send) { if (away) throw new Error('Your fixes are somewhere else already.'); away = { night: true, code: '' }; try { await hush(); await send(goods(), papers()); away = { night: true, at: Date.now() }; fs.writeFileSync(AWAY(), JSON.stringify(away), { mode: 0o600 }); save(); } catch (e) { away = null; save(); setTimeout(tick, 50); throw e; } }
+let resting = false;
 function stayHere() { away = null; fs.rmSync(AWAY(), { force: true }); cloud.unpark().catch(() => {}); for (const y of list) if (MID.includes(y.stage) && y.stage !== 'around' && !fs.existsSync(place(y, 'code', '.git'))) fresh(y); save(); setTimeout(tick, 50); }
 /** A fix that was repaired by hand in the repository (dualforge/film/repairs.json) takes the place of the one here; what was built upon the old one is built again. */
 async function adopt() {
@@ -176,7 +192,7 @@ async function adopt() {
 }
 let adopted = false;
 async function tick() {
-  if (!DIR || adopted === null || away) return;
+  if (!DIR || adopted === null || away || resting) return;
   if (!adopted && !talking && list.length) { adopted = null; try { await Promise.race([adopt(), new Promise((_, n) => setTimeout(() => n(new Error('slow')), 60000).unref())]); } catch { /* no network: at the next start */ } adopted = true; }
   for (const x of list.filter((y) => CLOUD.includes(y.stage) && !y.checking)) { x.checking = true; Object.defineProperty(x, 'checking', { enumerable: false }); wait(x).catch((e) => { x.trouble = e.message; }).finally(() => { x.checking = false; }); }
   if (talking) return;
@@ -295,7 +311,7 @@ Answer with one JSON object and nothing else, and write no file:
     x.prompt = `Cinematic 3D animated film, one continuous 8-second shot. ${String(j.shot).trim()} Real weight and momentum, motion blur, volumetric light, deep parallax, high-end animated feature quality. No music, no dialogue, no text.`;
     delete x.wish;
     if (x.ai) shoot(x, false);
-    to(x, 'choose');
+    to(x, x.direct ? 'scout' : 'choose');
   },
   // its turn in the row: if others were built since, it goes on upon their code, so that nothing of theirs is lost
   async line(x) {
@@ -391,7 +407,7 @@ Answer with one JSON object and nothing else, and write no file:
     say(x, 'gemini', `I give Claude's plan ${Number(j.mark) || '?'} out of 10. ` + (j.changes.length ? 'I changed or added:\n' + bullets(j.changes) : 'Nothing to correct: I build it as it is.')); to(x, 'build');
   },
   async build(x) {
-    const f = await facts(x), w = place(x, 'code'), first = !x.session; pictures(x, w);
+    const f = await facts(x), w = place(x, 'code'), first = !x.session && !(x.sha && (x.todo || x.error)); pictures(x, w);
     const r = await ask(x, 'gemini', first ? `You are the animator and builder of a two-person team. Write the Blender code for this moment now, in the files of this folder. Don't propose: do it.
 
 ${f.text}
@@ -412,7 +428,7 @@ ${x.whole ? `- Build the new look in one place, right after ${x.whole.who} is bu
 - Any frame can be asked for alone, on another machine, in any order: a frame depends only on its time. No random numbers without a fixed seed, nothing carried over from the frame before.
 - Use the film's own characters, sets, light and helpers. Animate with real timing: wind-up, action, overshoot, settle; bodies lean, heads follow the eyes.
 - Nothing from the internet, no keys, no running of other programs. You can't render here: you will get pictures back and correct it then.
-When done, say in two or three sentences what you built.` : `${x.error ? 'Your code stopped with this error on the render machine. Find the cause and repair it:\n' + x.error.slice(-3500) : `Correct these points in the code now${x.todoBy === 'claude' ? ' (your partner looked at the moving shot)' : ''}:\n${bullets(x.todo)}`}
+When done, say in two or three sentences what you built.` : `${x.session ? '' : `You are the animator and builder of a two-person team. The Blender code of this moment is already built, in the files of this folder: read it first.\n\n${f.text}\n\nTHE RULES OF THIS FILM:\n${f.rules}\n\nTHE PLAN IT FOLLOWS:\n${JSON.stringify(x.plan, null, 1)}\n\n`}${x.error ? 'Your code stopped with this error on the render machine. Find the cause and repair it:\n' + x.error.slice(-3500) : `Correct these points in the code now${x.todoBy === 'claude' ? ' (your partner looked at the moving shot)' : ''}:\n${bullets(x.todo)}`}
 
 The same limits as before: only src/lookdev/${x.look} and your own new file; only ${LIMIT(x)}; everything else stays. Don't answer a point by hiding it: solve it. If you think a point is wrong, say why and do what serves the film best. Say in two sentences what you changed.`, { cwd: w, mode: 'edit', session: x.session, keep: true });
     x.session = r.session || x.session || 'none'; if (x.session === 'none') x.session = null;
@@ -583,5 +599,5 @@ function left() {
   const one = T.reduce((a, b) => a + b, 0) / T.length, by = {}; for (const x of W) by[x.chapter] = (by[x.chapter] || 0) + one * (1 - progress(x) / 100);
   return Math.max(...Object.values(by));
 }
-const state = () => ({ away: away && { code: away.code, at: away.at }, left: left(), list: list.map((x) => ({ ...brief(x), doing: x === talking ? x.doing : undefined, pct: progress(x) })), writer: settings().models?.geminiFix || '' });
-module.exports = { start, bus, film, mark: mine(mark), again: mine(again), choose: mine(choose), decide: mine(decide), moveOut, moveIn, stayHere, state, busy: () => !!talking, working: () => !away && list.some((x) => AT_WORK.includes(x.stage) || CLOUD.includes(x.stage)), file: (id, n) => { const p = /^[a-z0-9-]+$/.test(id) && ['before.jpg', 'around.jpg', 'scene.jpg', 'wish.jpg', 'now.jpg'].includes(n) ? path.join(DIR, id, n) : ''; return p && fs.existsSync(p) ? { path: p, type: 'image/jpeg' } : null; }, _test: (o) => { run = o.run || run; every = o.every || every; }, tick };
+const state = () => ({ away: away && { code: away.code, at: away.at, night: !!away.night }, left: left(), list: list.map((x) => ({ ...brief(x), doing: x === talking ? x.doing : undefined, pct: progress(x) })), writer: settings().models?.geminiFix || '' });
+module.exports = { start, bus, film, mark: mine(mark), again: mine(again), choose: mine(choose), decide: mine(decide), moveOut, moveIn, stayHere, lend, unpack, goods, papers, hush, rest: () => { resting = true; }, state, busy: () => !!talking, working: () => !away && list.some((x) => AT_WORK.includes(x.stage) || CLOUD.includes(x.stage)), file: (id, n) => { const p = /^[a-z0-9-]+$/.test(id) && ['before.jpg', 'around.jpg', 'scene.jpg', 'wish.jpg', 'now.jpg'].includes(n) ? path.join(DIR, id, n) : ''; return p && fs.existsSync(p) ? { path: p, type: 'image/jpeg' } : null; }, _test: (o) => { run = o.run || run; every = o.every || every; }, tick };

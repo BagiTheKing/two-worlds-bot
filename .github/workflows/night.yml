@@ -1,41 +1,48 @@
 name: Night work
 
 # DualForge Studio's fixes go on here while the person's computer is off (dualforge/studio/night.js, dualforge/README.md).
-# It starts when an order arrives (dualforge/night/*.json on the branch studio-night), works, puts everything back locked, and ends.
+# It starts when an order arrives (dualforge/night/orders/*.json on the branch studio-night), works, puts everything back locked, and ends.
 # Nothing the two write is ever run here: they only change files. Their code runs in fix_moment.yml, without any key.
 on:
   push:
-    paths: ['dualforge/night/*.json']
+    branches: ['studio-night']
+    paths: ['dualforge/night/orders/*.json']
 
 permissions:
-  contents: write
-  actions: read
+  contents: read
 
 concurrency:
-  group: night-${{ github.ref }}
+  group: night-work
   cancel-in-progress: false
 
 jobs:
   night:
     runs-on: ubuntu-latest
-    timeout-minutes: 340
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
-        with: { fetch-depth: 1, persist-credentials: false }
+        with: { fetch-depth: 1, persist-credentials: false, sparse-checkout: dualforge/night }
+      - id: tools
+        run: echo "branch=$(tr -cd 'A-Za-z0-9._/-' < dualforge/night/tools.txt)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4                 # always the newest Studio
+        with: { ref: '${{ steps.tools.outputs.branch }}', path: tools, fetch-depth: 1, persist-credentials: false, sparse-checkout: dualforge/studio }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - name: The two of them
         run: |
           for i in 1 2 3; do npm install -g --silent @anthropic-ai/claude-code && break; sleep 5; done
           for i in 1 2 3; do curl -fsSL https://antigravity.google/cli/install.sh | bash && break; sleep 5; done
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Work
         env:
-          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          NIGHT_KEY: ${{ secrets.NIGHT_KEY }}
-          GEMINI_API_KEY_1: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
-          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
-          GEMINI_API_KEY_4: ${{ secrets.GEMINI_API_KEY_4 }}
-          GITHUB_PUSH: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
-        run: node dualforge/studio/night.js
+          KEY: ${{ secrets.NIGHT_KEY }}
+          TOKEN: ${{ secrets.NIGHT_TOKEN }}
+          CLAUDE: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          G1: ${{ secrets.GEMINI_API_KEY }}
+          G2: ${{ secrets.GEMINI_API_KEY_2 }}
+          G3: ${{ secrets.GEMINI_API_KEY_3 }}
+          G4: ${{ secrets.GEMINI_API_KEY_4 }}
+          TOOLS: ${{ steps.tools.outputs.branch }}
+        run: |                                    # the keys are handed over in a file that is read once and removed: neither of the two finds them
+          export NIGHT_FILE=/dev/shm/night-$RANDOM$RANDOM
+          node -e 'const e=process.env;require("fs").writeFileSync(e.NIGHT_FILE,JSON.stringify({key:e.KEY,token:e.TOKEN,claude:e.CLAUDE,gemini:[e.G1,e.G2,e.G3,e.G4]}),{mode:0o600})'
+          exec env -i HOME="$HOME" PATH="$HOME/.local/bin:$PATH" LANG=C.UTF-8 NIGHT_FILE="$NIGHT_FILE" NIGHT_REPO="$GITHUB_REPOSITORY" NIGHT_TOOLS="$TOOLS" node tools/dualforge/studio/night.js

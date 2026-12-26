@@ -9,7 +9,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { execFile, execFileSync, spawn } = require('child_process');
 // an older Studio that updates itself does not know the files that are new in this one: get them now
-for (const f of ['media.js', 'phone.js', 'flow.js', 'fix.js', 'icon.png']) if (!fs.existsSync(path.join(__dirname, f))) {
+for (const f of ['media.js', 'phone.js', 'flow.js', 'fix.js', 'box.js', 'night.js', 'net.js', 'icon.png']) if (!fs.existsSync(path.join(__dirname, f))) {
   try { execFileSync(process.execPath, ['-e', 'fetch(process.argv[1]).then(async (r) => { if (!r.ok) throw new Error(r.status); require("fs").writeFileSync(process.argv[2], Buffer.from(await r.arrayBuffer())); }).catch((e) => { console.error(String(e)); process.exit(1); })', 'https://raw.githubusercontent.com/BagiTheKing/two-worlds-bot/claude/elegant-archimedes-wszq7r/dualforge/studio/' + f, path.join(__dirname, f)], { timeout: 60000, stdio: ['ignore', 'ignore', 'inherit'] }); }
   catch { console.log(`The new file ${f} could not be fetched. Check the internet and start again, or use the newest zip.`); if (f.endsWith('.js')) process.exit(1); }
 }
@@ -19,11 +19,13 @@ const cloud = require('./cloud');
 const media = require('./media');
 const phone = require('./phone');
 const fix = require('./fix');
+const box = require('./box');
+const night = require('./night');
 
 const SERVER = process.env.DUALFORGE_SERVER === '1';
-const VERSION = '4.9', HERE = __dirname, DATA = process.env.DUALFORGE_DATA || path.join(HERE, 'data');
+const VERSION = '5.0', HERE = __dirname, DATA = process.env.DUALFORGE_DATA || path.join(HERE, 'data');
 const PORT = +process.env.DUALFORGE_PORT || 4321, KEY = crypto.randomBytes(18).toString('base64url');
-const OWN = ['server.js', 'cli.js', 'team.js', 'cloud.js', 'media.js', 'flow.js', 'fix.js', 'phone.js', 'ctl.js', 'icon.png', 'inter.woff2', 'inter-license.txt', 'index.html', 'presets.json', 'READ ME FIRST.txt', 'Start_DualForge.bat'];
+const OWN = ['server.js', 'cli.js', 'team.js', 'cloud.js', 'media.js', 'flow.js', 'fix.js', 'phone.js', 'box.js', 'night.js', 'net.js', 'ctl.js', 'icon.png', 'inter.woff2', 'inter-license.txt', 'index.html', 'presets.json', 'READ ME FIRST.txt', 'Start_DualForge.bat'];
 fs.mkdirSync(DATA, { recursive: true });
 
 const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8').replace(/^\uFEFF/, '')); } catch { return d; } };
@@ -161,7 +163,26 @@ setInterval(() => { for (const r of ears) r.write(': \n\n'); }, 25000).unref();
 
 const brief = (j) => ({ id: j.id, goal: j.goal, state: j.state, why: j.why, level: j.level, made: j.made, folder: j.folder, use: j.use });
 const TOTALS = () => [...team.jobs.values()].reduce((t, j) => { for (const w of ['claude', 'gemini']) for (const k of ['calls', 'read', 'wrote', 'usd']) t[w][k] += j.use[w][k]; return t; }, { claude: { calls: 0, read: 0, wrote: 0, usd: 0 }, gemini: { calls: 0, read: 0, wrote: 0, usd: 0 } });
+// ---- the night work: the fixes go on at GitHub, and a page there for the phone and any computer
+const NF = path.join(DATA, 'night.json'), nightNow = () => readJson(NF, {});
+function nightSave(v) { fs.writeFileSync(NF, JSON.stringify(v), { mode: 0o600 }); }
+const NIGHT = {
+  look: async () => { const n = nightNow(), [owner, name] = S.repo.split('/'), link = n.ready && n.repo === S.repo ? `${n.page}#k=${n.key}` : ''; return { ready: !!link, link, qr: link ? phone.qr(link) : null, make: 'https://github.com/settings/personal-access-tokens/new?' + new URLSearchParams({ name: 'DualForge ' + name, description: 'The night work and the page of DualForge Studio', target_name: owner, expires_in: '365', contents: 'write', workflows: 'write' }) }; },
+  set: async (d) => {
+    const n = nightNow(), first = !(n.ready && n.repo === S.repo), key = n.key || box.newKey(); nightSave({ ...n, key });
+    if (!first && !d.github && !d.claude) throw new Error('Paste at least one new line.');
+    const page = await night.setUp({ key, github: String(d.github || ''), claude: String(d.claude || ''), repo: S.repo, here: HERE, first }); nightSave({ key, page: page.replace(/\/*$/, '/'), repo: S.repo, ready: true });
+  },
+  window: async () => {
+    const exe = (await cli.info('claude', S))?.exe; if (!exe) throw new Error('I can\'t find Claude on this computer.');
+    if (process.platform !== 'win32') throw new Error('Open a terminal and type:  claude setup-token');
+    spawn(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', `"start "Claude" cmd /k ""${exe}" setup-token""`], { windowsVerbatimArguments: true, windowsHide: true, stdio: 'ignore', detached: true }).on('error', () => {}).unref();
+  },
+  go: async () => { const n = nightNow(); if (!n.ready) throw new Error('Set GitHub up first.'); await fix.lend(async (goods, papers) => night.hand(n.key, goods, papers, S, await fix.film())); },
+  back: async () => { const n = nightNow(), r = await night.back(n.key); await fix.unpack(r.parcel); await r.done(); },
+};
 const GET = {
+  '/api/night': NIGHT.look,
   '/api/start': async () => ({ version: VERSION, server: SERVER, settings: S, lists: { claude: list.claude || [], gemini: list.gemini || [] }, folder: S.folder ? await team.folderInfo(S.folder) : null, presets: readJson(path.join(HERE, 'presets.json'), []) }),
   '/api/jobs': async () => ({ jobs: [...team.jobs.values()].sort((a, b) => b.made - a.made).map(brief), total: TOTALS() }),
   '/api/job': async (q) => { const j = team.jobs.get(q.get('id')); if (!j) throw new Error('No such job.'); return { ...j, diff: ['ready', 'paused', 'failed', 'accepted', 'undone'].includes(j.state) ? await team.diff(j.id) : '' }; },
@@ -181,6 +202,7 @@ const GET = {
   '/api/cloud/job': async (q) => cloud.read(q.get('name') || '')
 };
 const POST = {
+  '/api/night/set': NIGHT.set, '/api/night/window': NIGHT.window, '/api/night/go': NIGHT.go, '/api/night/back': NIGHT.back,
   '/api/settings': async (d) => { for (const k of Object.keys(d)) if (k in S) S[k] = k === 'models' ? { ...S.models, ...d.models } : d[k]; if (d.folder) S.folders = [d.folder, ...S.folders.filter((x) => x !== d.folder)].slice(0, 30); writeJson(SF, S); return { settings: S, folder: S.folder ? await team.folderInfo(S.folder) : null }; },
   '/api/repo/link': async (d) => link(d.repo),
   '/api/repo/unlink': async (d) => { S.projects = S.projects.filter((p) => p.repo !== d.repo); writeJson(SF, S); return { settings: S }; },
@@ -216,7 +238,7 @@ function give(res, code, body, type = 'application/json; charset=utf-8') {
   res.end(b);
 }
 // what a phone may not do: anything that runs a program it names, moves money, or changes who may come in
-const NOT_BY_PHONE = new Set(['/api/film/signin', '/api/film/claude', '/api/pick', '/api/update', '/api/key', '/api/history', '/api/repo/link', '/api/repo/unlink', '/api/phone', '/api/phone/on', '/api/phone/code', '/api/phone/forget']);
+const NOT_BY_PHONE = new Set(['/api/night', '/api/night/set', '/api/night/window', '/api/night/go', '/api/night/back', '/api/film/signin', '/api/film/claude', '/api/pick', '/api/update', '/api/key', '/api/history', '/api/repo/link', '/api/repo/unlink', '/api/phone', '/api/phone/on', '/api/phone/code', '/api/phone/forget']);
 function phoneRule(p, d) {
   if (SERVER) { if (p === '/api/pick') throw new Error('Link the repository under Projects, or write the folder.'); return; }     // your own server: the linked phone is its owner
   if (NOT_BY_PHONE.has(p)) throw new Error('This can only be done on the computer.');

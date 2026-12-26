@@ -81,13 +81,21 @@ CLAUDE ASKS, GEMINI FILMS
   repository (dualforge/film), your Studio finds them, Gemini films them on your plan, one after the other, and the
   clips go back to GitHub, where Claude looks at them. You do nothing in between.
 
+WITH THE COMPUTER OFF (free)
+  "Fix the film", then "Go on without this computer". The first time it asks for two lines, once: a key from GitHub's
+  own page and one from the Claude window; both buttons are there. Then scan the code with your phone.
+  From then on GitHub's machines carry your fixes on, and the page works the same on the phone and on any computer:
+  watch, mark what is wrong, answer, keep. "Carry on here instead" brings everything back to this computer.
+  At GitHub, Gemini is the strongest one Google gives for free; the Gemini of your own plan works on this computer.
+  AI clips are filmed on this computer only. The code you scan is a key: show it to nobody.
+
 ON YOUR PHONE
   Settings, "Link a phone", point the phone's camera at the code. Your computer has to be on, with the Studio open.
   In the phone's browser menu, "Add to Home Screen" puts it there like an app.
   At home it uses your Wi-Fi. Away from home: install the free app Tailscale on both, sign in, link the phone again.
   A phone can start and accept jobs, talk, and make pictures and video. It can't change keys, limits, test commands
   or which folders are used. "Unlink" shuts a lost phone out at once.
-  Without your computer: put the Studio on a small server of your own. The guide is dualforge/server/README.md on GitHub.
+  Without your computer: see above. (Or a small server of your own: dualforge/server/README.md on GitHub.)
   At home the page is not encrypted on the Wi-Fi: use it on a network you trust.
 
 HOW IT SAVES CREDITS
