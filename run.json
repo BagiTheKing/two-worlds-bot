@@ -1,0 +1,19 @@
+{
+ "id": "ep02-0215-64ef",
+ "round": 18,
+ "kind": "motion",
+ "from": 21.541666666666668,
+ "to": 26.583333333333332,
+ "ok": false,
+ "frames": 121,
+ "of": 121,
+ "cuts": [
+  21.5417,
+  22.125,
+  23.125,
+  24.4583,
+  25.25
+ ],
+ "seam": true,
+ "error": "The new moment does not fit into the film yet:\nIt jumps at 26.58 s, where the film goes on with its old pictures: camera, bodies and light must arrive at exactly what the film shows there, in a natural movement, not in one step."
+}
