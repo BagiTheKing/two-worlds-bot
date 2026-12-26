@@ -147,6 +147,9 @@ def bed():
     place(A.sfx_puff(), TIP - 0.05, 0.5)
     place(A.sfx_whoosh(0.8), TIP + 0.02, 0.7)
     place(A.sfx_step(), STEP - 0.08, 0.40)
+    place(A.sfx_whoosh(0.25), 2.66, 0.34)                    # he comes off the edge; the hand on the plank; the plank takes him
+    place(A.sfx_thump(125, 0.18, 0.7), 2.92, 0.70)
+    place(A.sfx_groan(0.6), 3.00, 0.16)
     jet = np.interp(np.arange(int(26.0 * SR)) / SR, [0, .15, 2.1, 2.5, 15.2, 15.5, 16.8, 17.3, 18.6, 20.0, 20.2, 22.6, 23.45, 24.3, 24.8, 26.0], [0, .8, .7, 0, 0, .7, 1.0, .5, .30, .35, .9, .8, .6, .30, .10, .03])
     th = A.sfx_thruster(26.0)
     th = A.band(th, 30, 1300) + 0.25 * A.band(th, 3200, 9000)
@@ -177,8 +180,8 @@ def bed():
         place(A.sfx_grass_step(), at, 0.20)
     # the duck
     place(A.sfx_quack(1), QUACK, 0.50)
-    for i in range(11):
-        place(A.sfx_grass_step(), 36.60 + 0.150 * i, 0.15)
+    for i in range(10):
+        place(A.sfx_grass_step(), 36.95 + 0.140 * i, 0.15)
     for i in range(5):
         place(A.sfx_grass_step(True), RUN0 + 0.05 + 0.185 * i, 0.34)
     place(A.sfx_whoosh(0.3), SCOOP - 0.05, 0.26)
