@@ -23,7 +23,7 @@ const box = require('./box');
 const night = require('./night');
 
 const SERVER = process.env.DUALFORGE_SERVER === '1';
-const VERSION = '5.0', HERE = __dirname, DATA = process.env.DUALFORGE_DATA || path.join(HERE, 'data');
+const VERSION = '5.1', HERE = __dirname, DATA = process.env.DUALFORGE_DATA || path.join(HERE, 'data');
 const PORT = +process.env.DUALFORGE_PORT || 4321, KEY = crypto.randomBytes(18).toString('base64url');
 const OWN = ['server.js', 'cli.js', 'team.js', 'cloud.js', 'media.js', 'flow.js', 'fix.js', 'phone.js', 'box.js', 'night.js', 'net.js', 'ctl.js', 'icon.png', 'inter.woff2', 'inter-license.txt', 'index.html', 'presets.json', 'READ ME FIRST.txt', 'Start_DualForge.bat'];
 fs.mkdirSync(DATA, { recursive: true });
@@ -178,7 +178,7 @@ const NIGHT = {
     if (process.platform !== 'win32') throw new Error('Open a terminal and type:  claude setup-token');
     spawn(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', `"start "Claude" cmd /k ""${exe}" setup-token""`], { windowsVerbatimArguments: true, windowsHide: true, stdio: 'ignore', detached: true }).on('error', () => {}).unref();
   },
-  go: async () => { const n = nightNow(); if (!n.ready) throw new Error('Set GitHub up first.'); await fix.lend(async (goods, papers) => night.hand(n.key, goods, papers, S, await fix.film())); },
+  go: async () => { const n = nightNow(); if (!n.ready) throw new Error('Set GitHub up first.'); await fix.lend(async (goods, papers) => night.hand(n.key, goods, papers, S, await fix.film(), HERE)); },
   back: async () => { const n = nightNow(), r = await night.back(n.key); await fix.unpack(r.parcel); await r.done(); },
 };
 const GET = {

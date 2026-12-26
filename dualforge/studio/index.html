@@ -551,6 +551,7 @@ let moveKey = "";
 function moving() {
   const top = $("#away"), end = $("#move"); if (!top || !end) return; for (const q of ["#overall", "#together"]) $(q).hidden = !!X.away; $("#fixes").hidden = !!X.away?.night; if (WEB) return webState(top);
   const k = JSON.stringify([X.away, !X.list.length, NIGHT.ready]); if (k === moveKey && end.childElementCount + top.childElementCount) return; moveKey = k;
+  if (X.away?.night && !X.away.ready) { top.replaceChildren(el("p", {className: "note"}, "Handing your fixes over to GitHub. One or two minutes; leave the computer on until the code to scan appears.")); return end.replaceChildren() }
   if (X.away?.night) {
     top.replaceChildren(el("div", {className: "note ok"}, el("b", {}, "Your fixes go on at GitHub."), el("p", {}, "You can switch this computer off. Follow them, answer them and mark new ones on your page, on the phone or here."), nightDoor()), el("div", {className: "row"}, el("button", {onclick: busy(async () => { say("GitHub puts them down first. This can take a few minutes."); await api("/api/night/back", {}); await fixes(); say("They go on here now.") })}, "Carry on here instead"), el("button", {className: "link", onclick: () => nightSet(top)}, "Change the sign-ins")));
     return end.replaceChildren();

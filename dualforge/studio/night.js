@@ -11,9 +11,11 @@ const box = require('./box');
 const cloud = require('./cloud');
 
 const STATE = 'studio-state', DESK = 'studio-night', ORDERS = 'dualforge/night/orders', PAGE = ['net.js', 'icon.png', 'inter.woff2'];
+// GitHub hands a file out as text, and turns bytes that look like an old alphabet into another one: so what is locked is written in plain letters
+const shut = (key, d) => Buffer.from(box.lock(key, d).toString('base64') + '\n'), plain = (b) => /^[\w+/=\s]+$/.test(b.toString('latin1')) ? Buffer.from(b.toString('latin1'), 'base64') : b, open = (key, b, raw) => box.open(key, plain(b), raw);
 const orderName = () => `${ORDERS}/${Date.now()}-${crypto.randomBytes(3).toString('hex')}.json`;
 const order = async (key, what, d, anew) => cloud.put(DESK, { ...(anew ? { 'dualforge/night/tools.txt': (await cloud.tools()) + '\n' } : {}), [orderName()]: JSON.stringify({ b: box.lock(key, { do: what, d: d || {} }).toString('base64') }) }, 'DualForge: an order for the night work', anew);
-const read = async (key) => { const f = await cloud.take(STATE, 'state.bin'); return f?.['state.bin']?.length ? box.open(key, f['state.bin']) : null; };
+const read = async (key) => { const f = await cloud.take(STATE, 'state.bin'); return f?.['state.bin']?.length ? open(key, f['state.bin']) : null; };
 const pages = (P) => Object.fromEntries(Object.entries(P).map(([n, b]) => [`pics/${n}.bin`, b]));
 /** The page for the phone and the computer: the Studio's own page, told that it stands on the web. */
 async function site(here, repo) {
@@ -35,14 +37,18 @@ async function setUp({ key, github, claude, repo, here, first }) {
   const git = await box.gitSignIn(); if (!git) throw new Error('Git on this computer is not signed in to GitHub. Sign in once with GitHub Desktop, then press Finish again.');
   if (github) { const r = await box.github(github, 'GET', `/repos/${repo}`).catch(() => null); if (!r?.permissions?.push) throw new Error(`That GitHub key may not write to ${repo}. Make it again: choose “Only select repositories” and pick this one.`); }
   await box.secret(git, repo, 'NIGHT_KEY', key); if (github) await box.secret(git, repo, 'NIGHT_TOKEN', github); if (claude) await box.secret(git, repo, 'CLAUDE_CODE_OAUTH_TOKEN', claude.replace(/\s+/g, ''));
-  if (github) await cloud.put(STATE, { 'door.bin': box.lock(key, { token: github }) }, 'DualForge: the page may come in', false, true);
-  await site(here, repo); return box.site(git, repo);
+  if (github) await cloud.put(STATE, { 'door.bin': shut(key, { token: github }) }, 'DualForge: the page may come in', false, true);
+  await site(here, repo); const page = await box.site(git, repo);
+  for (let i = 0; i < 24 && !(await fetch(page, { signal: AbortSignal.timeout(8000) }).then((r) => r.ok, () => false)); i++) await new Promise((r) => setTimeout(r, 5000));   // a new page needs a minute until it is there
+  return page;
 }
-async function hand(key, goods, papers, settings, film) {
+async function hand(key, goods, papers, settings, film, here) {
+  if (here) await site(here, settings.repo);
+  const door = (await cloud.take(STATE, 'door.bin'))?.['door.bin']; if (!door) throw new Error('The set-up is not finished. Press “Change the sign-ins”.');
   const S = { models: settings.models, geminiFixEffort: settings.geminiFixEffort, geminiEffort: settings.geminiEffort, claudeEffort: settings.claudeEffort, minutes: settings.minutes, repo: settings.repo, toolsBranch: settings.toolsBranch };
   const old = await cloud.take(STATE, 'pics').catch(() => null) || {}, files = {}, now = pages(papers);
-  for (const [n, b] of Object.entries(now)) files[n] = box.lock(key, b); for (const n of Object.keys(old)) if (!now[n]) files[n] = null;
-  files['state.bin'] = box.lock(key, { v: 1, home: 'github', at: Date.now(), since: Date.now(), seen: [], chain: 0, run: null, ...goods, settings: S, film, view: null });
+  for (const [n, b] of Object.entries(now)) files[n] = shut(key, b); for (const n of Object.keys(old)) if (!now[n]) files[n] = null;
+  files['door.bin'] = shut(key, open(key, door)); files['state.bin'] = shut(key, { v: 1, home: 'github', at: Date.now(), since: Date.now(), seen: [], chain: 0, run: null, ...goods, settings: S, film, view: null });
   await cloud.put(STATE, files, 'DualForge: where everything stands', false, true); await order(key, 'go', {}, true);
 }
 /** Taken back: the machine on GitHub is told to put everything down first. */
@@ -52,8 +58,8 @@ async function back(key, tell = () => {}) {
     await order(key, 'stop'); const t0 = Date.now();
     while (s.home === 'github') { if (Date.now() - t0 > 6 * 60000) throw new Error('GitHub has not put your fixes down yet. Try again in a few minutes.'); tell(); await new Promise((r) => setTimeout(r, 8000)); s = await read(key); }
   }
-  const pics = await cloud.take(STATE, 'pics') || {}, files = {}; for (const [n, b] of Object.entries(pics)) files[n.slice(5, -4)] = box.open(key, b, true).toString('base64');
-  return { s, parcel: { all: true, list: s.list, lessons: s.lessons, files }, done: () => cloud.put(STATE, { 'state.bin': box.lock(key, { ...s, home: 'computer', run: null, at: Date.now() }) }, 'DualForge: back on the computer', false, true) };
+  const pics = await cloud.take(STATE, 'pics') || {}, files = {}; for (const [n, b] of Object.entries(pics)) files[n.slice(5, -4)] = open(key, b, true).toString('base64');
+  return { s, parcel: { all: true, list: s.list, lessons: s.lessons, files }, done: () => cloud.put(STATE, { 'state.bin': shut(key, { ...s, home: 'computer', run: null, at: Date.now() }) }, 'DualForge: back on the computer', false, true) };
 }
 
 // ---- GitHub's side
@@ -74,15 +80,15 @@ async function work() {
   const g = path.join(os.homedir(), '.gemini', 'antigravity-cli'); fs.mkdirSync(g, { recursive: true }); fs.writeFileSync(path.join(g, 'settings.json'), JSON.stringify({ modelProvider: 'gemini' }));
   // Which Gemini a free key may use is Google's choice and changes: ask each kind once, the strongest first, and work with the first that answers
   const names = (await cli.models(S).catch(() => [])).map((n) => n.split('\t')[0].trim()).filter((n) => /gemini/i.test(n)), kind = (n) => n.replace(/[- (]+(xhigh|high|medium|low)\)?$/i, ''), kinds = [...new Set(names.map(kind))], strong = (k) => names.find((n) => kind(n) === k && /[- (]high\)?$/i.test(n)) || names.find((n) => kind(n) === k);
-  const real = cli.run, tired = {}, open = (k) => keys.map((_, i) => i).filter((i) => !(tired[k + i] > Date.now()));
+  const real = cli.run, tired = {}, fresh = (k) => keys.map((_, i) => i).filter((i) => !(tired[k + i] > Date.now()));
   let gem = null;
   const ask = async (o, m) => {                                                    // every key in turn; one that has nothing left rests for an hour
-    for (const i of open(kind(m || ''))) { cli.own.gemini = { GEMINI_API_KEY: keys[i] }; try { return await real({ ...o, model: m }); } catch (e) { if (e.kind !== 'limit') throw e; tired[kind(m || '') + i] = Date.now() + HOURS; } }
+    for (const i of fresh(kind(m || ''))) { cli.own.gemini = { GEMINI_API_KEY: keys[i] }; try { return await real({ ...o, model: m }); } catch (e) { if (e.kind !== 'limit') throw e; tired[kind(m || '') + i] = Date.now() + HOURS; } }
     throw Object.assign(new Error('Google\'s free share for Gemini is used up for now.'), { kind: 'limit' });
   };
   const choose = async () => {
     const first = kinds.indexOf(st.freeAt > Date.now() - 24 * HOURS ? kind(st.free || '') : ''), L = first > 0 ? [...kinds.slice(first), ...kinds.slice(0, first)] : kinds;
-    for (const k of L) if (open(k).length) try { await ask({ who: 'gemini', cwd: D, prompt: 'Answer with the one word: yes', mode: 'read', minutes: 3, settings: S }, strong(k)); gem = strong(k); if (gem !== st.free) st.freeAt = Date.now(); st.free = gem; log('Gemini works with', gem); return; } catch (e) { log(k, 'is not free here now:', e.kind || e.message.slice(0, 80)); }
+    for (const k of L) if (fresh(k).length) try { await ask({ who: 'gemini', cwd: D, prompt: 'Answer with the one word: yes', mode: 'read', minutes: 3, settings: S }, strong(k)); gem = strong(k); if (gem !== st.free) st.freeAt = Date.now(); st.free = gem; log('Gemini works with', gem); return; } catch (e) { log(k, 'is not free here now:', e.kind || e.message.slice(0, 80)); }
     gem = null;
   };
   cli.run = async (o) => {
@@ -93,7 +99,7 @@ async function work() {
   const fix = require('./fix'); fix.start(D, () => S);
   for (const x of st.list) { if (x.ai && !x.understood) x.ai = false; }                     // (films are made on the person's computer)
   const pics = await cloud.take(STATE, 'pics') || {}, sent = {}, files = {}, sum = (b) => crypto.createHash('sha1').update(b).digest('hex');
-  for (const [n, b] of Object.entries(pics)) { const t = box.open(own.key, b, true); files[n.slice(5, -4)] = t.toString('base64'); sent[n] = sum(t); }
+  for (const [n, b] of Object.entries(pics)) { const t = open(own.key, b, true); files[n.slice(5, -4)] = t.toString('base64'); sent[n] = sum(t); }
   await fix.unpack({ all: true, list: st.list, lessons: st.lessons, files });
   const seen = new Set(st.seen || []), troubles = st.troubles || []; let last = '', lastAt = 0, stop = false, calm = 0, film = null, moved = false;
   const save = async (over = {}) => {
@@ -101,22 +107,23 @@ async function work() {
     const view = { ...fix.state(), away: null }, now = pages(fix.papers()), out = {};
     const body = JSON.stringify([view.list.map(({ pct, machines, doing, ...x }) => x), [...seen], troubles, over]), beat = JSON.stringify(view.list.map((x) => [x.pct, x.machines]));
     if (Date.now() - lastAt < 240000 && (body + beat === last || (body === last.slice(0, body.length) && Date.now() - lastAt < 100000))) return;
-    for (const [n, b] of Object.entries(now)) { const h = sum(b); if (sent[n] !== h) { out[n] = box.lock(own.key, b); sent[n] = h; } } for (const n of Object.keys(sent)) if (!now[n]) { out[n] = null; delete sent[n]; }
+    for (const [n, b] of Object.entries(now)) { const h = sum(b); if (sent[n] !== h) { out[n] = shut(own.key, b); sent[n] = h; } } for (const n of Object.keys(sent)) if (!now[n]) { out[n] = null; delete sent[n]; }
     st = { ...st, ...fix.goods(), seen: [...seen].slice(-300), troubles: troubles.slice(-5), settings: st.settings, film, view, gemini: gem, at: Date.now(), run: { since: t0 }, ...over };
-    await cloud.put(STATE, { ...out, 'state.bin': box.lock(own.key, st) }, 'DualForge: where everything stands', false, true); if (last && body !== last.slice(0, body.length)) moved = true; last = body + beat; lastAt = Date.now();
+    await cloud.put(STATE, { ...out, 'state.bin': shut(own.key, st) }, 'DualForge: where everything stands', false, true); if (last && body !== last.slice(0, body.length)) moved = true; last = body + beat; lastAt = Date.now();
   };
   const DO = { go: () => {}, stop: () => { stop = true; }, mark: (d) => fix.mark({ ...d, direct: true }), choose: (d) => fix.choose(d), decide: (d) => fix.decide(d) };
   const orders = async () => {
     const L = await cloud.take(DESK, ORDERS, (p) => seen.has(path.basename(p)) || !p.endsWith('.json') || +path.basename(p).split('-')[0] < st.since - 3600000) || {};
     for (const p of Object.keys(L).sort()) {
       const id = path.basename(p); seen.add(id);
-      try { const o = box.open(own.key, Buffer.from(JSON.parse(L[p].toString('utf8')).b, 'base64')); if (!Object.hasOwn(DO, o.do)) throw new Error('I don\'t know this order.'); log('an order:', o.do); await DO[o.do](o.d || {}); calm = 0; }
+      try { const o = open(own.key, Buffer.from(JSON.parse(L[p].toString('utf8')).b, 'base64')); if (!Object.hasOwn(DO, o.do)) throw new Error('I don\'t know this order.'); log('an order:', o.do); await DO[o.do](o.d || {}); calm = 0; }
       catch (e) { troubles.push({ id, at: Date.now(), text: e.message }); log('an order that did not work'); }
     }
   };
   const busy = () => fix.busy() || fix.working();
   if (st.home !== 'github') { log('Everything is on the computer.'); return end(0); }
   log(`${st.list.length} fixes, ${keys.length} Gemini keys, Claude ${own.claude ? 'is there' : 'is not signed in'}`);
+  const door = (await cloud.take(STATE, 'door.bin').catch(() => null))?.['door.bin']; if (door && plain(door) === door) await cloud.put(STATE, { 'door.bin': shut(own.key, open(own.key, door)) }, 'DualForge: the page may come in', false, true).catch((e) => log(e.message));
   await site(__dirname, S.repo).catch((e) => log('the page was not renewed:', e.message));
   for (;;) {
     try { await orders(); await save(); } catch (e) { log('GitHub did not take it, once more soon:', e.message.slice(0, 200)); }

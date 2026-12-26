@@ -9,6 +9,7 @@ const NET = (() => {
   const to64 = (b) => { let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(s); };
   let K = '', key = null, token = '', st = null, tag = '', asked = 0;
   const imported = async () => key ||= await crypto.subtle.importKey('raw', from64(K), 'AES-GCM', false, ['encrypt', 'decrypt']);
+  const read = async (r) => open(from64((await r.text()).trim()));                 // (written in plain letters: GitHub alters bytes it takes for text)
   const open = async (b) => new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12) }, await imported(), b.subarray(12)));
   const pass = async (b, S) => new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new S('gzip'))).arrayBuffer());
   const unzip = async (b) => JSON.parse(new TextDecoder().decode(await pass(b, DecompressionStream)));
@@ -25,7 +26,7 @@ const NET = (() => {
   }
   async function door() {
     token = ''; const r = await gh('/contents/door.bin?ref=studio-state'); if (!r.ok) throw new Error('The set-up on the computer is not finished yet.');
-    try { token = (await unzip(await open(new Uint8Array(await r.arrayBuffer())))).token; } catch { throw new Error('The key of this page is an old one. Scan the code on the computer again.'); }
+    try { token = (await unzip(await read(r))).token; } catch { throw new Error('The key of this page is an old one. Scan the code on the computer again.'); }
     keep.set('token', token);
   }
   async function state(now) {
@@ -33,7 +34,7 @@ const NET = (() => {
     asked = Date.now(); let r = await gh('/contents/state.bin?ref=studio-state', { headers: tag ? { 'If-None-Match': tag } : {} });
     if (r.status === 401) { await door(); r = await gh('/contents/state.bin?ref=studio-state'); }
     if (r.status === 304) return st; if (r.status === 404) throw new Error('Nothing is at GitHub yet. On the computer, press “Go on without this computer”.'); if (!r.ok) throw bad(r);
-    tag = r.headers.get('ETag') || ''; st = await unzip(await open(new Uint8Array(await r.arrayBuffer()))); return st;
+    tag = r.headers.get('ETag') || ''; st = await unzip(await read(r)); return st;
   }
 
   // ---- orders: sent, and shown as done until the machine has taken them
@@ -78,7 +79,7 @@ const NET = (() => {
   }
   async function pic(id, n, v) {
     const k = id + '/' + n + '?' + v;
-    if (!pics.has(k)) pics.set(k, (async () => { const r = await gh(`/contents/pics/${id}/${n}.bin?ref=studio-state`); if (!r.ok) throw bad(r); return URL.createObjectURL(new Blob([await open(new Uint8Array(await r.arrayBuffer()))], { type: 'image/jpeg' })); })().catch((e) => { pics.delete(k); throw e; }));
+    if (!pics.has(k)) pics.set(k, (async () => { const r = await gh(`/contents/pics/${id}/${n}.bin?ref=studio-state`); if (!r.ok) throw bad(r); return URL.createObjectURL(new Blob([await read(r)], { type: 'image/jpeg' })); })().catch((e) => { pics.delete(k); throw e; }));
     return pics.get(k);
   }
   const name = async (c) => (await state()).film?.chapters.find((y) => y.id === c)?.name || c;
