@@ -22,6 +22,7 @@ async function site(here, repo) {
   const files = Object.fromEntries(PAGE.map((f) => [f, fs.readFileSync(path.join(here, f))]));
   files['index.html'] = Buffer.from(fs.readFileSync(path.join(here, 'index.html'), 'utf8').replace('%KEY%', '').replace('%PHONE%', '1').replaceAll('%SERVER%', '').replace('%WEB%', '1').replaceAll('"/icon.png"', '"icon.png"').replaceAll('(/inter.woff2)', '(inter.woff2)').replace('"/manifest.json"', '"manifest.json"').replace('<!--NET-->', '<script src="net.js"></script>'));
   files['net.js'] = Buffer.from(files['net.js'].toString('utf8').replace('%REPO%', repo));
+  files['index.html'] = Buffer.from(files['index.html'].toString('utf8').replace('src="net.js"', `src="net.js?v=${crypto.createHash('sha1').update(files['net.js']).digest('hex').slice(0, 10)}"`));   // (a browser keeps an old one for ten minutes, also when the page is loaded again)
   files['manifest.json'] = JSON.stringify({ name: 'DualForge Studio', short_name: 'DualForge', start_url: './', display: 'standalone', background_color: '#0b0e14', theme_color: '#0b0e14', icons: [{ src: 'icon.png', sizes: '512x512', type: 'image/png' }] }); files['.nojekyll'] = '\n';
   const was = await cloud.take('gh-pages').catch(() => null);
   if (was && Object.entries(files).every(([n, b]) => was[n] && Buffer.compare(was[n], Buffer.from(b)) === 0)) return;
