@@ -216,7 +216,7 @@ def steve(E, s, w, k):
         lk = ss(a + 1.95, a + 2.6, w) * (1 - ss(b + 0.9, b + 1.6, w))
         far = 1 - lk
         p.update({"root_yaw": 0, "hips_drop": 0.93, "chest_lean": -7 + 1.1 * br, "head_nod": -3 * far + 5 * ss(b + 1.0, b + 1.7, w), "head_turn": -36 * lk + 5 * far, "head_tilt": 3 * lk,
-                  "arm_sl": {"fwd": -30, "out": 16, "elbow": 4}, "arm_sr": {"fwd": -30, "out": 16, "elbow": 4}, "leg_sl": {"fwd": 92, "knee": 12, "out": 7}, "leg_sr": {"fwd": 104, "knee": 44, "out": 6}})
+                  "arm_sl": {"fwd": -30, "out": 16, "elbow": 4}, "arm_sr": {"fwd": -30, "out": 16, "elbow": 4}, "foot_sl": {"x": -0.12, "y": -0.97, "z": 0.08, "pitch": 70, "yaw": -6}, "foot_sr": {"x": 0.10, "y": -0.84, "z": 0.06, "pitch": 58, "yaw": 8}})
         f.update({"bb_raise": 0.45, "bb_tilt": -0.55, "m_arch": 0.10, "m_w": 1.6, "both_px": 0.6 * lk, "both_py": 0.2 * far - 0.5 * ss(b + 1.0, b + 1.7, w)})
         if blink(w, 45.6, 47.2, 49.3):
             f["both_open"] = 0.05
@@ -246,7 +246,7 @@ def patch_q(w):
 
 
 def duck_walk(w):
-    return DUCK0.lerp(DUCK1, lin(36.55, 38.25, w))
+    return DUCK0.lerp(DUCK1, lin(36.95, 38.30, w))
 
 
 # ------------------------------------------------------------------ Null
@@ -291,7 +291,7 @@ def stage(st, t, h):
     if k in "LMN":                                           # the sun side, a little stronger than it is; and a rim off the hill
         g, sx = (AT_S, 1) if k == "M" else (AT_N, -1)
         g = g + Z * 1.6
-        L = [{"loc": g + Vector((2.3 * sx, -1.9, 1.0)), "to": g, "energy": 62, "color": warm, "size": 1.8}, {"loc": g + Vector((-1.6 * sx, 1.7, 1.5)), "to": g, "energy": 60, "color": "#FFE2B0", "size": 1.2}]
+        L = [{"loc": g + Vector((2.3 * sx, -1.9, 1.0)), "to": g, "energy": 62, "color": warm, "size": 1.8}, {"loc": g + Vector((-1.6 * sx, 1.7, 1.5)), "to": g, "energy": 26 if k == "M" else 60, "color": "#FFE2B0", "size": 1.2}]
     elif k == "O":
         g = LAND + Vector((0.4, -1.3, 0.9))
         L = [{"loc": g + Vector((-2.6, -3.4, 1.8)), "to": g, "energy": 150, "color": warm, "size": 2.4}, {"loc": g + Vector((2.6, 3.0, 2.6)), "to": g, "energy": 110, "color": "#FFE2B0", "size": 1.8}]
@@ -311,7 +311,7 @@ def stage(st, t, h):
         wd.update({"R": 1e5, "band": 4.0, "done": True})
         lk.update({"clean": True})
     if k == "S":
-        lk["dark"] = ss(WU - 0.50, WU - 0.05, w)
+        lk["dark"] = max(ss(WU - 0.50, WU - 0.05, w), 0.72 * ss(50.98, 51.2, w) if camera_at(v)["loc"].z >= WELL.z + 0.02 else 0.0)        # (our own shadow on the grass, as we go into it)
     if k in DARK:
         lk["dark"] = 1 - ss(WU, WU + 0.5, w) if w < WU + 0.6 else ss(69.84, 69.95, w + NO)           # (his mouth closes over us: dark, and the roar goes on in it to BLACK)
 
@@ -594,6 +594,7 @@ def effects(E, t):
     import ep10_p13_patch as P13
     v, L = t - B.T0, E.leap
     w, k = v - V0, shot(v)
+    R.matt(E)
     Q.effects(E, B.T0 + (Q.END - 0.01 if k not in DARK else Q.VK - 0.01))
     for it in L["piece_r"]:
         it[0].hide_render = True

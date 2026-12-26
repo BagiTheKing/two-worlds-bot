@@ -38,6 +38,7 @@ AX, EYE, LEDGE = Q.AXIS, Q.EYE, Q.LEDGE
 DECK = Vector((7.10, -27.10, 11.0))
 RH = 5.4                                                     # how wide the hole still is in the ground as F begins (metres)
 GONE = Vector((0, 0, -400))
+PLANK = 2.92                                                 # he has the plank
 SLIP, GRAB = 19.52, 19.74                                    # Steve's hand comes off the plank; Patch has him by the hair
 TOUCH, LET_S, LET_N, FOLD, WAKE = 25.75, 26.55, 27.05, 27.10, 27.30
 LAND = EYE + Vector((0.0, -2.2, 0.0))                        # where they come down, and where they stay to the end
@@ -123,7 +124,7 @@ def rz(h):
     return Quaternion((0, 0, 1), math.radians(h))
 
 
-HP = [(WH, Vector((-9.3, -30.45, -30.0))), (18.2, Vector((-5.2, -29.3, -17.5))), (18.7, Vector((-0.8, -28.0, -4.2))), (19.2, Vector((1.55, -27.35, 6.3))), (19.55, Vector((2.18, -27.25, 10.2))), (GRAB, Vector((2.36, -27.25, 11.0))),
+HP = [(WH, Vector((-9.3, -30.45, -30.0))), (18.2, Vector((-5.2, -29.3, -17.5))), (18.7, Vector((-0.8, -28.0, -4.2))), (19.15, Vector((1.55, -27.35, 7.0))), (19.45, Vector((2.18, -27.25, 10.75))), (GRAB, Vector((2.36, -27.25, 11.0))),
       (19.95, Vector((2.38, -27.25, 10.88))), (20.4, Vector((2.36, -27.25, 11.10))), (WJ, Vector((2.30, -27.25, 11.16)))]
 JP = [(WJ, Vector((-2.1, -29.5, 9.2))), (22.9, Vector((-2.5, -37.5, 6.6))), (23.6, Vector((-3.2, -47.5, 1.6))), (24.3, Vector((-3.9, -57.5, -4.8))), (WT, Vector((-4.3, -66.0, -11.0)))]
 TP = [(WT, 5.8), (25.3, 3.55), (TOUCH, 2.28), (26.2, 2.18), (LET_N, 2.20), (27.7, 2.42), (END + 0.4, 2.50)]
@@ -224,10 +225,13 @@ def camera_at(v):
         u = ss(0.0, 2.6, w)
         loc = Vector((0.55, -26.35, 11.62)).lerp(Vector((0.95, -26.12, 11.70)), u)
         return {"loc": loc, "look": p + Vector((0.1, 0.1, 0.0)), "lens": 32, "fstop": 2.8, "focus": (p - loc).length}
-    if k == "B":
-        s = w - WB
-        loc = p + Vector((1.5, 0.9, 1.9 + 0.8 * s))
-        return {"loc": loc, "look": p.lerp(EYE, 0.12), "lens": 24, "fstop": 9.0, "focus": 3.0, "up": Vector((-0.6, 0.8, 0.0))}
+    if k == "B":                                             # out over the drop: Steve comes off the ledge and has the plank, Patch goes past him; then we let go too, and after him
+        go = ss(3.08, 3.76, w)
+        a, near = Vector((-1.75, -27.75, 14.3)), p + Vector((0.36, 0.22, 2.7))
+        at = Vector((1.75, -26.65, 9.9)).lerp(Vector((1.55, -26.65, 9.5)), ss(2.7, 3.1, w))
+        loc = a.lerp(near, go)
+        look = (at - a).normalized().lerp((p.lerp(EYE, 0.12) - near).normalized(), ss(3.10, 3.62, w))
+        return {"loc": loc, "look": loc + look.normalized() * 3, "lens": 24, "fstop": 9.0, "focus": 3.5, "up": Vector((-0.6, 0.8, 0.0)) * ss(3.10, 3.65, w) + Vector((0.0, 0.62, 0.78)) * (1 - ss(3.10, 3.65, w))}
     if k == "C":
         loc = lens_c(w)
         return {"loc": loc, "look": limp(w) + flow(w, OFFC) + Vector((0, 0, -0.02)), "lens": 25, "fstop": 5.0, "focus": (p - loc).length if w < SWOOP else 2.0}
@@ -347,6 +351,15 @@ def noob_pose(w):
 ASLEEP = {"both_to": 0.05, "both_ti": 0.0, "both_tm": 0.0, "both_ps": 1.0, "both_h": 1.7, "both_px": 0.0, "both_py": 0.0, "both_open": 0.0, "m_arch": 0.10, "m_o": 0.0, "m_w": 1.2}
 
 
+def feet(p, on=1.0):
+    """His rig takes places for the feet, not angles for the legs: the same swing, said its way."""
+    for q in ("sl", "sr"):
+        g = p.pop("leg_" + q, None)
+        if g:
+            a, b = math.radians(g.get("fwd", 0)), math.radians(g.get("fwd", 0) - g.get("knee", 0))
+            p["foot_" + q] = {"x": (-1 if q == "sl" else 1) * 0.10 * on, "y": -0.6 * (math.sin(a) + math.sin(b)) * on, "z": 0.6 * (2 - math.cos(a) - math.cos(b)) * on, "pitch": -math.degrees(b) * 0.8 * on}
+
+
 def steve_up(s, w, k):
     """Steve, from the plank to the grass."""
     x = math.sin
@@ -355,6 +368,8 @@ def steve_up(s, w, k):
     kick = 1 - 0.55 * ss(GRAB, 20.4, w)
     a, b = x(w * 5.3), x(w * 5.3 + 2.2)
     hang = ss(SLIP, GRAB, w)
+    if k == "B":                                             # (just caught: his legs swing on)
+        kick = 1.0 + 1.2 * math.exp(-max(0.0, w - PLANK) / 0.35)
     p = {"root_yaw": 0, "hips_drop": 0.0, "chest_lean": -2 + 3 * a * kick, "head_nod": mix(16, -6, hang), "head_turn": mix(-22, 0, hang), "head_tilt": 5 * a * kick,
          "arm_sr": {"fwd": mix(186, 150, hang), "out": mix(3, 10, hang), "elbow": mix(4, 34, hang)}, "arm_sl": {"fwd": mix(64, 30, hang) + 14 * b * kick, "out": 22 + 10 * a * kick, "elbow": 26},
          "leg_sl": {"fwd": 14 + 24 * a * kick, "knee": 26 + 18 * b * kick, "out": 4}, "leg_sr": {"fwd": 6 - 24 * a * kick, "knee": 30 - 18 * b * kick, "out": 4}}
@@ -386,6 +401,7 @@ def steve_up(s, w, k):
         f.update({"m_o": 0.12 * (1 - to), "m_arch": 0.2, "bb_raise": 0.9, "bb_tilt": -0.8, "both_px": 0.4 * to, "both_h": 1.6})
         if 0 <= w - 26.0 < 0.13 or 0 <= w - 27.5 < 0.13:
             f["both_open"] = 0.05
+    feet(p, 1.0 if k != "T" else 1 - ss(25.3, TOUCH, w))
     s["pose"].clear()
     s["pose"].update(p)
     s["face"].update(f)
@@ -423,7 +439,10 @@ def stage(st, t, h):
     s["yaw"], s["lean"], s["roll"] = -90, 0.0, 0.0
     s.setdefault("pose", {}).clear()
     s["pose"].update({"root_yaw": 0, "hips_drop": 0.35, "chest_lean": 48, "head_nod": 6, "head_turn": 0, "arm_sr": {"fwd": 100, "out": 8, "elbow": 6}, "arm_sl": {"fwd": -10, "out": 26, "elbow": 20}, "leg_sl": {"fwd": 46, "knee": 50}, "leg_sr": {"fwd": -20, "knee": 20}})
-    if w < WC:                                               # he throws himself after him: too far
+    if WB <= w < WC:                                         # and his hand finds the plank
+        steve_up(s, w, "B")
+        s["yaw"] = -90.0
+    elif w < WC:                                             # he throws himself after him: too far
         g = lin(2.12, 2.80, w)
         s["loc"] = s["loc"] + Vector((-0.75 * g, 0, -1.5 * g ** 2.4))
         s["lean"] = 34 * g ** 1.5
@@ -459,6 +478,9 @@ def stage(st, t, h):
     g = patch_p(w)
     if k == "A":
         L = [{"loc": g + Vector((-2.2, -1.6, 0.9)), "to": g, "energy": 60, "color": "#FFF0DC", "size": 1.4}]
+    elif k == "B":
+        c = EDGE - Z * 1.6
+        L = [{"loc": c + Vector((-3.4, -2.2, 1.6)), "to": c, "energy": 120, "color": "#FFF0DC", "size": 2.0}]
     elif k == "C":                                           # the day behind him, a soft front light from under, violet from the side
         eye = lens_c(w)
         L = [{"loc": g + Vector((0.4, 1.5, 3.6)), "to": g, "energy": 200, "color": "#CFE4FF", "size": 1.6},
@@ -672,7 +694,7 @@ def thrust(w):
     return flow(w, [(TIP, 0.5), (2.7, 1.0), (WC, 0.35), (SWOOP, 0.35), (WD, 0.8), (9.2, 0.5), (TAUT, 0.9), (9.9, 1.8), (10.6, 1.35), (11.3, 1.5), (WF, 2.0), (STUCK, 1.4), (15.75, 2.3), (SHUT, 1.8), (WH, 1.6), (19.3, 1.1), (GRAB, 0.9), (20.0, 1.8), (WI, 1.2), (WJ, 1.5), (WT, 1.4), (TOUCH, 0.9), (26.6, 0.35), (27.5, 0.12)])
 
 
-def wrist(E):
+def wrist(E, h=0.0):
     """The end of his raised arm, on his body as it is posed now: that is where the hand closes."""
     A = E.N.arms["sr"]
     if not hasattr(E, "wrist"):
@@ -683,7 +705,7 @@ def wrist(E):
         lo, hi = (Vector([f(p[i] for p in P) for i in range(3)]) for f in (min, max))
         E.wrist = Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z + 0.17 * (hi.z - lo.z)))
         print("RESCUE arm", [round(x, 2) for x in (*lo, *hi)], flush=True)
-    return A.matrix_world @ E.wrist + Vector((-0.03, -0.29, 0.0))         # (every lens is on that side: the hand lies round it in full view)
+    return A.matrix_world @ E.wrist + rz(h) @ Vector((-0.03, -0.29, 0.0))         # (every lens is on that side: the hand lies round it in full view; turned with him, or it lets go when he faces out)
 
 
 # The blocks the hole takes at RH, measured once on the cut ground, from the rim in; the two in the middle last of all.
@@ -722,12 +744,27 @@ def hair(E):
     return a + (z - a).normalized() * 0.50
 
 
+def matt(E):
+    """His hair keeps its colour at a flat angle (the lamp behind him burned its top white)."""
+    if hasattr(E, "matt"):
+        return
+    E.matt = [m for m in bpy.data.materials if m.use_nodes and "hair" in m.name.lower()]
+    print("HAIR", [m.name for m in E.matt], flush=True)
+    for m in E.matt:
+        for n in m.node_tree.nodes:
+            if n.type == "BSDF_PRINCIPLED":
+                n.inputs["Specular IOR Level"].default_value, n.inputs["Roughness"].default_value = 0.0, 1.0
+
+
 def steve_at(E, w, m, inv):
     """He hangs from the plank by his hand; then from Patch's by the hair; then he stands."""
     import ep10_p6_fall as P6
     S = E.S
     if w < GRAB:
         d = EDGE - P6._steve_hand(S, "sr")
+        if w < WC:                                           # he comes down past the edge; the hand holds; the weight, once
+            e = w - PLANK
+            d = d + (Vector((0.10, 0, 1.0)) * (0.75 * (-e / (PLANK - WB)) ** 1.3) if e < 0 else Z * -0.10 * math.exp(-e / 0.16) * math.sin(e * 17))
         if w >= SLIP:
             if "steve_slip" not in E.leap:
                 E.leap["steve_slip"] = None
@@ -747,6 +784,7 @@ def effects(E, t):
     import ep10_p13_patch as P13
     v, L = t - B.T0, E.leap
     w, k = v - V0, shot(v)
+    matt(E)
     eye = E.cam.matrix_world.translation
     Q.effects(E, B.T0 + (Q.END - 0.01 if k in DAY else Q.VK - 0.01))        # the set, as the shots before left it: outside, or in the well
     for it in L["piece_r"]:
@@ -806,15 +844,15 @@ def effects(E, t):
     bpy.context.view_layer.update()
     m = root.matrix_world.copy()
     inv = m.inverted()
-    hold = None
+    hold, hd = None, heading(w) if w >= WH else 0.0
     if held(w):                                              # the Noob hangs exactly from the hand
         hold = m @ reach(inv @ (m.translation + (flow(w, HANG) if w < WH else rz(heading(w)) @ carry("r", w))), "r")
         a = ss(CATCH - 0.04, CATCH + 0.20, w)
-        E.N.root.location = E.N.root.location + (hold - wrist(E)) * a
+        E.N.root.location = E.N.root.location + (hold - wrist(E, hd)) * a
         if w >= WT:                                          # his feet find the grass, and he stays where he stands
             E.N.root.location = (LAND.x + 0.84, LAND.y, max(LAND.z, E.N.root.location.z) if w < TOUCH else LAND.z)
         bpy.context.view_layer.update()
-    if w >= WH:
+    if w >= WH or k == "B":
         steve_at(E, w, m, inv)
     ka = unfold(w) if w >= WC else 0.0
     E.joint_mat.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 4.0 + 22.0 * flash(w)
@@ -842,10 +880,10 @@ def effects(E, t):
                 wide = Vector((0.80 * sx, -0.45, 0.30))
                 if side == "r":
                     on = 1 - ss(LET_N, LET_N + 0.4, w)
-                    tgt, grip = wide.lerp(inv @ wrist(E), on), on
+                    tgt, grip = wide.lerp(inv @ wrist(E, hd), on), on
                 else:
                     on = ss(SLIP - 0.12, GRAB, w) * (1 - ss(LET_S, LET_S + 0.4, w))
-                    tgt, grip = (Vector((-0.80, -0.5, -0.25)) if w < GRAB else wide).lerp(inv @ hair(E), on), ss(GRAB - 0.05, GRAB + 0.02, w) * (1 - ss(LET_S, LET_S + 0.15, w))
+                    tgt, grip = (Vector((-0.80, -0.5, -0.25)).lerp(Vector((-0.92, -0.25, 0.42)), ss(18.75, 19.2, w)) if w < GRAB else wide).lerp(inv @ hair(E), on), ss(GRAB - 0.05, GRAB + 0.02, w) * (1 - ss(LET_S, LET_S + 0.15, w))
                 if w >= FOLD:
                     tgt = tgt.lerp(P13.REST[side], ss(FOLD + 0.2, FOLD + 0.9, w))
                     if w >= FOLD + 1.0:
@@ -877,7 +915,7 @@ def effects(E, t):
         ob.scale = (0.085 * (1 - x) ** 0.7 * min(1.15, 0.55 + 0.4 * lev),) * 3
     L["jet_light"].hide_render = lev < 0.1
     L["jet_light"].location = vent + down * 0.25
-    L["jet_light"].data.energy = 26 * lev * (1.0 if k in VOID else 0.6 if k == "F" else 1.6 if k == "G" else 0.5 if vent.z > EYE.z else 0.0)
+    L["jet_light"].data.energy = 26 * lev * (1.0 if k in VOID else 0.6 if k == "F" else 1.6 if k == "G" else 0.05 if k == "B" else 0.5 if vent.z > EYE.z else 0.0)
     # the well rushing by
     c = limp(w) if w < CATCH else patch_p(w)
     vz = abs((patch_p(w).z - patch_p(w - 0.02).z) / 0.02) if w > CATCH + 0.02 else 4.6 if w < WD else 8.0      # (looking back: ahead may be past a cut)
@@ -926,7 +964,7 @@ def glow(E, path, v):
         z = at(E.leap["jet_light"].location)
         if z:
             r = np.hypot(xx - z[0], yy - z[1]) / z[2]
-            add((0.30 if k in VOID else 0.05 if k == "F" else 0.16) * min(1.8, thrust(w)) * np.exp(-(r / 0.32) ** 2) + 0.05 * thrust(w) * np.exp(-r / 0.7), (0.35, 0.80, 1.0))
+            add((0.30 if k in VOID else 0.05 if k in "FB" else 0.16) * min(1.8, thrust(w)) * np.exp(-(r / 0.32) ** 2) + 0.05 * thrust(w) * np.exp(-r / 0.7), (0.35, 0.80, 1.0))
     if k == "K" and w < FREE:                                # his light, coming up out of the gap before he does
         z = at(EYE + Z * 0.2)
         if z:
