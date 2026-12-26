@@ -1187,8 +1187,8 @@ def _hermite_eval(table, s):
 
 
 def _z2_state(E, st, t):
-    """Pure-time flanking route for zombie 2 over 21.54..26.55: clears Z1 and the portal right column,
-    flanks cleanly on screen-left in fear, walks SSW in hit_see, and returns off-screen to a(-2.0, -0.4)."""
+    """Pure-time flanking route for zombie 2 over 21.54..25.22: clears Z1 and the portal right column,
+    flanks cleanly on screen-left in fear, walks SSW in hit_see; the cut to hit_slow ends it (then: the film's own)."""
     per = _personas()[2]
     x_out, after, _ = ZOMBIES[2]
     t0 = z_out(2)
@@ -1250,32 +1250,15 @@ def _z2_state(E, st, t):
         st["phase"] = None
         st["yaw"] = y_arr + _wrap(y_st - y_arr) * ss(23.60, 24.02, t)
         return st
-    if t < 26.35:
-        L_BC = sp_bc[1][-1]
-        T_B = 25.22 - 24.42
-        T_C = 26.35 - 25.22
-        L_C = L_BC - L_B
-        if t < 25.22:
-            u1 = (t - 24.42) / T_B
-            s = L_B * (u1 * u1 * (2.0 - u1))
-        else:
-            u2 = (t - 25.22) / T_C
-            v1 = (L_B / T_B) * T_C / L_C
-            s = L_B + L_C * ((v1 - 2.0) * u2 ** 3 + (3.0 - 2.0 * v1) * u2 ** 2 + v1 * u2)
-        pos, tan = _hermite_eval(sp_bc, s)
-        st["p"] = gp(E, Vector((pos.x, pos.y, 0.0)))
-        y_tan = _yaw(tan)
-        y_hold_end = _yaw(steve_spot(E, 24.42) - p_h)
-        st["yaw"] = y_tan + _wrap(y_hold_end - y_tan) * (1.0 - ss(24.42, 24.62, t))
-        st["phase"] = 2.5 * (s / L_BC)
-        return st
-    y_end = _yaw(Vector((-1.42, -1.70)))
-    y_path = _yaw(a - front)
-    y_st = _yaw(steve_spot(E, t) - a)
-    y_film = y_path + _wrap(y_st - y_path) * ss(t_arr, t_arr + 0.9, t)
-    st["p"] = a
-    st["phase"] = None
-    st["yaw"] = y_end + _wrap(y_film - y_end) * ss(26.35, 26.55, t)
+    L_BC = sp_bc[1][-1]
+    u1 = min(1.0, (t - 24.42) / (25.22 - 24.42))
+    s = L_B * (u1 * u1 * (2.0 - u1))
+    pos, tan = _hermite_eval(sp_bc, s)
+    st["p"] = gp(E, Vector((pos.x, pos.y, 0.0)))
+    y_tan = _yaw(tan)
+    y_hold_end = _yaw(steve_spot(E, 24.42) - p_h)
+    st["yaw"] = y_tan + _wrap(y_hold_end - y_tan) * (1.0 - ss(24.42, 24.62, t))
+    st["phase"] = 2.5 * (s / L_BC)
     return st
 
 
@@ -1313,12 +1296,13 @@ def zombie_state(E, k, t):
     sk = b("suck") + 0.45 + 0.35 * min(k, 3)
     if k == 1 and t >= b("lunge") + 0.6 and t < b("chaos"):
         return _lunge_state(E, st, a, t)
-    if k == 2 and 21.54 <= t < 26.55:
+    if k == 2 and 21.54 <= t < b("hit_slow"):     # from the cut to the Noob on (it is out of frame) it is the film's again
         return _z2_state(E, st, t)
     if t < t_arr:
         u = _cruise((t - t_front) / (t_arr - t_front))
         st["p"] = front.lerp(a, u)
-        st["phase"] = (t - t0) * v / STRIDE
+        # (after that cut: no phase, so the recorded gait doesn't count the change of place as steps)
+        st["phase"] = None if k == 2 and t >= b("hit_slow") else (t - t0) * v / STRIDE
         y_in = _yaw(front - door)
         st["yaw"] = y_in + _wrap(_yaw(a - front) - y_in) * ss(t_front - 0.1, t_front + 0.5, t)
         return st
