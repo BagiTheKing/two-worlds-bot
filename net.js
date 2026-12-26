@@ -26,7 +26,9 @@ const NET = (() => {
   }
   async function door() {
     token = ''; const r = await gh('/contents/door.bin?ref=studio-state'); if (!r.ok) throw new Error('The set-up on the computer is not finished yet.');
-    try { token = (await unzip(await read(r))).token; } catch { throw new Error('The key of this page is an old one. Scan the code on the computer again.'); }
+    if (!window.DecompressionStream) throw new Error('This browser is too old for the page. Update the phone\'s system, or use another browser (Chrome, or Safari from iOS 16.4).');
+    let b; try { b = await read(r); } catch { throw new Error('The lock did not open with the key of this link. Scan the code on the computer again. (Key ' + K.slice(0, 3) + '…)'); }
+    token = (await unzip(b)).token;
     keep.set('token', token);
   }
   async function state(now) {
