@@ -1,0 +1,14 @@
+name: Night probe
+on: { push: { paths: ['dualforge/night/probe.js'] } }
+permissions: { contents: read }
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1, persist-credentials: false, sparse-checkout: dualforge/night }
+      - run: |
+          curl -fsSL https://antigravity.google/cli/install.sh | bash
+          PATH="$HOME/.local/bin:$PATH" node dualforge/night/probe.js
+        env: { GEMINI_API_KEY_1: '${{ secrets.GEMINI_API_KEY }}', GEMINI_API_KEY_2: '${{ secrets.GEMINI_API_KEY_2 }}' }
