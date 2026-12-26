@@ -376,6 +376,9 @@ def steve_up(s, w, k):
     if w >= SLIP - 0.02 and w < GRAB:
         p["arm_sr"] = {"fwd": 186 + 14 * hang, "out": 8, "elbow": 4}
         f.update({"m_o": 0.7, "both_h": 1.95})
+    elif GRAB <= w < GRAB + 0.3:                             # (his own arm comes down as the other one takes him)
+        b_ = ss(GRAB, GRAB + 0.3, w)
+        p["arm_sr"] = {"fwd": mix(200, 150, b_), "out": mix(8, 10, b_), "elbow": mix(4, 34, b_)}
     if k == "I":                                             # up at the hand in his hair; then at the one beside him, asleep; then nothing left to say
         up, over = 1 - ss(21.32, 21.46, w), ss(21.32, 21.46, w)
         f.update({"both_py": 0.75 * up, "both_px": 0.80 * over, "m_o": 0.22 * up, "m_arch": 0.34, "m_w": 1.55, "bb_raise": mix(1.3, 0.5, over), "bb_tilt": mix(-1.0, -0.7, over), "both_ti": -0.1, "both_to": -0.2, "both_h": mix(1.75, 1.5, over)})
@@ -394,9 +397,9 @@ def steve_up(s, w, k):
         free = ss(LET_S, LET_S + 0.35, w)
         to = ss(26.75, 27.4, w)
         s["yaw"], s["lean"] = 68 * to, 5.0 * (1 - g)
-        rub = ss(26.75, 27.0, w) * (1 - ss(27.45, 27.8, w))              # (his hand goes to his hair)
+        rub, up_ = ss(26.70, 27.0, w), 1 - ss(27.42, 27.88, w)           # (his hand goes to his hair, where the other one was; and down)
         p = {"root_yaw": 0, "hips_drop": 0.24 * sag, "chest_lean": 12 * sag + 5 * to, "head_nod": 4 + 12 * sag, "head_turn": -14 * to, "head_tilt": 0,
-             "arm_sr": {"fwd": mix(150, 10, free) + 148 * rub * free, "out": 10, "elbow": mix(34, 14, free) + 58 * rub}, "arm_sl": {"fwd": 26 + 26 * sag - 14 * free, "out": 14 + 14 * sag, "elbow": 22},
+             "arm_sr": {"fwd": mix(10, 150 + 8 * rub, up_), "out": 10, "elbow": mix(14, 34 + 38 * rub, up_)}, "arm_sl": {"fwd": 26 + 26 * sag - 14 * free, "out": 14 + 14 * sag, "elbow": 22},
              "leg_sl": {"fwd": mix(16 + 14 * a, 4 + 24 * sag, g), "knee": mix(24, 38 * sag, g), "out": 4}, "leg_sr": {"fwd": mix(4 - 14 * a, -3 + 20 * sag, g), "knee": mix(24, 36 * sag, g), "out": 4}}
         f.update({"m_o": 0.12 * (1 - to), "m_arch": 0.2, "bb_raise": 0.9, "bb_tilt": -0.8, "both_px": 0.4 * to, "both_h": 1.6})
         if 0 <= w - 26.0 < 0.13 or 0 <= w - 27.5 < 0.13:
@@ -772,6 +775,8 @@ def steve_at(E, w, m, inv):
         S.holder.location = S.holder.location + d
     elif w < TOUCH or w < WT:
         at = m @ reach(inv @ (m.translation + rz(heading(w)) @ carry("l", w)), "l")
+        e = w - GRAB                                         # he goes on falling into the hand; the arm runs out, gives, and has him
+        at = at + (Vector((0.085, 0.155, 0.40)) * (1 - e / 0.20) ** 1.1 if e < 0.20 else Z * -0.12 * math.exp(-(e - 0.20) / 0.16) * math.sin((e - 0.20) * 15) if w < WI else Vector())
         S.holder.location = S.holder.location + (at - hair(E))
         if w >= WT:
             S.holder.location = (LAND.x - 1.20, LAND.y, max(LAND.z, S.holder.location.z))

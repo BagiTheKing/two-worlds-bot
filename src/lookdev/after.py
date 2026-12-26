@@ -215,8 +215,8 @@ def steve(E, s, w, k):
         a, b = SAY["steve_null"], SAY["steve_null"] + LEN["steve_null"]
         lk = ss(a + 1.95, a + 2.6, w) * (1 - ss(b + 0.9, b + 1.6, w))
         far = 1 - lk
-        p.update({"root_yaw": 0, "hips_drop": 0.93, "chest_lean": -7 + 1.1 * br, "head_nod": -3 * far + 5 * ss(b + 1.0, b + 1.7, w), "head_turn": -36 * lk + 5 * far, "head_tilt": 3 * lk,
-                  "arm_sl": {"fwd": -30, "out": 16, "elbow": 4}, "arm_sr": {"fwd": -30, "out": 16, "elbow": 4}, "foot_sl": {"x": -0.12, "y": -0.97, "z": 0.08, "pitch": 70, "yaw": -6}, "foot_sr": {"x": 0.10, "y": -0.84, "z": 0.06, "pitch": 58, "yaw": 8}})
+        p.update({"root_yaw": 0, "hips_drop": 0.90, "chest_lean": -7 + 1.1 * br, "head_nod": -3 * far + 5 * ss(b + 1.0, b + 1.7, w), "head_turn": -36 * lk + 5 * far, "head_tilt": 3 * lk,
+                  "arm_sl": {"fwd": -30, "out": 16, "elbow": 4}, "arm_sr": {"fwd": -30, "out": 16, "elbow": 4}, "foot_sl": {"y": -0.62}, "foot_sr": {"x": 0.16, "y": -0.57}})        # (knees up, his shoes flat on the grass: turned up, this rig crushes them)
         f.update({"bb_raise": 0.45, "bb_tilt": -0.55, "m_arch": 0.10, "m_w": 1.6, "both_px": 0.6 * lk, "both_py": 0.2 * far - 0.5 * ss(b + 1.0, b + 1.7, w)})
         if blink(w, 45.6, 47.2, 49.3):
             f["both_open"] = 0.05
