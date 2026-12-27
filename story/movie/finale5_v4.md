@@ -68,4 +68,9 @@ the two worlds | 24.90 down on the grass, the hands let go, the arms fold away, 
   soft, reaches out and crawls (`src/lookdev/symbiote.py`); none of them looks down; it stands up, two eyes open on us, and we go into its black. The way
   down through the ground is gone.
 - 53.00 Null is a head and torn threads of the same black; his dead cubes drift, they never rebuild a body. The ending (he eats the lens) is as it was.
-- Patch's transformation (4.40 to 8.20): to be redone at the Gundam / Transformers level once it is clear which film the creator was looking at.
+- As built: 45.3 they look AT each other (positive `head_turn` = toward the right of the picture); 50.05 the cube goes black, sags, and its own skin grows into
+  the creature (nothing is ever exchanged in one picture); 51.0 Steve shifts a foot beside it; 51.9 its eyes open; 52.75 its black.
+- Passed the review on the third try, sent on 2026-12-27 as `Finale_5of5_VERSION_5.mp4`. Not yet judged by the creator. Any later part of it is rendered on
+  top of run 52143405366.
+- Patch's transformation (4.40 to 8.20) is unchanged. The creator approved it on the 25th inside the rescue scene, and asked on the 27th for the Gundam /
+  Transformers level, probably after watching version 3. Redo it only if they say so after seeing it in version 5.
