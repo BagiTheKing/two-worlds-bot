@@ -6,10 +6,11 @@ M 31.20 Steve, close: "You jumped off a cliff."
 N 33.95 the Noob: "...Technically, a bridge."; a quack
 O 37.00 the duck, out of the tall grass, big in front of us; he runs to it: "MY DUCK!"
 P 41.70 Patch, close: "We did it, guys."
-R 44.10 the four of them in the grass: "What do you think happens to Null... in the void?"
-S 50.00 the same shot: over his answer the lens leaves them and goes down, through the grass, the earth, the stone, into the dark
-U 53.00 two eyes; his pieces come back to him: "All I wanted was to fix this world."
-V 59.10 all of him, over us: "I'll be back."
+R 44.10 side by side, on their feet: "What do you think happens to Null... in the void?"
+S 50.00 the same shot: over his answer the lens sinks past them into the grass at their feet. A broken cube of Null lies there; it goes
+        soft, it reaches out, it is alive (symbiote.py), and none of them sees it. It looks at us. We go into its black
+U 53.00 his head, all that is left of him, black threads hanging where his body was: "All I wanted was to fix this world."
+V 59.10 the head alone in the emptiness, his dead pieces round it: "I'll be back."
 W 62.10 his face: "And next time, I'll finish it."; the grin; and he comes for us
 
 No camera noise. Null's own shots (U V W) keep a clock of their own: the film's + NO.
@@ -23,6 +24,7 @@ from mathutils import Quaternion, Vector
 import leap as B
 import leap_light as Q
 import rescue as R
+import symbiote as SY
 from leap import Z, keys, lin, mix, ss
 from rescue import flow
 
@@ -38,12 +40,12 @@ NU, NV, NW = WU + NO, WV + NO, WW + NO
 DARK = "UVW"
 LAND = R.LAND
 AT_S, AT_N = LAND + Vector((-1.20, 0, 0)), LAND + Vector((0.84, 0, 0))
-SIT_S, SIT_N = LAND + Vector((-0.66, -1.0, 0)), LAND + Vector((0.56, -1.0, 0))
+BY_S = LAND + Vector((-0.86, -1.10, 0))                     # beside the Noob, both on their feet
+CELL, CELL_W, CELL_T = LAND + Vector((0.10, -2.55, 0.0)), Vector((-0.10, 1.0, 0)).normalized(), 49.75      # what is left of Null in the grass: where, which way it goes, when it starts
 QUACK, TURN, RUN0, RUN1, SCOOP, INARMS = 36.45, 37.05, 37.55, 38.35, 38.72, 39.16
 DUCK0, DUCK1 = LAND + Vector((2.75, -2.55, 0)), LAND + Vector((0.60, -2.02, 0))      # out of the tall grass, and where he meets it
 NEXT = LAND + Vector((0.60, -1.12, 0))
 TUFT = LAND + Vector((2.85, -2.45, 0))
-WELL = LAND + Vector((0.0, -3.0, 0.0))                       # where the lens goes through the ground
 LAIR = Q.DEEP + Vector((0, 0, 9.0))                          # where he was blown apart
 KN = 0.62                                                    # his size there
 SP = 0.483                                                   # the Noob's scale
@@ -70,14 +72,16 @@ def blink(w, *at):
 
 # ------------------------------------------------------------------ the lens
 def lens_r(w):
-    u = ss(WR, WS + 0.6, w)
-    return LAND + Vector((mix(0.30, 0.04, u), mix(-4.75, -4.20, u), mix(0.92, 0.98, u)))
+    u = ss(WR, WS, w)
+    return LAND + Vector((mix(0.34, 0.12, u), mix(-5.25, -4.75, u), mix(1.30, 1.36, u)))
 
 
-def down(w):
-    """S: from the four of them to the grass, through it, and down: where, and how far the look has turned (0 level, 90 straight down)."""
-    p = flow(w, [(WS - 0.4, lens_r(WS - 0.4)), (WS, lens_r(WS)), (50.65, LAND + Vector((0.03, -3.62, 0.88))), (51.15, WELL + Z * 0.22), (51.42, WELL - Z * 2.2), (51.9, WELL - Z * 10.5), (52.5, WELL - Z * 27.0), (WU, WELL - Z * 46.0)])
-    return p, flow(w, [(WS - 0.2, 0.0), (WS, 0.6), (50.55, 34.0), (51.05, 82.0), (51.3, 90.0), (WU, 90.0)])
+def lens_s(w):
+    """R and S in one move: the four of them; down past their hands to the grass at their feet; and what is in it: (where, at what)."""
+    c = SY.cell_at(CELL, CELL_W, w - CELL_T) + Z * 0.075
+    loc = flow(w, [(48.75, lens_r(48.75)), (49.35, LAND + Vector((0.16, -4.35, 0.86))), (50.0, CELL + Vector((0.30, -0.98, 0.20))), (51.2, CELL + Vector((0.24, -0.78, 0.155))), (52.05, c + Vector((0.10, -0.50, 0.075))), (52.45, c + Vector((0.06, -0.40, 0.055))), (52.80, c + Vector((0.01, -0.17, 0.02))), (WU, c + Vector((0.0, -0.10, 0.01)))]) if w > 48.75 else lens_r(w)
+    look = flow(w, [(48.75, LAND + Vector((0.0, -1.0, 1.36))), (49.35, LAND + Vector((0.02, -1.25, 0.72))), (50.0, CELL + Z * 0.11), (51.2, CELL + Vector((-0.02, 0.10, 0.10))), (52.05, c + Z * 0.015), (WU, c)])
+    return loc, look
 
 
 def camera_at(v):
@@ -102,26 +106,20 @@ def camera_at(v):
         u, p = ss(WP, WR, w), patch_p(w)
         loc = LAND + Vector((mix(-0.02, -0.08, u), mix(-1.05, -0.88, u), mix(2.22, 2.26, u)))
         return {"loc": loc, "look": p + Vector((0.0, 0, -0.05)), "lens": 30, "fstop": 3.2, "focus": (p - loc).length - 0.2}
-    if k == "R":
-        return {"loc": lens_r(w), "look": LAND + Vector((0.0, -1.0, 1.07)), "lens": 28, "fstop": 5.0, "focus": 3.4}
-    if k == "S":
-        p, a = down(w)
-        d0 = (LAND + Vector((0.0, -1.0, 1.07)) - lens_r(w)).normalized()
-        e = math.radians(a)
-        d = Vector((d0.x * math.cos(e), d0.y * math.cos(e), d0.z * math.cos(e) - math.sin(e))).normalized()
-        up = (Vector((0, math.sin(e), math.cos(e)))).normalized()
-        turn = Quaternion(d, math.radians(28 * ss(51.4, WU, w)))
-        return {"loc": p, "look": p + d * 3.0, "lens": 28 - 5 * ss(51.0, 52.0, w), "fstop": mix(5.0, 11.0, ss(WS, 51.0, w)), "focus": mix(3.4, 2.0, ss(WS, 51.0, w)), "up": turn @ up}
+    if k in "RS":
+        loc, look = lens_s(w)
+        near = ss(49.3, 49.95, w)
+        return {"loc": loc, "look": look, "lens": mix(28, 34, near), "fstop": mix(5.0, 5.6, near), "focus": mix((LAND + Vector((0, -1.2, 1.5)) - loc).length, max(0.05, (SY.cell_at(CELL, CELL_W, w - CELL_T) + Z * 0.05 - loc).length - 0.08), near)}
     w += NO
     hd = head_c(w)
     if k == "U":                                             # out of the dark, nearer and nearer
         u = ss(NU, NV + 0.6, w)
         loc = hd + Vector((mix(0.9, 0.1, u), -mix(10.5, 5.6, u), mix(-0.7, -0.45, u)))
         return {"loc": loc, "look": hd + Vector((0, 0, mix(-0.9, -0.2, u))), "lens": 34, "fstop": 6.0, "focus": (hd - loc).length}
-    if k == "V":                                             # from under his hand
+    if k == "V":                                             # from under him: nothing there but threads
         u = ss(NV, NW, w)
-        loc = LAIR + Vector((mix(-3.4, -2.5, u), mix(-8.4, -7.2, u), mix(-0.9, -0.55, u)))
-        return {"loc": loc, "look": LAIR + Vector((0.1, -1.4, 5.75)), "lens": 21, "roll": mix(-6, -3, u), "fstop": 8.0, "focus": 9.0}
+        loc = LAIR + Vector((mix(-3.7, -2.3, u), mix(-9.0, -7.9, u), mix(2.6, 3.1, u)))
+        return {"loc": loc, "look": LAIR + Vector((-0.05, -1.4, 6.35)), "lens": 23, "roll": mix(-6, -3, u), "fstop": 8.0, "focus": 7.5}
     u = ss(NW, 69.5, w)
     g = max(0.0, w - LUNGE)
     loc = LAIR + Vector((mix(-0.5, 0.05, u), -mix(6.6, 4.9, u), 5.5))
@@ -170,14 +168,14 @@ def noob(n, w, k):
             f["both_open"] = 0.0
         if k == "P":                                         # up at Patch
             n["pose"].update({"head_nod": -14, "head_turn": 40})
-    else:                                                    # in the grass, the duck in his lap
-        n["yaw"], n["loc"] = 4.0, SIT_N.copy()
-        a, e = SAY["noob_void"], SAY["steve_null"] + LEN["steve_null"]
-        to_s = ss(45.3, 45.9, w) * (1 - ss(e + 0.15, e + 0.75, w))
-        dn = ss(e + 0.35, e + 0.95, w)                       # the smile goes; he looks at the grass between his feet, and into it
-        n["pose"] = {"hips_drop": 1.5, "leg_sl": {"fwd": 87, "out": 8}, "leg_sr": {"fwd": 85, "out": 9}, "chest_lean": 2 + 1.3 * br + 5 * dn, "head_nod": 2 + 17 * dn, "head_turn": 34 * to_s, "head_tilt": 5 * to_s,
-                     "arm_sl": {"fwd": 54 + 2 * br, "out": -13}, "arm_sr": {"fwd": 54 + 2 * br, "out": -13}}
-        f.update({"m_arch": mix(-0.42, 0.06, dn), "m_w": mix(1.8, 1.3, dn), "both_px": -0.6 * to_s, "both_py": -0.55 * dn, "both_open": 0.0 if blink(w, 44.9, 46.4, e + 0.45, 50.1) else mix(1.0, 0.85, dn)})
+    else:                                                    # on their feet, the duck in his arms
+        n["yaw"], n["loc"] = 2.0, NEXT.copy()
+        e = SAY["steve_null"] + LEN["steve_null"]
+        to_s = ss(45.3, 45.9, w) * (1 - ss(e + 0.10, e + 0.75, w))
+        up = ss(e + 0.15, e + 0.8, w)                        # the smile goes; he looks up, for an answer: never down
+        n["pose"] = {"hips_drop": 0.0, "leg_sl": {"fwd": 2, "out": 3}, "leg_sr": {"fwd": -2, "out": 3}, "chest_lean": 1 + 1.2 * br - 2 * up, "chest_side": 1.5 * x(w * 0.9), "head_nod": 3 - 13 * up, "head_turn": 34 * to_s - 6 * up, "head_tilt": 5 * to_s - 3 * up,
+                     "arm_sl": {"fwd": 58 + 2 * br, "out": -27}, "arm_sr": {"fwd": 58 + 2 * br, "out": -27}}
+        f.update({"m_arch": mix(-0.42, 0.04, up), "m_w": mix(1.8, 1.3, up), "both_px": -0.6 * to_s, "both_py": 0.45 * up, "both_open": 0.0 if blink(w, 44.9, 46.4, e + 0.45) else 1.0})
     n["face"].update(f)
 
 
@@ -210,14 +208,15 @@ def steve(E, s, w, k):
         f.update({"m_arch": mix(0.10, -0.42, smile), "m_w": mix(1.6, 2.0, smile), "bb_raise": mix(0.2, 0.7, smile), "bb_tilt": -0.35, "both_open": 1 - 0.3 * abs(shake_) - 0.15 * smile, "both_py": 0.35 * up})
         if blink(w, 37.5, 39.0, 41.0, 43.2):
             f["both_open"] = 0.05
-    else:
-        s["loc"], s["yaw"] = SIT_S.copy(), -3
+    else:                                                    # on his feet beside him, his hands to himself
+        s["loc"], s["yaw"] = BY_S.copy(), 0
         a, b = SAY["steve_null"], SAY["steve_null"] + LEN["steve_null"]
-        lk = ss(a + 1.95, a + 2.6, w) * (1 - ss(b + 0.9, b + 1.6, w))
+        lk = ss(a + 1.95, a + 2.6, w)                        # out over the meadow; and to the Noob, for the answer
+        t_ = ss(a - 0.1, a + 0.3, w) * (1 - ss(a + 1.6, a + 2.2, w))
         far = 1 - lk
-        p.update({"root_yaw": 0, "hips_drop": 0.90, "chest_lean": -7 + 1.1 * br, "head_nod": -3 * far + 5 * ss(b + 1.0, b + 1.7, w), "head_turn": -36 * lk + 5 * far, "head_tilt": 3 * lk,
-                  "arm_sl": {"fwd": -30, "out": 16, "elbow": 4}, "arm_sr": {"fwd": -30, "out": 16, "elbow": 4}, "foot_sl": {"y": -0.62}, "foot_sr": {"x": 0.16, "y": -0.57}})        # (knees up, his shoes flat on the grass: turned up, this rig crushes them)
-        f.update({"bb_raise": 0.45, "bb_tilt": -0.55, "m_arch": 0.10, "m_w": 1.6, "both_px": 0.6 * lk, "both_py": 0.2 * far - 0.5 * ss(b + 1.0, b + 1.7, w)})
+        p.update({"root_yaw": 0, "hips_drop": 0.0, "chest_lean": 2 + 1.1 * br, "chest_side": -1.5 * x(w * 0.8), "head_nod": -4 * far + 2 * lk, "head_turn": -34 * lk + 6 * far, "head_tilt": 4 * lk,
+                  "arm_sr": {"fwd": 5 + 2 * br, "out": 7, "elbow": 14}, "arm_sl": {"fwd": 5 + 30 * t_ + 2 * br, "out": 7 + 8 * t_, "elbow": 14 + 44 * t_}, "leg_sl": {"fwd": 3}, "leg_sr": {"fwd": -3}})
+        f.update({"bb_raise": 0.45, "bb_tilt": -0.55, "m_arch": 0.10, "m_w": 1.6, "both_px": 0.6 * lk, "both_py": 0.25 * far})
         if blink(w, 45.6, 47.2, 49.3):
             f["both_open"] = 0.05
     s["face"].update(f)
@@ -229,7 +228,7 @@ def patch_p(w):
         return LAND + Vector((-0.16 * ss(WL, 37.5, w), 0.75, 2.50)) + bob
     if w < WR:
         return LAND + Vector((-0.20, 0.42, 2.40)) + bob
-    return LAND + Vector((-0.02, -0.42, 2.10)) + bob * 0.8
+    return LAND + Vector((-0.06, -0.35, 2.42)) + bob * 0.8
 
 
 def patch_q(w):
@@ -298,20 +297,19 @@ def stage(st, t, h):
     elif k == "P":
         g = patch_p(w)
         L = [{"loc": g + Vector((-1.9, -2.2, 0.9)), "to": g, "energy": 48, "color": warm, "size": 1.6}]
-    elif k in "RS" and camera_at(v)["loc"].z > LAND.z + 0.05:
+    elif k in "RS":
+        near = ss(49.3, 50.0, w)
         g = LAND + Vector((0, -1.0, 1.1))
         L = [{"loc": g + Vector((-2.4, -3.4, 1.5)), "to": g, "energy": 120, "color": warm, "size": 2.4}, {"loc": g + Vector((2.4, 2.8, 2.2)), "to": g, "energy": 110, "color": "#FFE2B0", "size": 1.8}]
-    elif k == "S":                                           # inside the ground: our own light, going out; and a violet one, coming up
-        c = camera_at(v)["loc"]
-        d = WELL.z - c.z
-        L = [{"loc": Vector((c.x, c.y, min(c.z + 0.8, WELL.z - 0.12))), "to": c - Z * 4, "energy": 85 * (1 - ss(4.0, 24.0, d)), "color": "#FFE6C8", "size": 1.2}, {"loc": c - Z * 13.0, "to": c, "energy": 900 * ss(5.0, 22.0, d) * (1 - ss(30, 44, d)), "color": "#A22BFF", "size": 2.0}]
+        c = CELL + Z * 0.08                                  # the wet black shows by what it mirrors: one window from behind, one from the side
+        L += [{"loc": c + Vector((-0.55, 0.75, 0.75)), "to": c, "energy": 9 * near, "color": "#FFF4E2", "size": 0.5}, {"loc": c + Vector((0.9, -0.35, 0.5)), "to": c, "energy": 4 * near, "color": "#C9A0FF", "size": 0.35}]
     st["lamps"] = L
     wd, lk = st["world"], st["look"]
     if k not in DARK:
         wd.update({"R": 1e5, "band": 4.0, "done": True})
         lk.update({"clean": True})
     if k == "S":
-        lk["dark"] = max(ss(WU - 0.50, WU - 0.05, w), 0.72 * ss(50.98, 51.2, w) if camera_at(v)["loc"].z >= WELL.z + 0.02 else 0.0)        # (our own shadow on the grass, as we go into it)
+        lk["dark"] = ss(52.55, 52.92, w)                     # into its black
     if k in DARK:
         lk["dark"] = 1 - ss(WU, WU + 0.5, w) if w < WU + 0.6 else ss(69.84, 69.95, w + NO)           # (his mouth closes over us: dark, and the roar goes on in it to BLACK)
 
@@ -356,64 +354,6 @@ def tufts(E, L):
         L["all"].append(ob)
 
 
-def well(E, L):
-    """The way down (S): what the world is made of under the grass, thinning out into nothing."""
-    r = random.Random(29)
-    mats = {q: next(m for m in E.W.terrain.data.materials if m and m.name.startswith(q)) for q in ("w_dirt", "w_stone", "w_andesite")}
-    black = bpy.data.materials.new("well_black")
-    black.use_nodes = True
-    nt = black.node_tree
-    nt.nodes.clear()
-    o, em = nt.nodes.new("ShaderNodeOutputMaterial"), nt.nodes.new("ShaderNodeEmission")
-    em.inputs["Color"].default_value = (0.006, 0.0, 0.014, 1)
-    nt.links.new(em.outputs[0], o.inputs[0])
-    vs, fs, mt = [], [], []
-    names = list(mats)
-
-    def block(i, j, d, m):
-        n, a = len(vs), 0.499
-        vs.extend((i + x, j + y, -d + z) for z in (-1, 0) for x, y in ((-a, -a), (a, -a), (a, a), (-a, a)))
-        for f in ((4, 5, 6, 7), (3, 2, 1, 0), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)):
-            fs.append(tuple(n + q for q in f))
-            mt.append(m)
-    ring = [(i, j) for i in range(-3, 4) for j in range(-3, 4) if max(abs(i), abs(j)) >= 2]
-    for d in range(0, 40):
-        keep = 1.0 if d < 15 else max(0.0, 1 - (d - 15) / 22) ** 1.4
-        for i, j in ring:
-            inner = max(abs(i), abs(j)) == 2
-            if d and inner and r.random() < 0.42 or r.random() > keep:         # (rough walls: one row or two)
-                continue
-            m = 0 if d < 4 + (r.random() < 0.4) else 2 if r.random() < 0.22 else 1
-            block(i, j, d, m)
-        if 2 < d < 34 and r.random() < 0.34:                 # a ledge, now and then
-            i, j = r.choice(((1, 1), (-1, 1), (1, -1), (-1, -1)))
-            block(i, j, d, 0 if d < 4 else 1)
-    me = bpy.data.meshes.new("the_way_down")
-    me.from_pydata(vs, [], fs)
-    for q in names:
-        me.materials.append(mats[q])
-    me.polygons.foreach_set("material_index", mt)
-    uv = me.uv_layers.new(name="UVMap")
-    for f in me.polygons:
-        for l, c in zip(f.loop_indices, ((0, 0), (1, 0), (1, 1), (0, 1))):
-            uv.data[l].uv = c
-    at = me.attributes.new("restore_f", "FLOAT", "FACE")
-    at.data.foreach_set("value", [1.0] * len(me.polygons))
-    n, h = 24, 9.0
-    P = [(h * math.cos(2 * math.pi * i / n), h * math.sin(2 * math.pi * i / n), z) for z in (0.03, -75.0) for i in range(n)]
-    mb = bpy.data.meshes.new("the_dark_round_it")
-    mb.from_pydata(P, [], [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)] + [tuple(range(n, 2 * n)), tuple(range(n))])
-    mb.materials.append(black)
-    L["well_down"] = []
-    for x in (me, mb):
-        ob = bpy.data.objects.new(x.name, x)
-        ob.location = WELL
-        ob.visible_shadow = x is me
-        E.sc.collection.objects.link(ob)
-        L["well_down"].append(ob)
-        L["all"].append(ob)
-
-
 def build(E, L):
     L["tufts"] = []
     tufts(E, L)
@@ -430,7 +370,6 @@ def build(E, L):
         X.head.data.materials.clear()
         X.head.data.materials.append(m)
     r = random.Random(11)
-    well(E, L)
 
     def lamp(name, kind, col, size):
         ld = bpy.data.lights.new(name, kind)
@@ -464,8 +403,7 @@ def quiet(E):
     L = E.leap
     for ob in L["tufts"]:
         ob.hide_render = E.sc.frame_current < (B.T0 + V0 + R.WJ) * 24
-    for ob in L["well_down"]:
-        ob.hide_render = True
+    SY.hide("goo_")
     for it in L["null_bits"]:
         it[0].hide_render = True
     for it in L["null_l"]:
@@ -505,8 +443,8 @@ def duck(E, w, k):
     front = N.torso.matrix_world.to_quaternion() @ Vector((0, -1, 0))
     high = ss(39.05, 39.45, w) * (1 - ss(40.25, 40.7, w))
     hug = ss(40.35, 40.8, w)
-    hold = N.torso.matrix_world @ (Vector((0, -0.95, 0.42)) if k in "RS" else Vector((0, -1.12 + 0.50 * high + 0.14 * hug, 0.42 + 2.75 * high)))
-    qh = Quaternion((0, 0, 1), math.atan2(front.y, front.x) - (-0.35 if k in "RS" else 0.75) + turn0) @ Quaternion((1, 0, 0), math.radians(-6))
+    hold = N.torso.matrix_world @ (Vector((0, -1.12 + 0.50 * high + 0.14 * hug, 0.42 + 2.75 * high)))
+    qh = Quaternion((0, 0, 1), math.atan2(front.y, front.x) - (0.2 if k in "RS" else 0.75) + turn0) @ Quaternion((1, 0, 0), math.radians(-6))
     a = lin(SCOOP, INARMS, w)
     E.duck.location = ground.lerp(hold, ss(0, 1, a))
     E.duck.rotation_quaternion = q0.slerp(qh, ss(0.1, 0.95, a))
@@ -518,9 +456,10 @@ def null(E, w, k, v):
     p, lean = null_at(w)
     X.root.location, X.root.scale = p, (KN,) * 3
     X.root.rotation_euler = (math.radians(lean), 0, math.radians(3 * math.sin(w * 0.7)))
+    mine = set(X.neck.children_recursive)                    # his body was destroyed: the head is all there is
     for ob in X.root.children_recursive:
         if ob.type == "MESH":
-            ob.hide_render = False
+            ob.hide_render = ob not in mine
     X.glow.hide_render = True
     bm = bpy.data.materials["null_body"]                     # everyone he had taken is free: no faces glow in him any more
     pw = bm.node_tree.nodes[bm["face_power"]].inputs[1]
@@ -536,12 +475,7 @@ def null(E, w, k, v):
     twitch = random.Random(int(w * 12) * 31)
     jerk = sum(s_ * (ss(b, b + 0.09, w)) for b, s_ in ((59.35, 1.0), (61.45, -1.5), (64.1, 1.2), (66.95, -1.2), (68.95, 0.8)))      # his head snaps over, and stays there
     X.neck.rotation_euler = (math.radians(mix(16, 4, ss(56.8, 57.6, w)) if k == "U" else 8 - 16 * ss(0, 0.3, g)), math.radians((-11 + 15 * jerk) * (1 - ss(0, 0.25, g))), math.radians(6 * math.sin(w * 0.8) + 5 * jerk))
-    up = 0.25 * ss(62.4, 64.6, w) if k == "V" else 0.0     # his arm comes up beside him, whole again, never across his face
     grab = ss(LUNGE - 0.05, LUNGE + 0.28, w)
-    for side, s in (("sl", 1), ("sr", -1)):
-        one = up if side == "sl" else 0.0
-        X.arms[side].rotation_euler = (math.radians(mix(-14, -24, one) - 92 * grab + 3 * math.sin(w * 1.1 + s)), math.radians(s * (mix(10, 58, one) + 6 * grab)), 0)
-        X.forearms[side].rotation_euler = (math.radians(mix(-12, -72, one) + 20 * grab), 0, 0)
     sm = ss(69.0, 69.35, w)
     mo = mouth(E, "null", v)
     eyes = 1.0 if not blink(w, 59.3) else 0.2
@@ -576,18 +510,16 @@ def null(E, w, k, v):
         ob.rotation_quaternion = (LAIR + Z * 4.2 - ob.location).to_track_quat("-Z", "Y")
         ob.data.energy = en * lit
     eye = E.cam.matrix_world.translation
-    for i, (ob, d, r0, ph, sz, home) in enumerate(L["null_bits"]):
-        s = lin(56.6 + ph, 58.4 + ph, w)                     # each goes home in its own time: he is put together piece by piece
-        ob.hide_render = s >= 1.0
-        if ob.hide_render:
-            continue
-        a = X.root.matrix_world @ home
-        e = s ** 2.2
-        q = a + d * r0 * (1 - e) + Vector((math.sin(w * 0.8 + ph), math.cos(w * 0.7 + ph), math.sin(w * 0.6 + 2 * ph))) * 0.35 * (1 - e)
+    hc = head_c(w)
+    bpy.context.view_layer.update()
+    SY.neck(E, X.head.matrix_world.copy(), 1.22, w, reach=1 - 0.5 * ss(0, 0.3, g))      # (the same black that crept through the grass)
+    for i, (ob, d, r0, ph, sz, home) in enumerate(L["null_bits"]):       # what he was made of: dead, adrift, never coming back to him
+        a = w * (0.05 + 0.004 * r0) + ph
+        q = hc + Quaternion(Vector((0.2, 0.1, 1)).normalized(), a * 0.35) @ (d * (r0 * 0.75)) - Z * (1.2 + 0.10 * r0) + Vector((math.sin(w * 0.8 + ph), math.cos(w * 0.7 + ph), math.sin(w * 0.6 + 2 * ph))) * 0.25
         ob.location = q
-        ob.rotation_quaternion = Quaternion(d, 1.4 * w + ph)
-        ob.scale = (sz * (1 - 0.6 * e),) * 3
-        ob.hide_render = (q - eye).length < 2.6
+        ob.rotation_quaternion = Quaternion(d, 0.5 * w + ph)
+        ob.scale = (sz,) * 3
+        ob.hide_render = (q - eye).length < 2.6 or (q - hc).length < 2.3
 
 
 def effects(E, t):
@@ -628,12 +560,8 @@ def effects(E, t):
     for ob in E.light_ground:
         ob.hide_render = False
     duck(E, w, k)
-    under = k == "S" and E.cam.matrix_world.translation.z < WELL.z + 0.02
-    for ob in L["well_down"]:
-        ob.hide_render = not under
-    for ob in (E.W.sun, E.I.sun, E.W.terrain):               # (the meadow's own blocks are solid: the way down is cut through them)
-        if under:
-            ob.hide_render = True
+    if k == "S" or w > 48.6:
+        SY.cell(E, CELL, CELL_W, w - CELL_T, E.cam.matrix_world.translation)
 
 
 def glow(E, path, v):
@@ -653,11 +581,6 @@ def glow(E, path, v):
             return
         r = np.hypot(xx - q.x * W, yy - (1 - q.y) * h) / (E.cam.data.lens / 36 * W / q.z * size)
         a = 1 - (1 - a) * (1 - np.clip((amp * np.exp(-r * r))[..., None] * np.array(col, np.float32), 0, 1))
-    if k == "S":                                             # the depth takes the light
-        d = WELL.z - camera_at(v)["loc"].z
-        if d > 0:
-            r = np.hypot(xx - W / 2, yy - h / 2) / h
-            a = a * (1 - (0.55 + 0.45 * ss(8, 40, d)) * np.exp(-(r / (0.16 + 0.10 * ss(2, 20, d))) ** 2))[..., None]
     if k in DARK:
         w += NO
         q = world_to_camera_view(E.sc, E.cam, head_c(w) - Z * (1.6 if k == "V" else 0.6))

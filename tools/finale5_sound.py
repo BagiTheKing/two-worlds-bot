@@ -19,7 +19,7 @@ rng = np.random.default_rng(51)
 WB, WC, WH, WI, WJ, WT = 2.70, 4.40, 17.70, 20.90, 22.30, 24.90        # rescue.py
 TIP, STEP, SLIP, GRAB, TOUCH, LET_S, LET_N, FOLD, WAKE = 2.30, 2.12, 19.52, 19.74, 25.75, 26.55, 27.05, 27.10, 27.30
 WL, WM, WN, WO, WP, WR, WS, WU, WV, WW, LUNGE, BLACK, CRED = 28.20, 31.20, 33.95, 37.00, 41.70, 44.10, 50.00, 53.00, 59.10, 62.10, 66.72, 67.45, 68.00      # after.py
-QUACK, RUN0, SCOOP, GROUND = 36.45, 37.55, 38.72, 51.16
+QUACK, RUN0, SCOOP, GROUND, CELL_T = 36.45, 37.55, 38.72, 51.16, 49.75
 END = 81.0
 SAY = {"patch_allow": 0.60, "noob_back": 28.60, "steve_jumped": 31.55, "noob_bridge": 34.35, "noob_duck": 38.75, "patch_did": 42.15, "steve_null": 44.75, "noob_void": 48.85,
        "null_fix": 54.50, "null_back": 59.75, "null_finish": 62.80}
@@ -39,6 +39,28 @@ LEVEL = curve([(0, .66), (0.5, .52), (2.0, .52), (WB, .95), (WT, 1.0), (TOUCH + 
 
 def noise(lo, hi):
     return A.norm(A.band(rng.standard_normal(N), lo, hi))
+
+
+def goo(at_len, f0=150, wet=1.0, seed=0):
+    """Something wet that moves: bubbles that rise in it, and the smack of it letting go."""
+    q = np.random.default_rng(900 + seed)
+    n = int(at_len * SR)
+    out = np.zeros(n + SR // 4)
+    for _ in range(int(9 + 26 * at_len)):
+        a = q.uniform(0, 0.85) * at_len
+        d = q.uniform(0.018, 0.075)
+        t = np.arange(int(d * SR)) / SR
+        f = f0 * q.uniform(0.8, 4.5)
+        A.place(out, np.sin(2 * np.pi * (f * t + f * q.uniform(0.6, 2.4) * t * t / d / 2)) * np.sin(np.pi * t / d) ** 2, a, q.uniform(0.15, 0.6))
+    x = q.standard_normal(len(out))
+    F = np.fft.rfft(x)
+    fr = np.fft.rfftfreq(len(out), 1 / SR)
+    x = np.fft.irfft(F * np.exp(-((np.log2(np.maximum(fr, 1) / 900)) / 1.1) ** 2), len(out))
+    x /= np.abs(x).max()
+    tt = np.arange(len(out)) / SR
+    g = np.interp(tt, np.linspace(0, at_len + 0.25, 24), np.r_[0, q.uniform(0, 1, 21) ** 2.5, 0, 0])
+    out = out + wet * 0.55 * x * g
+    return out / np.abs(out).max()
 
 
 def score():
@@ -108,10 +130,9 @@ def score():
     for m, a, v in ((D + 7, 44.2, .30), (D + 4, 47.85, .28), (D + 3, 48.4, .28)):
         put(M.piano(m, 3.0, v), a, 0.75)
     put(M.strings([D - 24, D - 16, D - 9, D + 3], 3.6, bright=0.25, attack=1.2), 47.7, 0.36)
-    # down
-    put(M.strings([D - 28, D - 16, D - 15, D - 9], 2.4, bright=0.40, attack=1.2), 50.9, 0.60)
-    put(M.choir([D - 9, D - 4, D - 3], 2.0), 51.2, 0.30)
-    put(M.timpani(D - 28, 1.0), GROUND, 0.8)
+    # down to it
+    put(M.strings([D - 28, D - 16, D - 15, D - 9], 3.1, bright=0.40, attack=1.4), 50.1, 0.60)
+    put(M.choir([D - 9, D - 4, D - 3], 2.4), 50.8, 0.30)
     # Null
     put(M.strings([D - 28, D - 16], 13.0, bright=0.25, attack=1.0), 53.3, 0.46)
     put(M.choir([D - 16, D - 9, D - 8], 5.4), 54.2, 0.24)
@@ -140,8 +161,8 @@ def score():
 def bed():
     mix = np.zeros(N)
     place = lambda c, at, g: A.place(mix, c, at, g)
-    mix += 0.30 * noise(160, 1400) * curve([(0, .45), (TIP - .1, .30), (TIP + .3, .8), (WC, 1.1), (WC + .3, 0), (WH - .4, 0), (WH, .5), (18.8, 1.0), (19.5, .45), (WI, .25), (WJ - .05, .25), (WJ + .15, 1.0), (24.2, .9), (WT + .1, .45), (TOUCH, .10), (WL, .05), (WS + .6, .05), (GROUND, .5), (51.6, 1.0), (WU - .08, 1.2), (WU, 0), (END, 0)])
-    mix += 0.34 * noise(30, 115) * curve([(0, 1.0), (TIP, .7), (WC, 1.0), (WC + .3, 0), (WH, 0), (18.8, .4), (19.5, .1), (WJ, .1), (WJ + .3, .5), (WT, .3), (TOUCH, 0), (WS + .8, 0), (GROUND, .9), (WU - .1, 1.3), (WU, .08), (54.5, .34), (WV, .55), (LUNGE, .7), (LUNGE + .5, 1.3), (BLACK, 0), (END, 0)])
+    mix += 0.30 * noise(160, 1400) * curve([(0, .45), (TIP - .1, .30), (TIP + .3, .8), (WC, 1.1), (WC + .3, 0), (WH - .4, 0), (WH, .5), (18.8, 1.0), (19.5, .45), (WI, .25), (WJ - .05, .25), (WJ + .15, 1.0), (24.2, .9), (WT + .1, .45), (TOUCH, .10), (WL, .05), (WS + .6, .05), (52.4, .05), (WU - .1, .7), (WU, 0), (END, 0)])
+    mix += 0.34 * noise(30, 115) * curve([(0, 1.0), (TIP, .7), (WC, 1.0), (WC + .3, 0), (WH, 0), (18.8, .4), (19.5, .1), (WJ, .1), (WJ + .3, .5), (WT, .3), (TOUCH, 0), (WS - .4, 0), (51.4, .35), (WU - .1, 1.1), (WU, .08), (54.5, .34), (WV, .55), (LUNGE, .7), (LUNGE + .5, 1.3), (BLACK, 0), (END, 0)])
     # the ledge, his decision, the jets; and Steve, who reached too far
     place(A.sfx_servo(0.45, 1.1), 1.72, 0.32)
     place(A.sfx_puff(), TIP - 0.05, 0.5)
@@ -195,25 +216,26 @@ def bed():
     m = A.morning_meadow(GROUND + 0.5 - 24.4)
     m = m if m.ndim == 1 else m.mean(1)
     n = len(m) / SR
-    place(A.norm(m) * np.interp(np.arange(len(m)) / SR, [0, 1.8, n - 1.6, n - .62, n - .45, n], [0, 1, 1, .7, .05, 0]), 24.4, 0.26)
-    # through the ground: grass, earth, stone; then nothing under us
-    place(A.sfx_rumble_rise(1.9), 51.08, 0.55)
-    place(A.sfx_thump(48, 0.7, 0.8), GROUND, 0.90)
-    place(A.sfx_crunch(), GROUND, 0.45)
-    place(A.sfx_whoosh(1.2), GROUND - 0.05, 0.60)
-    for i in range(12):
-        place(A.sfx_place(), GROUND + 0.08 + 0.085 * i, 0.30 * (1 - i / 16))
-    for b, g in ((51.75, .6), (52.02, .45), (52.55, .9), (52.78, .7)):
+    place(A.norm(m) * np.interp(np.arange(len(m)) / SR, [0, 1.8, n - 2.2, n - 1.3, n - .5, n], [0, 1, 1, .45, .2, 0]), 24.4, 0.26)
+    # what is left of him in the grass (symbiote.py, its clock starts at CELL_T): it shivers, goes soft, reaches, pulls; it looks at us
+    for i in range(9):
+        place(A.sfx_click(), CELL_T + 0.42 + 0.045 * i, 0.10 + 0.02 * i)
+    place(A.sfx_glitch(0.35), CELL_T + 0.45, 0.16)
+    place(goo(0.55, 110, 0.8, 1), CELL_T + 0.66, 0.34)
+    for a, g, k in ((1.04, .22, 2), (1.18, .20, 3), (1.32, .36, 4), (1.60, .22, 5), (1.80, .40, 6)):
+        place(goo(0.24, 190, 1.0, k), CELL_T + a, g)
+    place(goo(0.45, 90, 0.7, 7), CELL_T + 1.98, 0.30)
+    place(A.sfx_glitch(0.22), CELL_T + 2.12, 0.30)           # two eyes
+    place(A.sfx_thump(44, 0.8, 0.8), CELL_T + 2.13, 0.75)
+    for b, g in ((50.85, .30), (51.35, .45), (51.86, .6), (52.55, .9), (52.78, .7)):
         place(A.sfx_heart(), b, g)
-    # Null: his pieces going home, one after another
+    place(A.sfx_whoosh(0.5), CELL_T + 2.72, 0.42)            # into its black
+    # Null: a head, and what drips from it
     place(A.sfx_glitch(0.5), 53.62, 0.30)
-    for i in range(46):
-        at = 54.0 + 7.4 * (i + rng.random()) / 46
-        place(A.sfx_place() if i % 3 else A.sfx_click(), at, 0.08 + 0.16 * rng.random())
+    for i in range(9):
+        place(goo(0.18 + 0.12 * rng.random(), 95, 0.6, 20 + i), 54.0 + 1.02 * i + 0.5 * rng.random(), 0.09 + 0.05 * rng.random())
     for at in (56.9, 58.6, 61.7):
         place(A.sfx_glitch(0.22), at, 0.16)
-    place(A.sfx_stone_groan(1.2), 60.0, 0.42)                # the hand
-    place(A.sfx_crunch(), 61.15, 0.40)
     place(A.sfx_glitch(0.4), 66.0, 0.30)
     place(A.sfx_horror_slam(), LUNGE, 0.95)
     place(A.sfx_roar(1.1), LUNGE - 0.02, 0.55)
@@ -258,17 +280,17 @@ def main(out):
     mix = bed() * 0.72 + 0.62 * score()
     mix *= curve([(0, .92), (.25, 1), (END, 1)])
     mix = np.tanh(mix * 1.15)
-    mix = mix / np.abs(mix).max() * 0.86 * LEVEL + dry * 0.66 + wet[:N] * 0.16
+    mix = mix / 0.838386 * 0.86 * LEVEL + dry * 0.66 + wet[:N] * 0.16
     mix = np.tanh(mix * 1.05)
-    mix = mix / np.abs(mix).max() * 0.87
+    mix = mix / 0.814000 * 0.87
     mix = mix * np.sqrt(curve([(WC - .12, 1), (WC, 0), (WH, 0), (WH + .85, 1)])) + approved * np.sqrt(curve([(WC - .12, 0), (WC, 1), (WH, 1), (WH + .85, 0)]))
     mix = np.clip(mix, -0.89, 0.89)
     mix *= np.interp(T, [END - 1.2, END + 0.2], [1, 0])
     sf.write(os.path.join(out, "audio.flac"), mix.astype(np.float32), SR)
     sf.write(os.path.join(out, "voice.flac"), dry.astype(np.float32), SR)
-    B = (("ledge", 0, WB), ("dive", WB, WC), ("rescue", WC, WH), ("cliff", WH, WI), ("hair", WI, WJ), ("flight", WJ, WT), ("landing", WT, WL), ("back_line", WL, WO), ("duck", WO, WP), ("we_did_it", WP, WR), ("the_question", WR, WS), ("down", WS, WU), ("null", WU, CRED), ("credits", CRED, END))
+    B = (("ledge", 0, WB), ("dive", WB, WC), ("rescue", WC, WH), ("cliff", WH, WI), ("hair", WI, WJ), ("flight", WJ, WT), ("landing", WT, WL), ("back_line", WL, WO), ("duck", WO, WP), ("we_did_it", WP, WR), ("the_question", WR, WS), ("what_is_left", WS, WU), ("null", WU, CRED), ("credits", CRED, END))
     t = {"id": "movie_finale5", "fps": 24, "length": END, "pre": -45.0, "lines": lines, "cast": {}, "impacts": [], "fx_times": {}, "assemble": {"vignette": [[0, 99, 0.45]]}, "beats": {k: [a, b] for k, a, b in B},
-         "overlays": [{"type": "watermark", "text": "@GLITCHBOUND2469", "start": 0.0, "end": CRED}], "vignette_off": [[0.0, WC, 0.05], [15.3, GROUND, 0.05]]}
+         "overlays": [{"type": "watermark", "text": "@GLITCHBOUND2469", "start": 0.0, "end": CRED}], "vignette_off": [[0.0, WC, 0.05], [15.3, 49.6, 0.05]]}
     with open(os.path.join(out, "timeline.json"), "w") as f:
         json.dump(t, f, indent=1)
 

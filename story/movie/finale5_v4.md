@@ -62,3 +62,10 @@ the two worlds | 24.90 down on the grass, the hands let go, the arms fold away, 
 31.20 "You jumped off a cliff." | 33.95 "...Technically, a bridge.", a quack | 37.00 "MY DUCK!" | 41.70 "We did it, guys." |
 44.10 the four in the grass, the two questions | 50.00 the lens leaves them and goes down through the ground | 53.00 Null |
 67.45 black | 68.00 credits to 81.00
+
+## Version 5: the creator's notes of 2026-12-27 (word for word in `story/creator_notes.md`)
+- 44.10 they stand side by side: nobody sits, nobody hugs. 49.0 the lens sinks past them to the grass at their feet: a broken cube of Null shivers, goes
+  soft, reaches out and crawls (`src/lookdev/symbiote.py`); none of them looks down; it stands up, two eyes open on us, and we go into its black. The way
+  down through the ground is gone.
+- 53.00 Null is a head and torn threads of the same black; his dead cubes drift, they never rebuild a body. The ending (he eats the lens) is as it was.
+- Patch's transformation (4.40 to 8.20): to be redone at the Gundam / Transformers level once it is clear which film the creator was looking at.

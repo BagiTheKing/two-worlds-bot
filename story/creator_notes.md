@@ -565,3 +565,15 @@ What it means for every session:
 The creator, after the 13 s scene (Patch's arms, the catch, the closing earth): "yes carry on with the rest of 5/5". Its frames
 (4.40 to 17.70 s) and its sound stay exactly as they were. Also asked: the tool should carry on for free on GitHub with the computer
 off, and be easy to use from the phone and from the computer.
+
+## 2026-12-27: Finale 5/5, the creator's notes after version 4 was sent
+
+> "I likeed how Null ate the camera at the end, but too many problems, Patch movements aren't great, i didn't feel that Gungdam or Transformers transformation and the shaking was weird so this is a place for a cool animation camera movement high budget animation too much details and goosbumps, Steve hugging Noob is not good you can cancel it and the way steve was sitting is weird too, finally, the little crack in the word that left from Null's disctruction is not good, it should be like Venom's cell to feel like that "OMG they didn't notice" and also Null's body have been destroyed so only his head left."
+
+- **Keep:** Null eats the camera at the end.
+- **Null is only a head now:** his body was destroyed. No shoulders, no arms, no body of pieces under him, in any shot after 4/5.
+- **What is left of him in the world is alive, like Venom's cell:** a small black living thing, seen by us and not by them ("OMG they didn't notice"). Never a crack.
+- **Steve does not hug the Noob. Steve does not sit.**
+- **Patch's transformation** must feel like Gundam / Transformers: many parts, one great camera move, goosebumps; no shaking.
+- The hug, the shaking and the crack are in version 3 (rejected on the 25th) and not in version 4: both files were called `Finale_5of5.mp4`, so the old one was
+  probably the one watched. **Every file sent carries its version in its name from now on.**
