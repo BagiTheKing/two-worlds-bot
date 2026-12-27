@@ -169,13 +169,13 @@ def noob(n, w, k):
         if k == "P":                                         # up at Patch
             n["pose"].update({"head_nod": -14, "head_turn": 40})
     else:                                                    # on their feet, the duck in his arms
-        n["yaw"], n["loc"] = 2.0 - 34 * ss(48.7, 49.5, w), NEXT.copy()      # he turns to Steve to say it: what is at their feet is behind his arm
+        n["yaw"], n["loc"] = 2.0, NEXT.copy()
         e = SAY["steve_null"] + LEN["steve_null"]
-        to_s = ss(45.3, 45.9, w) * (1 - ss(e + 0.10, e + 0.75, w))
+        to_s = ss(45.3, 45.9, w) * (1 - 0.65 * ss(e + 0.10, e + 0.6, w) * (1 - ss(48.80, 49.22, w)))      # Steve is on our left; he has eyes only for him when he says it
         up = ss(e + 0.15, e + 0.8, w)                        # the smile goes; he looks up, for an answer: never down
-        n["pose"] = {"hips_drop": 0.0, "leg_sl": {"fwd": 2, "out": 3}, "leg_sr": {"fwd": -2, "out": 3}, "chest_lean": 1 + 1.2 * br - 2 * up, "chest_side": 1.5 * x(w * 0.9), "head_nod": 3 - 13 * up, "head_turn": 34 * to_s + 14 * ss(48.7, 49.4, w), "head_tilt": 5 * to_s - 3 * up,
+        n["pose"] = {"hips_drop": 0.0, "leg_sl": {"fwd": 2, "out": 3}, "leg_sr": {"fwd": -2, "out": 3}, "chest_lean": 1 + 1.2 * br - 2 * up, "chest_side": 1.5 * x(w * 0.9), "head_nod": 3 - 13 * up * (1 - 0.6 * ss(48.80, 49.22, w)), "head_turn": -36 * to_s, "head_tilt": 5 * to_s - 3 * up,
                      "arm_sl": {"fwd": 58 + 2 * br, "out": -27}, "arm_sr": {"fwd": 58 + 2 * br, "out": -27}}
-        f.update({"m_arch": mix(-0.42, 0.04, up), "m_w": mix(1.8, 1.3, up), "both_px": -0.6 * to_s, "both_py": 0.45 * up, "both_open": 0.0 if blink(w, 44.9, 46.4, e + 0.45) else 1.0})
+        f.update({"m_arch": mix(-0.42, 0.04, up), "m_w": mix(1.8, 1.3, up), "both_px": -0.6 * ss(45.2, 45.6, w) * (1 - 0.8 * ss(e + 0.10, e + 0.4, w) * (1 - ss(48.70, 48.95, w))), "both_py": 0.45 * up * (1 - ss(48.70, 48.95, w)), "both_open": 0.0 if blink(w, 44.9, 46.4, e + 0.45) else 1.0})
     n["face"].update(f)
 
 
@@ -214,8 +214,10 @@ def steve(E, s, w, k):
         lk = ss(a + 1.95, a + 2.6, w)                        # out over the meadow; and to the Noob, for the answer
         t_ = ss(a - 0.1, a + 0.3, w) * (1 - ss(a + 1.6, a + 2.2, w))
         far = 1 - lk
-        p.update({"root_yaw": 0, "hips_drop": 0.0, "chest_lean": 2 + 1.1 * br, "chest_side": -1.5 * x(w * 0.8), "head_nod": -4 * far + 2 * lk, "head_turn": -34 * lk + 6 * far, "head_tilt": 4 * lk,
-                  "arm_sr": {"fwd": 5 + 2 * br, "out": 7, "elbow": 14}, "arm_sl": {"fwd": 5 + 30 * t_ + 2 * br, "out": 7 + 8 * t_, "elbow": 14 + 44 * t_}, "foot_sr": {"x": -0.05 * ss(50.98, 51.3, w), "y": 0.10 * ss(50.98, 51.3, w), "z": 0.07 * math.sin(math.pi * lin(50.98, 51.3, w)), "yaw": -14 * ss(50.98, 51.3, w)}})      # (one foot shifts, a hand away from it: he feels nothing)
+        st = ss(50.98, 51.3, w)
+        p.update({"root_yaw": 0, "hips_drop": 0.0, "chest_lean": 2 + 1.1 * br, "chest_side": -1.5 * x(w * 0.8), "head_nod": -4 * far + 2 * lk, "head_turn": 34 * lk - 6 * far, "head_tilt": 4 * lk,
+                  "arm_sr": {"fwd": 5 + 2 * br, "out": 7, "elbow": 14}, "arm_sl": {"fwd": 5 + 30 * t_ + 2 * br, "out": 7 + 8 * t_, "elbow": 14 + 44 * t_}, "foot_sl": {"x": -0.10, "y": -0.063, "pitch": -2.4},
+                  "foot_sr": {"x": 0.10 - 0.05 * st, "y": 0.063 + 0.10 * st, "z": 0.07 * math.sin(math.pi * lin(50.98, 51.3, w)), "pitch": 2.4, "yaw": -14 * st}})      # (one foot shifts, a hand away from it: he feels nothing)
         f.update({"bb_raise": 0.45, "bb_tilt": -0.55, "m_arch": 0.10, "m_w": 1.6, "both_px": 0.6 * lk, "both_py": 0.25 * far})
         if blink(w, 45.6, 47.2, 49.3):
             f["both_open"] = 0.05
