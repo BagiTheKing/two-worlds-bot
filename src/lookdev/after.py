@@ -79,8 +79,8 @@ def lens_r(w):
 def lens_s(w):
     """R and S in one move: the four of them; down past their hands to the grass at their feet; and what is in it: (where, at what)."""
     c = SY.cell_at(CELL, CELL_W, w - CELL_T) + Z * 0.075
-    loc = flow(w, [(48.75, lens_r(48.75)), (49.35, LAND + Vector((0.16, -4.35, 0.86))), (50.0, CELL + Vector((0.30, -0.98, 0.20))), (51.2, CELL + Vector((0.24, -0.78, 0.155))), (52.05, c + Vector((0.10, -0.50, 0.075))), (52.45, c + Vector((0.06, -0.40, 0.055))), (52.80, c + Vector((0.01, -0.17, 0.02))), (WU, c + Vector((0.0, -0.10, 0.01)))]) if w > 48.75 else lens_r(w)
-    look = flow(w, [(48.75, LAND + Vector((0.0, -1.0, 1.36))), (49.35, LAND + Vector((0.02, -1.25, 0.72))), (50.0, CELL + Z * 0.11), (51.2, CELL + Vector((-0.02, 0.10, 0.10))), (52.05, c + Z * 0.015), (WU, c)])
+    loc = flow(w, [(48.55, lens_r(48.55)), (48.95, lens_r(48.95).lerp(LAND + Vector((0.16, -4.35, 0.86)), 0.05)), (49.45, LAND + Vector((0.16, -4.35, 0.86))), (50.0, CELL + Vector((0.30, -0.98, 0.20))), (51.2, CELL + Vector((0.24, -0.78, 0.155))), (52.05, c + Vector((0.10, -0.50, 0.075))), (52.45, c + Vector((0.06, -0.40, 0.055))), (52.80, c + Vector((0.01, -0.17, 0.02))), (WU, c + Vector((0.0, -0.10, 0.01)))]) if w > 48.55 else lens_r(w)
+    look = flow(w, [(48.55, LAND + Vector((0.0, -1.0, 1.36))), (48.95, LAND + Vector((0.0, -1.01, 1.33))), (49.45, LAND + Vector((0.02, -1.25, 0.72))), (50.0, CELL + Z * 0.11), (51.2, CELL + Vector((-0.02, 0.10, 0.10))), (52.05, c + Z * 0.015), (WU, c)])
     return loc, look
 
 
@@ -169,11 +169,11 @@ def noob(n, w, k):
         if k == "P":                                         # up at Patch
             n["pose"].update({"head_nod": -14, "head_turn": 40})
     else:                                                    # on their feet, the duck in his arms
-        n["yaw"], n["loc"] = 2.0, NEXT.copy()
+        n["yaw"], n["loc"] = 2.0 - 34 * ss(48.7, 49.5, w), NEXT.copy()      # he turns to Steve to say it: what is at their feet is behind his arm
         e = SAY["steve_null"] + LEN["steve_null"]
         to_s = ss(45.3, 45.9, w) * (1 - ss(e + 0.10, e + 0.75, w))
         up = ss(e + 0.15, e + 0.8, w)                        # the smile goes; he looks up, for an answer: never down
-        n["pose"] = {"hips_drop": 0.0, "leg_sl": {"fwd": 2, "out": 3}, "leg_sr": {"fwd": -2, "out": 3}, "chest_lean": 1 + 1.2 * br - 2 * up, "chest_side": 1.5 * x(w * 0.9), "head_nod": 3 - 13 * up, "head_turn": 34 * to_s - 6 * up, "head_tilt": 5 * to_s - 3 * up,
+        n["pose"] = {"hips_drop": 0.0, "leg_sl": {"fwd": 2, "out": 3}, "leg_sr": {"fwd": -2, "out": 3}, "chest_lean": 1 + 1.2 * br - 2 * up, "chest_side": 1.5 * x(w * 0.9), "head_nod": 3 - 13 * up, "head_turn": 34 * to_s + 14 * ss(48.7, 49.4, w), "head_tilt": 5 * to_s - 3 * up,
                      "arm_sl": {"fwd": 58 + 2 * br, "out": -27}, "arm_sr": {"fwd": 58 + 2 * br, "out": -27}}
         f.update({"m_arch": mix(-0.42, 0.04, up), "m_w": mix(1.8, 1.3, up), "both_px": -0.6 * to_s, "both_py": 0.45 * up, "both_open": 0.0 if blink(w, 44.9, 46.4, e + 0.45) else 1.0})
     n["face"].update(f)
@@ -215,7 +215,7 @@ def steve(E, s, w, k):
         t_ = ss(a - 0.1, a + 0.3, w) * (1 - ss(a + 1.6, a + 2.2, w))
         far = 1 - lk
         p.update({"root_yaw": 0, "hips_drop": 0.0, "chest_lean": 2 + 1.1 * br, "chest_side": -1.5 * x(w * 0.8), "head_nod": -4 * far + 2 * lk, "head_turn": -34 * lk + 6 * far, "head_tilt": 4 * lk,
-                  "arm_sr": {"fwd": 5 + 2 * br, "out": 7, "elbow": 14}, "arm_sl": {"fwd": 5 + 30 * t_ + 2 * br, "out": 7 + 8 * t_, "elbow": 14 + 44 * t_}, "leg_sl": {"fwd": 3}, "leg_sr": {"fwd": -3}})
+                  "arm_sr": {"fwd": 5 + 2 * br, "out": 7, "elbow": 14}, "arm_sl": {"fwd": 5 + 30 * t_ + 2 * br, "out": 7 + 8 * t_, "elbow": 14 + 44 * t_}, "foot_sr": {"x": -0.05 * ss(50.98, 51.3, w), "y": 0.10 * ss(50.98, 51.3, w), "z": 0.07 * math.sin(math.pi * lin(50.98, 51.3, w)), "yaw": -14 * ss(50.98, 51.3, w)}})      # (one foot shifts, a hand away from it: he feels nothing)
         f.update({"bb_raise": 0.45, "bb_tilt": -0.55, "m_arch": 0.10, "m_w": 1.6, "both_px": 0.6 * lk, "both_py": 0.25 * far})
         if blink(w, 45.6, 47.2, 49.3):
             f["both_open"] = 0.05
@@ -516,6 +516,11 @@ def null(E, w, k, v):
     for i, (ob, d, r0, ph, sz, home) in enumerate(L["null_bits"]):       # what he was made of: dead, adrift, never coming back to him
         a = w * (0.05 + 0.004 * r0) + ph
         q = hc + Quaternion(Vector((0.2, 0.1, 1)).normalized(), a * 0.35) @ (d * (r0 * 0.75)) - Z * (1.2 + 0.10 * r0) + Vector((math.sin(w * 0.8 + ph), math.cos(w * 0.7 + ph), math.sin(w * 0.6 + 2 * ph))) * 0.25
+        ax = (hc - eye).normalized()                         # none of them ever drifts across his face
+        fr = (hc - q).dot(ax)
+        lat = (q - hc) + ax * fr
+        if lat.length < 3.4:
+            q = q + lat.normalized() * (3.4 - lat.length) * ss(-0.5, 1.5, fr)
         ob.location = q
         ob.rotation_quaternion = Quaternion(d, 0.5 * w + ph)
         ob.scale = (sz,) * 3

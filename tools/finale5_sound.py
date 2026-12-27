@@ -55,7 +55,7 @@ def goo(at_len, f0=150, wet=1.0, seed=0):
     x = q.standard_normal(len(out))
     F = np.fft.rfft(x)
     fr = np.fft.rfftfreq(len(out), 1 / SR)
-    x = np.fft.irfft(F * np.exp(-((np.log2(np.maximum(fr, 1) / 900)) / 1.1) ** 2), len(out))
+    x = np.fft.irfft(F * np.exp(-((np.log2(np.maximum(fr, 1) / 520)) / 0.75) ** 2), len(out))
     x /= np.abs(x).max()
     tt = np.arange(len(out)) / SR
     g = np.interp(tt, np.linspace(0, at_len + 0.25, 24), np.r_[0, q.uniform(0, 1, 21) ** 2.5, 0, 0])
@@ -219,12 +219,12 @@ def bed():
     place(A.norm(m) * np.interp(np.arange(len(m)) / SR, [0, 1.8, n - 2.2, n - 1.3, n - .5, n], [0, 1, 1, .45, .2, 0]), 24.4, 0.26)
     # what is left of him in the grass (symbiote.py, its clock starts at CELL_T): it shivers, goes soft, reaches, pulls; it looks at us
     for i in range(9):
-        place(A.sfx_click(), CELL_T + 0.42 + 0.045 * i, 0.10 + 0.02 * i)
-    place(A.sfx_glitch(0.35), CELL_T + 0.45, 0.16)
-    place(goo(0.55, 110, 0.8, 1), CELL_T + 0.66, 0.34)
-    for a, g, k in ((1.04, .22, 2), (1.18, .20, 3), (1.32, .36, 4), (1.60, .22, 5), (1.80, .40, 6)):
+        place(A.sfx_click(), CELL_T + 0.24 + 0.035 * i, 0.10 + 0.02 * i)
+    place(A.sfx_glitch(0.35), CELL_T + 0.28, 0.14)
+    place(goo(0.70, 110, 0.8, 1), CELL_T + 0.46, 0.34)
+    for a, g, k in ((1.14, .22, 2), (1.26, .20, 3), (1.42, .36, 4), (1.93, .32, 6)):
         place(goo(0.24, 190, 1.0, k), CELL_T + a, g)
-    place(goo(0.45, 90, 0.7, 7), CELL_T + 1.98, 0.30)
+    place(goo(0.45, 90, 0.7, 7), CELL_T + 2.00, 0.30)
     place(A.sfx_glitch(0.22), CELL_T + 2.12, 0.30)           # two eyes
     place(A.sfx_thump(44, 0.8, 0.8), CELL_T + 2.13, 0.75)
     for b, g in ((50.85, .30), (51.35, .45), (51.86, .6), (52.55, .9), (52.78, .7)):

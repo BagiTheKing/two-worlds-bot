@@ -28,12 +28,13 @@ def _mat(kind="goo_wet"):
     mul = nt.nodes.new("ShaderNodeMath")
     mul.operation, mul.name = "MULTIPLY", "goo_power"
     if kind == "goo_check":
-        co, ch = nt.nodes.new("ShaderNodeTexCoord"), nt.nodes.new("ShaderNodeTexChecker")
+        co, ch = nt.nodes.new("ShaderNodeAttribute"), nt.nodes.new("ShaderNodeTexChecker")
+        co.attribute_name = "rest"
         ch.inputs["Scale"].default_value = 4.0
         ch.inputs["Color1"].default_value, ch.inputs["Color2"].default_value = (1, 1, 1, 1), (0, 0, 0, 1)
         off = nt.nodes.new("ShaderNodeVectorMath")
         off.inputs[1].default_value = (0.001, 0.001, 0.001)
-        nt.links.new(co.outputs["Object"], off.inputs[0])
+        nt.links.new(co.outputs["Vector"], off.inputs[0])
         nt.links.new(off.outputs[0], ch.inputs["Vector"])
         nt.links.new(ch.outputs["Fac"], mul.inputs[0])
     else:
@@ -74,6 +75,7 @@ def goo(E, name, res):
     ob.data.resolution = ob.data.render_resolution = res
     ob.data.threshold = 0.35
     ob.data.elements.clear()
+    ob.cycles.use_motion_blur = False                        # (its mesh is another one in every picture: blurred, it tears into sheets)
     ob.hide_render = False
     return ob
 
@@ -118,15 +120,74 @@ def _box(E, name, mat, bevel=0.0):
     return ob
 
 
+def _slump(E, name, half, n=16):
+    """A cube of n x n little squares a side, every point free: it can sag."""
+    ob = bpy.data.objects.get(name)
+    if ob is None:
+        ids, vs, fs = {}, [], []
+
+        def at(q):
+            k = tuple(round(x * n) for x in q)
+            if k not in ids:
+                ids[k] = len(vs)
+                vs.append(tuple(x - 0.5 for x in q))
+            return ids[k]
+        for ax in range(3):
+            for side in (0.0, 1.0):
+                for i in range(n):
+                    for j in range(n):
+                        c = []
+                        for a, b in ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)):
+                            q = [0, 0, 0]
+                            q[ax], q[(ax + 1) % 3], q[(ax + 2) % 3] = side, a / n, b / n
+                            c.append(at(q))
+                        fs.append(tuple(c if side else c[::-1]))
+        me = bpy.data.meshes.new(name)
+        me.from_pydata([tuple(x * 2 * half for x in v) for v in vs], [], fs)
+        me.materials.append(_mat("goo_check"))
+        me.polygons.foreach_set("use_smooth", [True] * len(fs))
+        a = me.attributes.new("rest", "FLOAT_VECTOR", "POINT")
+        a.data.foreach_set("vector", [x for v in vs for x in v])
+        ob = bpy.data.objects.new(name, me)
+        ob.rotation_mode = "QUATERNION"
+        E.sc.collection.objects.link(ob)
+    ob.hide_render = False
+    return ob
+
+
+def _sag(ob, half, t, m):
+    """Its points at m (0 a cube, 1 a low wet heap): the top corners go first, then the sides run out over the grass."""
+    import numpy as np
+    me = ob.data
+    q = np.empty(len(me.vertices) * 3, np.float32)
+    me.attributes["rest"].data.foreach_get("vector", q)
+    q = q.reshape(-1, 3)
+    d = q / np.linalg.norm(q, axis=1, keepdims=True)
+    th = np.arctan2(d[:, 1], d[:, 0])
+    corner = np.linalg.norm(q, axis=1) / 0.866               # 1 at a corner
+    local = np.clip(m * 1.55 - 0.55 * (1 - np.clip((corner - 0.58) / 0.42, 0, 1) * (q[:, 2] > -0.2)), 0, 1)
+    local = (local * local * (3 - 2 * local))[:, None]
+    run = R0 * (1.02 + 0.12 * np.sin(3 * th + 0.7) + 0.08 * np.sin(5 * th + 2.1) + 0.03 * np.sin(7 * th + t * 7))
+    h = np.clip((d[:, 2] + 0.577) / 1.577, 0, 1)             # a dome: widest where it lies on the grass
+    out = np.where(d[:, 2] < -0.577, np.hypot(d[:, 0], d[:, 1]) / 0.8167, np.sqrt(1 - h ** 1.7)) * run
+    heap = np.stack([np.cos(th) * out, np.sin(th) * out, h * R0 * 0.80 * (1 + 0.05 * np.sin(4 * th + t * 9)) - half], 1)
+    p = q * 2 * half * (1 - local) + heap * local
+    p[:, 2] += -0.010 * np.sin(np.pi * local[:, 0]) * (1 + np.sin(6 * th)) * (q[:, 2] > -0.45)                       # (it runs down the sides)
+    p[:, 2] = np.maximum(p[:, 2], -half)
+    me.vertices.foreach_set("co", p.astype(np.float32).ravel())
+    me.update()
+
+
 # ------------------------------------------------------------------ the cell in the grass
-#   t: 0 a broken cube of him lies there | 0.45 it shivers | 0.8 it goes soft | 1.1 it reaches out and pulls itself along | 2.0 two eyes open on us
+#   t: 0 a broken cube of him lies there | 0.30 it shivers and goes black | 0.45-1.05 it sags into one wet heap | 1.12 it reaches out and pulls itself along | 2.1 two eyes open on us
 R0 = 0.115
+EYE_OUT = 0.075
 
 
 def cell_at(at, way, t):
     """Where its middle is: it moves in two pulls."""
     side = Vector((-way.y, way.x, 0))
-    return at + way * (0.16 * ss(1.30, 1.55, t) + 0.17 * ss(1.80, 2.0, t)) + side * 0.02 * math.sin(t * 3)
+    return at + way * (0.16 * ss(1.40, 1.72, t) + 0.17 * ss(1.86, 2.12, t)) + side * 0.02 * math.sin(t * 3)
 
 
 def cell(E, at, way, t, eye):
@@ -137,19 +198,22 @@ def cell(E, at, way, t, eye):
     side = Vector((-way.y, way.x, 0))
     look = (eye - c).normalized()
     fl = Vector((look.x, look.y, 0)).normalized()
-    soft = ss(0.62, 1.05, t)
-    alive = ss(0.40, 0.55, t)
+    soft = ss(0.86, 1.16, t)                                 # the living mass swells inside the heap, and takes its place
+    alive = ss(0.28, 0.42, t)
     # the cube, shaking, sinking into what it turns into
-    cube = _box(E, "goo_cube", _mat("goo_check"), 0.004)
-    s = 0.17 * (1 - soft)
-    cube.hide_render = s < 0.012
-    j = alive * (1 - soft)
-    cube.scale = (s * (1 + 0.5 * soft), s * (1 + 0.5 * soft), s)
-    cube.location = c + Z * (0.17 * 0.5 * (1 - soft) + 0.012) + Vector((math.sin(t * 71), math.cos(t * 83), 0)) * 0.0035 * j
-    cube.rotation_quaternion = Quaternion((0, 0, 1), 0.5 + 0.05 * math.sin(t * 60) * j) @ Quaternion((1, 0, 0), 0.10)
+    half = 0.085
+    cube = _slump(E, "goo_cube", half)
+    m, gone = ss(0.42, 1.06, t), ss(1.06, 1.42, t)
+    cube.hide_render = gone >= 1
+    j = alive * (1 - ss(0.42, 0.8, t))
+    _sag(cube, half, t, m)
+    k = 1 - 0.75 * gone                                      # (it sinks into what it has become)
+    cube.scale = (k, k, k)
+    cube.location = c + Z * (half * k + 0.002) + Vector((math.sin(t * 71), math.cos(t * 83), 0)) * 0.0022 * j
+    cube.rotation_quaternion = Quaternion((0, 0, 1), 0.5 + 0.03 * math.sin(t * 60) * j)
     # its body: a heap of balls that never rests
-    pull = ss(1.05, 1.25, t) * (1 - ss(1.32, 1.55, t)) + ss(1.58, 1.76, t) * (1 - ss(1.82, 2.0, t))
-    up = ss(2.0, 2.3, t)                                     # it lifts itself, to look
+    pull = ss(1.16, 1.38, t) * (1 - ss(1.45, 1.72, t)) + ss(1.70, 1.86, t) * (1 - ss(1.92, 2.12, t))
+    up = ss(1.98, 2.34, t)                                     # it lifts itself, to look
     if soft > 0.02:
         ball(ob, c + Z * R0 * (0.34 + 0.05 * math.sin(t * 6)) * soft + (Z * 0.075 + fl * 0.035) * up, R0 * 0.50 * soft)
         for i in range(34):                                  # small ones all round it: a puddle with a back, never two balls
@@ -162,49 +226,43 @@ def cell(E, at, way, t, eye):
         for i in range(11):                                  # what stands on its back, feeling the air
             a, ph, tall = r.uniform(0, 2 * math.pi), r.uniform(0, 6), r.uniform(0.05, 0.13)
             d = (way * math.cos(a) + side * math.sin(a))
-            g = ss(1.0 + 0.05 * i, 1.35 + 0.05 * i, t) * (0.75 + 0.25 * math.sin(t * 9 + ph))
+            g = ss(1.12 + 0.05 * i, 1.5 + 0.05 * i, t) * (0.75 + 0.25 * math.sin(t * 9 + ph))
             b = c + d * R0 * 0.62 + Z * (0.05 + 0.05 * up)
             sway = side * 0.03 * math.sin(t * 6 + ph) + way * 0.03 * math.cos(t * 5 + ph)
-            strand(ob, b, b + d * 0.035 + Z * tall * 0.6 * g, b + d * 0.05 + Z * tall * g + sway, 0.020 * soft, 0.0045 * soft, n=8, thin=0.2)
+            strand(ob, b, b + d * 0.035 + Z * tall * 0.6 * g, b + d * 0.05 + Z * tall * g + sway, 0.020 * soft * min(1, 3 * g), 0.0075 * soft * min(1, 3 * g), n=14, thin=0.1)
     # threads: out, down, hold, pull
     for i in range(9):
         a = r.uniform(-1.0, 1.0) if i < 5 else r.uniform(1.3, 5.0)
-        t0 = (1.02 + 0.07 * i if i < 5 else 0.85 + 0.12 * (i - 5)) + r.uniform(0, 0.05)
+        t0 = (1.12 + 0.06 * i if i < 5 else 1.10 + 0.10 * (i - 5)) + r.uniform(0, 0.05)
         far = r.uniform(0.24, 0.36) if i < 5 else r.uniform(0.13, 0.2)
         d = way * math.cos(a) + side * math.sin(a)
         for rnd, gap in enumerate((0.0, 0.55)):
-            g = ss(t0 + gap, t0 + gap + 0.16, t)
-            off = ss(t0 + gap + 0.52, t0 + gap + 0.66, t) if rnd == 0 else 0.0
+            g = ss(t0 + gap, t0 + gap + 0.20, t)
+            off = ss(t0 + gap + 0.48, t0 + gap + 0.80, t) if rnd == 0 else 0.0
             if g <= 0 or off >= 1:
                 continue
             root = cell_at(at, way, min(t, t0 + gap))        # it holds on to the grass where it touched it
             tip = root + d * far * (0.3 + 0.7 * g) * (1 - 0.0 * off) + Z * 0.012
             tip = tip.lerp(c, off)
             mid = (c + tip) / 2 + Z * (0.12 * (1 - g) + 0.055 + 0.012 * math.sin(t * 14 + i))
-            strand(ob, c + Z * 0.05 + d * 0.05, mid, tip, 0.027, 0.013 * (1 - 0.5 * off), n=34, thin=0.5)
+            strand(ob, c + Z * 0.05 + d * 0.05, mid, tip, 0.027, 0.013 * (1 - 0.25 * off), n=34, thin=0.5)
             for q in range(4):                               # fingers, where it grips
                 b = a + (q - 1.5) * 0.55
                 e = tip + (way * math.cos(b) + side * math.sin(b)) * 0.05 * ss(t0 + gap + 0.10, t0 + gap + 0.24, t) * (1 - off)
-                strand(ob, tip, (tip + e) / 2 + Z * 0.006, e, 0.009, 0.005, n=5, thin=0.2)
+                strand(ob, tip, (tip + e) / 2 + Z * 0.006, e, 0.010, 0.0070, n=9, thin=0.1)
     # two eyes: Null's
     sd = Vector((-fl.y, fl.x, 0))
-    op = ss(2.12, 2.20, t) * (1 - (0.95 if 2.40 < t < 2.46 else 0)) * (1 - ss(2.66, 2.74, t))
+    op = ss(2.10, 2.24, t) * (0.06 if 2.42 < t < 2.455 else 1.0) * (1 - ss(2.68, 2.86, t))      # open; one blink; shut as we go in
+    grow = 1 + 0.16 * ss(2.24, 2.75, t)
     white = _flat("goo_eye", (1.0, 0.96, 1.0), 5.0)
-    bpy.context.view_layer.update()
-    dg = bpy.context.evaluated_depsgraph_get()
-    for i, x in enumerate((-1, 1)):
+    for i, x in enumerate((-1, 1)):                          # they stand in its skin, always as far out: what is under them can heave
         o = _box(E, f"goo_eye_{i}", white)
         o.hide_render = op <= 0.02
-        if o.hide_render:
-            continue
-        a = c + Z * 0.110 + fl * 0.045 + sd * 0.029 * x
-        hit, loc, *_ = E.sc.ray_cast(dg, a + fl * 0.30, -fl, distance=0.45)
-        p = loc if hit and (loc - a).length < 0.2 else a + fl * 0.09
-        o.location = p + fl * 0.001
+        o.location = c + Z * (0.022 + 0.075 * up) + fl * (0.045 * up + EYE_OUT - 0.020) + sd * 0.029 * x
         o.rotation_quaternion = Quaternion(fl, math.radians(-13) * x) @ fl.to_track_quat("Y", "Z")
-        o.scale = (0.0135, 0.010, 0.050 * op)
-    _power(0.10 + 0.9 * alive * (1 - ss(1.3, 2.0, t)) * max(0.0, math.sin(t * 7.5)) ** 2)
-    _power(0.20 * (1 - soft) * (1 if not alive or r.random() < 2 and math.sin(t * 90) > -0.3 else 0.1), "goo_check")
+        o.scale = (0.0135 * grow, 0.040, 0.050 * op * grow)
+    _power(0.10 + 0.55 * alive * (1 - ss(1.3, 2.0, t)) * (0.5 + 0.5 * math.sin(t * 7.5)))
+    _power(0.15 * (1 - ss(0.30, 0.74, t)), "goo_check")
     return c
 
 
