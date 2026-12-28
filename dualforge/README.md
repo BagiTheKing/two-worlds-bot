@@ -71,7 +71,10 @@ all this, on their computer. It does this:
   link's `#` part, in the secret `NIGHT_KEY` and in the Studio's `data/night.json`. Secrets: `NIGHT_KEY`, `NIGHT_TOKEN` (fine-grained,
   this repository only; the workflow's own token would not start the renders), `CLAUDE_CODE_OAUTH_TOKEN` and the free `GEMINI_API_KEY*`.
   They reach `night.js` in a file that is read once and removed; each program gets only its own. Google's free keys do not serve its
-  strongest models: the engine asks each kind once a day, strongest first, and works with the first that answers.
+  strongest models: the engine asks each kind, strongest first, and works with the first that answers; one that has nothing left rests
+  (a minute, an hour or four, by what Google says), one that fails rests half a day. **Work never waits for one of the two:** when
+  Gemini has nothing left there, Claude does Gemini's steps too (`standIn` in `fix.js`), and Gemini gets them back an hour later if it
+  is there again. What stopped by itself is started again up to three times; a fix that waits 12 h for a clip is built from its words.
 - **On a server** (`dualforge/server/`): `install.sh` puts the Studio, Claude and Gemini on a server of the creator's own, so the phone
   needs no computer. `DUALFORGE_SERVER=1` opens the phone's door only on the Tailscale address and lets a linked phone do everything;
   `ctl.js` is behind the command `studio` there. The guide is `dualforge/server/README.md`.

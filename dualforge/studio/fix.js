@@ -42,7 +42,7 @@ function progress(x) {
 }
 const get = (id) => { const x = list.find((y) => y.id === id); if (!x) throw new Error('I can\'t find that fix.'); return x; };
 const place = (x, ...p) => path.join(DIR, x.id, ...p);
-const say = (x, who, text) => { x.talk.push({ who, text: String(text).slice(0, 4000), at: Date.now() }); save(); };
+const say = (x, who, text) => { if (who === 'gemini' && x === talking && standing()) who = 'claude'; x.talk.push({ who, text: String(text).slice(0, 4000), at: Date.now() }); save(); };
 const to = (x, stage) => { x.pct = progress(x); if (stage === 'understand') x.pct = 0; delete x.machines; x.stage = stage; x.since = Date.now(); if (stage === 'ready') { x.built = x.since; if (x.began) { x.took = x.since - x.began; delete x.began; } } if (stage === 'plan' || stage === 'build') x.began ||= x.since; delete x.why; delete x.retryAt; save(); setTimeout(tick, 50); };
 const bullets = (L) => [].concat(L || []).map((y) => '- ' + (typeof y === 'string' ? y : y.what + (y.fix ? ' -> ' + y.fix : ''))).join('\n');
 
@@ -191,30 +191,52 @@ async function adopt() {
   }
 }
 let adopted = false;
+// Work never waits for one of the two: when Gemini has nothing left, Claude does Gemini's part too, until Gemini is back (settings.standIn).
+let without = 0, tiredClaude = 0, subbing = false;
+const standing = () => subbing, REST = 60 * 60000;
+/** Nobody has to press anything: what stopped by itself is tried again a few times, and a fix that waits for a clip nobody can film there goes on from the words. */
+function unstick() {
+  if (!settings().standIn) return;
+  const H = 3600000, now_ = Date.now();
+  for (const x of list) {
+    if (x.stage === 'stopped' && x.why !== 'You stopped it.' && now_ - x.since > 2 * H && !((x.auto || 0) >= 3) && !(x.autoAt > now_ - 2 * H)) {
+      x.auto = (x.auto || 0) + 1; x.autoAt = now_; say(x, 'machine', 'It had stopped. I start it again by myself.'); decide({ id: x.id, what: 'go' }).catch(() => {});
+    } else if (x.stage === 'choose' && now_ - x.since > 12 * H) { say(x, 'machine', 'No clip was chosen, so they build it from your words. You can still say what should change when it is there.'); to(x, 'scout'); }
+  }
+}
 async function tick() {
   if (!DIR || adopted === null || away || resting) return;
   if (!adopted && !talking && list.length) { adopted = null; try { await Promise.race([adopt(), new Promise((_, n) => setTimeout(() => n(new Error('slow')), 60000).unref())]); } catch { /* no network: at the next start */ } adopted = true; }
   for (const x of list.filter((y) => CLOUD.includes(y.stage) && !y.checking)) { x.checking = true; Object.defineProperty(x, 'checking', { enumerable: false }); wait(x).catch((e) => { x.trouble = e.message; }).finally(() => { x.checking = false; }); }
   if (talking) return;
+  unstick();
   const line = (x) => ['line', 'scout'].includes(x.stage), waits = (x) => line(x) && list.some((y) => y !== x && y.chapter === x.chapter && ((MID.includes(y.stage) && !(y.stage === 'around' && !y.understood)) || (line(y) && !(y.retryAt > Date.now()) && y.at < x.at)));
   for (const x of list) { const w = waits(x); if (!!x.inLine !== w) { x.inLine = w; save(); } }
   const x = list.filter((y) => AT_WORK.includes(y.stage) && !(y.retryAt > Date.now()) && !y.inLine).sort((a, b) => a.since - b.since || a.at - b.at)[0];
   if (!x) return;
-  talking = x; const was = x.stage;
+  talking = x; const was = x.stage; subbing = !!settings().standIn && without > Date.now() && !(tiredClaude > Date.now());
+  const by = subbing ? 'claude' : 'gemini'; if (x.session && (x.sessionBy || 'gemini') !== by) x.session = null; x.sessionBy = by;
+  if (subbing && !x.stood && ['understand', 'scout', 'answer', 'build', 'look'].includes(was)) { x.stood = true; say(x, 'machine', 'Google\'s free share for Gemini is used up for now, so Claude does Gemini\'s part here too. Nothing waits.'); }
+  if (!subbing && x.stood) delete x.stood;
   try { await STEP[was](x); } catch (e) {
+    if (e.kind === 'limit' && e.who === 'claude') tiredClaude = Date.now() + 30 * 60000;
     if (x.halt || e.kind === 'stop') { Object.assign(x, { halt: false, back: was, stage: 'stopped', why: 'You stopped it.' }); }
+    else if (e.kind === 'limit' && e.who === 'gemini' && settings().standIn && !(tiredClaude > Date.now())) {                 // at once, with the other one
+      without = Date.now() + REST; x.session = null; if (was === 'build' && !x.broken) await clean(place(x, 'code')).catch(() => {});
+    }
     else if (e.kind === 'limit') { x.retryAt = Date.now() + 30 * 60000; x.why = 'Its plan has nothing left for now. I try again by myself every half hour.'; }
     else if (!['login', 'missing'].includes(e.kind) && (x.tries || 0) < AGAIN.length) { const m = AGAIN[x.tries || 0]; x.tries = (x.tries || 0) + 1; x.retryAt = Date.now() + m * 60000; x.why = `That did not work. I try again by myself ${m < 1 ? 'in a moment' : `in ${m} minutes`} (${x.tries} of ${AGAIN.length}); you don't have to do anything.\n` + e.message.slice(0, 500); }
     else Object.assign(x, { tries: 0, back: was, stage: 'stopped', why: e.kind === 'login' || e.kind === 'missing' ? 'One of the two is not signed in or not installed. See “Settings & check”, then press Carry on.\n' + e.message.slice(0, 400) : e.message.slice(0, 1200) });
     if (list.includes(x)) save();
   }
   if (x.stage !== was) x.tries = 0;
-  delete x.child; talking = null; setTimeout(tick, 50);
+  delete x.child; subbing = false; talking = null; setTimeout(tick, 50);
 }
 async function ask(x, who, prompt, o = {}) {
+  const small = subbing && who === 'gemini' && o.mode !== 'edit' && !o.session; if (subbing && who === 'gemini') who = 'claude';
   const S = settings(), M = S.models || {}, g = who === 'gemini', W = /gemini/i.test(M.geminiFix || '') ? M.geminiFix : '';   // (the writer is always a Gemini: Claude judges it)
-  const r = await run({ who, prompt, cwd: o.cwd || place(x), mode: o.mode || 'read', lean: true, session: o.session, keep: o.keep, minutes: Math.max(30, S.minutes || 30), settings: S, model: g ? (o.light ? M.geminiRead : W || M.geminiBuild) : M.claudeBig || M.claudeLight, effort: g ? (o.light || /-(low|medium|high|xhigh|max|extra)$/.test(W) ? '' : W ? S.geminiFixEffort || S.geminiEffort : S.geminiEffort) : S.claudeEffort,
-    hold: (c) => { Object.defineProperty(x, 'child', { value: c, enumerable: false, configurable: true, writable: true }); }, onLog: (t) => { Object.defineProperty(x, 'doing', { value: String(t).slice(0, 90), enumerable: false, configurable: true, writable: true }); bus.emit('fix'); } });
+  const r = await run({ who, prompt, cwd: o.cwd || place(x), mode: o.mode || 'read', lean: true, session: o.session, keep: o.keep, minutes: Math.max(30, S.minutes || 30), settings: S, model: g ? (o.light ? M.geminiRead : W || M.geminiBuild) : small ? M.claudeLight || M.claudeBig : M.claudeBig || M.claudeLight, effort: g ? (o.light || /-(low|medium|high|xhigh|max|extra)$/.test(W) ? '' : W ? S.geminiFixEffort || S.geminiEffort : S.geminiEffort) : S.claudeEffort,
+    hold: (c) => { Object.defineProperty(x, 'child', { value: c, enumerable: false, configurable: true, writable: true }); }, onLog: (t) => { Object.defineProperty(x, 'doing', { value: String(t).slice(0, 90), enumerable: false, configurable: true, writable: true }); bus.emit('fix'); } }).catch((e) => { e.who = who; throw e; });
   const u = (x.use ??= { gemini: { calls: 0, tokens: 0 }, claude: { calls: 0, tokens: 0 } })[who]; u.calls++; u.tokens += (r.usage?.read || 0) + (r.usage?.wrote || 0);
   if (x.halt) throw Object.assign(new Error('You stopped it.'), { kind: 'stop' });
   return r;
@@ -404,7 +426,7 @@ Answer with one JSON object and nothing else, and write no file:
  "plan": {the whole plan again in the same form, with your corrections in it}}`, (y) => Array.isArray(y.changes) && (y.changes.length === 0 || y.plan?.code), { cwd: w });
     await clean(w);
     if (j.changes.length) { const p = j.plan; x.plan = { shot: Array.isArray(p.shot) ? p.shot : x.plan.shot, code: String(p.code), done_when: [].concat(p.done_when || x.plan.done_when).map(String), stills: times(x, p.stills || x.plan.stills) }; }
-    say(x, 'gemini', `I give Claude's plan ${Number(j.mark) || '?'} out of 10. ` + (j.changes.length ? 'I changed or added:\n' + bullets(j.changes) : 'Nothing to correct: I build it as it is.')); to(x, 'build');
+    say(x, 'gemini', `I give ${subbing ? 'the' : 'Claude\'s'} plan ${Number(j.mark) || '?'} out of 10. ` + (j.changes.length ? 'I changed or added:\n' + bullets(j.changes) : 'Nothing to correct: I build it as it is.')); to(x, 'build');
   },
   async build(x) {
     const f = await facts(x), w = place(x, 'code'), first = !x.session && !(x.sha && (x.todo || x.error)); pictures(x, w);
@@ -438,12 +460,12 @@ The same limits as before: only src/lookdev/${x.look} and your own new file; onl
       say(x, 'gemini', r.text); return to(x, 'ready');
     }
     if (bad.length) {
-      if (bad.nothing && (x.empty = (x.empty || 0) + 1) > 2) throw new Error('Gemini did not change the code. It said: ' + r.text.slice(0, 400));
+      if (bad.nothing && (x.empty = (x.empty || 0) + 1) > 2) throw new Error((subbing ? 'Claude' : 'Gemini') + ' did not change the code. It said: ' + r.text.slice(0, 400));
       if ((x.broken = (x.broken || 0) + 1) > 4) { x.broken = 0; throw new Error('The code still does not hold after four tries:\n' + bullets(bad)); }
       x.todo = bad.map((what) => ({ what })); delete x.error; delete x.todoBy; save(); return;                    // straight back to it: this costs Claude nothing
     }
     x.empty = x.broken = 0; x.todo = null; delete x.error; delete x.todoBy; say(x, 'gemini', r.text);
-    await push(x, w, 'built by Gemini'); const next = x.judges || x.unjoined ? 'motion' : 'stills'; await order(x, next); to(x, next);
+    await push(x, w, subbing ? 'built by Claude' : 'built by Gemini'); const next = x.judges || x.unjoined ? 'motion' : 'stills'; await order(x, next); to(x, next);
   },
   // Gemini looks at what its own code drew
   async look(x) {
@@ -581,7 +603,7 @@ async function wait(x) {
   }
   if (!r.run.ok) {
     if (stage === 'final' || r.run.machine) { Object.assign(x, { stage: x.passed !== undefined ? 'ready' : 'stopped', back: 'build', since: Date.now(), why: 'The render did not finish: ' + String(r.run.error || '').slice(-600) }); return save(); }
-    x.error = String(r.run.error || 'No pictures came back.'); x.crashes = (x.crashes || 0) + 1; say(x, 'machine', 'The code stopped on the render machine. Gemini repairs it.');
+    x.error = String(r.run.error || 'No pictures came back.'); x.crashes = (x.crashes || 0) + 1; say(x, 'machine', 'The code stopped on the render machine. They repair it.');
     if (x.crashes > 5) { Object.assign(x, { crashes: 0, back: 'build', stage: 'stopped', why: 'The code stopped five times in a row:\n' + x.error.slice(-600) }); return save(); }
     return to(x, 'build');
   }
@@ -600,4 +622,4 @@ function left() {
   return Math.max(...Object.values(by));
 }
 const state = () => ({ away: away && { code: away.code, at: away.at, night: !!away.night, ready: !!away.at }, left: left(), list: list.map((x) => ({ ...brief(x), doing: x === talking ? x.doing : undefined, pct: progress(x) })), writer: settings().models?.geminiFix || '' });
-module.exports = { start, bus, film, mark: mine(mark), again: mine(again), choose: mine(choose), decide: mine(decide), moveOut, moveIn, stayHere, lend, unpack, goods, papers, hush, rest: () => { resting = true; }, state, busy: () => !!talking, working: () => !away && list.some((x) => AT_WORK.includes(x.stage) || CLOUD.includes(x.stage)), file: (id, n) => { const p = /^[a-z0-9-]+$/.test(id) && ['before.jpg', 'around.jpg', 'scene.jpg', 'wish.jpg', 'now.jpg'].includes(n) ? path.join(DIR, id, n) : ''; return p && fs.existsSync(p) ? { path: p, type: 'image/jpeg' } : null; }, _test: (o) => { run = o.run || run; every = o.every || every; }, tick };
+module.exports = { start, bus, film, mark: mine(mark), again: mine(again), choose: mine(choose), decide: mine(decide), moveOut, moveIn, stayHere, lend, unpack, goods, papers, hush, rest: () => { resting = true; }, state, busy: () => !!talking, working: () => !away && list.some((x) => AT_WORK.includes(x.stage) || CLOUD.includes(x.stage)), file: (id, n) => { const p = /^[a-z0-9-]+$/.test(id) && ['before.jpg', 'around.jpg', 'scene.jpg', 'wish.jpg', 'now.jpg'].includes(n) ? path.join(DIR, id, n) : ''; return p && fs.existsSync(p) ? { path: p, type: 'image/jpeg' } : null; }, _test: (o) => { run = o.run || run; every = o.every || every; if (o.list) list = o.list; return { list, step: STEP, unstick, without: () => without }; }, tick };

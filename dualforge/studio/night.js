@@ -74,7 +74,7 @@ async function work() {
   let S = { repo: process.env.NIGHT_REPO, toolsBranch: process.env.NIGHT_TOOLS, models: {}, minutes: 30 };
   cloud.start(D, () => S);
   let st = await read(own.key); if (!st) return log('Nothing is laid down here.');
-  S = { ...S, ...st.settings, claudePath: '', geminiPath: '' };
+  S = { ...S, ...st.settings, claudePath: '', geminiPath: '', standIn: !!own.claude };
   // the two: Claude on the person's plan, Gemini with the repository's own keys, one after the other when one is used up for now
   if (own.claude) cli.own.claude = { CLAUDE_CODE_OAUTH_TOKEN: own.claude };
   const keys = (own.gemini || []).filter(Boolean), HOURS = 3600000; cli.own.gemini = { GEMINI_API_KEY: keys[0] || '' };
@@ -83,18 +83,22 @@ async function work() {
   const names = (await cli.models(S).catch(() => [])).map((n) => n.split('\t')[0].trim()).filter((n) => /gemini/i.test(n)), kind = (n) => n.replace(/[- (]+(xhigh|high|medium|low)\)?$/i, ''), kinds = [...new Set(names.map(kind))], strong = (k) => names.find((n) => kind(n) === k && /[- (]high\)?$/i.test(n)) || names.find((n) => kind(n) === k);
   const real = cli.run, tired = {}, fresh = (k) => keys.map((_, i) => i).filter((i) => !(tired[k + i] > Date.now()));
   let gem = null;
+  // what Google says about it, once each, without anything that looks like a key or a number of an account: a share for a minute comes back at once, one for a day does not
+  const told = new Set(), said = (m, e) => { const t = String(e.message).replace(/https?:\S+/g, '').replace(/[\w-]{24,}/g, '...').replace(/\d{6,}/g, '...').replace(/\s+/g, ' ').slice(0, 260), k = kind(m || '') + e.kind; if (!told.has(k)) { told.add(k); log('  ' + (m || '') + ' says:', t); } };
+  const wait_ = (e) => { const t = String(e.message), s = /(?:retry|try again|reset)\D{0,20}([\d.]+) ?s/i.exec(t); return /per ?day|daily/i.test(t) ? 4 * HOURS : /per ?minute/i.test(t) || (s && +s[1] < 120) ? 75000 : HOURS; };
   const ask = async (o, m) => {                                                    // every key in turn; one that has nothing left rests for an hour
-    for (const i of fresh(kind(m || ''))) { cli.own.gemini = { GEMINI_API_KEY: keys[i] }; try { return await real({ ...o, model: m }); } catch (e) { if (e.kind !== 'limit') throw e; tired[kind(m || '') + i] = Date.now() + HOURS; } }
+    for (const i of fresh(kind(m || ''))) { cli.own.gemini = { GEMINI_API_KEY: keys[i] }; try { return await real({ ...o, model: m }); } catch (e) {
+      if (!['limit', 'late'].includes(e.kind)) throw e; const w = wait_(e); if (e.kind === 'limit') said(m, e); tired[kind(m || '') + i] = Date.now() + w; if (e.kind === 'late') throw e; } }
     throw Object.assign(new Error('Google\'s free share for Gemini is used up for now.'), { kind: 'limit' });
   };
   const choose = async () => {
     const first = kinds.indexOf(st.freeAt > Date.now() - 24 * HOURS ? kind(st.free || '') : ''), L = first > 0 ? [...kinds.slice(first), ...kinds.slice(0, first)] : kinds;
-    for (const k of L) if (fresh(k).length) try { await ask({ who: 'gemini', cwd: D, prompt: 'Answer with the one word: yes', mode: 'read', minutes: 3, settings: S }, strong(k)); gem = strong(k); if (gem !== st.free) st.freeAt = Date.now(); st.free = gem; log('Gemini works with', gem); return; } catch (e) { log(k, 'is not free here now:', e.kind || e.message.slice(0, 80)); }
+    for (const k of L) if (fresh(k).length) try { await ask({ who: 'gemini', cwd: D, prompt: 'Answer with the one word: yes', mode: 'read', minutes: 1.5, settings: S }, strong(k)); gem = strong(k); if (gem !== st.free) st.freeAt = Date.now(); st.free = gem; log('Gemini works with', gem); return; } catch (e) { log(k, 'is not free here now:', e.kind || e.message.slice(0, 80)); said(strong(k), e); if (e.kind !== 'limit') for (const i in keys) tired[k + i] = Math.max(tired[k + i] || 0, Date.now() + (e.kind === 'late' ? 2 : 12) * HOURS); }
     gem = null;
   };
   cli.run = async (o) => {
     if (o.who !== 'gemini') return real(o);
-    for (let k = 0; ; k++) { if (!gem) await choose(); if (!gem) throw Object.assign(new Error('Google\'s free share for Gemini is used up for now.'), { kind: 'limit' }); try { return await ask(o, gem); } catch (e) { if (e.kind !== 'limit' || k >= kinds.length) throw e; gem = null; } }
+    for (let k = 0; ; k++) { if (!gem) await choose(); if (!gem) throw Object.assign(new Error('Google\'s free share for Gemini is used up for now.'), { kind: 'limit' }); try { return await ask(o, gem); } catch (e) { if (e.kind !== 'limit' || k >= kinds.length || (S.standIn && k >= 1)) throw e; gem = null; } }
   };
   media.start(D, () => S);
   const fix = require('./fix'); fix.start(D, () => S);
