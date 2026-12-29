@@ -57,6 +57,8 @@ OPEN = (0.56, 0.92)                                         # while its wings ar
 AHEAD = (Vector((1.5, -0.4, 3.75)) - CAMERA).normalized()
 RIGHT = Vector((AHEAD.y, -AHEAD.x, 0)).normalized()
 UP = RIGHT.cross(AHEAD)
+SPREAD = (0.65, 0.69, 0.73, 0.8)                            # when the flying pieces are kept apart in the picture
+PEOPLE = ((-0.10, 0.15, -0.42, -0.08), (-0.28, -0.08, -0.42, -0.15))     # the Noob (arms up) and Steve in it: x0, x1, y0, y1
 
 
 def _ss(a, b, x):
@@ -271,11 +273,34 @@ def _crowds(p, outlines):
     return n
 
 
+def _seen(p):
+    """Where the flying piece is in the picture at each SPREAD moment, and its radius there (None: down, or outside)."""
+    out = []
+    for dt in SPREAD:
+        u = max(0.0, dt - p.delay)
+        s = None if p.rest and u >= p.T else _screen(_fly(p, u))
+        out.append((s[0], s[1], 0.7 * p.s / s[2]) if s and abs(s[0]) < 1.05 and abs(s[1]) < 0.62 else None)
+    return out
+
+
+def _bunches(p, placed):
+    """How often the piece is seen against one already placed, or against the Noob or Steve (that counts three times)."""
+    n = 0
+    for i, a in enumerate(_seen(p)):
+        if a is None:
+            continue
+        x, y, r = a
+        n += 3 * any(x0 - r - 0.03 < x < x1 + r + 0.03 and y0 - r - 0.03 < y < y1 + r + 0.03 for x0, x1, y0, y1 in PEOPLE)
+        n += sum(1 for o in placed if o[i] and math.hypot(x - o[i][0], y - o[i][1]) < r + o[i][2] + 0.03)
+    return n
+
+
 def _solve(E, pose):
     rnd = random.Random(3460)
+    placed = []
     dragon = [(dt, _dragon_boxes(E, dt, pose)) for dt in TIMES]
     outlines = [(dt, _outline(boxes)) for dt, boxes in dragon if OPEN[0] < dt < OPEN[1]]
-    for p in E.ruin:
+    for p in sorted(E.ruin, key=lambda q: q.rest is None):      # the ones that come to rest first: the others keep clear of them
         if p.stay:
             continue
         if p.rest:
@@ -284,10 +309,11 @@ def _solve(E, pose):
                 _land(p, p.rest[3] * f)
                 if best is not None and p.v.z < -4.5:
                     continue
-                n = 3 * _hits(p, dragon, 99) + _crowds(p, outlines)
+                n = 3 * _hits(p, dragon, 99) + _crowds(p, outlines) + 2 * _bunches(p, placed)
                 if best is None or n < best[0]:
                     best = (n, p.T)
             _land(p, best[1])
+            placed.append(_seen(p))
             p.w = Vector((math.radians(rnd.choice((-270, -180, 180, 270))), math.radians(rnd.choice((-180, -90, 90, 180))),
                           math.radians(p.rest[4])))                  # it comes down flat on a face
             continue
@@ -296,7 +322,7 @@ def _solve(E, pose):
         near = 1 - min(1.0, p.far / 4.5)                    # the closer to the shoulders, the harder it is thrown
         best = None
         for k in range(200):
-            sp = (5.5 + 5.0 * near) * rnd.uniform(0.6, 1.3)
+            sp = (6.5 + 5.5 * near) * rnd.uniform(0.6, 1.5)
             if side < 0 and rnd.random() < 0.35:              # on the left some go down behind the terrace
                 vx, vy = sp, rnd.uniform(0.0, 2.0)
             else:                                           # out and toward the camera, each its own way
@@ -304,7 +330,7 @@ def _solve(E, pose):
                 vx, vy = sp * math.cos(a), -sp * math.sin(a)
             # up only where that leaves the sky round the open dragon clear; else out to the side or down
             p.v = Vector((side * max(1.5, vx), vy, rnd.uniform(-5.0, 5.0) if beam else rnd.uniform(-4.5, 4.0)))
-            n = _crowds(p, outlines)
+            n = _crowds(p, outlines) + 2 * _bunches(p, placed)
             if (best and n >= best[0]) or _blocked(p):
                 continue
             n += 3 * _hits(p, dragon, 99)                       # (through the dragon is worse than in front of it)
@@ -314,6 +340,7 @@ def _solve(E, pose):
                 break
         p.v = best[1] if best else Vector((side * rnd.uniform(4, 8), rnd.uniform(0.5, 2.0), rnd.uniform(0, 4)))
         p.w = Vector([rnd.choice((-1, 1)) * rnd.uniform(2.5, 10.0) for _ in range(3)])
+        placed.append(_seen(p))
     E.ruin_solved = True
 
 

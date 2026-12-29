@@ -872,8 +872,10 @@ def dragon(E, t):
     if b("burst") <= te < b("burst", 1) + 0.5:
         pitch = max(pitch, -12.0)                        # climbing out over them: nose up only a little (its tail stays high)
     bank = _clamp(-yaw_rate * 0.3, -45, 45) * (1 - face) * (1 - plough) + E.cage_bank * plough
+    hold = ss(b("burst") + 1.25, b("burst") + 1.6, te) if te < b("noob_boss") else 0.0   # climbing away: the wings held up
+    bank *= 1 - 0.6 * hold                               # (rolled less, or the far wing hangs down beside the tail)
     # the wall: its snout knocked down, the body pitched nose-down, dazed
-    knock = ss(b("crash") + 0.08, b("crash") + 0.2, te) * (1 - ss(b("crash") + 0.9, b("noob_again", 1), te))
+    knock =ss(b("crash") + 0.08, b("crash") + 0.2, te) * (1 - ss(b("crash") + 0.9, b("noob_again", 1), te))
     pitch += 12 * knock
     # wings: folded through the portal, then spread; a glide when it skims after the wall; full beats in the bank
     fold = 1 - ss(b("burst") + 0.42, b("burst") + 0.68, te)              # they snap open once the shoulders are clear
@@ -893,9 +895,9 @@ def dragon(E, t):
             return _yaw(Vector((d.x, d.y, 0)))
         late = _wrap(heading(te - 0.15) - heading(te - 0.45)) / 0.3
         tail_yaw = _clamp(-0.45 * late, -45, 45) * ss(HIT() + 0.3, HIT() + 0.7, te)
-        out = ss(b("burst") + 1.2, b("burst") + 1.65, te)      # climbing away: one plain curve, back to our left and up into the
-        tail_yaw = lerp(tail_yaw, 0.195 * _clamp(yaw_rate, -120, 120), out)     # sky, above the low wing (a sideways bend lay
-        tail_pitch = 70.0 * out                              # along that wing); the 0.195 takes out pose_dragon's own turn swing
+        out = ss(b("burst") + 1.2, b("burst") + 1.65, te)      # climbing away: one plain curve, out to our left and a little
+        tail_yaw = lerp(tail_yaw, 0.195 * _clamp(yaw_rate, -120, 120) - 50.0, out)     # down, before the white cloud, below the
+        tail_pitch = -25.0 * out                             # raised wings; the 0.195 takes out pose_dragon's own turn swing
     jaw = 0.9 * ss(b("burst"), b("burst") + 0.15, te) * (1 - ss(b("burst") + 1.2, b("burst") + 1.5, te)) \
         + 0.8 * ss(b("wheel") + 0.1, b("wheel") + 0.3, te) * (1 - ss(b("wheel") + 1.2, b("wheel") + 1.4, te)) \
         + 0.7 * ss(b("build") + 1.0, b("build") + 1.2, te) * (1 - ss(b("crash") + 0.05, b("crash") + 0.15, te)) \
@@ -920,16 +922,15 @@ def dragon(E, t):
             D.tip[side].rotation_euler.z += math.radians(-sx * 75 * fold)
     from fix_ep03_0222_7fec import pose_wrist
     pose_wrist(D, flap, amp, glide, fold)
-    if b("burst") + 0.6 < te < b("burst") + 1.3:              # the downstroke passes the camera: both wings read, inside the picture
-        away = 1 - ss(b("burst") + 0.97, b("burst") + 1.22, te)
-        near = ss(b("burst") + 0.66, b("burst") + 0.86, te) * away
-        far = ss(b("burst") + 0.76, b("burst") + 0.92, te) * away
-        # the near wing (l): its outer half comes down with the arm instead of trailing up out of the frame, the arm not so
-        # low that the wing covers the body; the far one (r) is carried higher, clear of the Noob. (+ raises, in degrees)
-        for side, sx, k, arm, fore, hand in (("l", 1, near, 9, -12, -10), ("r", -1, far, 20, -4, -4)):
-            D.wing[side].rotation_euler.y += math.radians(arm * sx * k)
-            D.tip[side].rotation_euler.y += math.radians(fore * sx * k)
-            D.wrist[side].rotation_euler.y += math.radians(hand * sx * k)
+    if b("burst") + 0.6 < te < b("noob_boss"):                # the downstroke passes the camera: both wings read, inside the picture
+        stroke = ss(b("burst") + 0.74, b("burst") + 0.88, te) * (1 - ss(b("burst") + 0.97, b("burst") + 1.22, te))
+        low = -53.0 - 90.0 * min(0.1, te - b("burst") - 0.89)
+        # the near wing (l) deep in the stroke, below the head and beside the pad; the far one (r) still high, above the back.
+        # Then (hold) both up, away from the tail. (+ raises, in degrees; arm: from the horizon, the bank taken out)
+        for side, sx, arm, fore, hand, held in (("l", 1, low, -5, -4, -6), ("r", -1, 66, -8, -8, 80)):
+            for joint, a, h in ((D.wing[side], arm - sx * bank, held), (D.tip[side], fore, 0), (D.wrist[side], hand, 0)):
+                y = lerp(joint.rotation_euler.y, math.radians(a * sx), stroke)
+                joint.rotation_euler.y = lerp(y, math.radians(h * sx), hold)
     D.root.location = p + Vector((0, 0, heave))
     D.root.rotation_euler = (math.radians(pitch), math.radians(bank), math.radians(yaw))
     # the ram: the shoulders heave up into the beam (z 8), then it drops back onto its path
