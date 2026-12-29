@@ -926,6 +926,8 @@ def dragon(E, t):
             D.tip[side].rotation_euler.z += math.radians(-sx * 75 * fold)
     from fix_ep03_0334_80fe import pose_wings
     pose_wings(D, flap, amp, glide, fold)
+    from fix_ep03_0096_0d93 import pose_skins
+    pose_skins(D, glide)                                 # the wing skins hang while it flaps, drawn tight in a glide
     if b("burst") + 0.6 < te < b("noob_boss"):                # the downstroke passes the camera: both wings read, inside the picture
         stroke = ss(b("burst") + 0.74, b("burst") + 0.88, te) * (1 - ss(b("burst") + 0.97, b("burst") + 1.22, te))
         low = -53.0 - 90.0 * min(0.1, te - b("burst") - 0.89)

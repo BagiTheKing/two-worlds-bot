@@ -4,13 +4,16 @@ plates with grey rims and purple gaps, taller light-tipped spikes on back and ta
 and slightly clearer charcoal, purple and edge greys.
 
     finish(D)                                   # once, right after refine(D), before the list of its meshes is made
+    pose_skins(D, glide)                        # every frame, after pose_wings(): spread for a glide, the skin is drawn tight
 
 No joint, object or material is added, moved or renamed: every mesh is only swapped for a new one, so the glitch's checker
 covers all of it. The gate's flying pieces choose their paths round the dragon's old outline (ruin_box), so they stay as
 they were. Units: the game model's pixels (x, y down, z back).
 """
 import contextlib
+import math
 
+import bpy
 from mathutils import Vector
 
 import fix_ep03_0034_8e49 as RUIN
@@ -24,32 +27,45 @@ HEM = (0.085, 0.042, 0.080)
 HANG = 21.0                                                      # how deep the skin hangs behind the arm, at its lowest
 BELLY_RIM = (0.24, 0.23, 0.275)                                  # these two on the belly only: it lies in the shade
 BELLY_GAP = (0.20, 0.07, 0.40)
-CLAW = (0.42, 0.405, 0.44)
+CLAW = (0.62, 0.59, 0.53)                                        # bone
 
 # a tail fin in four steps: from, to (parts of its reach), front, back, half as thick as
 FIN = ((0.0, 0.36, -5.0, 5.0, 1.10), (0.31, 0.66, -2.5, 8.0, 0.95), (0.61, 0.90, 1.5, 10.5, 0.80), (0.85, 1.0, 5.5, 11.8, 0.70))
 # the tail's segments with fins: reach to the sides, up, down; size along the tail, thickness
-FINS = {7: (6.5, 7.0, 4.0, 0.60, 0.80), 9: (9.0, 8.0, 5.5, 0.85, 0.90), 11: (13.0, 9.5, 6.0, 1.0, 1.0)}
+FINS = {7: (8.0, 10.0, 7.0, 0.75, 0.90), 9: (11.0, 12.0, 8.5, 0.92, 1.0), 11: (13.0, 11.0, 8.0, 1.0, 1.0)}
+NO_SPIKE = (7, 8, 9, 10, 11)                                     # the fins' own segments and those between: clear sky round each fin
+
+OLD_DROOP = R._droop
+
+
+# ------------------------------------------------------------------ how the skin hangs: one field for all three joints
+def _curtain(U, z):
+    """From behind and below one looks along the wing, some 10 degrees to it: a skin that sinks evenly toward the rear is
+    seen edge-on, however low its rear edge. So it drops at once behind the arm and rises again toward the rear edge.
+    0..1; nothing at the leading edge or by the body; nearer to the arm on the hand, where the wing is narrow."""
+    low = 26 - 10 * R._smooth(76, 108, U)
+    return R._smooth(3, low, z) * (1 - 0.55 * R._smooth(low, low + 28, z)) * R._smooth(16, 48, U)
+
+
+def _slack(U, z):
+    """While it flaps: deep at the finger bones, higher between them, so the lower edge shows points and bays."""
+    f, wide = R._bay(U, z)
+    bays = 1 - 0.42 * min(1.0, wide / 20.0) * math.sin(math.pi * f)
+    elbow = 1 - 0.15 * (1 - R._smooth(0, 8, abs(U - 56)))        # (no gap there when it bends)
+    tip = 1 - 0.75 * R._smooth(80, 108, U)
+    return 2.5 * (z / 56.0) ** 2 * R._smooth(12, 30, U) + HANG * _curtain(U, z) * bays * elbow * tip
+
+
+def _taut(U, z):
+    """Spread for a glide: drawn nearly flat outside the elbow (there it passes over the freed players), some slack left
+    on the upper arm."""
+    return OLD_DROOP(U, z) * (1 - 0.7 * R._smooth(52, 66, U)) + 0.6 * HANG * _curtain(U, z) * (1 - R._smooth(38, 52, U))
 
 
 @contextlib.contextmanager
 def _look():
-    """The new colours and the deeper hang, only while the parts are built: L and R are left as they were."""
-    droop = R._droop
-
-    def hanging(U, z):
-        """One field for all three joints, as the old one. From behind and below one looks along the wing, some 10 degrees
-        to it: a skin that sinks evenly toward the rear is seen edge-on, however low its rear edge. So it drops at once
-        behind the arm, like a curtain, and rises again toward the rear edge (which stays clear of the pad on the
-        downstroke). Nothing at the leading edge or by the body, hardly any at the tip (it passes the players), a little
-        less at the elbow: two bays, and no gap when it bends."""
-        curtain = R._smooth(3, 26, z) * (1 - 0.55 * R._smooth(26, 54, z))
-        span = R._smooth(16, 48, U) * (1 - 0.9 * R._smooth(68, 90, U))
-        elbow = 1 - 0.25 * (1 - R._smooth(0, 10, abs(U - 56)))
-        return droop(U, z) + HANG * curtain * span * elbow
-
-    new = ((L, "CHARCOAL", CHARCOAL), (L, "PURPLE", PURPLE), (L, "EDGE", EDGE),
-           (R, "KNUCKLE", EDGE), (R, "HEM", HEM), (R, "_droop", hanging))
+    """The new colours, only while the parts are built: L and R are left as they were."""
+    new = ((L, "CHARCOAL", CHARCOAL), (L, "PURPLE", PURPLE), (L, "EDGE", EDGE), (R, "KNUCKLE", EDGE), (R, "HEM", HEM))
     old = [(m, k, getattr(m, k)) for m, k, _ in new]
     try:
         for m, k, v in new:
@@ -88,16 +104,67 @@ def _dragon_boxes(E, dt, pose):
 
 
 # ------------------------------------------------------------------ the parts
-def _skins():
-    """R._skins() with the forearm's and the hand's skin reaching further under their neighbour, close behind the arm too:
-    that is where it hangs deepest now, and would open when the wing bends."""
-    arm = R._skins()[0]
-    fore = R._skin(0, 24, 56, 0.5, wedge=1.9, inward=15)
-    R._finger(fore, 56, R.FINGERS[2], 0.5)
-    hand = R._skin(0, 32, 80, 1.0, wedge=2.8, inward=9)
-    R._finger(hand, 80, R.FINGERS[4], 1.0)
-    R._finger(hand, 80, R.FINGERS[3], 1.15)
+def _finger(B, base, line, y, droop):
+    """R._finger(), but each step reaches from above the highest to below the lowest skin beside it: where the skin drops
+    steeply the bone is as deep as the drop, and stays proud of it on both sides from its root to its point."""
+    (u0, za), (u1, zc), _ = line
+    n = max(2, int(math.ceil(math.hypot(u1 - u0, zc - za) / 2.6)))
+
+    def bone(f, d, wider, thicker, col):
+        U, z = R._out(line, f), za + (zc - za) * f
+        side = abs(R._out(line, f + 0.5 / n) - R._out(line, f - 0.5 / n))      # how far this step moves sideways
+        w = 5.8 - 3.6 * f + side * 0.7 + wider
+        th = 2.4 - 1.3 * f + thicker
+        skin = [droop(U + a, max(0.0, z + c)) for a in (-w / 2, w / 2) for c in (-3.0, 0.0, 3.0)]
+        u = U - base
+        B.add((u - w / 2, y + min(skin) - th, z - d), (u + w / 2, y + max(skin) + th, z + d), col, flat=True)
+
+    for k in range(n):
+        bone((k + 0.5) / n, 0.5 * (zc - za) / n + 0.3, 0.0, 0.12 * (k % 2), R.FINGER)
+    for f in (4.2 / (zc - za), 0.5):
+        bone(f, 1.8, 2.4, 1.0, R.KNUCKLE)
+    u, m = u1 - base, y + droop(u1, zc)
+    B.add((u - 0.9, m - 1.3, zc - 0.6), (u + 0.9, m + 1.5, zc + 2.2), L.HORN)
+
+
+def _skins(droop):
+    """R._skins() on this field, the forearm's and the hand's skin reaching further under their neighbour, close behind
+    the arm too: that is where it hangs deepest, and would open when the wing bends. The blocks are the same in number
+    and order for every field."""
+    old = R._droop
+    R._droop = droop                                             # (R._skin() looks it up by this name)
+    try:
+        arm = R._skin(-4, 56, 0, 0.0)
+        fore = R._skin(0, 24, 56, 0.5, wedge=1.8, inward=15)
+        hand = R._skin(0, 32, 80, 1.0, wedge=2.4, inward=10)
+    finally:
+        R._droop = old
+    for B, base, line, y in ((arm, 0, 0, 0.0), (arm, 0, 1, 0.15), (fore, 56, 2, 0.5), (hand, 80, 4, 1.0), (hand, 80, 3, 1.15)):
+        _finger(B, base, R.FINGERS[line], y, droop)
     return arm, fore, hand
+
+
+def _put_skin(ob, slack, taut, flip, mat):
+    """The hanging skin, and as a shape key the same blocks drawn tight."""
+    R._swap(ob, slack, flip, mat)
+    ob.shape_key_add(name="Basis", from_mix=False)
+    key = ob.shape_key_add(name="taut", from_mix=False)
+    me = L._mesh("taut_tmp", taut, flip)
+    co = [0.0] * (3 * len(me.vertices))
+    me.vertices.foreach_get("co", co)
+    key.data.foreach_set("co", co)
+    key.value = 0.0
+    bpy.data.meshes.remove(me)
+
+
+def pose_skins(D, glide):
+    """How tight the wings' skins are, only from the pose: hanging while they beat, tight when held out for a glide."""
+    v = min(1.0, max(0.0, glide))
+    for side in ("l", "r"):
+        for ob in D.skins[side]:
+            key = ob.data.shape_keys.key_blocks["taut"]
+            if abs(key.value - v) > 1e-5:                        # (each write makes Blender rebuild the mesh)
+                key.value = v
 
 
 def _spike(B, y, z, h, w, d=6.5):
@@ -107,19 +174,26 @@ def _spike(B, y, z, h, w, d=6.5):
         B.add((-w * s / 2, y - h * f1, zc - d * s / 2), (w * s / 2, y - h * f0, zc + d * s / 2), col, flat=True)
 
 
-def _belly(B, z0, z1, low):
-    """Big plates along the belly from z0 to z1, lowest at low: each steps down to a light grey rim at its rear, and a
-    wide gap shows the purple strip above."""
+def _belly(B, z0, z1, low, half, rise):
+    """Big plates round the belly from z0 to z1, lowest at low and rise px up both flanks (half: how far out the body's own
+    armour reaches): each steps out to a light grey rim at its rear, and a wide gap shows the purple under them."""
     gap = 1.5
     n = max(1, int(round((z1 - z0 + gap) / 9.5)))
     d = (z1 - z0 + gap) / n
-    B.add((-7.3, low - 2.8, z0 + 0.4), (7.3, low - 1.75, z1 - 0.4), BELLY_GAP, flat=True)
+    top = low - rise
+
+    def wrap(over, z_a, z_b, col, flat, up=0.0):
+        """One layer, over px outside the body's armour (1.8 px of room between it and low): below, and up the flanks."""
+        B.add((-half - over, low - 2.8, z_a), (half + over, low - 1.8 + over, z_b), col, flat=flat)
+        B.both((half - 1.0, top + up, z_a), (half + over, low - 2.6, z_b), col, flat=flat)
+
+    wrap(0.12, z0 + 0.4, z1 - 0.4, BELLY_GAP, True, up=0.8)
     for k in range(n):
         a = z0 + k * d
         e = a + d - gap
-        B.add((-6.8, low - 2.6, a), (6.8, low - 1.15, a + 0.5 * (e - a)), L.OBSIDIAN)
-        B.add((-7.4, low - 2.4, a + 0.4 * (e - a)), (7.4, low - 0.25, e - 0.1), L.CHARCOAL)
-        B.add((-7.6, low - 2.3, e - 1.6), (7.6, low, e), BELLY_RIM, flat=True)
+        wrap(0.65, a, a + 0.5 * (e - a), L.OBSIDIAN, False, up=0.6)
+        wrap(1.4, a + 0.4 * (e - a), e - 0.1, L.CHARCOAL, False, up=0.2)
+        wrap(1.8, e - 1.6, e, BELLY_RIM, True)
 
 
 def _body():
@@ -134,21 +208,21 @@ def _body():
     for z, h in ((30, 9.6), (38, 9.4), (46, 9.2)):
         _spike(hips, 0.8 if z < 43 else -0.6, z, h, 3.8)
     hips.append(core)
-    _belly(front, -14, 9, 28.8)                                  # chest
-    _belly(front, 11, 28, 24.2)                                  # waist
-    _belly(hips, 30, 47, 26.2)
+    _belly(front, -14, 9, 28.8, 14.0, 11.0)                      # chest
+    _belly(front, 11, 28, 24.2, 10.5, 12.0)                      # waist
+    _belly(hips, 30, 47, 26.2, 12.0, 12.0)
     return front, hips
 
 
 def _fin(put, root, reach, size, thick):
-    """One fin, reach px out from root: its steps, each with a grey rear rim.
+    """One fin, reach px out from root: its steps, each with a wide light rear rim.
     put(from, to, half thickness, front, back, colour)."""
     for k, (f0, f1, z0, z1, half) in enumerate(FIN):
         a, c = root + f0 * reach, root + f1 * reach
         z0, z1, half = z0 * size, z1 * size, half * thick
         put(a, c, half, z0, z1, (L.CHARCOAL, L.OBSIDIAN, L.CHARCOAL, L.HORN)[k])
         if k < 3:                                                # (the tip is light already)
-            put(a - 0.05, c + 0.05, half + 0.12, z1 - 1.2 * size, z1 + 0.05, L.EDGE)
+            put(a - 0.05, c + 0.05, half + 0.12, z1 - 2.2 * size, z1 + 0.05, L.HORN)
 
 
 def _tail(i):
@@ -156,7 +230,7 @@ def _tail(i):
     hw = 7.0 - 5.0 * i / 11.0
     top = min(5.0, hw)
     L.clad(B, (-hw, -top, -5), (hw, hw, 5), ring=5.2 if i % 3 == 1 else 10, tile=5.5, inset=-1.2 if i < 11 else 0.4, seed=i + 40)
-    if i not in FINS:                                            # (there the upright fin carries the row on)
+    if i not in NO_SPIKE:                                        # (there the upright fins carry the row on)
         _spike(B, -top + 0.6, 0, 9.0 - 3.5 * i / 11.0, 3.8 - 0.1 * i, d=6.0)
     if i in (3, 5):                                              # small side thorns, as before
         B.both((hw - 0.6, -1, 0), (hw + 1.2, 1, 3.4), L.CHARCOAL)
@@ -179,9 +253,10 @@ def _ffoot():
     L.clad(B, (-4, 0, -3), (4, 4, 4), ring=5.8, tile=4, seed=74)
     L.cap(B, (-4, 0, -3), (4, 4, 4), 2, -1, tile=4)
     L.cap(B, (-4, 0, -3), (4, 4, 4), 2, 1, tile=4)
+    B.both((0.6, 0.9, -4.6), (2.5, 3.3, -2.0), L.PURPLE, flat=True)          # between the toes
     for x in (-3.1, 0.0, 3.1):
-        for w, y0, y1, z0, z1, col in ((1.6, 0.5, 3.7, -7.8, -2.0, L.CHARCOAL), (1.4, 1.0, 3.1, -11.2, -7.4, CLAW),
-                                       (1.1, 2.0, 3.95, -12.0, -10.2, CLAW)):
+        for w, y0, y1, z0, z1, col in ((1.5, 0.4, 3.6, -6.8, -2.0, L.CHARCOAL), (1.7, 0.7, 3.8, -10.8, -6.0, CLAW),
+                                       (1.3, 1.8, 3.95, -12.0, -10.0, CLAW)):
             B.add((x - w / 2, y0, z0), (x + w / 2, y1, z1), col, flat=True)
     return B
 
@@ -192,9 +267,10 @@ def _rfoot():
     L.clad(B, (-9, 0, -6), (9, 6, 4), ring=8.5, tile=6, seed=85)
     L.cap(B, (-9, 0, -6), (9, 6, 4), 2, -1)
     L.cap(B, (-9, 0, -6), (9, 6, 4), 2, 1)
+    B.both((1.4, 1.4, -8.8), (5.6, 4.9, -4.5), L.PURPLE, flat=True)          # between the toes
     for x in (-7.0, 0.0, 7.0):
-        for w, y0, y1, z0, z1, col in ((3.2, 0.8, 5.6, -13.2, -4.5, L.CHARCOAL), (2.7, 1.5, 4.8, -18.6, -12.8, CLAW),
-                                       (2.1, 3.2, 5.9, -20.0, -17.2, CLAW)):
+        for w, y0, y1, z0, z1, col in ((3.2, 0.7, 5.5, -11.6, -4.5, L.CHARCOAL), (3.6, 0.9, 5.7, -18.0, -10.4, CLAW),
+                                       (2.6, 2.6, 5.9, -20.0, -16.6, CLAW)):
             B.add((x - w / 2, y0, z0), (x + w / 2, y1, z1), col, flat=True)
     return B
 
@@ -219,13 +295,13 @@ def finish(D):
         for i, p in enumerate(D.tail):
             swap(p, _tail(i))
         _, _, fore, _, hand, _ = L._wing_parts()
-        arm, skins = R._arm(), _skins()
+        arm, slack, taut = R._arm(), _skins(_slack), _skins(_taut)
         legs = L._fleg()[:2] + (_ffoot(),) + L._rleg()[:2] + (_rfoot(),)
         for side in ("l", "r"):
             flip = side == "l"                                   # the parts named 'l' lie at -x
             for pivot, B in ((D.wing[side], arm), (D.tip[side], fore), (D.wrist[side], hand)):
                 swap(pivot, B, flip, but=D.skins[side])
-            for ob, B in zip(D.skins[side], skins):
-                R._swap(ob, B, flip, D.mat)
+            for ob, B, B1 in zip(D.skins[side], slack, taut):
+                _put_skin(ob, B, B1, flip, D.mat)
             for p, B in zip(D.legs[side], legs):
                 swap(p, B, flip)
