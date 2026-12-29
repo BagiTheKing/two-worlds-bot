@@ -40,6 +40,7 @@ import fix_ep02_0252_b45d as HIT                                      # noqa: E4
 import fix_ep02_0233_9731 as SPILL                                    # noqa: E402  the mess from both worlds (24.42-27.72 s)
 import fix_ep02_0285_998d as LIFE                                     # noqa: E402  Steve's fight, the clearing alive (27.72-33.31 s)
 import fix_ep02_0303_9b08 as CORNER                                   # noqa: E402  Steve cornered (30.31-33.31 s)
+import fix_ep02_0368_108f as DASH                                     # noqa: E402  the sprint to the button (36.84-38.04 s)
 
 B = M.B
 STEVE0 = E1.STEVE2                         # where chapter 1 leaves Steve
@@ -162,6 +163,7 @@ def build(tl, tex_dir, assets, res, samples):
     SPILL.build(E, assets)
     LIFE.build(E)
     CORNER.build(E)
+    DASH.build(E)
     return E
 
 
@@ -2430,6 +2432,8 @@ def steve(E, t):
         p, yaw, pz, face = CORNER.steve(E, t)
     elif LIFE.on(E, t):
         p, yaw, pz, face = LIFE.steve(E, t)
+    elif DASH.on(E, t):
+        p, yaw, pz, face = DASH.steve(E, t)
     elif not getattr(E, "gait_recording", False):
         p = gait_steve(E, t, p, pz)
     pz = life(E, "steve", alive(pz, t, 21), face, t, 21)
@@ -2777,6 +2781,7 @@ def apply(E, t):
     SPILL.apply(E, t)
     LIFE.scenery(E, t)
     CORNER.dirt(E, t)
+    DASH.dirt(E, t)
     camera(E, tc, name, t0, t1)
 
 
@@ -3009,8 +3014,8 @@ def _cam(E, t, shot, t0, t1):
         loc = gp(E, STEVE_DODGE) + Vector((2.0, -1.0, 1.45))
         return loc, hs + Vector((-0.3, 0.4, -0.25)), 30, 3.2, None, 0.12
     if shot == "dash":
-        s_ = Vector(E.S.holder.location)
-        loc = _g(E, 0.8, -4.6, 1.3)                          # the front-yard side, as the wind-up and the smash
+        s_ = steve_spot(E, t)                                # the film's path: his dips and his brake never shake the pan
+        loc = _g(E, 0.8, -4.6, 1.3)                         # the front-yard side, as the wind-up and the smash
         return loc, s_ + Vector((0.0, 0, 1.2)), 24, 64.0, None, 0.15
     # ---- the smash
     top = gp(E, PILLAR + Vector((0.5, 0.5, 0))) + Vector((0, 0, 1.05))
@@ -3207,6 +3212,9 @@ def main():
         LIFE.report(E)
         CORNER.report(E)
         return
+    if os.environ.get("EP2_DASHCHECK"):              # the sprint: the stone, the pickaxe and his face, no render
+        DASH.report(E)
+        return
     M._render(E, frames, out, apply, M.finish_forest)
 
 
@@ -3215,6 +3223,7 @@ HIT.R = sys.modules[__name__]
 SPILL.R = sys.modules[__name__]
 LIFE.R = sys.modules[__name__]
 CORNER.R = sys.modules[__name__]
+DASH.R = sys.modules[__name__]
 HIT.SHOWS, HIT.PUSH = SPILL.BRICK_SHOWS, SPILL.BRICK_PUSH      # the red brick shoves out last, amid the mess
 
 if __name__ == "__main__":
