@@ -17,15 +17,19 @@ from dragon import mc
 
 MEMBRANE = (0.036, 0.017, 0.026)
 HEM = (0.060, 0.028, 0.055)
-FINGER = (0.115, 0.108, 0.135)
+FINGER = (0.088, 0.082, 0.104)
+KNUCKLE = L.EDGE                                                 # a little lighter than the bone, or it reads as a gap in it
 SAG = 5.0                                                        # the deepest the skin hangs between two bones
 WAIST = (0, 11, 29)                                              # where the hips turn, in the body's own pixels
 
-# what the skin is stretched over, seen from above: (out, back) from the shoulder, front end and rear end
-BONES = (((0, 0), (0, 56)), ((53, 4), (30, 55)), ((54.5, 4), (54.5, 54)), ((78.8, 3), (78.8, 46)),
-         ((82.5, 3), (89, 40)), ((82, 3), (98, 31)), ((112, 0), (112, 6)))
+# the fingers, seen from above: root and end (out, back) from the shoulder, and how far the middle bows sideways, so that
+# each sets off outward or inward and then curves round to the rear. Two from the elbow, three in a fan from the wrist.
+FINGERS = (((53, 4), (30, 55), -4.0), ((54.5, 4), (52, 54.5), -2.0),
+           ((79.5, 4), (73, 48), -2.0), ((80.5, 4.5), (90, 41), 2.5), ((82.5, 4), (102, 27), 3.0))
+# what the skin is stretched over: the flank, the fingers, the wingtip
+BONES = (((0, 0), (0, 56), 0.0),) + FINGERS + (((112, 0), (112, 6), 0.0),)
 # the membrane's rear edge: a point at each finger's end
-RIM = ((0, 56), (30, 55), (56, 54), (80, 46), (89, 40), (98, 31), (112, 6))
+RIM = tuple(c for _, c, _ in BONES)
 
 
 def _smooth(a, b, x):
@@ -34,13 +38,16 @@ def _smooth(a, b, x):
 
 
 # ------------------------------------------------------------------ the wings
+def _out(bone, f):
+    """How far out from the shoulder a bone lies at the place f (0 root .. 1 end): its curve."""
+    (u0, _), (u1, _), bow = bone
+    f = min(1.0, max(0.0, f))
+    return u0 + (u1 - u0) * f + bow * math.sin(math.pi * f)
+
+
 def _bay(U, z):
     """Between which two bones this point of the skin lies: (the place between them 0..1, how far they are apart)."""
-    xs = []
-    for (u0, z0), (u1, z1) in BONES:
-        f = min(1.0, max(0.0, (z - z0) / (z1 - z0)))
-        xs.append(u0 + (u1 - u0) * f)
-    xs.sort()
+    xs = sorted(_out(b, (z - b[0][1]) / (b[1][1] - b[0][1])) for b in BONES)
     U = min(xs[-1], max(xs[0], U))
     for a, b in zip(xs, xs[1:]):
         if U <= b:
@@ -57,16 +64,20 @@ def _droop(U, z):
 
 
 def _chord(U):
+    """The rear edge: cut in between two points by their distance along the edge (so the narrow, steep outer bays are cut
+    as deep as the wide ones), falling away fast beside each point, which leaves it sharp."""
     U = min(112.0, max(0.0, U))
     for (u0, c0), (u1, c1) in zip(RIM, RIM[1:]):
         if U <= u1:
             f = (U - u0) / (u1 - u0)
-            return 2.0 * round((c0 + (c1 - c0) * f - 0.36 * (u1 - u0) * math.sin(math.pi * f)) / 2.0)
+            cut = 0.42 * math.hypot(u1 - u0, c1 - c0) * max(0.0, math.sin(math.pi * f)) ** 0.7
+            return max(5.0, float(round(c0 + (c1 - c0) * f - cut)))
     return 6.0
 
 
 def _skin(start, end, base, y, wedge=0.0, inward=0.0):
-    """One joint's membrane in blocks of 4 x 4 px, each as low as the skin hangs there. Arguments as in the old one."""
+    """One joint's membrane in blocks of 4 x 4 px, each as low as the skin hangs there; the rear edge in steps of 2 px, so
+    its points come out sharp. Arguments as in the old one."""
     B = L.Blocks()
 
     def piece(u, v, z0, z1, half, col):
@@ -75,6 +86,17 @@ def _skin(start, end, base, y, wedge=0.0, inward=0.0):
         # each block reaches just past the top of its lower neighbour: no slit, and the fingers stay proud of it below
         B.add((u, y + lo - half, z0), (v, y + max(lo + half, hi - half + 0.2), z1), col)
 
+    def leather(u, v, z0, z1):
+        f, _ = _bay(base + (u + v) / 2, (z0 + z1) / 2)
+        k = 0.65 + 0.55 * math.sin(math.pi * f)                  # darkest beside the bones
+        piece(u, v, z0, z1, 0.5, tuple(c * k for c in MEMBRANE))
+
+    def rear(m):
+        if m >= start:
+            return _chord(base + m)
+        # the part under the neighbour never reaches past the joint's own edge: no second point beside the finger's
+        return min(_chord(base + m), _chord(base + start)) - 0.8
+
     u = start - inward
     while u < end - 1e-6:
         v = min(u + 4.0, end)
@@ -82,59 +104,64 @@ def _skin(start, end, base, y, wedge=0.0, inward=0.0):
             v = start
         mid = (u + v) / 2
         z0 = 1.0 + max(0.0, start - mid) * wedge
-        z1 = _chord(base + mid) - (0.8 if mid < start else 0.0)
-        hem = z1 - 1.6
-        if z0 < hem:
-            cuts = [z0] + [4.0 * k for k in range(1, 15) if z0 + 1.0 <= 4.0 * k <= hem - 1.0] + [hem]
+        halves = [(p, q, rear((p + q) / 2)) for p, q in ((u, mid), (mid, v))]
+        low = min(z1 for _, _, z1 in halves) - 1.6               # as far as the whole column reaches
+        if z0 < low:
+            cuts = [z0] + [4.0 * k for k in range(1, 15) if z0 + 1.0 <= 4.0 * k <= low - 1.0] + [low]
             for a, b in zip(cuts, cuts[1:]):
-                f, _ = _bay(base + mid, (a + b) / 2)
-                k = 0.65 + 0.55 * math.sin(math.pi * f)          # darkest beside the bones
-                piece(u, v, a, b, 0.5, tuple(c * k for c in MEMBRANE))
-            piece(u, v, hem, z1, 0.6, HEM)
+                leather(u, v, a, b)
+        top = max(z0, low)
+        for p, q, z1 in halves:
+            hem = z1 - 1.6
+            if z0 < hem:
+                if hem - top > 0.01:
+                    leather(p, q, top, hem)
+                piece(p, q, hem, z1, 0.6, HEM)
         u = v
     return B
 
 
-def _finger(B, base, a, c, y):
-    """A finger bone from a to c (out, back), following the skin down: thick at the root, thin at the end, a knuckle at
-    the root and halfway, a small claw past the rear edge."""
-    n = max(2, int(math.ceil((c[1] - a[1]) / 2.6)))
-    slope = abs(c[0] - a[0]) / n
+def _finger(B, base, line, y):
+    """One of FINGERS, on the joint that lies base px from the shoulder. It follows its curve and the skin down: thick at
+    the root, thin at the end, a knuckle where it leaves the joint and one halfway, a small claw past the rear edge."""
+    (u0, za), (u1, zc), _ = line
+    n = max(2, int(math.ceil(math.hypot(u1 - u0, zc - za) / 2.6)))
 
     def bone(f, d, wider, thicker, col):
-        u, z = a[0] + (c[0] - a[0]) * f, a[1] + (c[1] - a[1]) * f
-        w = 4.4 - 2.4 * f + slope * 0.7 + wider
-        th = 2.6 - 1.4 * f + thicker
-        m = y + _droop(base + u, z)
+        U, z = _out(line, f), za + (zc - za) * f
+        side = abs(_out(line, f + 0.5 / n) - _out(line, f - 0.5 / n))      # how far this step moves sideways
+        w = 5.5 - 3.9 * f + side * 0.7 + wider
+        th = 2.9 - 1.9 * f + thicker
+        u, m = U - base, y + _droop(U, z)
         B.add((u - w / 2, m - th, z - d), (u + w / 2, m + th + 0.7, z + d), col, flat=True)   # (0.7: proud of the sag beside it)
 
     for k in range(n):
-        bone((k + 0.5) / n, 0.5 * (c[1] - a[1]) / n + 0.3, 0.0, 0.12 * (k % 2), FINGER)
-    for f in (0.0, 0.5):
-        bone(f, 1.5, 1.2, 0.5, L.CHARCOAL)
-    m = y + _droop(base + c[0], c[1])
-    B.add((c[0] - 1.0, m - 0.9, c[1] - 0.6), (c[0] + 1.0, m + 1.3, c[1] + 2.2), L.HORN)
+        bone((k + 0.5) / n, 0.5 * (zc - za) / n + 0.3, 0.0, 0.12 * (k % 2), FINGER)
+    for f in (4.2 / (zc - za), 0.5):                             # (4.2 px on: at the root itself the joint's knob hides it)
+        bone(f, 1.8, 2.4, 1.0, KNUCKLE)
+    u, m = u1 - base, y + _droop(u1, zc)
+    B.add((u - 0.8, m - 0.9, zc - 0.6), (u + 0.8, m + 1.3, zc + 2.2), L.HORN)
 
 
 def _arm():
     """The upper arm, thinner in three steps: thicker than it was up, down and to the rear, never ahead."""
     B = L.Blocks()
-    L.clad(B, (-3, -6.2, -5), (18, 6.2, 6.6), axis=0, ring=9.7, tile=9, seed=60)
-    L.clad(B, (16, -5.1, -4.8), (37, 5.1, 5.4), axis=0, ring=9.7, tile=8, seed=65)
-    L.clad(B, (35, -4.1, -4.1), (54, 4.1, 4.1), axis=0, ring=10, tile=8, seed=61)
+    L.clad(B, (-3, -7.6, -5), (18, 6.8, 8.6), axis=0, ring=9.7, tile=9, seed=60)   # (less below: the foreleg on the downstroke)
+    L.clad(B, (16, -5.5, -4.8), (37, 5.2, 5.8), axis=0, ring=9.7, tile=8, seed=65)
+    L.clad(B, (35, -3.9, -4.1), (54, 3.9, 3.6), axis=0, ring=10, tile=8, seed=61)
     return B
 
 
 def _skins():
     """The three joints' membranes with their fingers: arm, forearm, hand."""
     arm = _skin(-4, 56, 0, 0.0)
-    _finger(arm, 0, (53, 4), (30, 55), 0.0)
-    _finger(arm, 0, (54.5, 4), (54.5, 54), 0.15)
+    _finger(arm, 0, FINGERS[0], 0.0)
+    _finger(arm, 0, FINGERS[1], 0.15)
     fore = _skin(0, 24, 56, 0.5, wedge=3.7, inward=14)
-    _finger(fore, 56, (22.8, 3), (22.8, 46), 0.5)
+    _finger(fore, 56, FINGERS[2], 0.5)
     hand = _skin(0, 32, 80, 1.0, wedge=3.7, inward=8)
-    _finger(hand, 80, (2, 3), (18, 31), 1.0)
-    _finger(hand, 80, (2.5, 3), (9, 40), 1.15)                   # (a hair lower: their roots share one place)
+    _finger(hand, 80, FINGERS[4], 1.0)
+    _finger(hand, 80, FINGERS[3], 1.15)                          # (a hair lower: their roots share one place)
     return arm, fore, hand
 
 
