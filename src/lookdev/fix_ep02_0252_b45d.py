@@ -23,7 +23,7 @@ FLIGHT = 0.75                               # the block's time in the air (longe
 SPIN = 6.0                                  # rad/s, tumbling forward
 TILT = 10.0                                 # its flat face meets him leaning back by this much
 SHOWS = 24.544                              # it starts to push out of the swirl
-STAND = Vector((1.71, -0.36))               # his step: square between the stone (x < 1.5) and the trunk (x > 2), so that
+STAND = Vector((1.70, -0.36))              # his step: square between the stone (x < 1.5) and the trunk (x > 2), so that
 YAW = -90.0                                 # he can stay near the middle of the picture; head and chest south of the trunk
 SINK_HEAD, SINK_CHEST = 0.20, 0.14          # the duck (studs): his head between his shoulders, his chest down on his hips
 LEG, HIP_W = 0.769, 0.1923                  # his leg, and its hip from the middle (= half its thickness)
@@ -75,11 +75,11 @@ OPEN = {"both_to": 0.0, "both_tm": 0.0, "both_ti": 0.0, "both_bm": 0.0, "both_w"
 #            out, fwd (raised past level, + fwd leans an arm back and - leans it forward)
 # his right arm is flung wide, under the block's path; his left one up and back past his head: from the west it stays beside
 # his face, from the south ('hit') it is behind it, so his face, his chest and the block are open to both cameras
-ARM_SL = [(25.70, (80, 25)), (26.04, (74, 4)), (26.22, (58, 0)), (26.46, (98, 0)), (26.57, (88, 0))]
-# (227: up over his head and on back, to 32 degrees above level: seen from the south it rises to the right of his head and
-# only crosses the back of his neck; higher, it would cover his face there, lower, it would not show as raised in the close-up)
-ARM_SR = [(25.70, (40, 70)), (26.05, (24, 40)), (26.20, (20, 24)), (26.50, (4, 234)), (26.60, (6, 227))]
-LEAN = [(25.50, 0), (25.72, 3), (26.05, 0), (26.24, 4), (26.50, -7), (26.62, -6)]
+ARM_SL = [(25.70, (80, 25)), (26.04, (74, 4)), (26.22, (58, 0)), (26.46, (104, -8)), (26.57, (95, -11))]
+# (221: up over his head and on back, to about 40 degrees above level: seen from the south it rises to the right of his head
+# and crosses only its lower back; higher, it would cover his face there, lower, it does not read as raised in the close-up)
+ARM_SR = [(25.70, (40, 70)), (26.05, (24, 40)), (26.20, (20, 24)), (26.50, (-8, 227)), (26.60, (-6, 221))]
+LEAN = [(25.50, 0), (25.72, 3), (26.05, 0), (26.24, 5), (26.50, -9), (26.62, -8)]
 SIDE = [(25.70, 0), (26.05, 0), (26.24, 3), (26.50, -16), (26.62, -13)]                  # - is to his left: off its line
 GAZE = [(25.48, (0.0, 0.0)), (25.57, (-0.9, 1.0)), (25.68, (-0.9, 1.0)), (25.92, (-0.3, 0.5)), (26.30, (-0.3, 0.6)),
         (26.50, (-0.55, 0.9))]
@@ -138,7 +138,7 @@ def _brace(E, t, film=None):
     pz = {"arm_sl": {"out": sl[0], "fwd": sl[1] + 2.0 * shiver * math.sin(53 * c)},
           "arm_sr": {"out": sr[0], "fwd": sr[1] + 2.0 * shiver * math.sin(49 * c + 1)},
           "chest_lean": FIX.kf(c, LEAN), "chest_side": FIX.kf(c, SIDE) + 0.4 * shiver * math.sin(57 * c)}
-    turn, nod = -18.0, 6.0                                                # chin down, half turned from it
+    turn, nod = -18.0, -1.0                                               # his head goes back with his chest, half turned from it
     if duck < 1:
         at = cube_at(E, t)[0]                                                # his face follows the block
         turn = lerp(R._head_to(yaw, root, at, 62), turn, duck)
@@ -268,9 +268,9 @@ MIDDLE = {"torso": Vector((0, 0, 1.0)), "neck": Vector((0, 0, 0.6)), "arm_sl": V
 # arms are knocked aside: one behind the stone, between it and the trunk, the other in front of the stone. All of them end
 # where that camera sees the grass under them (y > -1.2), each its own way round, one after the other
 PARTS = {"torso": (0.3, (4.26, -0.64), (_flat(-17), UP), 0.48, 0.20),
-         "neck": (1.3, (3.65, -1.10), (_flat(-23), _flat(-113) * 0.94 + UP * 0.34), 0.74, 0.09),
+         "neck": (1.3, (3.73, -1.14), (_flat(-23), _flat(-113) * 0.94 + UP * 0.34), 0.74, 0.09),
          "arm_sl": (0.2, (1.80, 0.95), (_flat(-72), _flat(198)), 0.62, 0.18),
-         "arm_sr": (-0.3, (0.98, -1.10), (_flat(184), -UP), 0.44, 0.20)}
+         "arm_sr": (-0.3, (0.90, -1.04), (_flat(184), -UP), 0.44, 0.20)}
 # his legs have nothing on top of them any more: one is swept along and falls backwards, the other falls sideways
 #         seconds before it tips, where it ends up, how it lies there, seconds to tip over
 LEGS = {"leg_sl": (0.05, (2.55, -0.02), (_flat(28), UP), 0.36),
