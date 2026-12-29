@@ -610,6 +610,8 @@ def _dragon(E, assets):
     dress(E.D)                                            # its voxel armour, for every shot (one material: E.D.mat)
     from fix_ep03_0334_80fe import refine
     refine(E.D)                                           # sagging leather wings, thick fingers, a waist (before E.D.meshes)
+    from fix_ep03_0096_0d93 import finish
+    finish(E.D)                                           # hanging wing skin, belly plates, tail fins, claws (swaps meshes only)
     E.D.root.location = (0, 0, -400)
     E.D.meshes = [ob for ob in E.D.root.children_recursive if ob.type == "MESH"]
 
