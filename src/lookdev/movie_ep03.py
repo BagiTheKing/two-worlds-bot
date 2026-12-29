@@ -591,6 +591,8 @@ def _dragon(E, assets):
     from dragon import build_dragon, upgrade_skin
     E.D = build_dragon(E.sc, assets, scale=DRAGON_SCALE)
     upgrade_skin(E.D.mat)
+    from fix_ep03_0222_7fec import dress
+    dress(E.D)                                            # its voxel armour, for every shot (one material: E.D.mat)
     E.D.root.location = (0, 0, -400)
     E.D.meshes = [ob for ob in E.D.root.children_recursive if ob.type == "MESH"]
 
@@ -888,6 +890,8 @@ def dragon(E, t):
         for side, sx in (("l", 1), ("r", -1)):
             D.wing[side].rotation_euler.z += math.radians(-sx * 70 * fold)
             D.tip[side].rotation_euler.z += math.radians(-sx * 75 * fold)
+    from fix_ep03_0222_7fec import pose_wrist
+    pose_wrist(D, flap, amp, glide, fold)
     D.root.location = p + Vector((0, 0, heave))
     D.root.rotation_euler = (math.radians(pitch), math.radians(bank), math.radians(yaw))
     if not frozen:
