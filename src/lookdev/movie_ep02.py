@@ -38,6 +38,7 @@ from kit.timeref import spread                                        # noqa: E4
 import fix_ep02_0215_64ef as FIX                                      # noqa: E402  the lunge (21.54-25.22 s)
 import fix_ep02_0252_b45d as HIT                                      # noqa: E402  the block and the Noob (24.42-27.72 s)
 import fix_ep02_0233_9731 as SPILL                                    # noqa: E402  the mess from both worlds (24.42-27.72 s)
+import fix_ep02_0285_998d as LIFE                                     # noqa: E402  Steve's fight, the clearing alive (27.72-33.31 s)
 
 B = M.B
 STEVE0 = E1.STEVE2                         # where chapter 1 leaves Steve
@@ -158,6 +159,7 @@ def build(tl, tex_dir, assets, res, samples):
     E.mats_sky = {}
     FIX.build_bits(E)
     SPILL.build(E, assets)
+    LIFE.build(E)
     return E
 
 
@@ -1079,6 +1081,8 @@ def lunge_end():
 def steve_spot(E, t):
     if FIX.fixing(E, t):
         return gp(E, FIX.steve_xy(FIX.clock(t)).to_3d())
+    if LIFE.on(E, t):
+        return gp(E, LIFE.steve_xy(LIFE.clock(t)).to_3d())
     if t < b("lunge") + 0.65:
         return gp(E, STEVE_DONT)
     if t < b("chaos"):
@@ -1124,6 +1128,8 @@ def zombie_state(E, k, t):
     (the suck), flail, glow, and 'cling' (the last one, held on the frame)."""
     if k in (1, 2) and FIX.fixing(E, t):
         return FIX.zombie_state(E, k, t)
+    if k == 1 and LIFE.on(E, t):
+        return LIFE.zombie_state(E, t)
     per = _personas()[k]
     x_out, after, chaos_to = ZOMBIES[k]
     t0 = z_out(k)
@@ -1386,6 +1392,9 @@ def zombies(E, t):
             continue
         if st.get("cling", 0) > 0:
             _cling_pose(E, Z, pers[k], t, st)
+            continue
+        if st.get("life"):
+            LIFE.pose_zombie(E, Z, t, st)
             continue
         if st.get("fix"):
             FIX.pose_zombie(E, Z, k, t, st)
@@ -2408,6 +2417,8 @@ def steve(E, t):
         face = dict(SF["scared"])
     if FIX.steve_on(E, t):
         p, yaw, pz, face = FIX.steve(E, t)
+    elif LIFE.on(E, t):
+        p, yaw, pz, face = LIFE.steve(E, t)
     elif not getattr(E, "gait_recording", False):
         p = gait_steve(E, t, p, pz)
     pz = life(E, "steve", alive(pz, t, 21), face, t, 21)
@@ -2534,7 +2545,7 @@ def noob(E, t):
         if t >= b("noob_fine", 1) + 0.5:
             cy = _yaw(Vector((1.6, -8.6, 0)) - p)
             yaw = lerp(yaw, yaw + _wrap(cy - yaw) * 0.5, ss(b("noob_fine", 1), b("noob_fine", 1) + 0.6, t))
-            zs = [zombie_state(E, i, t) for i in range(len(ZOMBIES))]
+            zs = [FIX.film_state(E, i, t) for i in range(len(ZOMBIES))]       # (his head stays the film's)
             near = [z_ for z_ in zs if z_ is not None and "p" in z_]
             hd = 0.0
             if near:
@@ -2753,6 +2764,7 @@ def apply(E, t):
     if HIT.on(E, t):
         HIT.cube(E, t)
     SPILL.apply(E, t)
+    LIFE.scenery(E, t)
     camera(E, tc, name, t0, t1)
 
 
@@ -3174,12 +3186,16 @@ def main():
         HIT.report(E)
         SPILL.report(E)
         return
+    if os.environ.get("EP2_LIFECHECK"):              # Steve's fight: the clearances, no render
+        LIFE.report(E)
+        return
     M._render(E, frames, out, apply, M.finish_forest)
 
 
 FIX.R = sys.modules[__name__]                 # run as a script or imported: the fix works on this module
 HIT.R = sys.modules[__name__]
 SPILL.R = sys.modules[__name__]
+LIFE.R = sys.modules[__name__]
 HIT.SHOWS, HIT.PUSH = SPILL.BRICK_SHOWS, SPILL.BRICK_PUSH      # the red brick shoves out last, amid the mess
 
 if __name__ == "__main__":
