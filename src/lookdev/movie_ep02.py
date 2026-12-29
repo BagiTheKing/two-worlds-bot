@@ -3167,6 +3167,9 @@ def main():
         from ep09_new import _lipsync
         E.mouth = _lipsync(tl, voice)
     E.cuts = sorted(t0 for _, t0 in shot_bounds()) + [cube_hit_at(), smash_at()]
+    if os.environ.get("EP2_HITCHECK"):               # the block's fall and the clearances, frame by frame, no render
+        HIT.report(E)
+        return
     M._render(E, frames, out, apply, M.finish_forest)
 
 

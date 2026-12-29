@@ -23,8 +23,9 @@ FLIGHT = 0.75                               # the block's time in the air (longe
 SPIN = 6.0                                  # rad/s, tumbling forward
 TILT = 10.0                                 # its flat face meets him leaning back by this much
 SHOWS = 24.544                              # it starts to push out of the swirl
-STAND = Vector((1.70, -0.52))               # his step: off the trunk (x > 2, y > 0) and the stone (x < 1.5, y > -0.5)
-YAW = -94.0
+STAND = Vector((1.71, -0.36))               # his step: square between the stone (x < 1.5) and the trunk (x > 2), so that
+YAW = -90.0                                 # he can stay near the middle of the picture; head and chest south of the trunk
+SINK_HEAD, SINK_CHEST = 0.20, 0.14          # the duck (studs): his head between his shoulders, his chest down on his hips
 LEG, HIP_W = 0.769, 0.1923                  # his leg, and its hip from the middle (= half its thickness)
 UP = Vector((0, 0, 1))
 
@@ -72,10 +73,12 @@ OPEN = {"both_to": 0.0, "both_tm": 0.0, "both_ti": 0.0, "both_bm": 0.0, "both_w"
         "both_px": 0.0, "both_py": 0.0, "m_o": 0.0, "m_w": 1.85, "m_up": 0.7, "m_r": 0.3, "m_vee": 0.0, "m_arch": -0.36,
         "m_tu": 0.0, "m_tl": 0.0}
 #            out, fwd (raised past level, + fwd leans an arm back and - leans it forward)
-ARM_SL = [(25.70, (80, 25)), (26.04, (74, 4)), (26.22, (60, 0)), (26.46, (147, -25)), (26.57, (138, -19))]
-ARM_SR = [(25.70, (40, 70)), (26.05, (24, 40)), (26.22, (20, 28)), (26.46, (-12, 169)), (26.57, (-9, 159))]
-LEAN = [(25.50, 0), (25.72, 3), (26.05, -1), (26.24, 3), (26.50, -5), (26.62, -3)]
-SIDE = [(25.70, 0), (26.05, -2), (26.24, 1), (26.50, -11), (26.62, -8)]                  # - is to his left: off its line
+# his right arm is flung wide, under the block's path; his left one up and back past his head: from the west it stays beside
+# his face, from the south ('hit') it is behind it, so his face, his chest and the block are open to both cameras
+ARM_SL = [(25.70, (80, 25)), (26.04, (74, 4)), (26.22, (58, 0)), (26.46, (110, 0)), (26.57, (100, 0))]
+ARM_SR = [(25.70, (40, 70)), (26.05, (24, 40)), (26.20, (20, 24)), (26.47, (4, 208)), (26.58, (6, 199))]
+LEAN = [(25.50, 0), (25.72, 3), (26.05, 0), (26.24, 4), (26.50, -7), (26.62, -6)]
+SIDE = [(25.70, 0), (26.05, 0), (26.24, 3), (26.50, -16), (26.62, -13)]                  # - is to his left: off its line
 GAZE = [(25.48, (0.0, 0.0)), (25.57, (-0.9, 1.0)), (25.68, (-0.9, 1.0)), (25.92, (-0.3, 0.5)), (26.30, (-0.3, 0.6)),
         (26.50, (-0.55, 0.9))]
 
@@ -91,8 +94,8 @@ def _feet(c, y0):
     f0, l0 = FIX._axes(y0)
     f1, l1 = FIX._axes(YAW)
     a = R.NOOB_BTN.to_2d()
-    return {"leg_sr": (1, FIX._foot([a + l0 * HIP_W, STAND + f1 * 0.15 + l1 * (HIP_W + 0.11)], [(25.70, 25.87)], c, 0.05)),
-            "leg_sl": (-1, FIX._foot([a - l0 * HIP_W, STAND - f1 * 0.16 - l1 * (HIP_W + 0.03)], [(25.89, 26.06)], c, 0.05))}
+    return {"leg_sr": (1, FIX._foot([a + l0 * HIP_W, STAND + f1 * 0.04 + l1 * (HIP_W + 0.21)], [(25.70, 25.87)], c, 0.05)),
+            "leg_sl": (-1, FIX._foot([a - l0 * HIP_W, STAND - f1 * 0.22 - l1 * (HIP_W + 0.02)], [(25.89, 26.06)], c, 0.05))}
 
 
 def _legs(p, yaw, feet):
@@ -103,7 +106,7 @@ def _legs(p, yaw, feet):
         rel = foot - p
         o = math.asin(R._clamp((rel.dot(l_) * side - HIP_W) / LEG, -0.6, 0.6))
         a = math.asin(R._clamp(rel.dot(f) / (LEG * math.cos(o)), -0.6, 0.6))
-        bob = LEG * (math.cos(o) * math.cos(a) - 1) + max(0.0, HIP_W * math.sin(abs(a)) - 0.04)
+        bob = LEG * (math.cos(o) * math.cos(a) - 1) + max(0.0, HIP_W * (math.sin(abs(a)) + math.sin(abs(o))) - 0.04)
         out[key] = {"fwd": math.degrees(a), "out": math.degrees(o)}
         bobs.append(bob)
         num, den, lift = num + w * bob, den + w, max(lift, up)
@@ -133,12 +136,12 @@ def _brace(E, t, film=None):
     pz = {"arm_sl": {"out": sl[0], "fwd": sl[1] + 2.0 * shiver * math.sin(53 * c)},
           "arm_sr": {"out": sr[0], "fwd": sr[1] + 2.0 * shiver * math.sin(49 * c + 1)},
           "chest_lean": FIX.kf(c, LEAN), "chest_side": FIX.kf(c, SIDE) + 0.4 * shiver * math.sin(57 * c)}
-    turn, nod = -16.0, 6.0                                                   # chin down, half turned from it
+    turn, nod = -18.0, 6.0                                                # chin down, half turned from it
     if duck < 1:
         at = cube_at(E, t)[0]                                                # his face follows the block
         turn = lerp(R._head_to(yaw, root, at, 62), turn, duck)
         nod = lerp(0.9 * R._nod_to(root, at, 1.7), nod, duck)
-    pz.update(head_turn=turn, head_nod=nod, head_tilt=3 * duck)
+    pz.update(head_turn=turn, head_nod=nod, head_tilt=5 * duck)
     if film is not None:
         w, wh = ss(25.50, 25.78, c), ss(25.62, 25.90, c)                     # the eyes, then the head, then the rest
         head = {k: lerp(film.get(k, 0.0), pz[k], wh) for k in ("head_turn", "head_nod", "head_tilt")}
@@ -154,7 +157,9 @@ def _set(E, t, film=None, face=None):
     p, yaw, pz, f = _brace(E, t, film)
     f = face or f
     R.M.set_noob(E, p, yaw, R.life(E, "noob", R.alive(pz, t, 7), f, t, 7), f, t)
-    E.N.neck.location.z -= 0.12 * ss(26.27, 26.56, clock(t))                 # his head pulled in between his shoulders
+    duck = ss(26.27, 26.52, clock(t))
+    E.N.neck.location.z -= SINK_HEAD * duck
+    E.N.torso.location.z -= SINK_CHEST * duck
 
 
 def noob(E, t, pz):
@@ -245,7 +250,8 @@ class Topple:
     def at(self, dt):
         u = min(1.0, max(0.0, dt - self.wait) / self.turn)
         q = Quaternion(self.axis, self.angle * 0.5 * (u + u * u)) @ self.q0
-        xy = self.c0.to_2d() + self.way * (2 * u - u * u)
+        w = min(1.0, max(0.0, dt - self.wait) / (self.turn + 0.15))           # it slides on a little once it is down
+        xy = self.c0.to_2d() + self.way * (2 * w - w * w)
         s = max(0.0, dt - self.wait - self.turn)
         z = self.floor + self.ext(q.to_matrix()) + self.sunk * (1 - u) + max(0.0, 0.45 * s - 0.5 * G * s * s)
         return Vector((xy.x, xy.y, z)), q
@@ -255,18 +261,19 @@ class Topple:
 MIDDLE = {"torso": Vector((0, 0, 1.0)), "neck": Vector((0, 0, 0.6)), "arm_sl": Vector((0, 0, -0.55)), "arm_sr": Vector((0, 0, -0.55)),
           "leg_sl": Vector((0, 0, -1.0)), "leg_sr": Vector((0, 0, -1.0))}
 #         up at first (m/s), where it ends up, how it lies there (its up, its front), seconds to turn over, bounce
-# the block throws torso and head on the way it was going (turned off the oak); his arms are knocked aside, one into the
-# gap between the stone and the trunk
-PARTS = {"torso": (0.25, (3.07, -0.88), (_flat(-12), UP), 0.50, 0.20),
-         "neck": (0.6, (3.85, -1.18), (_flat(-27), _flat(-117) * 0.94 + UP * 0.34), 0.68, 0.12),
-         "arm_sl": (0.0, (1.77, 0.52), (Vector((-0.05, -1, 0)), Vector((-1, 0.05, 0))), 0.62, 0.18),
-         "arm_sr": (-0.1, (1.98, -1.52), (_flat(155), -UP), 0.60, 0.18)}
-# his legs have nothing on top of them any more: they tip over the same way, once the torso is off them
+# the block throws torso (low) and head (high) far on, past the log chunk that floats in front of the 'hit' camera; his
+# arms are knocked aside: one behind the stone, between it and the trunk, the other in front of the stone. All of them end
+# where that camera sees the grass under them (y > -1.2), each its own way round, one after the other
+PARTS = {"torso": (-0.2, (3.97, -0.66), (_flat(-7), UP), 0.42, 0.20),
+         "neck": (1.3, (4.70, -0.55), (_flat(-33), _flat(-123) * 0.94 + UP * 0.34), 0.74, 0.09),
+         "arm_sl": (0.2, (1.80, 0.95), (_flat(-72), _flat(198)), 0.62, 0.18),
+         "arm_sr": (0.1, (1.07, -1.00), (_flat(195), -UP), 0.55, 0.20)}
+# his legs have nothing on top of them any more: one is swept along and falls backwards, the other falls sideways
 #         seconds before it tips, where it ends up, how it lies there, seconds to tip over
-LEGS = {"leg_sl": (0.09, (1.96, -0.34), (_flat(-20), UP), 0.33),
-        "leg_sr": (0.06, (1.87, -0.86), (_flat(-35), UP), 0.31)}
-BLOCK_END = (1.12, -1.42)                   # it glances off his chest, clears the corner of the stone and drops in front
-DARK_END = (2.43, -0.80)
+LEGS = {"leg_sl": (0.05, (2.55, -0.02), (_flat(28), UP), 0.36),
+        "leg_sr": (0.12, (1.77, -0.60), (_flat(97), _flat(187)), 0.34)}
+BLOCK_END = (2.43, -0.88)                   # most of its speed is gone; it goes on the same way, past the corner of the stone
+DARK_END = (2.08, -1.12)
 
 
 def _mats(E):
@@ -318,7 +325,7 @@ def ready(E):
     inv, skin = q1.inverted().to_matrix(), _skin(m)
 
     def touches(d):
-        c = neck - way * d + Vector((0, 0, 0.05))
+        c = neck - way * d + Vector((0, 0, 0.12))
         for arm, x in skin:
             if arm and d > 0.62:
                 continue
@@ -329,7 +336,7 @@ def ready(E):
     d = 0.80
     while d > 0.30 and not touches(d):
         d -= 0.005
-    p1 = neck - way * (d + 0.005) + Vector((0, 0, 0.05))
+    p1 = neck - way * (d + 0.005) + Vector((0, 0, 0.12))
     v = (p1 - p0) / FLIGHT + Vector((0, 0, 0.5 * G * FLIGHT))
     pl = {"p0": p0, "v": v, "axis": across, "q1": q1, "pelvis": m["pelvis"]}
     # the falls
@@ -341,7 +348,7 @@ def ready(E):
         pl["parts"][name] = Fall(m[name] @ MIDDLE[name], m[name].to_quaternion(), _basis(*lie), vz, end, turn, e, ext, E.ground(*end))
     for name, (wait, end, lie, turn) in LEGS.items():
         pl["parts"][name] = Topple(m[name] @ MIDDLE[name], m[name].to_quaternion(), _basis(*lie), wait, end, turn, limb, E.ground(*end))
-    pl["block"] = Fall(p1, q1, _basis(UP, way), 1.0, BLOCK_END, 0.70, 0.12, _box((0.25, 0.25, 0.15), 0.02), E.ground(*BLOCK_END))
+    pl["block"] = Fall(p1, q1, _basis(UP, way), 1.3, BLOCK_END, 0.72, 0.12, _box((0.25, 0.25, 0.15), 0.02), E.ground(*BLOCK_END))
     q0 = Quaternion(UP, math.radians(35))
     pl["dark"] = Fall(m["torso"] @ MIDDLE["torso"], q0, q0 @ Quaternion((0, 1, 0), math.pi / 2), 0.2, DARK_END, 0.55, 0.2,
                       _box((0.11, 0.11, 0.11), 0.0), E.ground(*DARK_END))
@@ -369,3 +376,62 @@ def hit(E, t):
         o.rotation_quaternion = loc.to_quaternion()
     c, q = pl["dark"].at(dt)                                                 # the small dark cube that was inside him
     E.dark_cube.location, E.dark_cube.rotation_euler, E.dark_cube.scale = c, q.to_euler(), (1, 1, 1)
+
+
+# ------------------------------------------------------------------ checking (no render)
+def report(E, near=0.06):
+    """Every frame of the action (EP2_HITCHECK=1 with the usual command line): the block's place, how much its fall speeds
+    up from frame to frame (9.81 / 24 = 0.409 m/s in free flight), and what is closer than `near` to what (0 = touching
+    or inside). His own parts and the block are only held against each other after the contact."""
+    from mathutils.bvhtree import BVHTree
+
+    def shape(ob):
+        me, mw = ob.data, ob.matrix_world
+        vs = [mw @ v.co for v in me.vertices]
+        return vs, BVHTree.FromPolygons(vs, [tuple(p.vertices) for p in me.polygons])
+
+    def apart(a, z):
+        if a[1].overlap(z[1]):
+            return 0.0
+        best = 9.0
+        for (vs, _), (_, tree) in ((a, z), (z, a)):
+            if len(vs) > 3000:                                               # the oak: only his points against it
+                continue
+            for v in vs:
+                hit_ = tree.find_nearest(v, best)
+                if hit_[0] is not None:
+                    best = min(best, hit_[3])
+        return best
+    body = {n: next(c for c in o.children if c.type == "MESH" and not c.name.endswith("_face")) for n, o in E.burst_parts.items()}
+    body.update(block=E.hit_cube, dark=E.dark_cube)
+    scene = {"stone": E.pillar, "button": E.button, "pad": E.pad, "trunk": E.upper[0], "leaves": E.upper[1], "drop": E.drop,
+             **{f"chunk{i}": c[0] for i, c in enumerate(E.chunks)}}
+    t1, last, speed = R.cube_hit_at(), None, None
+    for f in range(math.ceil((t1 - FLIGHT) * R.FPS), math.ceil(R.b("respawn") * R.FPS)):
+        t = f / R.FPS
+        E.frame_t = t
+        R.apply(E, t)
+        R.bpy.context.view_layer.update()
+        p = E.hit_cube.matrix_world.translation.copy()
+        now = None if last is None else (p.z - last.z) * R.FPS
+        gain = None if now is None or speed is None else speed - now
+        last, speed = p, now
+        here = {n: shape(o) for n, o in body.items() if o.matrix_world.translation.z > -100}
+        around = {n: shape(o) for n, o in scene.items() if o.matrix_world.translation.z > -100}
+        close = []
+        names = list(here)
+        for i, n in enumerate(names):
+            low = min(v.z for v in here[n][0]) - E.ground(p.x, p.y)
+            if low < -0.03 and t >= t1:
+                close.append(f"{n} {low:.2f} under the grass")
+            others = dict(around)
+            if t >= t1:
+                others.update({m: here[m] for m in names[i + 1:]})
+            elif n != "block":
+                others["block"] = here["block"]
+            for m, s in others.items():
+                x = apart(here[n], s)
+                if x < near:
+                    close.append(f"{n}-{m} {x:.2f}")
+        print(f"HIT {t:.3f} block ({p.x:.3f}, {p.y:.3f}, {p.z:.3f})", "" if gain is None else f"fall +{gain:.3f} m/s", "; ".join(close),
+              flush=True)
