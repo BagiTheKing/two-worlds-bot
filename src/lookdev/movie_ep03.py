@@ -108,6 +108,19 @@ def b(name, i=0):
     return B[name][i]
 
 
+RUIN_END = "noob_hi"                                      # the gate lies broken up to this beat (later shots are not re-rendered)
+
+
+def HIT():
+    """The blow: the dragon's chest rams the gate (between two frames; never read at build)."""
+    return b("burst") + 0.2
+
+
+def _ram(t):
+    """0..1: how far the ram heaves the dragon up into the beam, over its flight path."""
+    return ss(b("burst"), HIT() + 0.05, t) * (1 - ss(HIT() + 0.05, b("burst") + 0.75, t))
+
+
 def gp(E, v):
     return Vector((v.x, v.y, E.ground(v.x, v.y)))
 
@@ -443,6 +456,8 @@ def _portal(E, assets):
     E.portal_flow = m.node_tree.nodes[m["flow"]] if "flow" in m else None
     E.portal_power0 = 0.6
     E.portal_light0 = E.PP.light.data.energy
+    import fix_ep03_0034_8e49 as RUIN
+    RUIN.build(E, _emit_mat)                              # the pieces it breaks into (hidden)
 
 
 def _wall(E, assets):
@@ -861,13 +876,21 @@ def dragon(E, t):
     knock = ss(b("crash") + 0.08, b("crash") + 0.2, te) * (1 - ss(b("crash") + 0.9, b("noob_again", 1), te))
     pitch += 12 * knock
     # wings: folded through the portal, then spread; a glide when it skims after the wall; full beats in the bank
-    fold = 1 - ss(b("burst") + 0.45, b("burst") + 0.9, te)
+    fold = 1 - ss(b("burst") + 0.42, b("burst") + 0.68, te)              # they snap open once the shoulders are clear
     fold = max(fold, 0.85 * ss(b("wheel", 1) - 0.4, b("steve_wall"), te) * (1 - ss(b("crash") + 2.0, b("crash") + 2.6, te)))     # spread again only once past the ledge
     glide = max(0.8 * knock, 0.3 * ss(b("leap"), b("leap") + 0.3, te) * (1 - ss(b("noob_done"), b("noob_done") + 0.5, te)))
     flap = 1.15 * te + 0.5 * max(0.0, min(te, b("freeze")) - b("bank"))
     E._flap = flap
     glide = max(glide, plough)                   # the cage pass: wings out and level, the tip through the glass
     amp = 1.0 + 0.35 * ss(b("bank"), b("bank") + 0.4, te)
+    amp += 0.15 * ss(b("burst") + 0.5, b("burst") + 0.8, te) * (1 - ss(b("burst") + 1.1, b("burst") + 1.4, te))   # one deep stroke
+    tail_yaw = 0.0
+    if HIT() + 0.3 < te < b("noob_boss"):                    # the tail follows the turn late, in a curve
+        def heading(x):
+            d = _dragon_pos(E, x + 0.05) - _dragon_pos(E, x - 0.05)
+            return _yaw(Vector((d.x, d.y, 0)))
+        late = _wrap(heading(te - 0.15) - heading(te - 0.45)) / 0.3
+        tail_yaw = _clamp(-0.45 * late, -45, 45) * ss(HIT() + 0.3, HIT() + 0.7, te)
     jaw = 0.9 * ss(b("burst"), b("burst") + 0.15, te) * (1 - ss(b("burst") + 1.2, b("burst") + 1.5, te)) \
         + 0.8 * ss(b("wheel") + 0.1, b("wheel") + 0.3, te) * (1 - ss(b("wheel") + 1.2, b("wheel") + 1.4, te)) \
         + 0.7 * ss(b("build") + 1.0, b("build") + 1.2, te) * (1 - ss(b("crash") + 0.05, b("crash") + 0.15, te)) \
@@ -885,7 +908,7 @@ def dragon(E, t):
         neck_pitch += _clamp(el, -10, 40) * 0.6 * face
     heave = pose_dragon(D, te, flap=flap, amp=amp, glide=glide, neck_pitch=neck_pitch, neck_yaw=neck_yaw,
                         head_pitch=head_pitch, head_yaw=head_yaw, jaw=min(1.0, jaw), legs=1.7 - 0.7 * ss(b("bank") + 0.95, b("freeze") - 0.05, te), turn=_clamp(yaw_rate, -120, 120),
-                        frozen=None)
+                        tail_yaw=tail_yaw, frozen=None)
     if fold > 0:
         for side, sx in (("l", 1), ("r", -1)):
             D.wing[side].rotation_euler.z += math.radians(-sx * 70 * fold)
@@ -894,6 +917,16 @@ def dragon(E, t):
     pose_wrist(D, flap, amp, glide, fold)
     D.root.location = p + Vector((0, 0, heave))
     D.root.rotation_euler = (math.radians(pitch), math.radians(bank), math.radians(yaw))
+    # the ram: the shoulders heave up into the beam (z 8), then it drops back onto its path
+    ram = _ram(te)
+    E._unram = None
+    if ram > 0:
+        def placed():
+            return Matrix.Translation(D.root.location) @ D.root.rotation_euler.to_matrix().to_4x4()
+        path = placed()
+        D.root.location.z += 1.9 * ram
+        D.root.rotation_euler.x = math.radians(pitch - 6.0 * ram)
+        E._unram = path @ placed().inverted()               # back to the path's own pose (the clouds are cleared by that)
     if not frozen:
         E._dragon_last_rate = yaw_rate
     # the glitch: the missing texture, flickering in, on more and more
@@ -920,8 +953,8 @@ def light(E, t):
 
 
 def portal(E, t):
-    """It tears open over the pad: its blocks glitch in from scattered places, the membrane flares; it stays,
-    flickering, for the whole chapter (where they came from)."""
+    """It tears open over the pad: its blocks glitch in from scattered places, the membrane flares; it flickers
+    until the dragon rams it (HIT): then two stumps on the sill, loose cubes, no purple. Whole in Episode 4 (E.B3)."""
     PP = E.PP
     t0 = b("tear")
     rnd = random.Random(12)
@@ -940,6 +973,16 @@ def portal(E, t):
     E.portal_flow.inputs[1].default_value = (0.13 * t, 0.37 * t * (1 + 2 * surge), 0)
     PP.membrane.hide_render = on <= 0.01
     PP.light.data.energy = E.portal_light0 * on * flick * (1 + 2 * surge) * 0.6
+    import fix_ep03_0034_8e49 as RUIN
+    dt = None
+    if not hasattr(E, "B3") and HIT() <= t < b(RUIN_END):
+        dt = t - HIT()
+        for k in RUIN.BROKEN:
+            PP.blocks[k].hide_render = True
+        PP.membrane.hide_render = True
+        PP.light.data.energy = 0.0
+        E.portal_power.inputs[2].default_value *= 1 - ss(0.0, 0.25, dt)      # the torn pieces go dark as they fly
+    RUIN.place(E, dt, lambda x: dragon(E, HIT() + x))
 
 
 def tunnel(E, t):
@@ -1442,17 +1485,23 @@ def noob(E, t):
         bounce = abs(math.sin(dt * 6.0)) * 0.15 * math.exp(-dt * 1.5)
         face = dict(NF["awe"])
         pz.update({"arm_sl": {"fwd": 20, "out": 60}, "arm_sr": {"fwd": 20, "out": 60}})
-        if b("burst") <= t < b("burst") + 1.0:                   # it bursts over them: he ducks
-            k = ss(b("burst") + 0.2, b("burst") + 0.4, t) * (1 - ss(b("burst") + 0.8, b("burst") + 1.0, t))
-            pz.update({"chest_lean": 35 * k, "arm_sl": {"fwd": 150 * k, "out": 20}, "arm_sr": {"fwd": 150 * k, "out": 20}})
-            face = dict(NF["shock"])
-        if t >= b("burst") + 1.0:
+        if b("burst") <= t < b("noob_boss"):                      # the gate bursts: both arms fly up, then sink in awe
+            up = ss(HIT() + 0.04, HIT() + 0.2, t)
+            down = ss(b("burst") + 0.9, b("burst") + 1.5, t)
+            over = 8.0 * math.exp(-((t - (HIT() + 0.24)) / 0.07) ** 2) * up           # a little past, and back
+            arm = {"fwd": lerp(10 * up, 20, down), "out": lerp(lerp(20, 160, up) + over, 60, down)}
+            pz.update({"chest_lean": -8 * up * (1 - down), "arm_sl": dict(arm), "arm_sr": dict(arm)})
+            if t < b("burst") + 1.0:
+                face = dict(NF["shock"])
+        if t >= HIT() + 0.15:                                     # his head, then his body, follow it
+            k = ss(HIT() + 0.15, b("burst") + 1.0, t)
             tl, nd = _look(yaw, p, dragon_head(E), h=1.7)
-            pz["head_turn"], pz["head_nod"] = tl, nd
-            yaw = lerp(yaw, _face_to(p, dragon_head(E)), 0.5)
+            pz["head_turn"], pz["head_nod"] = tl * k, nd * k
+            yaw = yaw + _wrap(_face_to(p, dragon_head(E)) - yaw) * 0.5 * k
         if b("noob_boss") - 0.1 <= t < b("steve_hide"):            # BOSS FIGHT!
             k = ss(b("noob_boss") - 0.1, b("noob_boss") + 0.1, t)
-            pz.update({"arm_sl": {"fwd": 10, "out": 160 * k}, "arm_sr": {"fwd": 10, "out": 160 * k}})
+            arm = {"fwd": lerp(20, 10, k), "out": lerp(60, 160, k)}
+            pz.update({"arm_sl": dict(arm), "arm_sr": dict(arm)})
             bounce = abs(math.sin((t - b("noob_boss")) * 8.0)) * 0.3
             face = dict(HYPE)
         if t >= b("steve_hide"):
@@ -1852,7 +1901,10 @@ def _clear_head_sky(E, t, shot):
     if shot != "burst" or E.D.root.location.z < -100:
         return
     cam = _c(-4.6, -8.2, 1.2)
-    hd = (dragon_head(E) - cam).normalized()
+    head = dragon_head(E)
+    if getattr(E, "_unram", None) is not None:
+        head = E._unram @ head                               # the same clouds as without the ram: none jumps
+    hd = (head - cam).normalized()
     for c, obs in E.cloud_groups:
         d = c - cam
         if d.length < 400 and d.normalized().dot(hd) > math.cos(math.radians(22)):
@@ -1888,7 +1940,7 @@ def apply(E, t):
 
 # ------------------------------------------------------------------ the camera
 def camera(E, t, shot, t0, t1):
-    from ep10_p2_omg import handheld
+    from ep10_p2_omg import handheld, rumble
     bpy.context.view_layer.update()
     loc, look, lens, fstop, focus, shake = _cam(E, t, shot, t0, t1)
     hs = b("crash") + 0.1
@@ -1896,6 +1948,9 @@ def camera(E, t, shot, t0, t1):
     if b("freeze") <= t < b("glitch"):
         shake = 0.0                                          # nothing moves in the freeze: not even the camera
     y1, p1, r1 = handheld(t if t < b("freeze") else b("freeze"), shake)
+    if shot == "burst" and HIT() <= t < b("burst") + 0.8:     # the blow: one hard jolt, gone in 0.4 s
+        y2, p2, r2 = rumble(t, 1.5 * math.exp(-7 * (t - HIT())))
+        y1, p1, r1 = y1 + y2, p1 + p2, r1 + r2
     E.cam.location = loc
     E.cam.rotation_mode = "QUATERNION"
     E.cam.rotation_quaternion = M.P6.look_quat(look - loc) @ Quaternion((0, 1, 0), math.radians(y1)) \
@@ -2114,7 +2169,7 @@ def main():
     if os.path.exists(voice):
         from ep09_new import _lipsync
         E.mouth = _lipsync(tl, voice)
-    E.cuts = sorted(t0 for _, t0 in shot_bounds()) + [b("crash") + 0.1]
+    E.cuts = sorted(t0 for _, t0 in shot_bounds()) + [b("crash") + 0.1, HIT()]
     M._render(E, frames, out, apply, M.finish_forest)
 
 
