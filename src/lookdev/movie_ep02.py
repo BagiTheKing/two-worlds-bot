@@ -141,6 +141,7 @@ def build(tl, tex_dir, assets, res, samples):
     pk = sprite_item("iron_pickaxe", os.path.join(assets, "mcprep", "resourcepacks", "mcprep_default", "assets",
                                                   "minecraft", "textures", "item"), px=0.072)
     hold(E.S.arm, pk, "sr", up=25, face=60, collection=[E.S.rig])
+    FIX.keep_pick(E, pk)
     E.P.root.location = (0, 0, -500)
     _portal(E, assets)
     _button(E, assets)
@@ -2133,6 +2134,7 @@ def _run_jump(E, t, who, pz):
 
 def steve(E, t):
     from ep09_new import SF
+    FIX.grip(E, t)
     face = dict(SF["flat"])
     pz = {"arm_sr": {"fwd": 25, "out": 12, "elbow": 35}, "arm_sl": {"fwd": 10, "out": 8, "elbow": 20}}
     pt = place_times()
