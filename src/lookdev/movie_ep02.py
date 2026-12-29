@@ -39,6 +39,7 @@ import fix_ep02_0215_64ef as FIX                                      # noqa: E4
 import fix_ep02_0252_b45d as HIT                                      # noqa: E402  the block and the Noob (24.42-27.72 s)
 import fix_ep02_0233_9731 as SPILL                                    # noqa: E402  the mess from both worlds (24.42-27.72 s)
 import fix_ep02_0285_998d as LIFE                                     # noqa: E402  Steve's fight, the clearing alive (27.72-33.31 s)
+import fix_ep02_0303_9b08 as CORNER                                   # noqa: E402  Steve cornered (30.31-33.31 s)
 
 B = M.B
 STEVE0 = E1.STEVE2                         # where chapter 1 leaves Steve
@@ -160,6 +161,7 @@ def build(tl, tex_dir, assets, res, samples):
     FIX.build_bits(E)
     SPILL.build(E, assets)
     LIFE.build(E)
+    CORNER.build(E)
     return E
 
 
@@ -1081,6 +1083,8 @@ def lunge_end():
 def steve_spot(E, t):
     if FIX.fixing(E, t):
         return gp(E, FIX.steve_xy(FIX.clock(t)).to_3d())
+    if CORNER.on(E, t):
+        return gp(E, CORNER.steve_xy(CORNER.clock(t)).to_3d())
     if LIFE.on(E, t):
         return gp(E, LIFE.steve_xy(LIFE.clock(t)).to_3d())
     if t < b("lunge") + 0.65:
@@ -1128,6 +1132,8 @@ def zombie_state(E, k, t):
     (the suck), flail, glow, and 'cling' (the last one, held on the frame)."""
     if k in (1, 2) and FIX.fixing(E, t):
         return FIX.zombie_state(E, k, t)
+    if k < 3 and CORNER.on(E, t):
+        return CORNER.zombie_state(E, k, t)
     if k == 1 and LIFE.on(E, t):
         return LIFE.zombie_state(E, t)
     per = _personas()[k]
@@ -1392,6 +1398,9 @@ def zombies(E, t):
             continue
         if st.get("cling", 0) > 0:
             _cling_pose(E, Z, pers[k], t, st)
+            continue
+        if st.get("corner"):
+            CORNER.pose_zombie(E, Z, k, t, st)
             continue
         if st.get("life"):
             LIFE.pose_zombie(E, Z, t, st)
@@ -2417,6 +2426,8 @@ def steve(E, t):
         face = dict(SF["scared"])
     if FIX.steve_on(E, t):
         p, yaw, pz, face = FIX.steve(E, t)
+    elif CORNER.on(E, t):
+        p, yaw, pz, face = CORNER.steve(E, t)
     elif LIFE.on(E, t):
         p, yaw, pz, face = LIFE.steve(E, t)
     elif not getattr(E, "gait_recording", False):
@@ -2765,6 +2776,7 @@ def apply(E, t):
         HIT.cube(E, t)
     SPILL.apply(E, t)
     LIFE.scenery(E, t)
+    CORNER.dirt(E, t)
     camera(E, tc, name, t0, t1)
 
 
@@ -2791,6 +2803,8 @@ def camera(E, t, shot, t0, t1):
         # by the portal its violet would light their faces head-on: a violet rim, the faces in their own colours
         E.PP.light.data.energy *= 0.12 if t >= b("suck", 1) else 0.35
         E.key.data.energy *= 1.3
+    if shot == "chaos" and CORNER.on(E, t):
+        CORNER.lights(E, t)
     if shot in ("shadow", "circle", "toss", "dive"):
         # the camera looks up at the sky: aim the key at the two of them, not at the sky
         tgt = chars_mid(E)
@@ -2888,6 +2902,9 @@ def _cam(E, t, shot, t0, t1):
         loc, c, lens = _wide(E, t, t0, t1)
         loc = loc + Vector((0.0, 0.5, 0.0)) * u
         return loc, c, lens, 64.0, None, 0.06 + 0.6 * math.exp(-((t - b("portal_open") - 0.08) / 0.15) ** 2)
+    if shot == "chaos" and CORNER.on(E, t):
+        # low and close in front of Steve: the three closing in on him, the blow, then in on his face
+        return CORNER.cam(E, t)
     if shot in ("chaos", "suck"):
         loc, c, lens = _wide(E, t, t0, t1)
         return loc, c, lens, 64.0, None, 0.25 if shot == "chaos" else 0.3
@@ -3188,6 +3205,7 @@ def main():
         return
     if os.environ.get("EP2_LIFECHECK"):              # Steve's fight: the clearances, no render
         LIFE.report(E)
+        CORNER.report(E)
         return
     M._render(E, frames, out, apply, M.finish_forest)
 
@@ -3196,6 +3214,7 @@ FIX.R = sys.modules[__name__]                 # run as a script or imported: the
 HIT.R = sys.modules[__name__]
 SPILL.R = sys.modules[__name__]
 LIFE.R = sys.modules[__name__]
+CORNER.R = sys.modules[__name__]
 HIT.SHOWS, HIT.PUSH = SPILL.BRICK_SHOWS, SPILL.BRICK_PUSH      # the red brick shoves out last, amid the mess
 
 if __name__ == "__main__":
