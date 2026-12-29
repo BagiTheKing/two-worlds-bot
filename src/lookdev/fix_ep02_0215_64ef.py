@@ -22,10 +22,10 @@ CUT = 22.124                                # lock -> lunge
 LEAP, LAND = 22.624, 22.944
 Z1_A = Vector((-3.0, 1.7))                  # zombie 1: where the film has it
 Z1_C = Vector((-3.05, 1.12))                # ... its crouch
-Z1_D = Vector((-2.18, 1.15))                # ... its landing
-Z1_F = Vector((-1.55, 1.30))                # ... where it ends up, reaching at Steve
-Z2_STOP = Vector((-2.0, 2.74))              # zombie 2: stopped by the portal
-Z2_END = Vector((-1.65, 2.65))
+Z1_D = Vector((-2.22, 1.15))                # ... its landing
+Z1_F = Vector((-1.58, 1.30))                # ... where it ends up, reaching at Steve
+Z2_STOP = Vector((-1.85, 2.74))             # zombie 2: stopped by the portal, seen past zombie 1's head
+Z2_END = Vector((-1.40, 2.72))
 S_END = Vector((0.30, 1.55))                # Steve backs to here (the film has him elsewhere again once he is out of frame)
 HIP = 0.88125                               # a zombie's leg (12 px at 2.35 m)
 HIP_W = 0.1469                              # its hip from the middle, and half its leg's thickness
@@ -152,7 +152,7 @@ def z2_path(E):
 
     def path(c):
         s = min(max(c - L0, 0.0), 0.3)
-        p = p0 + v * (s - s * s / 0.6) + (Z2_STOP - rest) * ss(21.56, 22.06, c)
+        p = p0 + v * (s - s * s / 0.6) + (Z2_STOP - rest) * ss(21.56, 22.36, c)
         w = 0.30 * ss(23.04, 23.40, c) + 0.25 * ss(23.46, 23.78, c) + 0.25 * ss(23.84, 24.14, c) + 0.20 * ss(24.20, 24.50, c)
         p = p + (Z2_END - Z2_STOP) * w
         # its weight goes from one foot to the other: never a statue
@@ -262,11 +262,12 @@ def film_pose(E, k, t):
 
 Z1_RP = 9.0
 # bent at the hips, not tipped: in the air the chest is pitched far more than the legs; it folds over them as they take the
-# weight, comes up a little into the next step, and stays low as it goes after him
-Z1_CHEST = [(21.60, 14), (22.10, 16), (22.45, 38), (22.57, 42), (22.72, 40), (LAND, 42), (23.05, 58), (23.17, 55),
-            (23.38, 42), (23.58, 48)]
-Z1_ARM = [(21.60, 70), (21.85, 35), (22.12, 0), (22.45, -32), (22.57, -38), (22.71, 100), (22.80, 121), (23.00, 119),
-          (23.15, 96), (23.32, 88), (23.52, 96)]
+# weight, comes up a little into the next step, and stays low as it goes after him (zombie 2 is seen over its back)
+Z1_CHEST = [(21.60, 14), (22.10, 16), (22.45, 38), (22.57, 42), (22.72, 42), (22.90, 49), (22.98, 60), (23.10, 62),
+            (23.36, 51), (23.58, 54)]
+# the arms sag late, after the landing, then come up again and keep grabbing at him
+Z1_ARM = [(21.60, 70), (21.85, 35), (22.12, 0), (22.45, -32), (22.57, -38), (22.71, 100), (22.80, 122), (23.00, 126),
+          (23.15, 108), (23.30, 112), (23.50, 128)]
 
 
 def _z1_pose(c, yaw, p):
@@ -288,9 +289,13 @@ def _z1_pose(c, yaw, p):
     spread = ss(22.62, 22.76, c)
     pz = {"root_pitch": Z1_RP, "root_roll": 2.5 * go * lat, "chest_lean": chest, "chest_twist": tw, "chest_side": side,
           # both arms seen: the far one higher, the one on our side lower (his face is never behind it), and apart
-          "arm_r": {"fwd": arm - 8 * spread + 5 * grab * math.sin(5.2 * c), "out": 6 + 8 * back + 4 * spread, "twist": 0},
-          "arm_l": {"fwd": arm + 16 * spread + 5 * grab * math.sin(4.4 * c + 1.8), "out": 6 + 8 * back + 5 * spread, "twist": 0}}
-    pz.update(_aim_head(Z1_RP, tw, side, chest, turn + 0.6 * hold * math.sin(43 * c), -3,
+          # (one grab on every step, the arms in turn)
+          "arm_r": {"fwd": arm - 12 * spread + 8 * go * lat + 4 * grab * math.sin(5.2 * c),
+                    "out": 6 + 8 * back + 5 * spread, "twist": 0},
+          "arm_l": {"fwd": arm + 22 * spread - 8 * go * lat + 4 * grab * math.sin(4.4 * c + 1.8),
+                    "out": 6 + 8 * back + 16 * spread, "twist": 0}}
+    pz.update(_aim_head(Z1_RP, tw, side, chest, turn + 0.6 * hold * math.sin(43 * c),
+                        kf(c, [(22.80, -3), (22.98, 6), (23.40, 4)]),
                         -4 + 4 * _n(c, 0.9, 2.0) + 4 * go * lat))
     return pz
 
@@ -406,10 +411,10 @@ def steve_yaw(c):
 def _steve_feet(c):
     rest = {-1: _spot(steve_xy, steve_yaw, 22.3, 0.08, -1, 0.20), 1: _spot(steve_xy, steve_yaw, 22.3, -0.10, 1, 0.20)}
     #        lift    down    under him at, ahead, how wide: quick, uneven, one caught short before he nearly falls
-    right = [(22.655, 22.84, 22.92, -0.10, 0.26), (23.02, 23.14, 23.22, 0.06, 0.17), (23.31, 23.42, 23.55, 0.22, 0.30),
-             (23.70, 23.90, 24.06, 0.04, 0.20), (24.26, 24.42, 24.60, 0.16, 0.24)]
-    left = [(22.86, 23.00, 23.08, -0.10, 0.20), (23.16, 23.29, 23.38, 0.02, 0.28), (23.47, 23.66, 23.80, -0.24, 0.28),
-            (24.02, 24.20, 24.45, -0.17, 0.22)]
+    right = [(22.655, 22.84, 22.94, -0.18, 0.30), (23.06, 23.18, 23.25, -0.12, 0.22), (23.33, 23.42, 23.55, 0.26, 0.32),
+             (23.68, 23.88, 24.06, -0.10, 0.28), (24.26, 24.42, 24.60, 0.20, 0.27)]
+    left = [(22.88, 23.04, 23.12, -0.22, 0.26), (23.20, 23.31, 23.39, -0.06, 0.30), (23.47, 23.66, 23.80, -0.34, 0.32),
+            (24.00, 24.20, 24.45, -0.24, 0.27)]
     out = {}
     for key, s, st in (("foot_sl", -1, right), ("foot_sr", 1, left)):
         steps = [(x[0], x[1]) for x in st]
@@ -422,12 +427,13 @@ def _steve_feet(c):
     return out
 
 
-S_CHEST = [(CUT, -8), (22.50, -5), (22.62, -5), (22.79, -31), (22.98, -29), (23.16, -22), (23.30, -20), (23.45, -36),
-           (23.62, -14), (23.76, -19), (24.0, -12), (24.42, -9)]
-S_HIPS = [(CUT, 0.04), (22.60, 0.07), (22.79, 0.17), (23.12, 0.14), (23.30, 0.13), (23.45, 0.29), (23.66, 0.13), (24.0, 0.15),
-          (24.42, 0.17)]
+S_CHEST = [(CUT, -8), (22.50, -5), (22.62, -5), (22.79, -32), (22.98, -31), (23.16, -26), (23.30, -24), (23.45, -38),
+           (23.62, -22), (23.76, -26), (24.0, -18), (24.42, -16)]
+S_HIPS = [(CUT, 0.04), (22.60, 0.07), (22.79, 0.21), (22.98, 0.24), (23.14, 0.18), (23.30, 0.18), (23.45, 0.34), (23.64, 0.22),
+          (23.76, 0.25), (24.0, 0.19), (24.42, 0.21)]
 # - is to his left: away from the zombies
-S_SIDE = [(CUT, 0), (22.62, 0), (22.80, -9), (23.05, -6), (23.25, 2), (23.45, -15), (23.68, 7), (23.80, 5), (24.05, -4), (24.42, 0)]
+S_SIDE = [(CUT, 0), (22.62, 0), (22.80, -10), (23.05, -8), (23.25, 3), (23.45, -18), (23.62, -6), (23.76, -12), (24.02, 5),
+          (24.42, -2)]
 #          fwd, out, elbow, twist: his left arm with the pickaxe, low at his side until he flinches, then up to his chest
 S_PICK = [(CUT, (8, 28, 12, -4)), (22.40, (2, 20, 8, 0)), (22.62, (2, 20, 8, 0)), (22.79, (12, 3, 28, 16)), (22.95, (8, 3, 24, 14)),
           (23.28, (8, 4, 24, 14)), (23.45, (10, 14, 18, 8)), (23.66, (8, 3, 25, 15)), (24.42, (8, 2, 26, 16))]
@@ -493,7 +499,7 @@ def steve(E, t):
     drop = kf(c, S_HIPS)
     for key, (pos, up, fyaw, s) in _steve_feet(c).items():
         rel = pos - p
-        x, y, z = rel.dot(l_) - s * 0.125, -rel.dot(f), 0.20 * up
+        x, y, z = rel.dot(l_) - s * 0.125, -rel.dot(f), 0.25 * up
         drop = max(drop, 0.75 - math.sqrt(max(0.1, 0.745 ** 2 - x * x - y * y)) - z)       # his legs always reach the grass
         pz[key] = {"x": x * k_, "y": y * k_, "z": z * k_, "yaw": R._clamp(R._wrap(fyaw - yaw), -35, 35), "pitch": 10 * up}
     pz["hips_drop"] = drop * k_
@@ -513,7 +519,7 @@ def cam(E, t):
     w = ss(22.55, 23.80, c)
     at = _cam_xy(c)
     lk = _smooth(z1_xy, c).lerp(_smooth(steve_xy, c), 0.55)                  # the two of them, their feet in the picture
-    loc = R._g(E, at.x, at.y, lerp(1.45, 1.62, w))
+    loc = R._g(E, at.x, at.y, lerp(1.58, 1.72, w))                           # just over zombie 1's back: zombie 2's face past it
     look = R._g(E, lk.x, lk.y, lerp(1.0, 1.07, w))
     hs = R.M.P6._head(E.S.face, E.S.holder)
     shake = lerp(0.08, 0.2, w) + 0.5 * math.exp(-((c - LAND) / 0.1) ** 2)    # the jolt as it lands
