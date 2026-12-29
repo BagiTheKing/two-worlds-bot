@@ -35,6 +35,7 @@ import movie_ep01 as E1                                               # noqa: E4
 import movie_ep01_v10 as T                                            # noqa: E402  chapter 1 as the creator has it
 from ep10_entrance import FPS, lerp, ss                              # noqa: E402
 from kit.timeref import spread                                        # noqa: E402
+import fix_ep02_0215_64ef as FIX                                      # noqa: E402  the lunge (21.54-25.22 s)
 
 B = M.B
 STEVE0 = E1.STEVE2                         # where chapter 1 leaves Steve
@@ -152,6 +153,7 @@ def build(tl, tex_dir, assets, res, samples):
     _ripple(E)
     E.sc.render.motion_blur_shutter = 0.28                 # fast props stay readable
     E.mats_sky = {}
+    FIX.build_bits(E)
     return E
 
 
@@ -1071,6 +1073,8 @@ def lunge_end():
 
 
 def steve_spot(E, t):
+    if FIX.fixing(E, t):
+        return gp(E, FIX.steve_xy(FIX.clock(t)).to_3d())
     if t < b("lunge") + 0.65:
         return gp(E, STEVE_DONT)
     if t < b("chaos"):
@@ -1114,6 +1118,8 @@ def _cruise(u, a=0.2):
 def zombie_state(E, k, t):
     """Where zombie k is and what it is doing: p, yaw, phase (None standing), arms_up, lean, look, lunge, lift
     (the suck), flail, glow, and 'cling' (the last one, held on the frame)."""
+    if k in (1, 2) and FIX.fixing(E, t):
+        return FIX.zombie_state(E, k, t)
     per = _personas()[k]
     x_out, after, chaos_to = ZOMBIES[k]
     t0 = z_out(k)
@@ -1360,6 +1366,7 @@ def zombies(E, t):
     from mob import pose_mob, zombie_pose
     pers = _personas()
     mouth = portal_mouth(E)
+    FIX.grass(E, t)
     for k, Z in enumerate(E.Z):
         st = zombie_state(E, k, t)
         if st is None:
@@ -1375,6 +1382,9 @@ def zombies(E, t):
             continue
         if st.get("cling", 0) > 0:
             _cling_pose(E, Z, pers[k], t, st)
+            continue
+        if st.get("fix"):
+            FIX.pose_zombie(E, Z, k, t, st)
             continue
         p, yaw = st["p"], st["yaw"]
         lk = st["look"] - (p + Vector((0, 0, 1.6)))
@@ -2051,6 +2061,7 @@ def gait_record(E):
             rec["N"] = (Vector(loc), yaw)
     M.set_steve, M.set_noob = fake_s, fake_n
     E.gait_recording = True
+    film_was, E.film = getattr(E, "film", False), True          # the film's own paths: the lunge (FIX) places its own feet
     tracks = {"S": [], "N": [], **{f"Z{k}": [] for k in range(len(E.Z))}}
     n = int(round(E.tl["length"] / GAIT_DT)) + 2
     try:
@@ -2073,6 +2084,7 @@ def gait_record(E):
     finally:
         M.set_steve, M.set_noob = real_s, real_n
         E.gait_recording = False
+        E.film = film_was
     data = {"version": GAIT_VERSION, "beats": {k: list(v) for k, v in B.items()}, "dt": GAIT_DT, "tracks": tracks}
     try:
         os.makedirs(os.path.dirname(GAIT_FILE), exist_ok=True)
@@ -2208,7 +2220,7 @@ def steve(E, t):
     elif t < b("chaos"):
         # frozen, afraid of a false move; the hand; the lock; the lunge: he throws himself back; terrified
         p = steve_spot(E, t)
-        z1 = zombie_state(E, 1, t)
+        z1 = FIX.film_state(E, 1, t)
         z0 = zombie_state(E, 0, t)
         watch = (z1["p"] if (z1 and t >= b("pour_out") + 0.9) else (z0["p"] if z0 else gp(E, PORTAL))) + Vector((0, 0, 1.8))
         y_watch = _yaw(watch - p)
@@ -2389,7 +2401,9 @@ def steve(E, t):
             pz["foot_sl"] = {"y": 0.3, "z": 0.2}
             pz["foot_sr"] = {"y": 0.45, "z": 0.3}
         face = dict(SF["scared"])
-    if not getattr(E, "gait_recording", False):
+    if FIX.steve_on(E, t):
+        p, yaw, pz, face = FIX.steve(E, t)
+    elif not getattr(E, "gait_recording", False):
         p = gait_steve(E, t, p, pz)
     pz = life(E, "steve", alive(pz, t, 21), face, t, 21)
     w = ss(b("look_up") + 0.05, b("look_up") + 0.65, t)
@@ -2467,7 +2481,7 @@ def noob(E, t):
         p = p + Vector((0, 0, 0.1 * bounce * k))
         face = dict(NF["happy"])
         if t >= b("pour_hand"):
-            zs = [zombie_state(E, i, t) for i in range(3)]
+            zs = [FIX.film_state(E, i, t) for i in range(3)]
             near = [z_ for z_ in zs if z_ is not None]
             hop = sum(math.exp(-((t - (z_out(i) + 0.9)) / 0.12) ** 2) for i in range(3))
             slow = ss(b("hit_slow"), b("hit_slow", 1), t)
@@ -2870,7 +2884,7 @@ def _cam(E, t, shot, t0, t1):
         return loc, _g(E, 0.4, 0.5, 1.45), 24, 64.0, None, 0.05
     if shot == "lock":
         # medium, from Steve's side: the eager one's head comes round to him, its eyes flare; Steve in the edge
-        h = _zhead(E, 1)
+        h = E.film_z1_head if FIX.fixing(E, t) else _zhead(E, 1)      # the film's camera, whatever its head does now
         s_ = M.P6._head(E.S.face, E.S.holder)
         d = Vector(((s_ - h).x, (s_ - h).y, 0)).normalized()
         side = Vector((-d.y, d.x, 0))
@@ -2878,6 +2892,9 @@ def _cam(E, t, shot, t0, t1):
             side = -side
         loc = h.lerp(s_, 0.35) + side * 4.6 + Vector((0, 0, -0.3))
         return loc, h.lerp(s_, 0.3) + Vector((0, 0, -0.35)), 30, 8.0, None, 0.03
+    if shot in ("lunge", "fear") and FIX.fixing(E, t):
+        # low and close, one movement through both: the crouch and the leap at the left, Steve's face at the right
+        return FIX.cam(E, t)
     if shot == "lunge":
         # side on and low: it lunges in from the left, arms up; Steve throwing himself back at the right
         a = gp(E, lunge_end())
@@ -3138,6 +3155,8 @@ def main():
     E.cuts = sorted(t0 for _, t0 in shot_bounds()) + [cube_hit_at(), smash_at()]
     M._render(E, frames, out, apply, M.finish_forest)
 
+
+FIX.R = sys.modules[__name__]                 # run as a script or imported: the fix works on this module
 
 if __name__ == "__main__":
     main()
