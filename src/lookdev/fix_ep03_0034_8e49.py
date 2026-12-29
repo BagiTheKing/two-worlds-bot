@@ -4,7 +4,7 @@
     place(E, dt, pose)      # every frame: dt seconds after the blow, or None for the whole gate (all pieces hidden)
 
 Everything is a closed form of dt. The paths are chosen once, at the first broken frame, from one fixed seed: a path that
-would meet the characters, the set, the camera or the passing dragon is drawn again (pose(dt) poses the dragon; portal()
+would meet the characters, the set, the camera or the passing dragon, or crowd its open wings in the picture, is drawn again (pose(dt) poses the dragon; portal()
 runs before dragon() in apply(), so the frame's own pose follows). Every machine finds the same paths.
 """
 import math
@@ -27,14 +27,14 @@ REST = {
     (19, (-1, 1, 1), False): (1.45, 4.73, SILL, 0.90, 28),
     (20, (-1, -1, 1), False): (0.75, 4.47, SILL, 0.80, -40),
     (15, QUARTER_OF, True): (-1.1, 4.5, SILL, 1.00, 33),
-    # the pad: a huddle at its left corner, one alone, a heap on the right (the small one lands last, on top)
+    # the pad: a huddle at its left corner, a big and a small one in the middle, three on the right
     (14, (-1, -1, 1), False): (-2.45, 1.5, PAD, 1.00, 25),
     (15, (1, -1, -1), False): (-1.85, 2.1, PAD, 1.05, -38),
     (8, QUARTER_OF, True): (-2.55, 2.15, PAD, 1.50, 50),
     (7, (1, -1, -1), False): (-0.35, 1.45, PAD, 1.45, -17),
     (10, (-1, -1, -1), False): (1.2, 2.15, PAD, 1.40, 40),
     (21, (-1, -1, -1), False): (1.75, 1.6, PAD, 1.05, 12),
-    (21, QUARTER_OF, True): (1.72, 1.63, PAD + 0.5, 1.60, 52),
+    (21, QUARTER_OF, True): (0.35, 2.1, PAD, 1.05, 52),
     (20, (1, -1, -1), False): (2.6, 2.1, PAD, 1.00, -30),
 }
 
@@ -52,6 +52,11 @@ SHOULDERS = Vector((0.0, 4.6, 7.7))                         # where they hit the
 G2 = 4.9
 HOP_T, HOP_H = 0.28, 0.1
 TIMES = [0.14 + 0.04 * k for k in range(23)]                 # when the dragon is checked
+OPEN = (0.56, 0.92)                                         # while its wings are open over them: clear sky round it
+# the picture then (the camera's aim at 4.33 s; it hardly pans in this time)
+AHEAD = (Vector((1.5, -0.4, 3.75)) - CAMERA).normalized()
+RIGHT = Vector((AHEAD.y, -AHEAD.x, 0)).normalized()
+UP = RIGHT.cross(AHEAD)
 
 
 def _ss(a, b, x):
@@ -233,17 +238,53 @@ def _hits(p, dragon, most):
     return n
 
 
+def _screen(q):
+    """Where a point is in the picture (the frame is x -1..1, y -0.56..0.56) and how deep; None behind the lens."""
+    d = q - CAMERA
+    z = d.dot(AHEAD)
+    return (d.dot(RIGHT) / z, d.dot(UP) / z, z) if z > 0.3 else None
+
+
+def _outline(boxes):
+    """The dragon in the picture, a rectangle round each of its parts."""
+    out = []
+    for _, _, m, _, l, h in boxes:
+        c = [_screen(m @ Vector((x, y, z))) for x in (l[0], h[0]) for y in (l[1], h[1]) for z in (l[2], h[2])]
+        c = [v for v in c if v]
+        if c:
+            out.append((min(v[0] for v in c), max(v[0] for v in c), min(v[1] for v in c), max(v[1] for v in c)))
+    return out
+
+
+def _crowds(p, outlines):
+    """At how many moments the piece is seen on or close round the open dragon."""
+    n = 0
+    for dt, rects in outlines:
+        u = dt - p.delay
+        if p.rest and u >= p.T:
+            continue
+        s = _screen(_fly(p, u))
+        if s is None or abs(s[0]) > 1.05 or abs(s[1]) > 0.62:
+            continue
+        r = 0.04 + 0.7 * p.s / s[2]
+        n += any(x0 - r < s[0] < x1 + r and y0 - r < s[1] < y1 + r for x0, x1, y0, y1 in rects)
+    return n
+
+
 def _solve(E, pose):
     rnd = random.Random(3460)
     dragon = [(dt, _dragon_boxes(E, dt, pose)) for dt in TIMES]
+    outlines = [(dt, _outline(boxes)) for dt, boxes in dragon if OPEN[0] < dt < OPEN[1]]
     for p in E.ruin:
         if p.stay:
             continue
         if p.rest:
             best = None
-            for f in (1.0, 1.05, 1.1, 1.16):
+            for f in (1.0, 0.93, 0.86, 0.8, 0.74, 1.05, 1.1, 1.16):     # sooner down, below the open wings, if that is clearer
                 _land(p, p.rest[3] * f)
-                n = _hits(p, dragon, 99)
+                if best is not None and p.v.z < -4.5:
+                    continue
+                n = 3 * _hits(p, dragon, 99) + _crowds(p, outlines)
                 if best is None or n < best[0]:
                     best = (n, p.T)
             _land(p, best[1])
@@ -261,13 +302,15 @@ def _solve(E, pose):
             else:                                           # out and toward the camera, each its own way
                 a = math.radians(rnd.uniform(15, 70))
                 vx, vy = sp * math.cos(a), -sp * math.sin(a)
-            p.v = Vector((side * max(1.5, vx), vy, rnd.uniform(1.0, 6.0) if beam else rnd.uniform(-1.5, 4.5)))
-            if _blocked(p):
+            # up only where that leaves the sky round the open dragon clear; else out to the side or down
+            p.v = Vector((side * max(1.5, vx), vy, rnd.uniform(-5.0, 5.0) if beam else rnd.uniform(-4.5, 4.0)))
+            n = _crowds(p, outlines)
+            if (best and n >= best[0]) or _blocked(p):
                 continue
-            n = _hits(p, dragon, best[0] if best else 99)
+            n += 3 * _hits(p, dragon, 99)                       # (through the dragon is worse than in front of it)
             if best is None or n < best[0]:
                 best = (n, p.v.copy())
-            if n == 0 or k > 80:
+            if n == 0:
                 break
         p.v = best[1] if best else Vector((side * rnd.uniform(4, 8), rnd.uniform(0.5, 2.0), rnd.uniform(0, 4)))
         p.w = Vector([rnd.choice((-1, 1)) * rnd.uniform(2.5, 10.0) for _ in range(3)])

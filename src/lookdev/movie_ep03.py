@@ -885,7 +885,7 @@ def dragon(E, t):
     amp = 1.0 + 0.35 * ss(b("bank"), b("bank") + 0.4, te)
     amp += 0.05 * ss(b("burst") + 0.5, b("burst") + 0.8, te) * (1 - ss(b("burst") + 1.1, b("burst") + 1.4, te))   # one deep stroke
     if te < b("noob_boss"):                                  # (no deeper: the wingtip comes down close over the checkpoint)
-        flap += 0.1 * ss(b("burst") + 0.5, b("burst") + 0.9, te)          # a little earlier: sweeping down over the two
+        flap += 0.14 * ss(b("burst") + 0.5, b("burst") + 0.9, te)         # a little earlier: sweeping down over the two
     tail_yaw = tail_pitch = 0.0
     if HIT() + 0.3 < te < b("noob_boss"):                    # the tail follows the turn late, in a curve
         def heading(x):
@@ -893,9 +893,9 @@ def dragon(E, t):
             return _yaw(Vector((d.x, d.y, 0)))
         late = _wrap(heading(te - 0.15) - heading(te - 0.45)) / 0.3
         tail_yaw = _clamp(-0.45 * late, -45, 45) * ss(HIT() + 0.3, HIT() + 0.7, te)
-        out = ss(b("burst") + 1.2, b("burst") + 1.65, te)      # climbing away: it still lies along the bend it flew, to our left
-        tail_yaw = lerp(tail_yaw, -75.0, out)
-        tail_pitch = 24.0 * out                              # and curls up, clear of the body against the sky
+        out = ss(b("burst") + 1.2, b("burst") + 1.65, te)      # climbing away: one plain curve, back to our left and up into the
+        tail_yaw = lerp(tail_yaw, 0.195 * _clamp(yaw_rate, -120, 120), out)     # sky, above the low wing (a sideways bend lay
+        tail_pitch = 70.0 * out                              # along that wing); the 0.195 takes out pose_dragon's own turn swing
     jaw = 0.9 * ss(b("burst"), b("burst") + 0.15, te) * (1 - ss(b("burst") + 1.2, b("burst") + 1.5, te)) \
         + 0.8 * ss(b("wheel") + 0.1, b("wheel") + 0.3, te) * (1 - ss(b("wheel") + 1.2, b("wheel") + 1.4, te)) \
         + 0.7 * ss(b("build") + 1.0, b("build") + 1.2, te) * (1 - ss(b("crash") + 0.05, b("crash") + 0.15, te)) \
@@ -920,6 +920,16 @@ def dragon(E, t):
             D.tip[side].rotation_euler.z += math.radians(-sx * 75 * fold)
     from fix_ep03_0222_7fec import pose_wrist
     pose_wrist(D, flap, amp, glide, fold)
+    if b("burst") + 0.6 < te < b("burst") + 1.3:              # the downstroke passes the camera: both wings read, inside the picture
+        away = 1 - ss(b("burst") + 0.97, b("burst") + 1.22, te)
+        near = ss(b("burst") + 0.66, b("burst") + 0.86, te) * away
+        far = ss(b("burst") + 0.76, b("burst") + 0.92, te) * away
+        # the near wing (l): its outer half comes down with the arm instead of trailing up out of the frame, the arm not so
+        # low that the wing covers the body; the far one (r) is carried higher, clear of the Noob. (+ raises, in degrees)
+        for side, sx, k, arm, fore, hand in (("l", 1, near, 9, -12, -10), ("r", -1, far, 20, -4, -4)):
+            D.wing[side].rotation_euler.y += math.radians(arm * sx * k)
+            D.tip[side].rotation_euler.y += math.radians(fore * sx * k)
+            D.wrist[side].rotation_euler.y += math.radians(hand * sx * k)
     D.root.location = p + Vector((0, 0, heave))
     D.root.rotation_euler = (math.radians(pitch), math.radians(bank), math.radians(yaw))
     # the ram: the shoulders heave up into the beam (z 8), then it drops back onto its path
