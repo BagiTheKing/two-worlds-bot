@@ -1,6 +1,6 @@
 """Episode 2, 24.42-27.72 s: the portal does not spit out one lonely brick, it spills an unstopped mess from both worlds.
 
-38 pieces, half small Minecraft blocks, half studded plastic, gush out of the swirl in uneven clumps, over and between the
+43 pieces, half small Minecraft blocks, half studded plastic, gush out of the swirl in uneven clumps, over and between the
 zombies: free arcs at 9.81 m/s2, one to three shrinking bounces, a short slide, rest. None of them touches anybody; the only
 one that reaches the Noob is the film's red brick (fix_ep02_0252_b45d), which shoves out of the swirl amid them.
 
@@ -32,12 +32,17 @@ STEP = 0.02                                 # how finely the paths are checked (
 # when each piece is let go, after b('hit_see'): a gush, then uneven clumps
 LAUNCH = [0.020, 0.024, 0.027, 0.040, 0.046, 0.050, 0.052, 0.075, 0.079, 0.083, 0.087, 0.110, 0.114, 0.135, 0.148, 0.156,
           0.175, 0.183, 0.230, 0.239, 0.244, 0.330, 0.338, 0.349, 0.440, 0.452, 0.585, 0.598,
-          0.660, 0.672, 0.790, 0.995, 1.010, 1.023, 1.330, 1.345, 1.700, 1.860]
+          0.660, 0.672, 0.790, 0.995, 1.010, 1.023, 1.330, 1.345, 1.700, 1.860,
+          0.280, 0.290, 0.460, 0.600, 0.800]                                    # the late ones of the close-up (LATE)
 # where it goes: C past the Noob at the left of the close-up, S past him at its right, R the grass right of the portal,
 # L the last ones, seen at the left of 'hit'; all the others M, in front of the portal
-KIND = {0: "C", 4: "C", 8: "C", 11: "C", 5: "S", 13: "S", 2: "R", 7: "R", 10: "R", 16: "R", 18: "R", 20: "R", 36: "L", 37: "L"}
+KIND = {0: "C", 4: "C", 8: "C", 11: "C", 5: "S", 13: "S", 2: "R", 7: "R", 10: "R", 16: "R", 18: "R", 20: "R", 36: "L", 37: "L",
+        38: "C", 39: "C", 40: "S", 41: "S", 42: "C"}
 # when those of the close-up are seen in it (film seconds)
-SEEN = {0: 25.333, 4: 25.417, 8: 25.375, 11: 25.458, 5: 25.333, 13: 25.458}
+SEEN = {0: 25.333, 4: 25.417, 8: 25.375, 11: 25.458, 5: 25.333, 13: 25.458,
+        38: 25.59, 39: 25.65, 40: 25.80, 41: 25.99, 42: 26.11}
+# the mess goes on in the close-up: planned after all the others, whose paths stay as they are; down again by 26.6 s
+LATE = {38: "Bright orange", 39: "cobble", 40: "Bright blue", 41: "planks", 42: "Institutional white"}
 INSTEAD = {"S": "C", "C": "M", "R": "M", "L": "M"}                      # no free path of that kind: this kind
 TRIES = {"C": 5000, "S": 3000, "R": 4000, "L": 2000, "M": 2500}
 
@@ -128,7 +133,10 @@ def build(E, assets):
         rnd = random.Random(SEED * 100 + k)
         near = KIND.get(k) in ("C", "S")
         # both worlds in every clump, never strictly in turn
-        if (k + (k // 5)) % 2 == 0:
+        if k in LATE:
+            what, flat = LATE[k], Quaternion()
+            ob, pts = _block(E, k, what, 0.24) if what in BLOCKS else _brick(E, k, PLASTIC[0], what)
+        elif (k + (k // 5)) % 2 == 0:
             what = BLOCKS[(n_block + n_block // 4) % 4]
             ob, pts = _block(E, k, what, rnd.uniform(0.18, 0.22) if near else rnd.uniform(0.20, 0.34))
             flat = Quaternion()
@@ -143,7 +151,7 @@ def build(E, assets):
             n_brick += 1
         ob.rotation_mode = "QUATERNION"
         ob.location = (0, 0, -300)
-        E.spill.append({"ob": ob, "pts": pts, "r": max(p.length for p in pts), "what": what,
+        E.spill.append({"ob": ob, "pts": pts, "r": max(p.length for p in pts), "what": what, "late": k in LATE,
                         "flat": Quaternion(UP, rnd.uniform(0, 2 * math.pi)) @ flat, "path": None, "t0": None})
 
 
@@ -290,7 +298,7 @@ class Around:
             return False
         return not (abs(x) <= w - 1 - r and 1 + r <= z <= h - 1 - r)
 
-    def body(self, i, p, r):
+    def body(self, i, p, r, late=False):
         """Steve, the zombies with their arms held out, the Noob."""
         a, z = p.to_2d(), p.z - self.floor
         if z - r < 2.1 and (a - self.s[i]).length < 0.55 + r:
@@ -307,7 +315,7 @@ class Around:
         if t >= R.b("hit"):                                                  # his parts fly here
             return (a - Vector((2.1, -0.7))).length < 2.3
         n = R.NOOB_BTN.to_2d().lerp(HIT.STAND, ss(25.68, 26.05, HIT.clock(t)))
-        return z - r < 2.6 and (a - n).length < 1.25 + r
+        return z - r < (2.25 if late and HIT.clock(t) < 26.2 else 2.6) and (a - n).length < 1.25 + r
 
     def thing(self, p, r, moving):
         z = p.z - self.floor
@@ -323,7 +331,7 @@ class Around:
             return any(tree.find_nearest(p, r + 0.05)[0] is not None for tree in self.oak)
         return False
 
-    def lens(self, t, p, r, air):
+    def lens(self, t, p, r, air, late=False):
         """Too near a camera, or in front of the Noob's face in his close-up."""
         if t < R.b("hit_slow"):
             return (p - self.see.loc).length < 1.2 + r
@@ -334,6 +342,8 @@ class Around:
         x, y, z = self.slow(p)
         if abs(y) > 1.1 or z <= 0:
             return False
+        if late:                                                             # never before him; off the air when the red brick comes
+            return (z < 2.8 and -0.85 < x < 1.1) or (air and HIT.clock(t) > 26.58 and abs(x) < 1.1 and p.z - self.floor > r + 0.03)
         return (z < 2.8 and abs(x) < 0.35) or (air and HIT.clock(t) > 26.2 and abs(x) < 0.60)
 
     def seen_from_portal_side(self, p, r):
@@ -360,7 +370,7 @@ class Around:
                 continue
             p, q, air = path.at(t - t0)
             moving = t - t0 < path.t_rest
-            if self.body(i, p, r) or self.lens(t, p, r, air):
+            if self.body(i, p, r, pc["late"]) or self.lens(t, p, r, air, pc["late"]):
                 return None
             if moving or still is None:
                 if self.frame(p, r) or self.thing(p, r, moving):
@@ -394,9 +404,11 @@ def _draw(A, pc, k, kind, t0, rnd):
     if kind in "CS":
         # through a point of the close-up at a moment of it, then on to the grass
         if kind == "C":
-            at = A.slow.point(rnd.uniform(-0.93, -0.72), rnd.uniform(-0.28, 0.75), rnd.uniform(3.0, 4.6))
+            y = (-0.35, 0.20) if SEEN.get(k, 0) > 26 else (-0.28, 0.75)       # the last one low: it is soon down
+            at = A.slow.point(rnd.uniform(-0.93, -0.72), rnd.uniform(*y), rnd.uniform(3.0, 4.6))
         else:
-            at = A.slow.point(rnd.uniform(0.50, 0.93), rnd.uniform(-0.10, 0.60), rnd.uniform(2.2, 4.2))
+            z = (3.0, 4.6) if pc["late"] else (2.2, 4.2)                      # behind him
+            at = A.slow.point(rnd.uniform(0.50, 0.93), rnd.uniform(-0.10, 0.60), rnd.uniform(*z))
         T = R.b("hit_slow") + SEEN.get(k, 25.40) - HIT.SLOW0 - t0
     else:
         x, y = {"R": ((-1.3, 0.7), (2.1, 3.05)), "L": ((-1.9, 0.2), (0.1, 2.9)), "M": ((-6.2, -1.1), (-2.2, 2.7))}[kind]
@@ -422,7 +434,7 @@ def plan(E):
     try:
         R.bpy.context.view_layer.update()
         A = Around(E)
-        order = sorted(range(len(LAUNCH)), key=lambda k: "CSRLM".index(KIND.get(k, "M")) * 100 + k)      # the hardest first
+        order = sorted(range(len(LAUNCH)), key=lambda k: (k in LATE, "CSRLM".index(KIND.get(k, "M")), k))      # the hardest first
         for k in order:
             pc = E.spill[k]
             t0 = R.b("hit_see") + LAUNCH[k]
