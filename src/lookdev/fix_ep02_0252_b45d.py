@@ -29,9 +29,10 @@ YAW = -90.0                                 # he can stay near the middle of the
 SINK_HEAD, SINK_CHEST = 0.20, 0.14          # the duck (studs): his head between his shoulders, his chest down on his hips
 LEG, HIP_W = 0.769, 0.1923                  # his leg, and its hip from the middle (= half its thickness)
 UP = Vector((0, 0, 1))
-# How many frames at the end of the shot 'hit' stay the film's own. 1: the frame at 27.708 s is exactly the old picture; the
-# parts are thrown so that they arrive in it (class Fall).
-KEEP = 1
+# How many frames at the end of the shot 'hit' stay the film's own. 2: the parts are thrown so that they arrive (class Fall)
+# in the old picture at 27.667 s, the last one before the film goes on at 27.708 s. So the step over that join is the film's
+# own step; with 1 the picture before the join was still a different one.
+KEEP = 2
 
 
 def clock(t):
