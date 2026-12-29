@@ -101,7 +101,7 @@ async function work() {
     for (let k = 0; ; k++) { if (!gem) await choose(); if (!gem) throw Object.assign(new Error('Google\'s free share for Gemini is used up for now.'), { kind: 'limit' }); try { return await ask(o, gem); } catch (e) { if (e.kind !== 'limit' || k >= kinds.length || (S.standIn && k >= 1)) throw e; gem = null; } }
   };
   media.start(D, () => S);
-  const fix = require('./fix'); fix.start(D, () => S);
+  const fix = require('./fix'); fix.start(D, () => S); fix.bus.on('step', (t) => log(t));   // (which fix, which step, how it went: never what is in it, the log is public)
   for (const x of st.list) { if (x.ai && !x.understood) x.ai = false; }                     // (films are made on the person's computer)
   const pics = await cloud.take(STATE, 'pics') || {}, sent = {}, files = {}, sum = (b) => crypto.createHash('sha1').update(b).digest('hex');
   for (const [n, b] of Object.entries(pics)) { const t = open(own.key, b, true); files[n.slice(5, -4)] = t.toString('base64'); sent[n] = sum(t); }
@@ -138,7 +138,7 @@ async function work() {
     if (Date.now() - t0 > (+process.env.NIGHT_HOURS || 4.9) * HOURS) {
       fix.rest(); for (let i = 0; fix.busy() && i < 80; i++) await new Promise((r) => setTimeout(r, 15000)); await fix.hush();
       const chain = moved ? 0 : (st.chain || 0) + 1; await save({ run: null, chain });
-      if (chain < 3) await order(own.key, 'go'); log('My time is up; the next machine goes on.'); return end(0);
+      if (chain < (fix.waiting() ? 40 : 3)) await order(own.key, 'go'); log('My time is up; the next machine goes on.'); return end(0);
     }
     await new Promise((r) => setTimeout(r, +process.env.NIGHT_EVERY || 20000));
   }

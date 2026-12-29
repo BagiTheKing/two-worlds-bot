@@ -75,6 +75,7 @@ all this, on their computer. It does this:
   (a minute, an hour or four, by what Google says), one that fails rests half a day. **Work never waits for one of the two:** when
   Gemini has nothing left there, Claude does Gemini's steps too (`standIn` in `fix.js`), and Gemini gets them back an hour later if it
   is there again. What stopped by itself is started again up to three times; a fix that waits 12 h for a clip is built from its words.
+  A plan that is used up is waited for, half an hour at a time and up to a week, and never counts as a fault. The log names every step.
 - **On a server** (`dualforge/server/`): `install.sh` puts the Studio, Claude and Gemini on a server of the creator's own, so the phone
   needs no computer. `DUALFORGE_SERVER=1` opens the phone's door only on the Tailscale address and lets a linked phone do everything;
   `ctl.js` is behind the command `studio` there. The guide is `dualforge/server/README.md`.

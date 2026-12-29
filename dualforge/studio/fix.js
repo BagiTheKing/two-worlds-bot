@@ -23,6 +23,7 @@ function start(dir, getSettings) {
   fs.mkdirSync(DIR, { recursive: true });
   try { list = JSON.parse(fs.readFileSync(F, 'utf8')); } catch { list = []; }
   for (const x of list) if (x.stage === 'stopped' && AT_WORK.includes(x.back) && REFUSED.test(x.why || '')) { x.stage = x.back; delete x.why; x.tries = 0; }   // stopped by a refused command: the Studio handles that itself now
+  spent();
   const early = ['around', 'plan', 'answer'];                                    // begun by an older Studio and not built yet: first sort out what matters in the clip
   for (const x of list) if (!x.take && x.understood) { if (early.includes(x.stage)) x.stage = 'scout'; else if (x.stage === 'stopped' && early.includes(x.back)) x.back = 'scout'; if (early.includes(x.next)) x.next = 'scout'; }
   try { away = JSON.parse(fs.readFileSync(AWAY(), 'utf8')); } catch { away = null; }
@@ -170,7 +171,7 @@ async function unpack(p) {
     }
     if (MID.includes(s) && !(s === 'around' && !y.understood)) { fresh(y); say(y, 'machine', 'It goes on in this Studio now. This one was half way, so its Blender code is written again.'); }
   }
-  away = null; fs.rmSync(AWAY(), { force: true }); adopted = false; resting = false; save(); setTimeout(tick, 50);
+  spent(); away = null; fs.rmSync(AWAY(), { force: true }); adopted = false; resting = false; save(); setTimeout(tick, 50);
 }
 /** Handed over to GitHub (night.js), and back. */
 async function lend(send) { if (away) throw new Error('Your fixes are somewhere else already.'); away = { night: true, code: '' }; try { await hush(); await send(goods(), papers()); away = { night: true, at: Date.now() }; fs.writeFileSync(AWAY(), JSON.stringify(away), { mode: 0o600 }); save(); } catch (e) { away = null; save(); setTimeout(tick, 50); throw e; } }
@@ -194,6 +195,10 @@ let adopted = false;
 // Work never waits for one of the two: when Gemini has nothing left, Claude does Gemini's part too, until Gemini is back (settings.standIn).
 let without = 0, tiredClaude = 0, subbing = false;
 const standing = () => subbing, REST = 60 * 60000;
+/** Stopped by an older Studio only because the plan was used up for some hours: that was never a fault of the fix. */
+function spent() { for (const x of list) if (x.stage === 'stopped' && AT_WORK.includes(x.back) && x.why !== 'You stopped it.' && cli.LIMIT.test(x.why || '')) { x.stage = x.back; x.since = Date.now(); x.tries = 0; delete x.why; delete x.auto; delete x.autoAt; delete x.retryAt; } }
+/** Stopped or without a clip, and unstick() will still take it up again: whoever works here must not go home. */
+const later = (x) => !!settings().standIn && (x.stage === 'choose' || (x.stage === 'stopped' && x.why !== 'You stopped it.' && !((x.auto || 0) >= 3)));
 /** Nobody has to press anything: what stopped by itself is tried again a few times, and a fix that waits for a clip nobody can film there goes on from the words. */
 function unstick() {
   if (!settings().standIn) return;
@@ -215,10 +220,11 @@ async function tick() {
   const x = list.filter((y) => AT_WORK.includes(y.stage) && !(y.retryAt > Date.now()) && !y.inLine).sort((a, b) => a.since - b.since || a.at - b.at)[0];
   if (!x) return;
   talking = x; const was = x.stage; subbing = !!settings().standIn && without > Date.now() && !(tiredClaude > Date.now());
-  const by = subbing ? 'claude' : 'gemini'; if (x.session && (x.sessionBy || 'gemini') !== by) x.session = null; x.sessionBy = by;
+  let went = 'ok'; const by = subbing ? 'claude' : 'gemini'; if (x.session && (x.sessionBy || 'gemini') !== by) x.session = null; x.sessionBy = by;
   if (subbing && !x.stood && ['understand', 'scout', 'answer', 'build', 'look'].includes(was)) { x.stood = true; say(x, 'machine', 'Google\'s free share for Gemini is used up for now, so Claude does Gemini\'s part here too. Nothing waits.'); }
   if (!subbing && x.stood) delete x.stood;
   try { await STEP[was](x); } catch (e) {
+    went = `${e.who || 'the step'}: ${e.kind || 'failed'}`;
     if (e.kind === 'limit' && e.who === 'claude') tiredClaude = Date.now() + 30 * 60000;
     if (x.halt || e.kind === 'stop') { Object.assign(x, { halt: false, back: was, stage: 'stopped', why: 'You stopped it.' }); }
     else if (e.kind === 'limit' && e.who === 'gemini' && settings().standIn && !(tiredClaude > Date.now())) {                 // at once, with the other one
@@ -229,6 +235,7 @@ async function tick() {
     else Object.assign(x, { tries: 0, back: was, stage: 'stopped', why: e.kind === 'login' || e.kind === 'missing' ? 'One of the two is not signed in or not installed. See “Settings & check”, then press Carry on.\n' + e.message.slice(0, 400) : e.message.slice(0, 1200) });
     if (list.includes(x)) save();
   }
+  bus.emit('step', `${x.id} ${was}${by === 'claude' ? ' (Claude for both)' : ''}: ${went}, now ${x.stage}${x.retryAt > Date.now() ? ', again in ' + Math.ceil((x.retryAt - Date.now()) / 60000) + ' min' : ''}`);
   if (x.stage !== was) x.tries = 0;
   delete x.child; subbing = false; talking = null; setTimeout(tick, 50);
 }
@@ -622,4 +629,4 @@ function left() {
   return Math.max(...Object.values(by));
 }
 const state = () => ({ away: away && { code: away.code, at: away.at, night: !!away.night, ready: !!away.at }, left: left(), list: list.map((x) => ({ ...brief(x), doing: x === talking ? x.doing : undefined, pct: progress(x) })), writer: settings().models?.geminiFix || '' });
-module.exports = { start, bus, film, mark: mine(mark), again: mine(again), choose: mine(choose), decide: mine(decide), moveOut, moveIn, stayHere, lend, unpack, goods, papers, hush, rest: () => { resting = true; }, state, busy: () => !!talking, working: () => !away && list.some((x) => AT_WORK.includes(x.stage) || CLOUD.includes(x.stage)), file: (id, n) => { const p = /^[a-z0-9-]+$/.test(id) && ['before.jpg', 'around.jpg', 'scene.jpg', 'wish.jpg', 'now.jpg'].includes(n) ? path.join(DIR, id, n) : ''; return p && fs.existsSync(p) ? { path: p, type: 'image/jpeg' } : null; }, _test: (o) => { run = o.run || run; every = o.every || every; if (o.list) list = o.list; return { list, step: STEP, unstick, without: () => without }; }, tick };
+module.exports = { start, bus, film, mark: mine(mark), again: mine(again), choose: mine(choose), decide: mine(decide), moveOut, moveIn, stayHere, lend, unpack, goods, papers, hush, rest: () => { resting = true; }, state, busy: () => !!talking, working: () => !away && list.some((x) => AT_WORK.includes(x.stage) || CLOUD.includes(x.stage) || later(x)), waiting: () => list.some((x) => later(x) || (AT_WORK.includes(x.stage) && x.retryAt > Date.now() - 3600000)), file: (id, n) => { const p = /^[a-z0-9-]+$/.test(id) && ['before.jpg', 'around.jpg', 'scene.jpg', 'wish.jpg', 'now.jpg'].includes(n) ? path.join(DIR, id, n) : ''; return p && fs.existsSync(p) ? { path: p, type: 'image/jpeg' } : null; }, _test: (o) => { run = o.run || run; every = o.every || every; if (o.list) list = o.list; return { list, step: STEP, unstick, without: () => without }; }, tick };

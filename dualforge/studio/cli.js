@@ -96,7 +96,7 @@ function readGemini(o, s) {
   }
 }
 
-const LIMIT = /usage limit|rate.?limit|quota|resource.?exhausted|too many requests|\b429\b|limit (?:will )?reset|out of (?:extra )?usage/i;
+const LIMIT = /usage limit|(?:hit|reached|exceeded) (?:your|the) [\w -]{0,30}limit|(?:session|weekly|daily|hourly) limit|rate.?limit|quota|resource.?exhausted|too many requests|\b429\b|limit (?:will )?reset|out of (?:extra )?usage/i;
 const LOGIN = /not logged in|log ?in|authenticat|sign in|unauthori[sz]ed|\b401\b/i;
 
 function kill(child) {
@@ -242,4 +242,4 @@ async function rows(settings) {
   return r.code ? [] : r.out.replace(/\x1b\[[0-9;]*m/g, '').split(/\r?\n/).map((x) => x.trim().replace(/^[-*•]\s*/, '')).filter((x) => x && x.length < 120 && SAFE_ARG.test(x)).map(columns).slice(0, 60);
 }
 
-module.exports = { own, models, modelName, ownLevel, run, info, json, kill, execP, hide, quota, WIN };
+module.exports = { LIMIT, own, models, modelName, ownLevel, run, info, json, kill, execP, hide, quota, WIN };
