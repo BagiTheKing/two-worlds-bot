@@ -18,7 +18,7 @@ from dragon import PX, mc
 OBSIDIAN = (0.018, 0.015, 0.026)
 CHARCOAL = (0.045, 0.042, 0.055)
 PURPLE = (0.10, 0.035, 0.20)
-EDGE = (0.16, 0.155, 0.19)
+EDGE = (0.125, 0.12, 0.15)
 HORN = (0.26, 0.25, 0.28)
 HORN_DARK = (0.19, 0.18, 0.21)
 FINGER = (0.085, 0.08, 0.10)
@@ -26,7 +26,7 @@ MEMBRANE = (0.055, 0.03, 0.06)
 HEM = (0.085, 0.04, 0.105)
 TOOTH = (0.46, 0.43, 0.38)
 BLACK = (0.004, 0.003, 0.006)
-EYE_GLOW = (0.30, 0.02, 1.0)
+EYE_GLOW = (0.27, 0.015, 1.0)
 
 FACES = ((0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7))
 
@@ -44,19 +44,20 @@ def _h(*k):
 class Blocks(list):
     """(low corner, high corner, colour, glow) in model pixels."""
 
-    def add(self, lo, hi, col, glow=None):
-        k = 1.0 if glow else 0.88 + 0.24 * _h(len(self), 5)
+    def add(self, lo, hi, col, glow=None, flat=False):
+        k = 1.0 if glow or flat else 0.88 + 0.24 * _h(len(self), 5)
         self.append((tuple(lo), tuple(hi), tuple(c * k for c in col), glow or (0.0, 0.0, 0.0)))
 
-    def both(self, lo, hi, col, glow=None):
+    def both(self, lo, hi, col, glow=None, flat=False):
         """The block and its mirror image across x = 0."""
-        self.add(lo, hi, col, glow)
-        self.add((-hi[0], lo[1], lo[2]), (-lo[0], hi[1], hi[2]), col, glow)
+        self.add(lo, hi, col, glow, flat)
+        self.add((-hi[0], lo[1], lo[2]), (-lo[0], hi[1], hi[2]), col, glow, flat)
 
 
-def clad(B, lo, hi, axis=2, ring=7.0, tile=6.0, skip=(), inset=1.0):
+def clad(B, lo, hi, axis=2, ring=9.0, tile=8.0, skip=(), inset=1.0, seed=0):
     """A limb of armour filling lo..hi: a purple core, and round it rings of plates, each stepping up toward its rear end
-    (along +axis) with a grey edge block on the lip. Nothing reaches outside lo..hi."""
+    (along +axis) and lapping unevenly over the next ring. The rings' lengths and the plates' heights vary; about a third
+    of the plates, mostly along the top and the outer corners, carry a grey edge block. Nothing reaches outside lo..hi."""
     a, b_ = [i for i in range(3) if i != axis]
     c = axis
     t = min(1.8, 0.3 * min(hi[a] - lo[a], hi[b_] - lo[b_]))      # how deep the core lies under the plates
@@ -65,9 +66,11 @@ def clad(B, lo, hi, axis=2, ring=7.0, tile=6.0, skip=(), inset=1.0):
     cl[c], ch[c] = lo[c] + inset, hi[c] - inset
     B.add(cl, ch, PURPLE)
     n = max(1, int(round((hi[c] - lo[c]) / ring)))
-    dc = (hi[c] - lo[c]) / n
+    d0 = (hi[c] - lo[c]) / n
+    ends = [lo[c]] + [lo[c] + d0 * (k + 0.44 * (_h(k, n, seed, 3) - 0.5)) for k in range(1, n)] + [hi[c]]
     for k in range(n):
-        c0, c1 = lo[c] + k * dc, lo[c] + (k + 1) * dc
+        c0, c1 = ends[k], ends[k + 1]
+        dc = c1 - c0
         for s, (span, face, sg) in enumerate(((a, b_, -1), (a, b_, 1), (b_, a, -1), (b_, a, 1))):
             if (face, sg) in skip:
                 continue
@@ -77,17 +80,22 @@ def clad(B, lo, hi, axis=2, ring=7.0, tile=6.0, skip=(), inset=1.0):
             m = max(1, int(round((s1 - s0) / tile)))
             w = (s1 - s0) / m
             cuts = [s0 + w * j for j in range(m + 1)]
-            if k % 2 and m > 1:                                  # like bricks: every other ring half a plate further
+            if (k + seed) % 2 and (m > 1 or w > 6.0):            # like bricks: every other ring half a plate further
                 cuts = [s0] + [s0 + w * (j + 0.5) for j in range(m)] + [s1]
-            for j in range(len(cuts) - 1):
-                p = cuts[j] + (0.42 if j else 0.25) * f
-                q = cuts[j + 1] - (0.42 if j < len(cuts) - 2 else 0.25) * f
-                r = _h(len(B), k, s, j)
-                jit = 0.25 * _h(j, k, s + 7) * f
-                col = PURPLE if r > 0.94 else (OBSIDIAN if r < 0.42 else CHARCOAL)
-                rows = [(c0 + 0.15, c0 + 0.6 * dc, 0.95 * f + jit, col), (c0 + 0.5 * dc, c1 - 1.0, 0.45 * f + jit, col)]
-                if r > 0.2:
-                    rows.append((c1 - 1.95, c1 - 0.95, 0.5 * jit, EDGE))
+            last = len(cuts) - 2
+            for j in range(last + 1):
+                p = cuts[j] + (0.38 if j else 0.25) * f
+                q = cuts[j + 1] - (0.38 if j < last else 0.25) * f
+                r = _h(len(B), k, s, j, seed)
+                jit = (0.25 * _h(j, k, s + 7, seed) + (0.3 if _h(seed, s, j, k, 11) < 0.4 else 0.0)) * f     # some lie lower
+                col = PURPLE if r > 0.93 else (OBSIDIAN if r < 0.42 else CHARCOAL)
+                lap = _h(j, s, k, seed, 23)
+                rear = c1 - 0.9 + (2.0 if k < n - 1 else 0.7) * lap               # how far it laps over the next ring
+                step = 0.42 + 0.22 * _h(k, j, s, seed, 31)
+                rows = [(c0 + 0.15, c0 + (step + 0.08) * dc, 0.95 * f + jit, col), (c0 + step * dc, rear, 0.45 * f + jit, col)]
+                rim = (face == 1 and sg < 0) or j in (0, last)                    # the top, or an outer corner
+                if _h(s, seed, k, j, 41) < (0.42 if rim else 0.10):
+                    rows.append((rear - 1.0, rear + 0.05, 0.3 * jit, EDGE))
                 for z0, z1, depth, cc in rows:
                     l, h = [0.0] * 3, [0.0] * 3
                     l[span], h[span], l[c], h[c] = p, q, z0, z1
@@ -114,7 +122,7 @@ def cap(B, lo, hi, axis, sg, tile=5.0):
                 l[axis], h[axis] = lo[axis] + d, lo[axis] + 2.0
             else:
                 l[axis], h[axis] = hi[axis] - 2.0, hi[axis] - d
-            B.add(l, h, CHARCOAL if (i + j) % 2 else OBSIDIAN)
+            B.add(l, h, CHARCOAL if _h(i, j, len(B), 9) > 0.45 else OBSIDIAN)
 
 
 def spike(B, x, y, z, h, w=3.0, d=6.0):
@@ -148,8 +156,8 @@ def _material(old):
     wn.noise_dimensions = "3D"
     amp = nt.nodes.new("ShaderNodeMath")
     amp.operation = "MULTIPLY_ADD"
-    amp.inputs[1].default_value = 0.40
-    amp.inputs[2].default_value = 0.80
+    amp.inputs[1].default_value = 0.26
+    amp.inputs[2].default_value = 0.87
     sca = nt.nodes.new("ShaderNodeVectorMath")
     sca.operation = "SCALE"
     nt.links.new(tc.outputs["Object"], mul.inputs[0])
@@ -160,7 +168,7 @@ def _material(old):
     nt.links.new(amp.outputs["Value"], sca.inputs["Scale"])
     nt.links.new(sca.outputs["Vector"], bs.inputs["Base Color"])
     nt.links.new(glow.outputs["Color"], bs.inputs["Emission Color"])
-    bs.inputs["Emission Strength"].default_value = 1.2
+    bs.inputs["Emission Strength"].default_value = 1.55
     bs.inputs["Roughness"].default_value = 0.7
     if "Specular IOR Level" in bs.inputs:
         bs.inputs["Specular IOR Level"].default_value = 0.25
@@ -172,17 +180,17 @@ def _material(old):
 # ------------------------------------------------------------------ the parts
 def _body():
     B = Blocks()
-    clad(B, (-12, 0, -16), (12, 24, 12), ring=7, tile=6)                          # shoulders
-    cap(B, (-12, 0, -16), (12, 24, 12), 2, -1)
-    clad(B, (-10.5, 0.4, 10), (10.5, 22, 32), ring=7.3, tile=6)                    # waist
-    clad(B, (-12, 0.2, 29), (12, 24, 48), ring=6.4, tile=6)                        # hips
-    cap(B, (-12, 0.2, 29), (12, 24, 48), 2, 1)
-    clad(B, (-9.5, -1.4, 43), (9.5, 14.5, 54), ring=5.5, tile=5)                   # over the tail's root
-    clad(B, (-14, 7, -14.5), (14, 27, 10), ring=6.2, tile=6)                       # the deep chest
-    cap(B, (-14, 7, -14.5), (14, 27, 10), 2, -1)
-    cap(B, (-14, 7, -14.5), (14, 27, 10), 2, 1)
-    clad(B, (-11, 10, -22), (11, 25.5, -12.5), ring=4.8, tile=5.5)                 # the collar under the neck
-    cap(B, (-11, 10, -22), (11, 25.5, -12.5), 2, -1)
+    clad(B, (-12, 0, -16), (12, 24, 12), ring=9.3, tile=8, seed=1)                # shoulders
+    cap(B, (-12, 0, -16), (12, 24, 12), 2, -1, tile=7)
+    clad(B, (-10.5, 0.4, 10), (10.5, 22, 32), ring=11, tile=7.5, seed=2)           # waist
+    clad(B, (-12, 0.2, 29), (12, 24, 48), ring=9.5, tile=8, seed=3)                # hips
+    cap(B, (-12, 0.2, 29), (12, 24, 48), 2, 1, tile=7)
+    clad(B, (-9.5, -1.4, 43), (9.5, 14.5, 54), ring=11, tile=6.5, seed=4)          # over the tail's root
+    clad(B, (-14, 7, -14.5), (14, 27, 10), ring=8.2, tile=8, seed=5)               # the deep chest
+    cap(B, (-14, 7, -14.5), (14, 27, 10), 2, -1, tile=7)
+    cap(B, (-14, 7, -14.5), (14, 27, 10), 2, 1, tile=7)
+    clad(B, (-11, 10, -22), (11, 25.5, -12.5), ring=9.5, tile=7, seed=6)           # the collar under the neck
+    cap(B, (-11, 10, -22), (11, 25.5, -12.5), 2, -1, tile=7)
     for lo, hi, col in (((9.5, -1.6, -12), (14.6, 3.2, -5), CHARCOAL), ((9.8, -2.4, -6), (15.4, 4.4, 1.5), OBSIDIAN),
                         ((10.2, -3.0, 0.6), (15.0, 3.8, 1.8), EDGE), ((9.6, -1.2, 1), (14.2, 5.0, 6), CHARCOAL)):
         B.both(lo, hi, col)                                                       # shoulder plates over the wing's root
@@ -194,91 +202,102 @@ def _body():
 def _neck(i):
     B = Blocks()
     hw = 8.0 - 0.5 * i
-    clad(B, (-5, -5, -5), (5, 0.5, 5), ring=5, tile=5, inset=-0.6, skip=((1, 1),))      # above: as narrow as it was
-    clad(B, (-hw, -2, -5), (hw, 8 - 0.25 * i, 5), ring=5, tile=5, inset=-0.6, skip=((1, -1),))
-    for s0, s1 in ((4.7, hw - 0.3),):                                                    # the ledge between the two
-        B.both((s0, -1.9, -4.7), (s1, -0.6, -0.4), CHARCOAL)
-        B.both((s0, -2.0, 0.3), (s1, -0.6, 3.4), OBSIDIAN)
-        B.both((s0, -2.0, 3.3), (s1, -0.6, 4.3), EDGE)
-    B.add((-1.5, -7, -3), (1.5, -4.5, 3), CHARCOAL)
-    B.add((-1, -8.5, -1.8), (1, -6.8, 2.9), OBSIDIAN)
-    B.add((-0.8, -9, -0.4), (0.8, -8.2, 2.6), HORN)
+    # one solid core from top to bottom, reaching 2 px into the segments before and behind it: no gap when the neck bends
+    B.add((-3.3, -3.4, -7), (3.3, 6.2 - 0.25 * i, 7), PURPLE)
+    B.add((-(hw - 1.7), -0.6, -6.6), (hw - 1.7, 5.9 - 0.25 * i, 6.6), PURPLE)
+    clad(B, (-5, -5, -5), (5, 0.5, 5), ring=10, tile=5.5, inset=-0.6, skip=((1, 1),), seed=i)   # above: as narrow as it was
+    clad(B, (-hw, -2, -5), (hw, 8 - 0.25 * i, 5), ring=5.2 if i % 2 else 10, tile=5.6, inset=-0.6, skip=((1, -1),), seed=i + 20)
+    z = -0.8 + 1.4 * (i % 3)                                                             # the ledge between the two
+    B.both((4.5, -1.8, -4.7), (hw - 0.4, -0.5, z), OBSIDIAN)
+    B.both((4.5, -2.0, z - 0.4), (hw - 0.3, -0.5, 4.5), CHARCOAL)
+    # the spike: a fin in three steps, wholly inside the old one's 2 x 4 x 6 px (the Noob sits and crawls here)
+    B.add((-1.0, -6.6, -3), (1.0, -4.4, 3), CHARCOAL)
+    B.add((-0.88, -8, -1.1), (0.88, -6.2, 2.9), OBSIDIAN)
+    B.add((-0.7, -9, 0.8), (0.7, -7.6, 2.8), HORN_DARK)
     return B
 
 
 def _tail(i):
     B = Blocks()
-    hw = 7.0 - 4.5 * i / 11.0
+    hw = 7.0 - 5.0 * i / 11.0
     top = min(5.0, hw)
-    clad(B, (-hw, -top, -5), (hw, hw, 5), ring=5, tile=4.5 if hw > 4 else 3.2, inset=-0.6 if i < 11 else 0.6)
+    clad(B, (-hw, -top, -5), (hw, hw, 5), ring=5.2 if i % 3 == 1 else 10, tile=5.5, inset=-1.2 if i < 11 else 0.4, seed=i + 40)
     sh = 4.0 - 1.6 * i / 11.0
     spike(B, 0, -top + 0.6, 0, sh + 0.6, w=max(1.4, 2.6 - 0.1 * i), d=5.0)
     if i in (3, 6, 9):                                                                   # small side thorns
         B.both((hw - 0.6, -1, 0), (hw + 1.2, 1, 3.4), CHARCOAL)
         B.both((hw + 0.2, -0.6, 2.2), (hw + 2.0, 0.6, 5.0), HORN_DARK)
     if i == 11:                                                                          # the spiky tip
-        for z, w, col in ((4.0, 2.8, CHARCOAL), (6.2, 1.9, HORN_DARK), (8.2, 1.1, HORN)):
-            B.add((-w / 2, -w / 2, z), (w / 2, w / 2, z + 2.6), col)
-        for u, z, w, col in ((1.6, 0.6, 2.4, CHARCOAL), (3.2, 2.2, 1.9, HORN_DARK), (4.7, 3.9, 1.3, HORN)):
-            B.both((u, -w / 2, z), (u + 2.2, w / 2, z + 2.8), col)
+        for z, y, w, col in ((2.6, 0.3, 3.6, HORN_DARK), (5.6, 0.7, 2.6, HORN_DARK), (8.2, 1.2, 1.5, HORN)):
+            B.add((-w / 2, y - w / 2, z), (w / 2, y + w / 2, z + 3.6), col, flat=True)
+        for u, y, z, w, col in ((0.7, -0.5, -0.4, 3.2, HORN_DARK), (2.7, -1.7, 1.5, 2.5, HORN_DARK),
+                                (4.5, -2.9, 3.5, 1.8, HORN), (5.9, -3.9, 5.5, 1.2, HORN)):      # out and up: read from the side too
+            B.both((u, y - w / 2, z), (u + 2.7, y + w / 2, z + 3.2), col, flat=True)
     return B
 
 
 def _head():
     B = Blocks()
-    parts = (((-7.6, -8, -6), (7.6, 6, 6), 6.0), ((-7, -7, -12), (7, 4.4, -4), 4.0),
-             ((-5.2, -5, -17), (5.2, 4.1, -10), 3.5), ((-4.6, -3.2, -21), (4.6, 4.0, -15), 3.0),
-             ((-4, -1.4, -24), (4, 3.9, -19), 2.5))                              # the wedge: skull, face, three snout steps
-    for lo, hi, ring in parts:
-        clad(B, lo, hi, ring=ring, tile=4.6)
-        cap(B, lo, hi, 2, -1, tile=4.0)
-    cap(B, parts[0][0], parts[0][1], 2, 1, tile=5.0)
-    B.both((5.2, 3.5, -7.5), (7.9, 8, 3.5), CHARCOAL)                            # cheeks, the jaw's hinge between them
-    B.both((5.6, 4.4, 2.6), (8.0, 7.2, 4.4), EDGE)
-    # the eyes: a narrow slit in two slanted steps, in a dark hollow, under a heavy brow
-    B.both((6.0, -5.0, -12.25), (7.12, -0.9, -5.0), BLACK)
-    B.both((6.4, -3.3, -11.9), (7.4, -1.6, -8.4), BLACK, EYE_GLOW)
-    B.both((6.4, -4.1, -8.8), (7.4, -2.4, -5.6), BLACK, EYE_GLOW)
-    B.both((5.35, -2.9, -12.5), (7.3, -1.4, -11.6), BLACK, EYE_GLOW)             # and round the corner, seen from the front
-    B.both((4.6, -5.4, -14.0), (8.6, -3.5, -9.2), CHARCOAL)
-    B.both((5.0, -6.6, -10.4), (9.0, -4.35, -4.4), OBSIDIAN)
-    B.both((6.6, -7.3, -6.2), (8.8, -5.2, -2.2), CHARCOAL)
-    B.both((5.2, -5.75, -13.7), (8.2, -5.2, -10.2), EDGE)
-    B.both((7.4, -6.95, -10.0), (8.8, -6.4, -6.0), EDGE)
-    # the snout's ridge and nostrils
-    B.add((-1.3, -6.0, -15.5), (1.3, -4.4, -11), CHARCOAL)
-    B.add((-1.1, -4.3, -20), (1.1, -2.7, -15.8), OBSIDIAN)
-    B.both((1.7, -2.6, -23.4), (3.7, -0.9, -20.4), CHARCOAL)
-    B.both((2.1, -2.1, -23.65), (3.3, -1.3, -22.6), BLACK)
-    # the upper teeth: small, outside the narrower jaw
-    for u, z in ((3.1, -23.4), (3.1, -21.2), (3.7, -18.8), (3.7, -16.6), (4.3, -14.2), (4.3, -12.0)):
-        B.both((u, 3.4, z), (u + 0.8, 5.8, z + 1.1), TOOTH)
-    # the horns: steep, short, four pixels thick to two, one unbroken stepped run
-    for k in range(9):
-        f = k / 8.0
-        x, y, z, w = 4.2 + 1.0 * f, -7.4 - 6.2 * f, -9.6 + 4.8 * f, 4.0 - 2.0 * f
-        B.both((x - w / 2, y - 0.95, z - w / 2), (x + w / 2, y + 0.95, z + w / 2), HORN if k % 3 else HORN_DARK)
+    # the head is built by hand of a few big plates, so its parts read: skull, brow, eye, three snout steps, jaw
+    B.add((-6.2, -6.6, -10), (6.2, 5, 5.2), PURPLE)                              # the skull's core, seen in the gaps
+    B.both((0.25, -7.0, -11), (6.2, -4.4, -6.0), OBSIDIAN)                       # forehead
+    B.both((0.25, -8.0, -5.5), (7.2, -5.0, 0.4), CHARCOAL)                       # crown
+    B.both((0.25, -7.4, 1.0), (7.0, -4.6, 6.0), OBSIDIAN)                        # the back of the head
+    B.both((5.9, -4.5, -4.0), (7.6, 1.6, 0.4), CHARCOAL)                         # temples
+    B.both((5.8, -4.1, 1.0), (7.2, 2.4, 5.8), OBSIDIAN)
+    B.both((0.25, -4.1, 4.6), (5.4, 0.6, 6.0), CHARCOAL)
+    B.both((0.25, 1.1, 4.4), (5.4, 5.4, 5.8), OBSIDIAN)
+    B.both((5.5, 2.0, -7.0), (8.0, 7.7, 2.4), CHARCOAL)                          # cheeks, the jaw's hinge between them
+    B.both((5.5, 2.9, 2.0), (7.6, 6.9, 4.6), OBSIDIAN)
+    # the eye: a slit in two slanted steps, back in a plain dark hollow between the brow and the cheekbone
+    B.add((-6.4, -5.2, -12.6), (6.4, 0.2, -3.6), BLACK)
+    B.both((5.8, -3.3, -11.9), (6.95, -0.9, -8.2), BLACK, EYE_GLOW)
+    B.both((5.8, -4.3, -8.5), (6.95, -1.9, -5.0), BLACK, EYE_GLOW)
+    B.both((5.35, -3.2, -12.95), (6.9, -1.0, -11.7), BLACK, EYE_GLOW)            # round the corner, seen from the front
+    B.both((4.8, -0.4, -13.0), (7.5, 2.4, -3.8), OBSIDIAN)                       # cheekbone
+    # the brow: one heavy ledge in two steps, a single grey edge along it
+    B.both((3.6, -6.1, -14.2), (8.5, -3.7, -8.4), CHARCOAL, flat=True)
+    B.both((3.8, -7.5, -9.0), (8.8, -4.7, -2.8), CHARCOAL, flat=True)
+    B.both((7.9, -4.5, -14.5), (8.8, -3.6, -8.6), EDGE, flat=True)
+    B.both((8.2, -5.5, -8.9), (9.1, -4.6, -3.0), EDGE, flat=True)
+    # the snout: three clear steps, each one plate above and one below, a grey edge on each step's front rim
+    B.add((-4.5, -4.2, -16.4), (4.5, 3.0, -9), PURPLE)
+    for w, y0, ym, z0, z1, ca, cb in ((5.2, -5.0, -0.9, -17.0, -10.0, CHARCOAL, OBSIDIAN),
+                                      (4.5, -3.2, 0.3, -21.0, -16.0, OBSIDIAN, CHARCOAL),
+                                      (3.9, -1.4, 1.2, -23.9, -20.0, CHARCOAL, OBSIDIAN)):
+        B.add((-w, y0, z0), (w, ym, z1), ca, flat=True)
+        B.add((-w + 0.25, ym - 0.3, z0 + 0.25), (w - 0.25, 3.35, z1), cb, flat=True)
+        B.add((-w - 0.12, y0 - 0.25, z0 - 0.1), (w + 0.12, y0 + 0.65, z0 + 0.9), EDGE, flat=True)
+    B.add((-1.3, -6.0, -15.6), (1.3, -4.6, -10.6), OBSIDIAN)                     # one ridge block
+    B.both((3.0, -0.4, -23.1), (4.05, 0.7, -21.7), BLACK)                        # nostrils
+    # the dark line of the mouth, and the small upper teeth against it, outside the narrower jaw
+    B.add((-4.7, 3.1, -16.5), (4.7, 4.25, -5), BLACK)
+    B.add((-4.0, 3.1, -20.6), (4.0, 4.2, -16), BLACK)
+    B.add((-3.4, 3.1, -23.5), (3.4, 4.15, -20), BLACK)
+    for u, z in ((2.95, -23.4), (2.95, -21.6), (3.5, -19.4), (3.5, -17.5), (4.15, -15.2), (4.15, -12.8)):
+        B.both((u, 3.2, z), (u + 0.85, 5.5, z + 1.15), TOOTH, flat=True)
+    # the horns: steep and short, four chunky blocks each lapping about half of the one below, 4 px thick to 2
+    for y0, y1, x, z, w, col in ((-9.6, -5.6, 4.2, -9.6, 4.0, HORN_DARK), (-11.6, -7.6, 4.53, -8.0, 3.4, HORN_DARK),
+                                 (-13.2, -9.6, 4.87, -6.4, 2.7, HORN_DARK), (-14.55, -11.4, 5.2, -4.8, 2.0, HORN)):
+        B.both((x - w / 2, y0, z - w / 2), (x + w / 2, y1, z + w / 2), col, flat=True)
     # small spikes behind them
-    B.both((2.8, -9.2, -2.4), (5.2, -7.4, 1.4), CHARCOAL)
-    B.both((3.3, -10, -0.8), (4.7, -8.8, 1.8), HORN_DARK)
-    B.add((-1.2, -9.4, -5), (1.2, -7.4, -1), OBSIDIAN)
-    B.add((-0.8, -10, -3), (0.8, -9, -0.6), HORN_DARK)
-    B.add((-1.1, -9.2, 1.4), (1.1, -7.4, 5), CHARCOAL)
+    B.both((2.9, -9.3, -1.4), (5.1, -7.4, 1.8), CHARCOAL)
+    B.both((3.4, -10, 0.2), (4.6, -8.9, 2.0), HORN_DARK)
+    B.add((-1.1, -9.4, -3.6), (1.1, -7.4, 0.2), OBSIDIAN)
     return B
 
 
 def _jaw():
     B = Blocks()
-    parts = (((-5, 0.3, -6), (5, 4, 3), 4.5), ((-3.6, 0.35, -11.5), (3.6, 3.8, -4.5), 3.5),
-             ((-3.0, 0.4, -15.6), (3.0, 3.5, -10.5), 2.6))
-    for lo, hi, ring in parts:
-        clad(B, lo, hi, ring=ring, tile=3.6)
-        cap(B, lo, hi, 2, -1, tile=3.0)
-    B.add((-2.6, 0.05, -14.5), (2.6, 0.7, 1), PURPLE)                            # the mouth's floor
-    for u, z in ((1.9, -15.3), (1.9, -13.2), (2.4, -10.6), (2.4, -8.4)):
-        B.both((u, -1.6, z), (u + 0.8, 0.6, z + 1.0), TOOTH)
-    B.add((-0.5, -1.4, -15.4), (0.5, 0.6, -14.6), TOOTH)
-    B.add((-1.3, 3.2, -14.6), (1.3, 5.0, -11.6), CHARCOAL)                       # a chin spike
+    # one plate per step under the snout's three, each narrower than the snout, so the teeth above hang clear of it
+    for w, y0, y1, z0, z1, col in ((5.0, 0.4, 4.0, -2.6, 3.4, CHARCOAL), (3.95, 0.55, 3.9, -9.2, -2.0, OBSIDIAN),
+                                   (3.3, 0.65, 3.6, -12.9, -8.6, CHARCOAL), (2.75, 0.75, 3.2, -15.7, -12.2, OBSIDIAN)):
+        B.add((-w, y0, z0), (w, y1, z1), col, flat=True)
+    B.add((-2.2, 0.3, -14.8), (2.2, 1.0, 1), PURPLE)                             # the mouth's floor
+    B.add((-2.3, 3.3, -11.8), (2.3, 4.5, -3.4), CHARCOAL)                        # the keel and a chin spike
+    B.add((-1.2, 2.9, -14.8), (1.2, 4.7, -12.0), HORN_DARK)
+    for u, z in ((1.75, -15.4), (1.75, -13.6), (2.35, -11.4), (2.95, -8.4), (2.95, -6.0)):
+        B.both((u, -1.6, z), (u + 0.85, 1.0, z + 1.1), TOOTH, flat=True)
     return B
 
 
@@ -327,33 +346,36 @@ def _finger(B, a, c, w0, w1, y):
         u, z, w = a[0] + (c[0] - a[0]) * f, a[1] + (c[1] - a[1]) * f, w0 + (w1 - w0) * f + slope * 0.7
         d = 0.5 * (c[1] - a[1]) / n + 0.3
         th = 1.7 - 0.6 * f + 0.12 * (k % 2)
-        B.add((u - w / 2, y - th, z - d), (u + w / 2, y + th, z + d), EDGE if k % 6 == 5 else FINGER)
+        B.add((u - w / 2, y - th, z - d), (u + w / 2, y + th, z + d), FINGER, flat=True)
     B.add((c[0] - w1 / 2, y - 0.9, c[1] - 0.6), (c[0] + w1 / 2, y + 0.9, c[1] + 2.2), HORN)
 
 
 def _wing_parts():
     """[(which joint, bone blocks, skin blocks)], outward along +x."""
     arm = Blocks()
-    clad(arm, (-3, -5, -5), (30, 5, 5), axis=0, ring=6.6, tile=5)
-    clad(arm, (28, -4.4, -4.4), (54, 4.4, 4.4), axis=0, ring=6.5, tile=4.5)
+    clad(arm, (-3, -5, -5), (26, 5, 5), axis=0, ring=9.7, tile=9, seed=60)
+    clad(arm, (24, -4.1, -4.1), (54, 4.1, 4.1), axis=0, ring=10, tile=8, seed=61)
     s_arm = _skin(-4, 56, 0, 0.0)
     _finger(s_arm, (53, 4), (30, 55), 3.2, 1.6, 0.0)
     _finger(s_arm, (54.5, 4), (54.5, 54), 3.0, 1.6, 0.0)
     fore = Blocks()
-    clad(fore, (-5.5, -5.5, -5.5), (5.5, 5.5, 5.5), axis=0, ring=5.5, tile=5.5)              # the elbow
-    cap(fore, (-5.5, -5.5, -5.5), (5.5, 5.5, 5.5), 0, 1)
-    fore.add((-1.8, -2, 5), (1.8, 2, 8), HORN_DARK)
-    clad(fore, (4, -3.5, -3.5), (23, 3.5, 3.5), axis=0, ring=6.3, tile=3.5)
+    # the elbow: a plain knob half as thick again as the bones beside it
+    fore.add((-4.8, -6.4, -6.4), (4.8, 6.4, 6.4), CHARCOAL, flat=True)
+    fore.add((-6.3, -5.0, -5.0), (6.3, 5.0, 5.0), OBSIDIAN, flat=True)
+    fore.add((-2.6, -2.8, -7.6), (2.6, 2.8, -6.0), EDGE, flat=True)
+    fore.add((-2.0, -2.4, 5.6), (2.0, 2.4, 9.0), HORN_DARK, flat=True)
+    clad(fore, (5, -3.3, -3.3), (23, 3.3, 3.3), axis=0, ring=9, tile=7, seed=62)
     s_fore = _skin(0, 24, 56, 0.5, wedge=3.7, inward=14)
     _finger(s_fore, (22.8, 3), (22.8, 46), 2.8, 1.5, 0.5)
     hand = Blocks()
-    clad(hand, (-3.8, -3.8, -3.8), (3.8, 3.8, 3.8), axis=0, ring=3.8, tile=3.8)              # the wrist and its claw
-    cap(hand, (-3.8, -3.8, -3.8), (3.8, 3.8, 3.8), 0, 1, tile=3.8)
-    for z0, z1, y0, y1, w, col in ((-5.8, -3.2, -2.4, 0.8, 3.0, CHARCOAL), (-7.8, -5.2, -2.8, -0.4, 2.2, HORN_DARK),
-                                   (-9.4, -7.2, -2.2, -0.4, 1.4, HORN)):
-        hand.add((-w / 2, y0, z0), (w / 2, y1, z1), col)
-    clad(hand, (3, -2.5, -2.5), (21, 2.5, 2.5), axis=0, ring=6, tile=5)
-    clad(hand, (19.6, -1.9, -2), (32, 1.9, 1.4), axis=0, ring=6.2, tile=4, inset=0.4)        # the old leading edge, the old span
+    # the wrist: a plain knob too, and its claw, hooked forward and up in three solid steps
+    hand.add((-3.8, -5.0, -5.0), (3.8, 5.0, 5.0), CHARCOAL, flat=True)
+    hand.add((-5.0, -3.9, -3.9), (5.0, 3.9, 3.9), OBSIDIAN, flat=True)
+    for x0, x1, y0, y1, z0, z1, col in ((-2.3, 2.3, -4.2, 1.2, -8.4, -4.0, HORN_DARK), (-1.7, 1.9, -6.6, -2.0, -11.2, -7.0, HORN_DARK),
+                                        (-1.0, 1.4, -9.2, -5.0, -12.8, -9.8, HORN)):
+        hand.add((x0, y0, z0), (x1, y1, z1), col, flat=True)
+    clad(hand, (3, -2.5, -2.5), (21, 2.5, 2.5), axis=0, ring=9, tile=5.5, seed=63)
+    clad(hand, (19.6, -1.9, -2), (32, 1.9, 1.4), axis=0, ring=6.2, tile=4, inset=0.4, seed=64)   # the old leading edge, the old span
     cap(hand, (19.6, -1.9, -2), (32, 1.9, 1.4), 0, 1, tile=4)
     s_hand = _skin(0, 32, 80, 1.0, wedge=3.7, inward=8)
     _finger(s_hand, (2, 3), (18, 31), 2.6, 1.4, 1.0)
@@ -362,13 +384,13 @@ def _wing_parts():
 
 def _fleg():
     f, ft, ff = Blocks(), Blocks(), Blocks()
-    clad(f, (-4, -4, -4), (4, 12, 4), axis=1, ring=5.3, tile=4)
+    clad(f, (-4, -4, -4), (4, 12, 4), axis=1, ring=8, tile=7, seed=70)
     cap(f, (-4, -4, -4), (4, 12, 4), 1, -1, tile=4)
-    clad(f, (-3.3, 11, -3.4), (3.3, 20, 3.2), axis=1, ring=4.5, tile=3.4)
-    clad(ft, (-3.7, -2.6, -3.8), (3.7, 3.2, 3.6), axis=1, ring=5.8, tile=3.8)                 # the knee
+    clad(f, (-3.3, 11, -3.4), (3.3, 20, 3.2), axis=1, ring=9, tile=6, seed=71)
+    clad(ft, (-3.8, -2.8, -3.9), (3.8, 3.4, 3.7), axis=1, ring=7, tile=7, seed=72)            # the knee
     ft.add((-1.3, -1.4, -4.9), (1.3, 1.6, -3.2), EDGE)
-    clad(ft, (-3, 2, -3), (3, 22.6, 3), axis=1, ring=5.2, tile=3.2)
-    clad(ff, (-4, 0, -7.5), (4, 4, 4), ring=3.8, tile=3.2)
+    clad(ft, (-3, 2, -3), (3, 22.6, 3), axis=1, ring=7.5, tile=6, seed=73)
+    clad(ff, (-4, 0, -7.5), (4, 4, 4), ring=5.8, tile=4, seed=74)
     cap(ff, (-4, 0, -7.5), (4, 4, 4), 2, 1, tile=4)
     for x in (-2.7, 0.0, 2.7):
         ff.add((x - 1.1, 0.6, -9.4), (x + 1.1, 3.7, -6.5), CHARCOAL)
@@ -379,17 +401,17 @@ def _fleg():
 
 def _rleg():
     r, rt, rf = Blocks(), Blocks(), Blocks()
-    clad(r, (-8, -4, -8), (8, 13, 8), axis=1, ring=5.7, tile=5.3)
-    cap(r, (-8, -4, -8), (8, 13, 8), 1, -1, tile=5.3)
-    cap(r, (-8, -4, -8), (8, 13, 8), 1, 1, tile=5.3)
-    clad(r, (-6.4, 11, -6.6), (6.4, 28, 6.2), axis=1, ring=5.7, tile=4.4)
-    clad(r, (-7.2, 21.5, -7.8), (7.2, 28, 2), axis=1, ring=6.5, tile=4.8)                     # the knee
-    cap(r, (-6.4, 11, -6.6), (6.4, 28, 6.2), 1, 1, tile=4.4)
+    clad(r, (-8, -4, -8), (8, 13, 8), axis=1, ring=8.5, tile=8, seed=80)
+    cap(r, (-8, -4, -8), (8, 13, 8), 1, -1, tile=7)
+    cap(r, (-8, -4, -8), (8, 13, 8), 1, 1, tile=7)
+    clad(r, (-6.4, 11, -6.6), (6.4, 28, 6.2), axis=1, ring=8.5, tile=6.4, seed=81)
+    clad(r, (-7.2, 21.5, -7.8), (7.2, 28, 2), axis=1, ring=6.5, tile=7, seed=82)              # the knee
+    cap(r, (-6.4, 11, -6.6), (6.4, 28, 6.2), 1, 1, tile=6)
     r.add((-1.8, 22.8, -9.0), (1.8, 26.4, -7.2), EDGE)
-    clad(rt, (-6, -2, 0), (6, 15, 12), axis=1, ring=5.7, tile=4)
-    cap(rt, (-6, -2, 0), (6, 15, 12), 1, -1, tile=4)
-    clad(rt, (-4.7, 13.5, 1), (4.7, 30, 10.4), axis=1, ring=5.5, tile=4.7)
-    clad(rf, (-9, 0, -13), (9, 6, 4), ring=5.6, tile=4.5)
+    clad(rt, (-6, -2, 0), (6, 15, 12), axis=1, ring=8.5, tile=6.5, seed=83)
+    cap(rt, (-6, -2, 0), (6, 15, 12), 1, -1, tile=6)
+    clad(rt, (-4.7, 13.5, 1), (4.7, 30, 10.4), axis=1, ring=8.2, tile=6.5, seed=84)
+    clad(rf, (-9, 0, -13), (9, 6, 4), ring=8.5, tile=6, seed=85)
     cap(rf, (-9, 0, -13), (9, 6, 4), 2, -1)
     cap(rf, (-9, 0, -13), (9, 6, 4), 2, 1)
     for x in (-6.2, 0.0, 6.2):
