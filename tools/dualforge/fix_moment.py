@@ -179,7 +179,8 @@ def seams(o, old, wide, first):
             continue
         usual = [far(A[f], A[f + 1]) for f in range(a - 5, b + 5) if f in A and f + 1 in A and f + 1 not in C]
         usual += [far(N[f], N[f + 1]) for f in fr[:-1] if f in N and f + 1 in N and f + 1 not in C]
-        if far(*pair) > JUMP + 1.5 * sorted(usual)[len(usual) // 2]:
+        own = far(A[a], A[b]) if a in A and b in A else 0.0            # where the film itself flies past, the joint may be as quick as the film is there
+        if far(*pair) > max(JUMP + 1.5 * sorted(usual)[len(usual) // 2], 1.3 * own):
             bad.append(f"It jumps at {at:.2f} s, where the film {'goes over into the new pictures' if side == 'before' else 'goes on with its old pictures'}: camera, bodies and light "
                        f"must {'start from' if side == 'before' else 'arrive at'} exactly what the film shows there, in a natural movement, not in one step.")
     return bad, C

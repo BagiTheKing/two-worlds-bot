@@ -524,7 +524,7 @@ ${f.text}
 Say in one sentence what you changed.`, { cwd: w, mode: 'edit' });
     const bad = await check(x, w);
     if (bad.length && !bad.nothing) { x.todo = bad.map((what) => ({ what })); return to(x, 'build'); }
-    if (bad.nothing) { if (x.unjoined) throw new Error('Claude left the code as it was, and the moment still does not join the film.'); return to(x, 'ready'); }
+    if (bad.nothing) { if (x.unjoined && !x.measured) { x.measured = true; await order(x, 'motion'); return to(x, 'motion'); } if (x.unjoined) throw new Error('Claude left the code as it was, and the moment still does not join the film.'); return to(x, 'ready'); }
     x.todo = null; say(x, 'claude', 'I corrected the last points by hand: ' + r.text); await push(x, w, 'last corrections by Claude'); await order(x, 'motion'); to(x, 'motion');
   }
 };
@@ -614,7 +614,7 @@ async function wait(x) {
     if (x.crashes > 5) { Object.assign(x, { crashes: 0, back: 'build', stage: 'stopped', why: 'The code stopped five times in a row:\n' + x.error.slice(-600) }); return save(); }
     return to(x, 'build');
   }
-  x.crashes = x.lost = x.over0 = 0; if (x.whole && r.run.ranges?.length) x.ranges = r.run.ranges; if (stage === 'motion') x.unjoined = 0; if (stage !== 'stills') x.version = r.sha;
+  x.crashes = x.lost = x.over0 = 0; if (x.whole && r.run.ranges?.length) x.ranges = r.run.ranges; if (stage === 'motion') { x.unjoined = 0; delete x.measured; } if (stage !== 'stills') x.version = r.sha;
   if (stage === 'stills') return to(x, 'look');
   if (stage === 'motion') { x.moment = true; return to(x, 'judge'); }
   await cloud.leave(place(x, 'code')).catch(() => {}); say(x, 'machine', 'It is in the episode now, in full quality.'); to(x, 'kept');
