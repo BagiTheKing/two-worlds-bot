@@ -29,10 +29,11 @@ YAW = -90.0                                 # he can stay near the middle of the
 SINK_HEAD, SINK_CHEST = 0.20, 0.14          # the duck (studs): his head between his shoulders, his chest down on his hips
 LEG, HIP_W = 0.769, 0.1923                  # his leg, and its hip from the middle (= half its thickness)
 UP = Vector((0, 0, 1))
-# How many frames at the end of the shot 'hit' stay the film's own. 2: the parts are thrown so that they arrive (class Fall)
-# in the old picture at 27.667 s, the last one before the film goes on at 27.708 s. So the step over that join is the film's
-# own step; with 1 the picture before the join was still a different one.
-KEEP = 2
+# How many frames at the end of the shot 'hit' stay the film's own. 1: the frame at 27.708 s is exactly the old picture, and
+# the parts are thrown so that they arrive in it, turning the way the film turns them (class Fall); the next frame is the
+# respawn's shot. Not 2: the film swings his head and arms round his turning torso, about 0.35 m a frame, so between two
+# film pictures they would leave their arcs in one step.
+KEEP = 1
 
 
 def clock(t):
@@ -205,16 +206,18 @@ def _round(k):
 
 class Fall:
     """One rigid thing let go at dt = 0: its middle on its own arc at 9.81 m/s2 and a constant spin, so thrown that at
-    dt = span it is exactly where the film has it (c1, q1). On the way it bounces once on the grass if a bounce that keeps
+    dt = span it is exactly where the film has it (c1, q1). Of the two ways round to q1 it takes the one nearer to `spin`,
+    the film's own turning there (rad/s, world). On the way it bounces once on the grass if a bounce that keeps
     at most 0.6 of its speed gets it there; else it is one free arc. It never goes deeper into the grass than its two ends."""
 
-    def __init__(self, c0, q0, c1, q1, span, ext, ground, bounce=True):
+    def __init__(self, c0, q0, c1, q1, spin, span, ext, ground, bounce=True):
         self.c0, self.q0, self.span, self.ext = Vector(c0), q0.copy(), span, ext
         c1 = Vector(c1)
         d = q1 @ q0.inverted()
         if d.w < 0:
             d.negate()
         self.axis, self.angle = d.to_axis_angle()
+        self.angle = min((self.angle, self.angle - 2 * math.pi), key=lambda a: (self.axis * (a / span) - spin).length)
         self.floor = (ground(self.c0.x, self.c0.y), ground(c1.x, c1.y))
         self.floor = (min(self.floor[0], self.c0.z - ext(q0.to_matrix())), min(self.floor[1], c1.z - ext(q1.to_matrix())))
         self.v = (c1 - self.c0) / span + Vector((0, 0, 0.5 * G * span))
@@ -253,19 +256,31 @@ MIDDLE = {"torso": Vector((0, 0, 1.0)), "neck": Vector((0, 0, 0.6)), "arm_sl": V
 
 
 def _film_end(E, te):
-    """{name: (middle, rotation)} of his parts, the block and the dark cube in the film's own picture at te. The Noob is
-    posed again right after this (R.noob); the block is put back here."""
+    """{name: (middle, rotation, spin)} of his parts, the block and the dark cube in the film's own picture at te. The Noob
+    is posed again right after this (R.noob); the block is put back here."""
     cube_was = E.hit_cube.location.copy(), E.hit_cube.rotation_euler.copy()
-    R.hit_cube(E, te)
-    R.noob(E, te)                                                            # `on` is false at te: the film's own burst
-    R.bpy.context.view_layer.update()
-    out = {n: (o.matrix_world @ MIDDLE[n], o.matrix_world.to_quaternion()) for n, o in E.burst_parts.items()}
-    for n, o in (("block", E.hit_cube), ("dark", E.dark_cube)):
-        out[n] = (o.matrix_world.translation.copy(), o.matrix_world.to_quaternion())
+
+    def pose(t):                                                             # `on` is false from te: the film's own burst
+        R.hit_cube(E, t)
+        R.noob(E, t)
+        R.bpy.context.view_layer.update()
+        out = {n: (o.matrix_world @ MIDDLE[n], o.matrix_world.to_quaternion()) for n, o in E.burst_parts.items()}
+        for n, o in (("block", E.hit_cube), ("dark", E.dark_cube)):
+            out[n] = (o.matrix_world.translation.copy(), o.matrix_world.to_quaternion())
+        return out
+    step = min(0.01, 0.5 * (R.b("respawn") - te))                            # still inside the shot
+    here, soon = pose(te), pose(te + step)
+    end = {}
+    for n, (c, q) in here.items():
+        d = soon[n][1] @ q.inverted()
+        if d.w < 0:
+            d.negate()
+        axis, angle = d.to_axis_angle()
+        end[n] = (c, q, axis * (angle / step))
     E.hit_cube.location, E.hit_cube.rotation_euler = cube_was
     R._burst_reset(E)
     R.bpy.context.view_layer.update()
-    return out
+    return end
 
 
 def _mats(E):
