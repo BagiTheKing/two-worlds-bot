@@ -608,6 +608,8 @@ def _dragon(E, assets):
     upgrade_skin(E.D.mat)
     from fix_ep03_0222_7fec import dress
     dress(E.D)                                            # its voxel armour, for every shot (one material: E.D.mat)
+    from fix_ep03_0334_80fe import refine
+    refine(E.D)                                           # sagging leather wings, thick fingers, a waist (before E.D.meshes)
     E.D.root.location = (0, 0, -400)
     E.D.meshes = [ob for ob in E.D.root.children_recursive if ob.type == "MESH"]
 
@@ -920,8 +922,8 @@ def dragon(E, t):
         for side, sx in (("l", 1), ("r", -1)):
             D.wing[side].rotation_euler.z += math.radians(-sx * 70 * fold)
             D.tip[side].rotation_euler.z += math.radians(-sx * 75 * fold)
-    from fix_ep03_0222_7fec import pose_wrist
-    pose_wrist(D, flap, amp, glide, fold)
+    from fix_ep03_0334_80fe import pose_wings
+    pose_wings(D, flap, amp, glide, fold)
     if b("burst") + 0.6 < te < b("noob_boss"):                # the downstroke passes the camera: both wings read, inside the picture
         stroke = ss(b("burst") + 0.74, b("burst") + 0.88, te) * (1 - ss(b("burst") + 0.97, b("burst") + 1.22, te))
         low = -53.0 - 90.0 * min(0.1, te - b("burst") - 0.89)
