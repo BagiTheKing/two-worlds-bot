@@ -883,14 +883,19 @@ def dragon(E, t):
     E._flap = flap
     glide = max(glide, plough)                   # the cage pass: wings out and level, the tip through the glass
     amp = 1.0 + 0.35 * ss(b("bank"), b("bank") + 0.4, te)
-    amp += 0.15 * ss(b("burst") + 0.5, b("burst") + 0.8, te) * (1 - ss(b("burst") + 1.1, b("burst") + 1.4, te))   # one deep stroke
-    tail_yaw = 0.0
+    amp += 0.05 * ss(b("burst") + 0.5, b("burst") + 0.8, te) * (1 - ss(b("burst") + 1.1, b("burst") + 1.4, te))   # one deep stroke
+    if te < b("noob_boss"):                                  # (no deeper: the wingtip comes down close over the checkpoint)
+        flap += 0.1 * ss(b("burst") + 0.5, b("burst") + 0.9, te)          # a little earlier: sweeping down over the two
+    tail_yaw = tail_pitch = 0.0
     if HIT() + 0.3 < te < b("noob_boss"):                    # the tail follows the turn late, in a curve
         def heading(x):
             d = _dragon_pos(E, x + 0.05) - _dragon_pos(E, x - 0.05)
             return _yaw(Vector((d.x, d.y, 0)))
         late = _wrap(heading(te - 0.15) - heading(te - 0.45)) / 0.3
         tail_yaw = _clamp(-0.45 * late, -45, 45) * ss(HIT() + 0.3, HIT() + 0.7, te)
+        out = ss(b("burst") + 1.2, b("burst") + 1.65, te)      # climbing away: it still lies along the bend it flew, to our left
+        tail_yaw = lerp(tail_yaw, -75.0, out)
+        tail_pitch = 24.0 * out                              # and curls up, clear of the body against the sky
     jaw = 0.9 * ss(b("burst"), b("burst") + 0.15, te) * (1 - ss(b("burst") + 1.2, b("burst") + 1.5, te)) \
         + 0.8 * ss(b("wheel") + 0.1, b("wheel") + 0.3, te) * (1 - ss(b("wheel") + 1.2, b("wheel") + 1.4, te)) \
         + 0.7 * ss(b("build") + 1.0, b("build") + 1.2, te) * (1 - ss(b("crash") + 0.05, b("crash") + 0.15, te)) \
@@ -908,7 +913,7 @@ def dragon(E, t):
         neck_pitch += _clamp(el, -10, 40) * 0.6 * face
     heave = pose_dragon(D, te, flap=flap, amp=amp, glide=glide, neck_pitch=neck_pitch, neck_yaw=neck_yaw,
                         head_pitch=head_pitch, head_yaw=head_yaw, jaw=min(1.0, jaw), legs=1.7 - 0.7 * ss(b("bank") + 0.95, b("freeze") - 0.05, te), turn=_clamp(yaw_rate, -120, 120),
-                        tail_yaw=tail_yaw, frozen=None)
+                        tail_pitch=tail_pitch, tail_yaw=tail_yaw, frozen=None)
     if fold > 0:
         for side, sx in (("l", 1), ("r", -1)):
             D.wing[side].rotation_euler.z += math.radians(-sx * 70 * fold)
@@ -1489,14 +1494,14 @@ def noob(E, t):
             up = ss(HIT() + 0.04, HIT() + 0.2, t)
             down = ss(b("burst") + 0.9, b("burst") + 1.5, t)
             over = 8.0 * math.exp(-((t - (HIT() + 0.24)) / 0.07) ** 2) * up           # a little past, and back
-            arm = {"fwd": lerp(10 * up, 20, down), "out": lerp(lerp(20, 160, up) + over, 60, down)}
-            pz.update({"chest_lean": -8 * up * (1 - down), "arm_sl": dict(arm), "arm_sr": dict(arm)})
+            arm = {"fwd": lerp(0, 20, down), "out": lerp(lerp(20, 140, up) + over, 60, down)}       # a wide V, his face clear
+            pz.update({"chest_lean": -8 * up * (1 - down), "head_nod": -12 * up * (1 - down), "arm_sl": dict(arm), "arm_sr": dict(arm)})
             if t < b("burst") + 1.0:
                 face = dict(NF["shock"])
         if t >= HIT() + 0.15:                                     # his head, then his body, follow it
             k = ss(HIT() + 0.15, b("burst") + 1.0, t)
             tl, nd = _look(yaw, p, dragon_head(E), h=1.7)
-            pz["head_turn"], pz["head_nod"] = tl * k, nd * k
+            pz["head_turn"], pz["head_nod"] = tl * k, lerp(pz.get("head_nod", 0.0), nd, k)
             yaw = yaw + _wrap(_face_to(p, dragon_head(E)) - yaw) * 0.5 * k
         if b("noob_boss") - 0.1 <= t < b("steve_hide"):            # BOSS FIGHT!
             k = ss(b("noob_boss") - 0.1, b("noob_boss") + 0.1, t)

@@ -20,20 +20,22 @@ QUARTER_OF = (1, -1, 1)                                    # which half
 STAY = {14: (-1, 1, -1), 19: (1, -1, -1)}                    # a half left standing on each stump: a jagged edge
 SILL, PAD = 2.0, 0.0                                       # the tops they come to rest on
 
-# the ones that come to rest: (block, which half, quarter?) -> (x, y, surface, flight time)
+# the ones that come to rest: (block, which half, quarter?) -> (x, y, surface, flight time, turn in degrees)
+# (halves at least 0.72 apart, so no turn makes them overlap)
 REST = {
-    (14, (1, -1, 1), False): (-1.0, 4.5, SILL, 0.72),
-    (19, (-1, 1, 1), False): (1.1, 4.7, SILL, 0.70),
-    (20, (-1, -1, 1), False): (0.15, 4.5, SILL, 0.80),
-    (14, (-1, -1, 1), False): (-2.5, 1.75, PAD, 1.00),
-    (15, (1, -1, -1), False): (-1.7, 2.05, PAD, 1.05),
-    (15, QUARTER_OF, True): (-1.15, 1.7, PAD, 1.10),
-    (7, (1, -1, -1), False): (-0.55, 1.95, PAD, 1.45),
-    (8, QUARTER_OF, True): (0.1, 1.7, PAD, 1.50),
-    (10, (-1, -1, -1), False): (0.75, 2.1, PAD, 1.40),
-    (21, (-1, -1, -1), False): (1.55, 1.7, PAD, 1.05),
-    (21, QUARTER_OF, True): (2.0, 2.15, PAD, 1.12),
-    (20, (1, -1, -1), False): (2.55, 1.9, PAD, 1.00),
+    # the sill: two against each other by the right stump, a small one alone on the left
+    (19, (-1, 1, 1), False): (1.45, 4.73, SILL, 0.90, 28),
+    (20, (-1, -1, 1), False): (0.75, 4.47, SILL, 0.80, -40),
+    (15, QUARTER_OF, True): (-1.1, 4.5, SILL, 1.00, 33),
+    # the pad: a huddle at its left corner, one alone, a heap on the right (the small one lands last, on top)
+    (14, (-1, -1, 1), False): (-2.45, 1.5, PAD, 1.00, 25),
+    (15, (1, -1, -1), False): (-1.85, 2.1, PAD, 1.05, -38),
+    (8, QUARTER_OF, True): (-2.55, 2.15, PAD, 1.50, 50),
+    (7, (1, -1, -1), False): (-0.35, 1.45, PAD, 1.45, -17),
+    (10, (-1, -1, -1), False): (1.2, 2.15, PAD, 1.40, 40),
+    (21, (-1, -1, -1), False): (1.75, 1.6, PAD, 1.05, 12),
+    (21, QUARTER_OF, True): (1.72, 1.63, PAD + 0.5, 1.60, 52),
+    (20, (1, -1, -1), False): (2.6, 2.1, PAD, 1.00, -30),
 }
 
 # what no piece may fly through (x0, x1, y0, y1, z0, z1)
@@ -46,6 +48,7 @@ SOLID = [(-3, 3, -2.5, 2.5, -1.2, 0), (-10, -4, -2.5, 3.5, -1.2, 0), (-10, -4, 2
          (-1.9, 0.0, -1.3, 0.6, 0, 2.4), (0.0, 2.3, -1.9, 0.0, 0, 3.7)]                                # Steve, the Noob
 STUMPS = [(-3, -2, 4.1, 5.1, 1, 4.5), (2, 3, 4.1, 5.1, 1, 3.5), (-3, 3, 4.1, 5.1, 1, 2)]
 CAMERA = Vector((-4.6, -8.2, 1.2))
+SHOULDERS = Vector((0.0, 4.6, 7.7))                         # where they hit the gate
 G2 = 4.9
 HOP_T, HOP_H = 0.28, 0.1
 TIMES = [0.14 + 0.04 * k for k in range(23)]                 # when the dragon is checked
@@ -107,8 +110,9 @@ def build(E, emit):
         p.ob = _object(E, f"ruin_{k}_{len(E.ruin)}", src if s == 1.0 else _cut(src, c, s, cache))
         p.s, p.k, p.rest, p.stay = s, k, rest, stay
         p.home = base + Vector(PP.blocks[k]["home"]) + c
-        # the break runs outward from the beam: each piece lets go at its own moment
-        p.delay = 0.012 * (p.home - Vector((0, 4.6, 8.0))).length + rnd.uniform(0.0, 0.03)
+        # one blow: they let go almost together, the far ones a hair later
+        p.far = (p.home - SHOULDERS).length
+        p.delay = 0.004 * p.far + rnd.uniform(0.0, 0.012)
         p.v, p.w = Vector(), Vector()
         E.ruin.append(p)
 
@@ -163,10 +167,10 @@ def _fly(p, u):
 
 def _land(p, T):
     """Set a resting piece's throw: down at p.at after T, one small hop on to its spot."""
-    x, y, top, _ = p.rest
+    x, y, top = p.rest[:3]
     p.spot = Vector((x, y, top + p.s / 2))
     d = Vector((x - p.home.x, y - p.home.y, 0))
-    p.hop = d.normalized() * (0.05 if top == SILL else 0.1)
+    p.hop = d.normalized() * (0.1 if top == PAD else 0.05)
     p.at = p.spot - p.hop
     p.T = T
     a = p.at - p.home
@@ -179,8 +183,8 @@ def _in(box, p, r):
 
 def _blocked(p):
     r = 0.6 * p.s
-    for n in range(2, 60):
-        u = 0.05 * n
+    for n in range(3, 100):
+        u = 0.03 * n
         q = _fly(p, u)
         if q.z < -2.5:
             return False
@@ -243,19 +247,21 @@ def _solve(E, pose):
                 if best is None or n < best[0]:
                     best = (n, p.T)
             _land(p, best[1])
-            yaw = 20 if p.rest[2] == SILL else 70
             p.w = Vector((math.radians(rnd.choice((-270, -180, 180, 270))), math.radians(rnd.choice((-180, -90, 90, 180))),
-                          math.radians(rnd.uniform(-yaw, yaw))))      # it comes down flat on a face
+                          math.radians(p.rest[4])))                  # it comes down flat on a face
             continue
         side = 1 if p.home.x > 0 else -1
         beam = p.home.z > 8.0
+        near = 1 - min(1.0, p.far / 4.5)                    # the closer to the shoulders, the harder it is thrown
         best = None
         for k in range(200):
-            if side > 0:
-                vy = rnd.uniform(-7, -3)
-            else:                                           # past the terrace's front, or down behind it
-                vy = rnd.uniform(-8, -6) if rnd.random() < 0.6 else rnd.uniform(0, 1.5)
-            p.v = Vector((side * rnd.uniform(2.5, 5.5), vy, rnd.uniform(1.5, 5.0) if beam else rnd.uniform(0.0, 3.5)))
+            sp = (5.5 + 5.0 * near) * rnd.uniform(0.6, 1.3)
+            if side < 0 and rnd.random() < 0.35:              # on the left some go down behind the terrace
+                vx, vy = sp, rnd.uniform(0.0, 2.0)
+            else:                                           # out and toward the camera, each its own way
+                a = math.radians(rnd.uniform(15, 70))
+                vx, vy = sp * math.cos(a), -sp * math.sin(a)
+            p.v = Vector((side * max(1.5, vx), vy, rnd.uniform(1.0, 6.0) if beam else rnd.uniform(-1.5, 4.5)))
             if _blocked(p):
                 continue
             n = _hits(p, dragon, best[0] if best else 99)
@@ -263,8 +269,8 @@ def _solve(E, pose):
                 best = (n, p.v.copy())
             if n == 0 or k > 80:
                 break
-        p.v = best[1] if best else Vector((side * 3.0, 1.2, 2.0))
-        p.w = Vector([rnd.choice((-1, 1)) * rnd.uniform(2.5, 8.0) for _ in range(3)])
+        p.v = best[1] if best else Vector((side * rnd.uniform(4, 8), rnd.uniform(0.5, 2.0), rnd.uniform(0, 4)))
+        p.w = Vector([rnd.choice((-1, 1)) * rnd.uniform(2.5, 10.0) for _ in range(3)])
     E.ruin_solved = True
 
 
