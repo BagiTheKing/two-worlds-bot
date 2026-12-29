@@ -3,8 +3,8 @@
 The portal holds the block, straining half out of the swirl, then spits it out: one free arc at 9.81 m/s2 in real time,
 a constant sideways speed and a constant spin, fastest as it hits. The Noob sees it, his smile goes, he steps away, leans
 off, ducks and throws his arms up. Nothing reacts before the contact (R.cube_hit_at()). Then his six parts come apart
-whole, each on its own arc at 9.81 m/s2 (with one bounce where it fits) into the film's own picture at the end of the shot.
-Only while `on` is true; the film's own state stays
+whole, each thrown on by the hit and then left to 9.81 m/s2, one small bounce, friction and rest on the grass (class Fall).
+Only while `on` is true, up to the cut to the respawn; the film's own state stays
 in movie_ep02 (E.film, and the camera of 'hit_slow', which keeps hanging on the film's head and block).
 
 Everything is a pure function of the time: no stepped simulation. Times below are the chapter's seconds (`clock`).
@@ -20,35 +20,28 @@ R = None                                    # the movie_ep02 module (it sets thi
 
 SLOW0 = 25.224                              # the beat 'hit_slow', which the times below are written against
 G = 9.81
-FLIGHT = 0.75                               # the block's time in the air (longer: a higher lob, into the oak's leaves)
+# Where it leaves the swirl (from the portal's foot) and how long it flies. Low and to the right, thrown up and over (its top
+# is about 2.5 m, far under the leaves): so it comes down flat enough to be in the close-up from about 26.6 s to the cut.
+RELEASE = Vector((1.55, 0.0, 1.60))
+FLIGHT = 0.86
+ASIDE = 0.18                                # it comes in this far to his left of his neck: past his raised right arm
 SPIN = 6.0                                  # rad/s, tumbling forward
 TILT = 10.0                                 # its flat face meets him leaning back by this much
 SHOWS = 24.544                              # it starts to push out of the swirl
-STAND = Vector((1.70, -0.36))              # his step: square between the stone (x < 1.5) and the trunk (x > 2), so that
-YAW = -90.0                                 # he can stay near the middle of the picture; head and chest south of the trunk
+STAND = Vector((1.70, -0.54))              # his step: square between the stone (x < 1.5) and the trunk (x > 2, y > 0), so
+YAW = -90.0                                 # that both arms go up beside his head clear of the bark, and stay in the picture
 SINK_HEAD, SINK_CHEST = 0.20, 0.14          # the duck (studs): his head between his shoulders, his chest down on his hips
 LEG, HIP_W = 0.769, 0.1923                  # his leg, and its hip from the middle (= half its thickness)
 UP = Vector((0, 0, 1))
-# How many frames at the end of the shot 'hit' stay the film's own. 1: the frame at 27.708 s is exactly the old picture, and
-# the parts are thrown so that they arrive in it, turning the way the film turns them (class Fall); the next frame is the
-# respawn's shot. Not 2: the film swings his head and arms round his turning torso, about 0.35 m a frame, so between two
-# film pictures they would leave their arcs in one step.
-KEEP = 1
 
 
 def clock(t):
     return t - R.b("hit_slow") + SLOW0
 
 
-def film_frame():
-    """The first frame after the moment that is the film's own again."""
-    return math.ceil(R.b("respawn") * R.FPS) - KEEP
-
-
 def on(E, t):
-    """Half a frame early, so that the motion blur of the film's own frame is the film's too."""
-    end = min(R.b("respawn"), (film_frame() - 0.5) / R.FPS)
-    return R.b("hit_see") <= t < end and not getattr(E, "film", False)
+    """Up to the cut to the respawn: no picture of the film's old break-up is kept."""
+    return R.b("hit_see") <= t < R.b("respawn") and not getattr(E, "film", False)
 
 
 # ------------------------------------------------------------------ the block
@@ -86,15 +79,14 @@ OPEN = {"both_to": 0.0, "both_tm": 0.0, "both_ti": 0.0, "both_bm": 0.0, "both_w"
         "both_px": 0.0, "both_py": 0.0, "m_o": 0.0, "m_w": 1.85, "m_up": 0.7, "m_r": 0.3, "m_vee": 0.0, "m_arch": -0.36,
         "m_tu": 0.0, "m_tl": 0.0}
 #            out, fwd (raised past level, + fwd leans an arm back and - leans it forward)
-# his right arm is flung wide, under the block's path; his left one up and back past his head: from the west it stays beside
-# his face, from the south ('hit') it is behind it, so his face, his chest and the block are open to both cameras
-ARM_SL = [(25.70, (80, 25)), (26.04, (74, 4)), (26.22, (58, 0)), (26.46, (104, -8)), (26.57, (95, -11))]
-# (221: up over his head and on back, to about 40 degrees above level: seen from the south it rises to the right of his head
-# and crosses only its lower back; higher, it would cover his face there, lower, it does not read as raised in the close-up)
-ARM_SR = [(25.70, (40, 70)), (26.05, (24, 40)), (26.20, (20, 24)), (26.50, (-8, 227)), (26.60, (-6, 221))]
-LEAN = [(25.50, 0), (25.72, 3), (26.05, 0), (26.24, 5), (26.50, -9), (26.62, -8)]
-SIDE = [(25.70, 0), (26.05, 0), (26.24, 3), (26.50, -16), (26.62, -13)]                  # - is to his left: off its line
-GAZE = [(25.48, (0.0, 0.0)), (25.57, (-0.9, 1.0)), (25.68, (-0.9, 1.0)), (25.92, (-0.3, 0.5)), (26.30, (-0.3, 0.6)),
+# both arms straight up, one on each side of his head, his face and upper chest open between them. His right one (at the left
+# of the close-up) goes up sideways, past the stone and the trunk, and stands almost upright; his left one goes up in front,
+# tipped a little forward, so that from the south ('hit') it does not hide his whole face
+ARM_SL = [(25.70, (80, 25)), (26.04, (74, 4)), (26.22, (76, 0)), (26.45, (172, -13)), (26.56, (169, -13))]
+ARM_SR = [(25.70, (40, 70)), (26.05, (24, 40)), (26.18, (20, 24)), (26.46, (-8, 158)), (26.57, (-8, 152))]
+LEAN = [(25.50, 0), (25.72, 3), (26.05, 0), (26.24, 5), (26.50, -7), (26.62, -6)]        # (more: his shoulder is in the trunk)
+SIDE = [(25.70, 0), (26.05, 0), (26.24, 3), (26.50, -10), (26.62, -8)]                   # - is to his left: off its line
+GAZE = [(25.48, (0.0, 0.0)), (25.57, (-0.9, 0.8)), (25.68, (-0.9, 0.8)), (25.92, (-0.4, 0.6)), (26.30, (-0.4, 0.6)),
         (26.50, (-0.55, 0.9))]
 
 
@@ -109,7 +101,7 @@ def _feet(c, y0):
     f0, l0 = FIX._axes(y0)
     f1, l1 = FIX._axes(YAW)
     a = R.NOOB_BTN.to_2d()
-    return {"leg_sr": (1, FIX._foot([a + l0 * HIP_W, STAND + f1 * 0.04 + l1 * (HIP_W + 0.21)], [(25.70, 25.87)], c, 0.05)),
+    return {"leg_sr": (1, FIX._foot([a + l0 * HIP_W, STAND + f1 * 0.04 + l1 * (HIP_W + 0.13)], [(25.70, 25.87)], c, 0.05)),
             "leg_sl": (-1, FIX._foot([a - l0 * HIP_W, STAND - f1 * 0.22 - l1 * (HIP_W + 0.02)], [(25.89, 26.06)], c, 0.05))}
 
 
@@ -204,85 +196,144 @@ def _round(k):
     return lambda m: 0.3 * k * (math.sqrt(max(0.0, 1 - m[2][2] ** 2)) + abs(m[2][2]) + 1)
 
 
-class Fall:
-    """One rigid thing let go at dt = 0: its middle on its own arc at 9.81 m/s2 and a constant spin, so thrown that at
-    dt = span it is exactly where the film has it (c1, q1). Of the two ways round to q1 it takes the one nearer to `spin`,
-    the film's own turning there (rad/s, world). On the way it bounces once on the grass if a bounce that keeps
-    at most 0.6 of its speed gets it there; else it is one free arc. It never goes deeper into the grass than its two ends.
-    It is not bent towards the film's own speed at the end: only one film frame follows before the cut, and the bend
-    swung every part back and then whipped it into that frame in one step."""
+def _lie(q, rests):
+    """q tipped over the shortest way onto the nearest of its stable sides: `rests` are the directions of the part's own
+    space that may point down (None: his round head, anywhere round its side)."""
+    down = -UP
+    d = q.inverted() @ down
+    if rests is None:
+        side = Vector((d.x, d.y, 0))
+        side = side.normalized() if side.length > 1e-3 else Vector((0, 1, 0))
+    else:
+        side = max((Vector(r) for r in rests), key=lambda r: r.dot(d))
+    return (q @ side).rotation_difference(down) @ q
 
-    def __init__(self, c0, q0, c1, q1, spin, span, ext, ground, bounce=True):
-        self.c0, self.q0, self.span, self.ext = Vector(c0), q0.copy(), span, ext
-        c1 = Vector(c1)
-        d = q1 @ q0.inverted()
-        if d.w < 0:
-            d.negate()
-        self.axis, self.angle = d.to_axis_angle()
-        self.angle = min((self.angle, self.angle - 2 * math.pi), key=lambda a: (self.axis * (a / span) - spin).length)
-        self.floor = (ground(self.c0.x, self.c0.y), ground(c1.x, c1.y))
-        self.floor = (min(self.floor[0], self.c0.z - ext(q0.to_matrix())), min(self.floor[1], c1.z - ext(q1.to_matrix())))
-        self.v = (c1 - self.c0) / span + Vector((0, 0, 0.5 * G * span))
-        self.land, best = None, 0.6
-        for i in range(35, 96) if bounce else ():
-            land = span * i / 100
-            left, rest = span - land, self._low(land)
-            down = 0.5 * G * land - (rest - self.c0.z) / land                 # its speed as it lands, and as it leaves again
-            up = (c1.z - rest) / left + 0.5 * G * left
-            if down > 0 and 0 <= up < best * down:
-                best, self.land, self.rest, self.up = up / down, land, rest, up
-                way = (c1 - self.c0) / (land + 0.6 * left)                    # the grass takes some of its sideways speed
-                self.v = Vector((way.x, way.y, G * land - down))
+
+class Fall:
+    """One rigid thing let go at dt = 0 with nothing but its start speed `v` and its spin (rad/s, world): its middle on its
+    own arc at 9.81 m/s2 and a constant spin until it touches the grass; one small bounce, also at 9.81 m/s2, in which it
+    tips onto its nearest stable side; then it slides to a stop by friction and lies still."""
+    AFTER, SLIDE, FRICTION = 0.35, 0.4, 9.0      # what the grass leaves of its sideways speed, twice; and m/s2 to the stop
+
+    def __init__(self, c0, q0, v, spin, bounce, half, ext, rests, ground):
+        self.c0, self.q0, self.v, self.half, self.ext = Vector(c0), q0.copy(), Vector(v), half, ext
+        spin = Vector(spin)
+        self.rate, self.axis = spin.length, spin.normalized()
+        self.ground = ground(self.c0.x, self.c0.y)                           # (the grass is flat all round here)
+        self.sunk = min(0.0, self.c0.z - ext(q0.to_matrix()) - self.ground)  # a foot a little in the grass comes out of it
+        t = 0.05
+        while t < 2.0 and not (self.v.z < G * t and self._arc(t).z <= self._low(t)):
+            t += 0.002
+        self.land = t
+        self.q_land = self._q(t)
+        self.touch = self._arc(t)
+        self.touch.z = self._low(t)
+        self.up = bounce * (G * t - self.v.z)
+        self.q_end = _lie(Quaternion(self.axis, self.rate * self.up / G) @ self.q_land, rests)
+        if self.q_land.dot(self.q_end) < 0:
+            self.q_end.negate()
+        self.z_end = self.ground + ext(self.q_end.to_matrix())
+        self.hop = max(0.04, (self.up + math.sqrt(max(0.0, self.up ** 2 + 2 * G * (self.touch.z - self.z_end)))) / G)
+        flat = Vector((self.v.x, self.v.y, 0))
+        self.flat, self.slide = flat * self.AFTER, flat * (self.AFTER * self.SLIDE)
+        self.stop = self.slide.length / self.FRICTION
+        self.boxes = [self.box(d) for d in CHECK]
 
     def _q(self, dt):
-        return Quaternion(self.axis, self.angle * dt / self.span) @ self.q0
+        return Quaternion(self.axis, self.rate * dt) @ self.q0
+
+    def _arc(self, dt):
+        return self.c0 + self.v * dt - UP * (0.5 * G * dt * dt)
 
     def _low(self, dt):
-        return lerp(self.floor[0], self.floor[1], dt / self.span) + self.ext(self._q(dt).to_matrix())
+        return self.ground + self.sunk * max(0.0, 1 - dt / 0.1) + self.ext(self._q(dt).to_matrix())
 
     def at(self, dt):
-        dt = min(dt, self.span)
-        if self.land is None or dt < self.land:
-            p = self.c0 + self.v * dt - UP * (0.5 * G * dt * dt)
-        else:
-            u = dt - self.land
-            p = self.c0 + self.v * (self.land + 0.6 * u)
-            p.z = self.rest + self.up * u - 0.5 * G * u * u
-        p.z = max(p.z, self._low(dt))
-        return p, self._q(dt)
+        if dt < self.land:
+            p = self._arc(dt)
+            p.z = max(p.z, self._low(dt))
+            return p, self._q(dt)
+        u = min(dt - self.land, self.hop)
+        q = self.q_land.slerp(self.q_end, u / self.hop)
+        p = self.touch + self.flat * u
+        p.z = max(self.touch.z + self.up * u - 0.5 * G * u * u, self.ground + self.ext(q.to_matrix()))
+        w = min(dt - self.land - self.hop, self.stop)
+        if w > 0:
+            p += self.slide * (w - 0.5 * w * w / self.stop)
+            p.z = self.z_end
+        return p, q
+
+    def box(self, dt):
+        c, q = self.at(dt)
+        return c, [q @ Vector(a) for a in ((1, 0, 0), (0, 1, 0), (0, 0, 1))], self.half
+
+
+# ------------------------------------------------------------------ keeping them apart
+CHECK = [i / 48 for i in range(1, 40)]           # when the falls are held against each other and the set (s after the contact)
+CLEAR = 0.03                                     # m
+
+
+def _solid(ob):
+    """A thing of the set as a box: (middle, axes, half sizes)."""
+    lo, hi = Vector(ob.bound_box[0]), Vector(ob.bound_box[6])
+    mw = ob.matrix_world
+    q, s = mw.to_quaternion(), mw.to_scale()
+    return (mw @ ((lo + hi) / 2), [q @ Vector(a) for a in ((1, 0, 0), (0, 1, 0), (0, 0, 1))],
+            [abs((hi[i] - lo[i]) * s[i]) / 2 for i in range(3)])
+
+
+def _gap(a, z):
+    """How far two boxes are apart (below 0: how deep they are in each other)."""
+    d = z[0] - a[0]
+    far = d.length - Vector(a[2]).length - Vector(z[2]).length
+    if far > CLEAR:
+        return far
+    best = -9.0
+    for n in a[1] + z[1] + [p.cross(q) for p in a[1] for q in z[1]]:
+        if n.length < 1e-3:
+            continue
+        n = n.normalized()
+        best = max(best, abs(n.dot(d)) - sum(h * abs(n.dot(x)) for bx in (a, z) for h, x in zip(bx[2], bx[1])))
+    return best
+
+
+# The push of the hit: heading (degrees from +x; the block itself comes in at about -50, straight at the camera beyond him, so
+# they are thrown to the right of that: on along its travel, away from the portal, past the lens), speed (m/s; the head and
+# the chest get the most), up (m/s), spin (rad/s, world), how much of its fall a bounce gives back. The block hits him high:
+# chest and head tip over backwards, the legs are left behind and topple the other way, the arms go over to either side. The
+# right arm drops between the stone and the trunk. The block gives him most of its speed and falls on just past the stone.
+#          heading, speed, up, spin, bounce
+THROW = {"block": (-50, 2.0, 0.4, None, 0.15),
+         "torso": (-4, 3.1, 0.4, (0, 2.2, 0), 0.20),
+         "neck": (5, 4.6, 0.3, (0, 2.0, 1.2), 0.10),
+         "leg_sl": (4, 1.7, 1.1, (0, -3.7, 0), 0.25),
+         "leg_sr": (4, 1.9, 1.25, (0, -4.9, 0), 0.25),
+         "arm_sr": (-9, 2.0, 0.0, (0, -2.4, 0), 0.14),
+         "arm_sl": (-88, 0.5, 0.0, (-2.9, 0, 0), 0.12)}
+
+
+def _throw(name, c0, q0, spin, shape, others, solids, ground):
+    """The fall nearest to THROW[name] that stays clear of the set and of those already thrown."""
+    head, speed, up, own, bounce = THROW[name]
+    best = None
+    for turn in (0, 4, -4, 8, -8, 12, -12):
+        for k in (1.0, 0.92, 1.08, 0.84, 1.16):
+            a = math.radians(head + turn)
+            fall = Fall(c0, q0, (math.cos(a) * speed * k, math.sin(a) * speed * k, up), own or spin, bounce, *shape, ground)
+            cost = 0.0005 * abs(turn) + 0.02 * abs(k - 1)
+            for i, dt in enumerate(CHECK):
+                near = list(solids)
+                if dt > 0.15:                                                # (they start from the same joints)
+                    near += [o.boxes[i] for o in others]
+                cost += sum(max(0.0, CLEAR - _gap(fall.boxes[i], n)) for n in near)
+            if best is None or cost < best[0]:
+                best = (cost, fall)
+    return best[1]
 
 
 # his parts: the middle of each in its joint's own space (studs)
 MIDDLE = {"torso": Vector((0, 0, 1.0)), "neck": Vector((0, 0, 0.6)), "arm_sl": Vector((0, 0, -0.55)), "arm_sr": Vector((0, 0, -0.55)),
           "leg_sl": Vector((0, 0, -1.0)), "leg_sr": Vector((0, 0, -1.0))}
-
-
-def _film_end(E, te):
-    """{name: (middle, rotation, spin)} of his parts, the block and the dark cube in the film's own picture at te. The Noob
-    is posed again right after this (R.noob); the block is put back here."""
-    cube_was = E.hit_cube.location.copy(), E.hit_cube.rotation_euler.copy()
-
-    def pose(t):                                                             # `on` is false from te: the film's own burst
-        R.hit_cube(E, t)
-        R.noob(E, t)
-        R.bpy.context.view_layer.update()
-        out = {n: (o.matrix_world @ MIDDLE[n], o.matrix_world.to_quaternion()) for n, o in E.burst_parts.items()}
-        for n, o in (("block", E.hit_cube), ("dark", E.dark_cube)):
-            out[n] = (o.matrix_world.translation.copy(), o.matrix_world.to_quaternion())
-        return out
-    step = min(0.01, 0.5 * (R.b("respawn") - te))                            # still inside the shot
-    here, soon = pose(te), pose(te + step)
-    end = {}
-    for n, (c, q) in here.items():
-        d = soon[n][1] @ q.inverted()
-        if d.w < 0:
-            d.negate()
-        axis, angle = d.to_axis_angle()
-        end[n] = (c, q, axis * (angle / step))
-    E.hit_cube.location, E.hit_cube.rotation_euler = cube_was
-    R._burst_reset(E)
-    R.bpy.context.view_layer.update()
-    return end
 
 
 def _mats(E):
@@ -326,15 +377,17 @@ def ready(E):
     m = _mats(E)
     # the flight, planned back from the contact: flat face first, on his face and upper chest
     neck = m["neck"].translation
-    p0 = R.gp(E, R.PORTAL) + Vector((0, 0, R.PH / 2))
+    p0 = R.gp(E, R.PORTAL) + RELEASE
     way = Vector((neck.x - p0.x, neck.y - p0.y, 0)).normalized()
+    aim = neck - UP.cross(way) * ASIDE
+    way = Vector((aim.x - p0.x, aim.y - p0.y, 0)).normalized()
     across = UP.cross(way)
     th = math.radians(TILT)
     q1 = _basis(-way * math.cos(th) + UP * math.sin(th), way)
     inv, skin = q1.inverted().to_matrix(), _skin(m)
 
     def touches(d):
-        c = neck - way * d + Vector((0, 0, 0.12))
+        c = aim - way * d + Vector((0, 0, 0.12))
         for arm, x in skin:
             if arm and d > 0.62:
                 continue
@@ -345,22 +398,26 @@ def ready(E):
     d = 0.80
     while d > 0.30 and not touches(d):
         d -= 0.005
-    p1 = neck - way * (d + 0.005) + Vector((0, 0, 0.12))
+    p1 = aim - way * (d + 0.005) + Vector((0, 0, 0.12))
     v = (p1 - p0) / FLIGHT + Vector((0, 0, 0.5 * G * FLIGHT))
     pl = {"p0": p0, "v": v, "axis": across, "q1": q1, "pelvis": m["pelvis"]}
-    # the falls: each from the contact to its place in the film's next own picture
+    # the falls: each from its place at the contact, with the push of the hit
     k = E.noob_scale0
-    te = film_frame() / R.FPS
-    end, span = _film_end(E, te), te - t1
-    limb = _box((0.5 * k, 0.5 * k, k), 0.07 * k)
-    pl["span"], pl["parts"] = span, {}
-    for name in E.burst_parts:
-        ext = _round(k) if name == "neck" else _box((k, 0.5 * k, k), 0.07 * k) if name == "torso" else limb
-        pl["parts"][name] = Fall(m[name] @ MIDDLE[name], m[name].to_quaternion(), *end[name], span, ext, E.ground)
-    # (the block goes back over the stone, so it can't bounce on the grass there)
-    pl["block"] = Fall(p1, q1, *end["block"], span, _box((0.25, 0.25, 0.15), 0.02), E.ground, bounce=False)
-    pl["dark"] = Fall(m["torso"] @ MIDDLE["torso"], Quaternion(UP, math.radians(35)), *end["dark"], span,
-                      _box((0.11, 0.11, 0.11), 0.0), E.ground)
+    sides, faces = [(1, 0, 0), (-1, 0, 0)], [(0, 1, 0), (0, -1, 0)]
+    limb = ((0.5 * k, 0.5 * k, k), _box((0.5 * k, 0.5 * k, k), 0.07 * k), sides + faces)
+    shapes = {"block": ((0.25, 0.25, 0.15), _box((0.25, 0.25, 0.15), 0.02), [(0, 0, -1)]),
+              "torso": ((k, 0.5 * k, k), _box((k, 0.5 * k, k), 0.07 * k), faces),
+              "neck": ((0.6 * k,) * 3, _round(k), None)}
+    set_ = [E.pillar, E.button, E.pad, E.upper[0]] + [c[0] for c in E.chunks]
+    solids = [_solid(o) for o in set_ if o.matrix_world.translation.z > -100]
+    # the log that bobs and turns under the oak: all the room it takes, so that every render process finds the same falls
+    solids.append((E.tree_foot + Vector((-0.1, -0.2, 0.7)), [Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))],
+                   [0.18, 0.18, 0.2]))
+    falls = {}
+    for name in THROW:                                                       # the block first: the others keep out of its way
+        c0, q0 = (p1, q1) if name == "block" else (m[name] @ MIDDLE[name], m[name].to_quaternion())
+        falls[name] = _throw(name, c0, q0, across * 2.2, shapes.get(name, limb), list(falls.values()), solids, E.ground)
+    pl["block"], pl["parts"] = falls.pop("block"), falls
     E.hit_plan = pl
 
 
@@ -374,8 +431,7 @@ def hit(E, t):
         return
     t1 = R.cube_hit_at()
     pl, k = E.hit_plan, E.noob_scale0
-    shock = {**OPEN, **NF["shock"]}                                          # the film's face, which it has again at the end
-    hurt = R.mix_face({**shock, "both_to": -0.3, "both_ti": 0.25}, shock, ss(pl["span"] - 0.3, pl["span"], dt))
+    hurt = {**OPEN, **NF["shock"], "both_to": -0.3, "both_ti": 0.25}
     _set(E, t1, face=R.mix_face(_face(clock(t1)), hurt, ss(0.0, 0.08, dt)))
     world = {"pelvis": pl["pelvis"]}
     for name, o in E.burst_parts.items():
@@ -385,8 +441,7 @@ def hit(E, t):
         loc = world[up].inverted() @ world[name]                             # so nothing inherits the torso's fall
         o.location = loc.translation
         o.rotation_quaternion = loc.to_quaternion()
-    c, q = pl["dark"].at(dt)                                                 # the small dark cube that was inside him
-    E.dark_cube.location, E.dark_cube.rotation_euler, E.dark_cube.scale = c, q.to_euler(), (1, 1, 1)
+    E.dark_cube.location = (0, 0, -300)                                      # only he and the block are seen here
 
 
 # ------------------------------------------------------------------ checking (no render)
@@ -420,8 +475,6 @@ def report(E, near=0.06):
     t1, last, speed = R.cube_hit_at(), None, None
     for f in range(math.ceil((t1 - FLIGHT) * R.FPS), math.ceil(R.b("respawn") * R.FPS)):
         t = f / R.FPS
-        if not on(E, t):                                                     # the film's own frame (KEEP)
-            break
         E.frame_t = t
         R.apply(E, t)
         R.bpy.context.view_layer.update()
