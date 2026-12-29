@@ -23,8 +23,10 @@ import fix_ep03_0334_80fe as R
 CHARCOAL = (0.058, 0.054, 0.070)
 PURPLE = (0.13, 0.045, 0.26)
 EDGE = (0.16, 0.153, 0.19)
-HEM = (0.085, 0.042, 0.080)
-HANG = 21.0                                                      # how deep the skin hangs behind the arm, at its lowest
+MEMBRANE = (0.120, 0.052, 0.070)                                 # brown-violet, clearly lighter than the arm, also in the shade
+HEM = (0.175, 0.085, 0.120)
+HANG = 21.0                                                      # how deep the skin hangs behind the upper arm, at its lowest
+HANG_OUT = 28.0                                                  # and behind the forearm and the hand (these pass beside the pad)
 BELLY_RIM = (0.24, 0.23, 0.275)                                  # these two on the belly only: it lies in the shade
 BELLY_GAP = (0.20, 0.07, 0.40)
 CLAW = (0.62, 0.59, 0.53)                                        # bone
@@ -48,12 +50,14 @@ def _curtain(U, z):
 
 
 def _slack(U, z):
-    """While it flaps: deep at the finger bones, higher between them, so the lower edge shows points and bays."""
+    """While it flaps: deep at the finger bones, higher between them, falling away fast beside each bone, so the lower edge
+    shows sharp points (elbow, wrist, hand) and bays."""
     f, wide = R._bay(U, z)
-    bays = 1 - 0.42 * min(1.0, wide / 20.0) * math.sin(math.pi * f)
+    bays = 1 - 0.42 * min(1.0, wide / 16.0) * max(0.0, math.sin(math.pi * f)) ** 0.7
     elbow = 1 - 0.15 * (1 - R._smooth(0, 8, abs(U - 56)))        # (no gap there when it bends)
-    tip = 1 - 0.75 * R._smooth(80, 108, U)
-    return 2.5 * (z / 56.0) ** 2 * R._smooth(12, 30, U) + HANG * _curtain(U, z) * bays * elbow * tip
+    tip = 1 - 0.55 * R._smooth(90, 111, U)
+    deep = HANG + (HANG_OUT - HANG) * R._smooth(54, 68, U)
+    return 2.5 * (z / 56.0) ** 2 * R._smooth(12, 30, U) + deep * _curtain(U, z) * bays * elbow * tip
 
 
 def _taut(U, z):
@@ -65,7 +69,8 @@ def _taut(U, z):
 @contextlib.contextmanager
 def _look():
     """The new colours, only while the parts are built: L and R are left as they were."""
-    new = ((L, "CHARCOAL", CHARCOAL), (L, "PURPLE", PURPLE), (L, "EDGE", EDGE), (R, "KNUCKLE", EDGE), (R, "HEM", HEM))
+    new = ((L, "CHARCOAL", CHARCOAL), (L, "PURPLE", PURPLE), (L, "EDGE", EDGE), (R, "KNUCKLE", EDGE),
+           (R, "MEMBRANE", MEMBRANE), (R, "HEM", HEM))
     old = [(m, k, getattr(m, k)) for m, k, _ in new]
     try:
         for m, k, v in new:
@@ -106,15 +111,16 @@ def _dragon_boxes(E, dt, pose):
 # ------------------------------------------------------------------ the parts
 def _finger(B, base, line, y, droop):
     """R._finger(), but each step reaches from above the highest to below the lowest skin beside it: where the skin drops
-    steeply the bone is as deep as the drop, and stays proud of it on both sides from its root to its point."""
+    steeply the bone is as deep as the drop, and stays a little proud of it on both sides from its root to its point. It
+    is narrow: seen from behind the bones stand in front of the skin, and wide ones hid it like a wall."""
     (u0, za), (u1, zc), _ = line
     n = max(2, int(math.ceil(math.hypot(u1 - u0, zc - za) / 2.6)))
 
     def bone(f, d, wider, thicker, col):
         U, z = R._out(line, f), za + (zc - za) * f
         side = abs(R._out(line, f + 0.5 / n) - R._out(line, f - 0.5 / n))      # how far this step moves sideways
-        w = 5.8 - 3.6 * f + side * 0.7 + wider
-        th = 2.4 - 1.3 * f + thicker
+        w = 3.0 - 1.2 * f + side * 0.6 + wider
+        th = 1.3 - 0.4 * f + thicker
         skin = [droop(U + a, max(0.0, z + c)) for a in (-w / 2, w / 2) for c in (-3.0, 0.0, 3.0)]
         u = U - base
         B.add((u - w / 2, y + min(skin) - th, z - d), (u + w / 2, y + max(skin) + th, z + d), col, flat=True)
@@ -122,7 +128,7 @@ def _finger(B, base, line, y, droop):
     for k in range(n):
         bone((k + 0.5) / n, 0.5 * (zc - za) / n + 0.3, 0.0, 0.12 * (k % 2), R.FINGER)
     for f in (4.2 / (zc - za), 0.5):
-        bone(f, 1.8, 2.4, 1.0, R.KNUCKLE)
+        bone(f, 1.5, 1.2, 0.5, R.KNUCKLE)
     u, m = u1 - base, y + droop(u1, zc)
     B.add((u - 0.9, m - 1.3, zc - 0.6), (u + 0.9, m + 1.5, zc + 2.2), L.HORN)
 
