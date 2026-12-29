@@ -34,7 +34,6 @@ UP = Vector((0, 0, 1))
 # respawn's shot. Not 2: the film swings his head and arms round his turning torso, about 0.35 m a frame, so between two
 # film pictures they would leave their arcs in one step.
 KEEP = 1
-JOIN = 0.25                                 # s: over the last six frames each fall bends into the film's own motion there
 
 
 def clock(t):
@@ -210,9 +209,10 @@ class Fall:
     dt = span it is exactly where the film has it (c1, q1). Of the two ways round to q1 it takes the one nearer to `spin`,
     the film's own turning there (rad/s, world). On the way it bounces once on the grass if a bounce that keeps
     at most 0.6 of its speed gets it there; else it is one free arc. It never goes deeper into the grass than its two ends.
-    In the last JOIN seconds it eases into the film's own speed (`drift`, m/s) and turning there: no kink at the join."""
+    It is not bent towards the film's own speed at the end: only one film frame follows before the cut, and the bend
+    swung every part back and then whipped it into that frame in one step."""
 
-    def __init__(self, c0, q0, c1, q1, spin, drift, span, ext, ground, bounce=True):
+    def __init__(self, c0, q0, c1, q1, spin, span, ext, ground, bounce=True):
         self.c0, self.q0, self.span, self.ext = Vector(c0), q0.copy(), span, ext
         c1 = Vector(c1)
         d = q1 @ q0.inverted()
@@ -233,8 +233,6 @@ class Fall:
                 best, self.land, self.rest, self.up = up / down, land, rest, up
                 way = (c1 - self.c0) / (land + 0.6 * left)                    # the grass takes some of its sideways speed
                 self.v = Vector((way.x, way.y, G * land - down))
-        self.dv = drift - (self._free(span)[0] - self._free(span - 0.002)[0]) / 0.002
-        self.dw = spin - self.axis * (self.angle / span)
 
     def _q(self, dt):
         return Quaternion(self.axis, self.angle * dt / self.span) @ self.q0
@@ -244,17 +242,6 @@ class Fall:
 
     def at(self, dt):
         dt = min(dt, self.span)
-        p, q = self._free(dt)
-        u = 1 - (self.span - dt) / JOIN
-        if u <= 0:
-            return p, q
-        w = u * u * (dt - self.span)                                         # 0 at both ends; its slope at the join is 1
-        p = p + self.dv * w
-        q = Quaternion(self.dw, self.dw.length * w) @ q
-        p.z = max(p.z, lerp(self.floor[0], self.floor[1], dt / self.span) + self.ext(q.to_matrix()))
-        return p, q
-
-    def _free(self, dt):
         if self.land is None or dt < self.land:
             p = self.c0 + self.v * dt - UP * (0.5 * G * dt * dt)
         else:
@@ -271,7 +258,7 @@ MIDDLE = {"torso": Vector((0, 0, 1.0)), "neck": Vector((0, 0, 0.6)), "arm_sl": V
 
 
 def _film_end(E, te):
-    """{name: (middle, rotation, spin, drift)} of his parts, the block and the dark cube in the film's own picture at te. The Noob
+    """{name: (middle, rotation, spin)} of his parts, the block and the dark cube in the film's own picture at te. The Noob
     is posed again right after this (R.noob); the block is put back here."""
     cube_was = E.hit_cube.location.copy(), E.hit_cube.rotation_euler.copy()
 
@@ -291,7 +278,7 @@ def _film_end(E, te):
         if d.w < 0:
             d.negate()
         axis, angle = d.to_axis_angle()
-        end[n] = (c, q, axis * (angle / step), (soon[n][0] - c) / step)
+        end[n] = (c, q, axis * (angle / step))
     E.hit_cube.location, E.hit_cube.rotation_euler = cube_was
     R._burst_reset(E)
     R.bpy.context.view_layer.update()
