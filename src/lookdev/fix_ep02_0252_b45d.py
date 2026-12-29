@@ -28,6 +28,9 @@ YAW = -90.0                                 # he can stay near the middle of the
 SINK_HEAD, SINK_CHEST = 0.20, 0.14          # the duck (studs): his head between his shoulders, his chest down on his hips
 LEG, HIP_W = 0.769, 0.1923                  # his leg, and its hip from the middle (= half its thickness)
 UP = Vector((0, 0, 1))
+# How many frames at the end of the shot 'hit' stay the film's own. 1: the frame at 27.708 s is exactly the old picture (its
+# parts hang in the air there, so it is a jump of one frame before the cut at 27.724 s). 0: the parts lie still up to the cut.
+KEEP = 1
 
 
 def clock(t):
@@ -35,7 +38,9 @@ def clock(t):
 
 
 def on(E, t):
-    return R.b("hit_see") <= t < R.b("respawn") and not getattr(E, "film", False)
+    """Half a frame early, so that the motion blur of the film's own frame is the film's too."""
+    end = min(R.b("respawn"), (math.ceil(R.b("respawn") * R.FPS) - KEEP - 0.5) / R.FPS)
+    return R.b("hit_see") <= t < end and not getattr(E, "film", False)
 
 
 # ------------------------------------------------------------------ the block
@@ -412,6 +417,8 @@ def report(E, near=0.06):
     t1, last, speed = R.cube_hit_at(), None, None
     for f in range(math.ceil((t1 - FLIGHT) * R.FPS), math.ceil(R.b("respawn") * R.FPS)):
         t = f / R.FPS
+        if not on(E, t):                                                     # the film's own frame (KEEP)
+            break
         E.frame_t = t
         R.apply(E, t)
         R.bpy.context.view_layer.update()
