@@ -37,6 +37,7 @@ from ep10_entrance import FPS, lerp, ss                              # noqa: E40
 from kit.timeref import spread                                        # noqa: E402
 import fix_ep02_0215_64ef as FIX                                      # noqa: E402  the lunge (21.54-25.22 s)
 import fix_ep02_0252_b45d as HIT                                      # noqa: E402  the block and the Noob (24.42-27.72 s)
+import fix_ep02_0233_9731 as SPILL                                    # noqa: E402  the mess from both worlds (24.42-27.72 s)
 
 B = M.B
 STEVE0 = E1.STEVE2                         # where chapter 1 leaves Steve
@@ -156,6 +157,7 @@ def build(tl, tex_dir, assets, res, samples):
     E.sc.render.motion_blur_shutter = 0.28                 # fast props stay readable
     E.mats_sky = {}
     FIX.build_bits(E)
+    SPILL.build(E, assets)
     return E
 
 
@@ -2750,6 +2752,7 @@ def apply(E, t):
     noob(E, t)
     if HIT.on(E, t):
         HIT.cube(E, t)
+    SPILL.apply(E, t)
     camera(E, tc, name, t0, t1)
 
 
@@ -3169,12 +3172,15 @@ def main():
     E.cuts = sorted(t0 for _, t0 in shot_bounds()) + [cube_hit_at(), smash_at()]
     if os.environ.get("EP2_HITCHECK"):               # the block's fall and the clearances, frame by frame, no render
         HIT.report(E)
+        SPILL.report(E)
         return
     M._render(E, frames, out, apply, M.finish_forest)
 
 
 FIX.R = sys.modules[__name__]                 # run as a script or imported: the fix works on this module
 HIT.R = sys.modules[__name__]
+SPILL.R = sys.modules[__name__]
+HIT.SHOWS, HIT.PUSH = SPILL.BRICK_SHOWS, SPILL.BRICK_PUSH      # the red brick shoves out last, amid the mess
 
 if __name__ == "__main__":
     main()
