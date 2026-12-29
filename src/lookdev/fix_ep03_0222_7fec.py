@@ -21,6 +21,7 @@ PURPLE = (0.10, 0.035, 0.20)
 EDGE = (0.125, 0.12, 0.15)
 HORN = (0.26, 0.25, 0.28)
 HORN_DARK = (0.19, 0.18, 0.21)
+HORN_TIP = (0.215, 0.205, 0.235)
 FINGER = (0.085, 0.08, 0.10)
 MEMBRANE = (0.055, 0.03, 0.06)
 HEM = (0.085, 0.04, 0.105)
@@ -42,16 +43,17 @@ def _h(*k):
 
 # ------------------------------------------------------------------ blocks
 class Blocks(list):
-    """(low corner, high corner, colour, glow) in model pixels."""
+    """(low corner, high corner, colour, glow, tilt) in model pixels. tilt: None, or (y, z, cos, sin): the block is
+    measured from that point and turned about the x axis there (the horns)."""
 
-    def add(self, lo, hi, col, glow=None, flat=False):
+    def add(self, lo, hi, col, glow=None, flat=False, tilt=None):
         k = 1.0 if glow or flat else 0.88 + 0.24 * _h(len(self), 5)
-        self.append((tuple(lo), tuple(hi), tuple(c * k for c in col), glow or (0.0, 0.0, 0.0)))
+        self.append((tuple(lo), tuple(hi), tuple(c * k for c in col), glow or (0.0, 0.0, 0.0), tilt))
 
-    def both(self, lo, hi, col, glow=None, flat=False):
+    def both(self, lo, hi, col, glow=None, flat=False, tilt=None):
         """The block and its mirror image across x = 0."""
-        self.add(lo, hi, col, glow, flat)
-        self.add((-hi[0], lo[1], lo[2]), (-lo[0], hi[1], hi[2]), col, glow, flat)
+        self.add(lo, hi, col, glow, flat, tilt)
+        self.add((-hi[0], lo[1], lo[2]), (-lo[0], hi[1], hi[2]), col, glow, flat, tilt)
 
 
 def clad(B, lo, hi, axis=2, ring=9.0, tile=8.0, skip=(), inset=1.0, seed=0):
@@ -84,15 +86,20 @@ def clad(B, lo, hi, axis=2, ring=9.0, tile=8.0, skip=(), inset=1.0, seed=0):
                 cuts = [s0] + [s0 + w * (j + 0.5) for j in range(m)] + [s1]
             last = len(cuts) - 2
             for j in range(last + 1):
-                p = cuts[j] + (0.38 if j else 0.25) * f
-                q = cuts[j + 1] - (0.38 if j < last else 0.25) * f
+                wide = _h(seed, k, s, j, 53) < 0.3                               # a wider gap: more of the purple core shows
+                gap = 0.85 if wide else 0.38
+                p = cuts[j] + (gap if j else 0.25) * f
+                q = cuts[j + 1] - (gap if j < last else 0.25) * f
                 r = _h(len(B), k, s, j, seed)
                 jit = (0.25 * _h(j, k, s + 7, seed) + (0.3 if _h(seed, s, j, k, 11) < 0.4 else 0.0)) * f     # some lie lower
-                col = PURPLE if r > 0.93 else (OBSIDIAN if r < 0.42 else CHARCOAL)
+                col = OBSIDIAN if r < 0.45 else CHARCOAL                          # plates are dark; purple is only the core
                 lap = _h(j, s, k, seed, 23)
                 rear = c1 - 0.9 + (2.0 if k < n - 1 else 0.7) * lap               # how far it laps over the next ring
+                if wide:
+                    rear = c1 - 1.5
                 step = 0.42 + 0.22 * _h(k, j, s, seed, 31)
-                rows = [(c0 + 0.15, c0 + (step + 0.08) * dc, 0.95 * f + jit, col), (c0 + step * dc, rear, 0.45 * f + jit, col)]
+                rows = [(c0 + 0.15, c0 + (step + 0.08) * dc, 0.95 * f + jit, col),
+                        (min(c0 + step * dc, rear - 1.8), rear, 0.45 * f + jit, col)]
                 rim = (face == 1 and sg < 0) or j in (0, last)                    # the top, or an outer corner
                 if _h(s, seed, k, j, 41) < (0.42 if rim else 0.10):
                     rows.append((rear - 1.0, rear + 0.05, 0.3 * jit, EDGE))
@@ -276,10 +283,13 @@ def _head():
     B.add((-3.4, 3.1, -23.5), (3.4, 4.15, -20), BLACK)
     for u, z in ((2.95, -23.4), (2.95, -21.6), (3.5, -19.4), (3.5, -17.5), (4.15, -15.2), (4.15, -12.8)):
         B.both((u, 3.2, z), (u + 0.85, 5.5, z + 1.15), TOOTH, flat=True)
-    # the horns: steep and short, four chunky blocks each lapping about half of the one below, 4 px thick to 2
-    for y0, y1, x, z, w, col in ((-9.6, -5.6, 4.2, -9.6, 4.0, HORN_DARK), (-11.6, -7.6, 4.53, -8.0, 3.4, HORN_DARK),
-                                 (-13.2, -9.6, 4.87, -6.4, 2.7, HORN_DARK), (-14.55, -11.4, 5.2, -4.8, 2.0, HORN)):
-        B.both((x - w / 2, y0, z - w / 2), (x + w / 2, y1, z + w / 2), col, flat=True)
+    # the horns: steep and short, 4 px thick to 2. Four blocks laid along the horn's own slant, each sleeved deep into the
+    # one below, so a step is only the change in thickness (a third of a pixel at front and back) and no saw edge is left.
+    # (foot at y -7.4, z -9.6; the tip's highest corner at y -14.5, its rearmost at z -3.9, as before)
+    slant = (-7.4, -9.6, 0.80, -0.60)
+    for s0, s1, x, w, col in ((-2.5, 3.2, 4.2, 4.0, HORN_DARK), (0.6, 5.0, 4.52, 3.34, HORN_DARK),
+                              (2.4, 6.7, 4.84, 2.67, HORN_DARK), (4.2, 8.14, 5.2, 2.0, HORN_TIP)):
+        B.both((x - w / 2, -s1, -w / 2), (x + w / 2, -s0, w / 2), col, flat=True, tilt=slant)
     # small spikes behind them
     B.both((2.9, -9.3, -1.4), (5.1, -7.4, 1.8), CHARCOAL)
     B.both((3.4, -10, 0.2), (4.6, -8.9, 2.0), HORN_DARK)
@@ -368,11 +378,13 @@ def _wing_parts():
     s_fore = _skin(0, 24, 56, 0.5, wedge=3.7, inward=14)
     _finger(s_fore, (22.8, 3), (22.8, 46), 2.8, 1.5, 0.5)
     hand = Blocks()
-    # the wrist: a plain knob too, and its claw, hooked forward and up in three solid steps
+    # the wrist: a plain knob too, and its claw, lying forward and outward along the leading edge, the tip hooked down.
+    # It ends 9.2 px ahead: at the lock the near wing points at the camera, and a longer claw came into the edge of the
+    # glitch shot alone, its wrist outside the frame.
     hand.add((-3.8, -5.0, -5.0), (3.8, 5.0, 5.0), CHARCOAL, flat=True)
     hand.add((-5.0, -3.9, -3.9), (5.0, 3.9, 3.9), OBSIDIAN, flat=True)
-    for x0, x1, y0, y1, z0, z1, col in ((-2.3, 2.3, -4.2, 1.2, -8.4, -4.0, HORN_DARK), (-1.7, 1.9, -6.6, -2.0, -11.2, -7.0, HORN_DARK),
-                                        (-1.0, 1.4, -9.2, -5.0, -12.8, -9.8, HORN)):
+    for x0, x1, y0, y1, z0, z1, col in ((-1.2, 2.3, -2.6, 0.9, -7.2, -3.6, HORN_DARK), (0.8, 3.2, -3.2, -0.6, -8.5, -5.6, HORN_DARK),
+                                        (2.2, 3.5, -2.9, 0.3, -9.2, -7.8, HORN)):
         hand.add((x0, y0, z0), (x1, y1, z1), col, flat=True)
     clad(hand, (3, -2.5, -2.5), (21, 2.5, 2.5), axis=0, ring=9, tile=5.5, seed=63)
     clad(hand, (19.6, -1.9, -2), (32, 1.9, 1.4), axis=0, ring=6.2, tile=4, inset=0.4, seed=64)   # the old leading edge, the old span
@@ -424,13 +436,16 @@ def _rleg():
 # ------------------------------------------------------------------ putting it on
 def _mesh(name, B, flip):
     verts, faces, cols, glows = [], [], [], []
-    for (x0, y0, z0), (x1, y1, z1), col, glow in B:
+    for (x0, y0, z0), (x1, y1, z1), col, glow, tilt in B:
         if flip:                                                 # the other side: its ranges mirrored, never a negative scale
             x0, x1 = -x1, -x0
-        X0, X1, Y0, Y1, Z0, Z1 = x0 * PX, x1 * PX, z0 * PX, z1 * PX, -y1 * PX, -y0 * PX
         i = len(verts)
-        verts += [(X0, Y0, Z0), (X1, Y0, Z0), (X1, Y1, Z0), (X0, Y1, Z0),
-                  (X0, Y0, Z1), (X1, Y0, Z1), (X1, Y1, Z1), (X0, Y1, Z1)]
+        for x, y, z in ((x0, y1, z0), (x1, y1, z0), (x1, y1, z1), (x0, y1, z1),
+                        (x0, y0, z0), (x1, y0, z0), (x1, y0, z1), (x0, y0, z1)):
+            if tilt is not None:
+                oy, oz, c, s = tilt
+                y, z = oy + y * c - z * s, oz + y * s + z * c
+            verts.append((x * PX, z * PX, -y * PX))
         for f in FACES:
             faces.append(tuple(i + k for k in f))
             cols += (*col, 1.0)
