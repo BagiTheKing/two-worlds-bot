@@ -36,6 +36,7 @@ import movie_ep01_v10 as T                                            # noqa: E4
 from ep10_entrance import FPS, lerp, ss                              # noqa: E402
 from kit.timeref import spread                                        # noqa: E402
 import fix_ep02_0215_64ef as FIX                                      # noqa: E402  the lunge (21.54-25.22 s)
+import fix_ep02_0252_b45d as HIT                                      # noqa: E402  the block and the Noob (24.42-27.72 s)
 
 B = M.B
 STEVE0 = E1.STEVE2                         # where chapter 1 leaves Steve
@@ -2505,6 +2506,9 @@ def noob(E, t):
                 face = dict(NF["shock"]) if sh > 0.5 else dict(NF["awe"])
             _ = spd, slow
     elif t < b("respawn"):
+        if HIT.on(E, t):
+            HIT.hit(E, t)
+            return
         p = gp(E, NOOB_BTN)
         yaw = _yaw(gp(E, PORTAL) - p)
         face = dict(NF["shock"])
@@ -2635,6 +2639,7 @@ def noob(E, t):
                        "leg_sl": {"fwd": -30}, "leg_sr": {"fwd": -20}})
         face = dict(NF["scared"])
     p = _gait_noob(E, t, p, pz)
+    film_pz = pz
     pz = life(E, "noob", alive(pz, t, 7), face, t, 7)
     w = ss(b("look_up") + 0.15, b("look_up") + 0.75, t)
     if w < 1:                                                     # from v10's last pose
@@ -2643,6 +2648,8 @@ def noob(E, t):
         pz = mix_pose(v_["pz"], pz, w)
         face = mix_face(v_["face"], face, w)
     M.set_noob(E, p, yaw, pz, face, t)
+    if b("hit_slow") <= t < b("hit") and HIT.on(E, t):
+        HIT.noob(E, t, film_pz)
 
 
 def _burst_reset(E):
@@ -2738,7 +2745,11 @@ def apply(E, t):
     ripple(E, t)
     zombies(E, t)
     steve(E, t)
+    if HIT.on(E, t):
+        HIT.ready(E)
     noob(E, t)
+    if HIT.on(E, t):
+        HIT.cube(E, t)
     camera(E, tc, name, t0, t1)
 
 
@@ -2932,10 +2943,11 @@ def _cam(E, t, shot, t0, t1):
         return loc, mid + Vector((0, 0, 0.6)), 24, 64.0, None, 0.06
     if shot == "hit_slow":
         # slow motion, close on the Noob: the cube coming in at the top left; his head comes round too late
-        hn = M.P6._head(E.N.face)
-        f = _fwd(E.N.root)
+        if HIT.on(E, t):                             # the film's framing, whatever he and the block do now
+            hn, f, cube = E.hit_view
+        else:
+            hn, f, cube = M.P6._head(E.N.face), _fwd(E.N.root), E.hit_cube.matrix_world.translation
         loc = _front_of(hn, f, 2.3, -1.1, -0.15)
-        cube = E.hit_cube.matrix_world.translation
         look = hn.lerp(cube, 0.3 * ss(t0, t1, t)) if cube.z > -100 else hn
         return loc, look, 30, 3.0, (hn - loc).length, 0.03
     if shot == "hit":
@@ -3159,6 +3171,7 @@ def main():
 
 
 FIX.R = sys.modules[__name__]                 # run as a script or imported: the fix works on this module
+HIT.R = sys.modules[__name__]
 
 if __name__ == "__main__":
     main()
