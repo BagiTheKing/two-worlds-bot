@@ -904,8 +904,11 @@ def dragon(E, t):
         on = (k * 7919 % 13) / 13.0 < 0.25 + 0.5 * u
         if t < b("glitch") + 0.12 or t >= b("glitch", 1) - 1.8:
             on = True                                    # held to the last frame: Episode 4 picks up the glitched dragon
-    for ob in D.meshes:
-        ob.material_slots[0].material = E.checker if on else D.mat
+    want = E.checker if on else D.mat
+    for ob in D.meshes:                                  # only when it changes: each write makes Blender rebuild the mesh, and
+        slot = ob.material_slots[0]                      # this runs several times a frame (motion blur, _seat_at)
+        if slot.material != want:
+            slot.material = want
     bpy.context.view_layer.update()
 
 
