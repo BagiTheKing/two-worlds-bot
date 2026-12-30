@@ -219,7 +219,7 @@ def _measure_wings(E, target):
     out = {}
     for side, sx in (("l", 1), ("r", -1)):
         hinge = Matrix.Translation(D.wing[side].location)
-        arm, hand = ([o.matrix_basis @ v.co for o in piv.children if o.type == "MESH" for v in o.data.vertices[::2]]
+        arm, hand = ([o.matrix_basis @ v.co for o in piv.children if o.type == "MESH" for v in list(o.data.vertices)[::2]]
                      for piv in (D.wing[side], D.tip[side]))
 
         def hits(deg):
