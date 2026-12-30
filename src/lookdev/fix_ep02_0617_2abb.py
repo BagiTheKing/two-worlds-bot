@@ -15,12 +15,15 @@ R = None                                    # the movie_ep02 module (set by it w
 T0 = 61.653                                 # the beat 'dragon_turn', which the keys below are written against
 
 YAW = [(62.00, -80.0), (62.10, -72.0), (62.60, -15.0)]
-PITCH = [(T0, -11.0), (61.90, 12.0), (62.10, -4.0), (62.50, 38.0)]
+PITCH = [(T0, -11.0), (61.90, 6.0), (62.10, -4.0), (62.50, 38.0)]
 FLAP = [(T0, 0.62), (61.87, 0.75), (61.95, 0.78), (62.17, 1.22), (62.45, 1.50), (62.65, 1.62)]
 LEGS = [(T0, 0.0), (61.90, 0.2), (62.08, 0.0), (62.42, 0.85)]
-NECK_PITCH = [(T0, -29.0), (61.87, 45.0), (62.50, 10.0)]
-JAW = [(61.80, 0.0), (61.92, 0.3), (62.25, 0.4)]
+NECK_PITCH = [(T0, -29.0), (61.87, 32.0), (62.50, 10.0)]
+JAW = [(61.80, 0.0), (61.92, 0.16), (62.25, 0.22)]    # a narrow gap: teeth, not the bright palate
 TAIL_PITCH = [(T0, -25.0), (62.65, -10.0)]
+TAIL_LAG = 0.035                            # seconds each tail segment runs behind the one before it
+CROUCH = 2.0                                # metres the root sinks over its planted hind feet (the legs fold)
+PUSHED = 1.1                                # what is left of that when the legs have shoved it up, at take-off
 
 
 def clock(t):
@@ -51,19 +54,27 @@ def _bank(c):
     return R._clamp(-0.22 * yr, -25.0, 25.0) * _air(c)
 
 
+def _sink(c):
+    """How far the root is below its perched height: down into the crouch, then shoved up, faster and faster."""
+    if c <= 61.93:
+        return CROUCH * ss(T0, 61.90, c)
+    u = min(1.0, (c - 61.93) / (62.02 - 61.93))
+    return lerp(CROUCH, PUSHED, u * u)
+
+
 def _root_keys(E):
     return [
-        (62.02, E.swoop_takeoff),
-        (62.14, Vector((-8.6, 2.3, 17.0))),
-        (62.30, Vector((-7.7, 1.0, 15.5))),
-        (62.48, Vector((-6.6, -0.1, 13.0))),
-        (62.653, Vector((-5.25, -0.70, 9.55))),
+        (62.02, Vector((R.PERCH.x, R.PERCH.y, E.swoop_z0 - PUSHED))),
+        (62.14, Vector((-7.4, 3.1, 16.7))),
+        (62.30, Vector((-7.2, 1.9, 15.3))),
+        (62.48, Vector((-6.9, 0.8, 13.2))),
+        (62.653, Vector((-6.4, -0.8, 10.45))),
     ]
 
 
 def _root_pos(E, c):
     if c <= 62.02:
-        return E.swoop_takeoff.copy()
+        return Vector((R.PERCH.x, R.PERCH.y, E.swoop_z0 - _sink(c)))
     K = _root_keys(E)
     if c >= K[-1][0]:
         return K[-1][1].copy()
@@ -71,19 +82,62 @@ def _root_pos(E, c):
         if K[i][0] <= c < K[i + 1][0]:
             u = (c - K[i][0]) / (K[i + 1][0] - K[i][0])
             p0 = K[max(0, i - 1)][1]
-            p3 = K[min(len(K) - 1, i + 2)][1]
+            # past the last key the path runs straight on, so the dive never slows before the cut
+            p3 = K[i + 2][1] if i + 2 < len(K) else K[-1][1] * 2 - K[-2][1]
             return R._cr(p0, K[i][1], K[i + 1][1], p3, u)
     return K[-1][1].copy()
 
 
-def _rear_feet_xy(D):
-    pts = []
+def _foot_anchors(D, pitch):
+    """Where each hind ankle stands (world) and how its foot is tilted (radians), in the perched pose."""
+    out = {}
+    base = math.radians(pitch) + D.parts["body"].rotation_euler.x
     for side in ("l", "r"):
-        rf = D.legs[side][5]
-        for o in [rf] + list(rf.children_recursive):
-            if o.type == "MESH":
-                pts += [o.matrix_world @ Vector(cc) for cc in o.bound_box]
-    return Vector((sum(p.x for p in pts) / len(pts), sum(p.y for p in pts) / len(pts)))
+        r, rt, rf = D.legs[side][3:]
+        out[side] = (rf.matrix_world.translation.copy(),
+                     base + r.rotation_euler.x + rt.rotation_euler.x + rf.rotation_euler.x)
+    return out
+
+
+def _plant_legs(E, pitch, w):
+    """Hip, knee and ankle bent so the hind feet stay where they stand on the bar while the body moves over them
+    (rotations only); w 1 planted .. 0 the pose's own legs."""
+    D = E.D
+    upd = R.bpy.context.view_layer.update
+    # never further from its feet than the legs can reach
+    s = D.root.scale[0]
+    over = 0.0
+    for side, (ankle, _) in E.swoop_feet.items():
+        r, rt, rf = D.legs[side][3:]
+        d = ankle - r.matrix_world.translation
+        reach = 0.995 * s * (math.hypot(rt.location.y, rt.location.z) + math.hypot(rf.location.y, rf.location.z))
+        over = max(over, -d.z - math.sqrt(max(0.0, reach * reach - d.x * d.x - d.y * d.y)))
+    if over > 0.0:
+        D.root.location = D.root.location + Vector((0, 0, -over * w))
+        upd()
+    body = D.parts["body"]
+    inv = body.matrix_world.inverted()
+    base = math.radians(pitch) + body.rotation_euler.x
+
+    def wrap(a):
+        return (a + math.pi) % (2 * math.pi) - math.pi
+
+    for side, (ankle, tilt) in E.swoop_feet.items():
+        r, rt, rf = D.legs[side][3:]
+        d = inv @ ankle - r.location
+        l1, l2 = math.hypot(rt.location.y, rt.location.z), math.hypot(rf.location.y, rf.location.z)
+        n = R._clamp(math.hypot(d.y, d.z), abs(l1 - l2) + 1e-4, l1 + l2 - 1e-4)
+        to = math.atan2(d.z, d.y)
+        hip = math.acos(R._clamp((l1 * l1 + n * n - l2 * l2) / (2 * l1 * n), -1.0, 1.0))
+        th = to - hip                                    # the knee forward, as in the perched pose
+        sh = math.atan2(n * math.sin(to) - l1 * math.sin(th), n * math.cos(to) - l1 * math.cos(th))
+        a1 = wrap(th - math.atan2(rt.location.z, rt.location.y))
+        a2 = wrap(sh - math.atan2(rf.location.z, rf.location.y) - a1)
+        a3 = wrap(tilt - base - a1 - a2)
+        for ob, a in ((r, a1), (rt, a2), (rf, a3)):
+            e = ob.rotation_euler
+            ob.rotation_euler = (lerp(e.x, a, w), e.y, e.z)
+    upd()
 
 
 def _held_cam_pos(E):
@@ -93,15 +147,17 @@ def _held_cam_pos(E):
     return mid + dh0 * 1.6 + Vector((0, 0, 1.0))
 
 
-def _neck_yaw(p, yaw, target):
+def _neck_yaw(p, yaw, target, c):
     hd_guess = p + Vector((math.sin(math.radians(yaw)), -math.cos(math.radians(yaw)), 0)) * 5.5
     to = target - hd_guess
     to_h = Vector((to.x, to.y, 0))
     rel = R._wrap(R._yaw(to_h) - yaw) if to_h.length > 0.1 else 0.0
-    return 0.65 * R._clamp(rel, -115.0, 115.0)
+    # on the bar the neck takes a little more of the turn, so the head can face us squarely
+    share = 0.65 + 0.07 * ss(61.68, 61.87, c) * (1 - ss(62.10, 62.45, c))
+    return share * R._clamp(rel, -115.0, 115.0)
 
 
-def _pose_at(E, t, c, p, target, plant_xy=True):
+def _pose_at(E, t, c, p, target, anchored=True):
     from dragon import pose_dragon
     D = E.D
     yaw = _kf(c, YAW)
@@ -111,8 +167,8 @@ def _pose_at(E, t, c, p, target, plant_xy=True):
     flap = _kf(c, FLAP)
     legs = _kf(c, LEGS)
     npitch = _kf(c, NECK_PITCH)
-    nyaw = _neck_yaw(p, yaw, target)
-    jaw = _kf(c, JAW)
+    nyaw = _neck_yaw(p, yaw, target, c)
+    jaw =_kf(c, JAW)
     tpitch = _kf(c, TAIL_PITCH)
     # film's head pose for the initial blend (at 61.68 -> 61.87)
     hd_guess = p + Vector((math.sin(math.radians(yaw)), -math.cos(math.radians(yaw)), 0)) * 5.5
@@ -130,18 +186,15 @@ def _pose_at(E, t, c, p, target, plant_xy=True):
     D.root.rotation_euler = (math.radians(pitch), math.radians(bank), math.radians(yaw))
     E._dyaw = yaw
     R.bpy.context.view_layer.update()
-    if air < 1.0:
-        dz = R.BAR_Z - R._feet_low(D)
-        if air <= 0.0:
-            if plant_xy:
-                cur_xy = _rear_feet_xy(D)
-                D.root.location = D.root.location + Vector((E.swoop_rfoot0.x - cur_xy.x,
-                                                            E.swoop_rfoot0.y - cur_xy.y, dz))
-            else:
-                D.root.location = D.root.location + Vector((0, 0, dz))
-        else:
-            D.root.location = D.root.location + Vector((0, 0, max(0.0, dz) * (1.0 - air)))
+    if not anchored:                         # the perched pose itself: set down on the bar
+        D.root.location = D.root.location + Vector((0, 0, R.BAR_Z - R._feet_low(D)))
         R.bpy.context.view_layer.update()
+    elif air < 1.0:
+        _plant_legs(E, pitch, 1.0 - air)
+        if air > 0.0:
+            dz = R.BAR_Z - R._feet_low(D)
+            D.root.location = D.root.location + Vector((0, 0, max(0.0, dz) * (1.0 - air)))
+            R.bpy.context.view_layer.update()
     return heave, flap, npitch, nyaw
 
 
@@ -160,11 +213,9 @@ def _ensure_init(E):
     finally:
         E.film = was
     target = _held_cam_pos(E)
-    _pose_at(E, R.b("dragon_turn"), T0, R.PERCH.copy(), target, plant_xy=False)
-    E.swoop_rfoot0 = _rear_feet_xy(E.D)
-    t_off = R.b("dragon_turn") + (62.02 - T0)
-    _pose_at(E, t_off, 62.02, R.PERCH.copy(), target, plant_xy=True)
-    E.swoop_takeoff = Vector(E.D.root.location)
+    _pose_at(E, R.b("dragon_turn"), T0, R.PERCH.copy(), target, anchored=False)
+    E.swoop_z0 = E.D.root.location.z
+    E.swoop_feet = _foot_anchors(E.D, _kf(T0, PITCH))
     E.S.holder.location = s_loc
     E.N.root.location = n_loc
 
@@ -175,11 +226,11 @@ def dragon(E, t):
     c = clock(t)
     target = _held_cam_pos(E)
     p = _root_pos(E, c)
-    _pose_at(E, t, c, p, target, plant_xy=True)
+    _pose_at(E, t, c, p, target)
     # tail wave from root to tip
     for i, seg in enumerate(D.tail):
-        dy = _kf(c - 0.02 * (i + 1), YAW) - _kf(c - 0.02 * i, YAW)
-        dp = _kf(c - 0.02 * (i + 1), PITCH) - _kf(c - 0.02 * i, PITCH)
+        dy = _kf(c - TAIL_LAG * (i + 1), YAW) - _kf(c - TAIL_LAG * i, YAW)
+        dp = _kf(c - TAIL_LAG * (i + 1), PITCH) - _kf(c - TAIL_LAG * i, PITCH)
         e = seg.rotation_euler
         seg.rotation_euler = (e.x + math.radians(dp), e.y, e.z + math.radians(dy))
     # eye lock, last
@@ -202,8 +253,8 @@ def _head_pos_approx(E, t_late, target):
     bank = _bank(c)
     flap = _kf(c, FLAP)
     npitch = _kf(c, NECK_PITCH)
-    nyaw = _neck_yaw(p, yaw, target)
-    ph = 2 * math.pi * flap
+    nyaw = _neck_yaw(p, yaw, target, c)
+    ph =2 * math.pi * flap
     beat = 1.6
     heave = 0.55 * beat * math.cos(ph) * 0.1
     m = Matrix.Translation(p + Vector((0, 0, heave * air)))
