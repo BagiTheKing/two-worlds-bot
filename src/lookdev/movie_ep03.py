@@ -998,8 +998,9 @@ def portal(E, t):
     PP.light.data.energy = E.portal_light0 * on * flick * (1 + 2 * surge) * 0.6
     import fix_ep03_0034_8e49 as RUIN
     dt = None
-    # in the wheel shot it lies broken right up to the cut at noob_done (34.561 s): its last picture is frame 830 (34.542 s)
-    broken = HIT() <= t < b(RUIN_END) or b("wheel") <= t < b("noob_done")
+    # this correction ends with frame 829 (34.500 s). Frame 830 (34.542 s), the last before the cut at noob_done (34.561 s),
+    # must stay the film's own: the gate is whole in it. When the next shot gets its broken gate, drop the "- 1.0 / FPS".
+    broken = HIT() <= t < b(RUIN_END) or b("wheel") <= t < b("noob_done") - 1.0 / FPS
     if not hasattr(E, "B3") and broken:
         dt = t - HIT()                                       # (in the wheel shot too: all has long come to rest)
         for k in RUIN.BROKEN:
