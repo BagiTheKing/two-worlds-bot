@@ -56,29 +56,33 @@ def steve_xy(c):
 # ------------------------------------------------------------------ the feet
 WIDE = 0.09
 HIT_AT, SKID_TO = Vector((0.18, -0.29)), Vector((0.223, -0.248))
-#         lift    down   how high, and the part of the step in which it travels: (from, to, how late): the heel kicks up behind
-#         him first, then the leg whips through and reaches out ahead before it comes down
-R_STEPS = [(36.84, 37.083, 0.20, (0.0, 0.95, 1.0)), (37.235, BRAKE, 0.28, (0.08, 1.0, 1.45))]
-L_STEPS = [(37.065, 37.333, 0.24, (0.05, 0.88, 1.2)), (37.485, 37.75, 0.14, (0.08, 1.0, 2.0))]
+#         lift    down   how high, and the part of the step in which it travels: (from, to, how late), how quickly it comes up:
+#         he pushes off over the toe behind him, and the other leg is already far out ahead before he leaves the grass
+R_STEPS = [(36.84, 37.083, 0.20, (0.0, 0.95, 1.0), 0.75), (37.255, BRAKE, 0.24, (0.06, 1.0, 0.8), 0.9)]
+L_STEPS = [(37.065, 37.333, 0.24, (0.05, 0.78, 1.2), 0.75), (37.505, 37.75, 0.14, (0.08, 1.0, 2.0), 0.75)]
 #         both feet off the grass, and how much higher that carries them
-FLIGHT = [(37.235, 37.333, 0.065), (37.485, BRAKE, 0.05)]
+FLIGHT = [(37.255, 37.333, 0.065), (37.505, BRAKE, 0.05)]
 #         a planted foot keeps its heading
-R_YAW = [(37.235, 134), (BRAKE, 95)]
-L_YAW = [(37.485, 134), (37.75, 92)]
+R_YAW = [(37.255, 134), (BRAKE, 95)]
+L_YAW = [(37.505, 134), (37.75, 92)]
+PEEL, HEEL, TOE = 0.05, 20.0, 0.13          # the heel comes up this long before the lift, this far, over the toe, which stays
 
 
 def _step(plants, steps, c):
     """(where, how high in metres, its pitch) of a foot: on its spot, or on the way to the next one."""
+    def rolled(w):
+        return TOE * math.sin(math.radians(HEEL * w)), -HEEL * w
     spot = plants[0]
-    for (a, d, high, (x0, x1, late)), nxt in zip(steps, plants[1:]):
+    for (a, d, high, (x0, x1, late), quick), nxt in zip(steps, plants[1:]):
         if c < a:
-            break
+            return (spot, *rolled(ss(a - PEEL, a, c)))
         if c < d:
             u = (c - a) / (d - a)
             x = min(1.0, max(0.0, (u - x0) / (x1 - x0))) ** late
-            up = math.sin(math.pi * u ** 0.75)                                   # quickly off the grass
+            up = math.sin(math.pi * u ** quick)
             fly = sum(h * 4 * v * (1 - v) for f0, f1, h in FLIGHT for v in ((c - f0) / (f1 - f0),) if 0 < v < 1)
-            return spot.lerp(nxt, x * x * (3 - 2 * x)), high * up + fly, lerp(-34, 12, u) * up     # off by the toe, down by the heel
+            z, pitch = rolled(1 - ss(0.0, 0.25, u))
+            return spot.lerp(nxt, x * x * (3 - 2 * x)), high * up + fly + z, lerp(-34, 12, u) * up + pitch
         spot = nxt
     return spot, 0.0, 0.0
 
@@ -88,7 +92,7 @@ def _feet(c):
     x = min(1.0, max(0.0, (c - BRAKE) / 0.10))
     brace = HIT_AT.lerp(SKID_TO, 1 - (1 - x) ** 2)
     right = [_along(0.05, -WIDE), _along(0.64, -WIDE), brace]
-    left = [_along(-0.10, WIDE), _along(1.42, WIDE), Vector((-0.22, 0.10))]
+    left = [_along(-0.10, WIDE), _along(1.40, WIDE), Vector((-0.22, 0.10))]
     out = {}
     for key, s, pl, steps, turn in (("foot_sl", -1, right, R_STEPS, R_YAW), ("foot_sr", 1, left, L_STEPS, L_YAW)):
         pos, up, pitch = _step(pl, steps, c)
@@ -97,20 +101,21 @@ def _feet(c):
 
 
 # ------------------------------------------------------------------ the body
-# how far his hips are down: deep over each planted leg, thrown up (even over his standing height) while both feet are off
-HIPS = [(36.84, 0.08), (36.92, 0.16), (37.065, 0.14), (37.083, 0.14), (37.165, 0.20), (37.235, 0.05), (37.285, -0.015),
-        (37.333, 0.10), (37.415, 0.22), (37.485, 0.06), (37.53, 0.03), (BRAKE, 0.18), (37.667, 0.30), (37.80, 0.19),
-        (37.90, 0.165), (37.96, 0.155), (38.039, 0.125)]
-# he runs half away from us: 32 degrees read as the 26 that were agreed
-CHEST = [(36.84, 20), (36.94, 32), (37.165, 34), (37.285, 31), (37.415, 35), (37.50, 31), (BRAKE, 10), (37.667, -14), (37.80, 6),
-         (37.94, 1), (38.0, 0)]
+# how far his hips are down: deep over each planted leg, thrown up as he pushes off
+HIPS = [(36.84, 0.08), (36.92, 0.16), (37.065, 0.14), (37.083, 0.14), (37.165, 0.20), (37.25, 0.035), (37.29, 0.01),
+        (37.333, 0.10), (37.415, 0.22), (37.495, 0.055), (37.54, 0.07), (BRAKE, 0.18), (37.64, 0.29), (37.667, 0.30), (37.71, 0.29),
+        (37.80, 0.19), (37.90, 0.165), (37.96, 0.155), (38.039, 0.125)]
+# he runs half away from us: 32 to 40 degrees read as the 26 that were agreed; furthest forward as he pushes off
+CHEST = [(36.84, 20), (36.94, 32), (37.10, 34), (37.25, 40), (37.333, 36), (37.415, 37), (37.50, 40), (37.54, 38), (BRAKE, 14),
+         (37.64, -14), (37.71, -14), (37.80, 6), (37.94, 1), (38.0, 0)]
 TWIST = [(37.083, -8), (37.333, 8), (37.583, -6), (37.80, 0)]                   # + his right shoulder forward
 #          fwd, out, elbow, twist, in the leaning chest's frame.
 # The pickaxe arm: at the brake it is thrown out nearly straight, level and above the stone, the whole pickaxe ahead of his
 # face; then it folds towards the pose the wind-up starts from.
-PICK = [(36.84, (85, 20, 0, 0)), (37.083, (82, 22, 8, 0)), (37.333, (-25, 28, 20, 0)), (37.583, (66, 22, 12, 0)),
-        (37.667, (80, 20, 8, -8)), (37.80, (95, 18, 10, -10)), (37.96, (66, 14, 42, -14)), (38.039, (53, 13, 57, -12))]
-TILT = [(37.583, 0), (37.667, 25), (37.82, 30), (37.96, 12), (38.039, 0)]       # the pickaxe tipped forward in his fist
+PICK = [(36.84, (85, 20, 0, 0)), (37.083, (100, 22, 0, 0)), (37.333, (-25, 28, 20, 0)), (37.583, (76, 22, 8, 0)),
+        (37.65, (82, 20, 8, -8)), (37.80, (95, 18, 10, -10)), (37.96, (66, 14, 42, -14)), (38.039, (53, 13, 57, -12))]
+TILT = [(36.84, 8), (36.96, 20), (37.12, 20), (37.30, 0), (37.42, 0), (37.583, 15), (37.65, 25), (37.82, 30), (37.96, 12),
+        (38.039, 0)]                                                            # the pickaxe tipped forward in his fist
 FREE = [(36.84, (20, 15, 45, 0)), (37.083, (-28, 13, 25, 0)), (37.333, (90, 10, 40, 0)), (37.583, (-30, 18, 25, 0)),
         (37.80, (15, 15, 40, 0)), (37.96, (25, 15, 40, -7)), (38.0, (25, 15, 40, -8))]
 NAMES = ("fwd", "out", "elbow", "twist")
