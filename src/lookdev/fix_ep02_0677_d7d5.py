@@ -16,6 +16,7 @@ from mathutils import Matrix, Vector
 
 import fix_ep02_0215_64ef as FIX
 import fix_ep02_0368_108f as DASH
+from dragon import mc
 from ep10_entrance import lerp, ss
 
 R = None                                    # the movie_ep02 module (it sets this when it has loaded)
@@ -39,24 +40,32 @@ GROW = 0.8                                  # how far the swirl reaches under th
 # ------------------------------------------------------------------ the dragon
 #        time, metres after the contact
 SURGE = [(67.83, -11.5), (67.92, -8.8), (68.0, -6.1), (68.08, -3.1), (68.15, -0.55), (HIT, 0.0), (68.23, 0.18), (68.29, 0.28),
-         (68.36, 0.95), (68.42, 1.9), (68.46, 2.25), (68.52, 3.6), (68.58, 5.3), (68.69, 9.3), (68.80, 12.5), (68.91, 15.6), (69.12, 21.5)]
+         (68.36, 0.95), (68.42, 1.9), (68.46, 2.25), (68.52, 3.55), (68.58, 5.05)]
+# ... and then where the root is (its y). Behind it, in metres: the wrists 5.8, the knees 7.4, the ankles 10.5, the toes 12.5, the
+# tail's end 17.3; the swirl is at 3.8. So: the wings are in by 68.54, the paws by 68.79 with nearly five metres of tail still out,
+# and the blade, faster and faster, by 68.93
+LATE = [(68.69, 13.9), (68.79, 16.4), (68.87, 19.2), (68.94, 22.1), (69.12, 29.6)]
 SIDE = [(67.86, -3.70), (67.95, -3.8), (69.12, -3.8)]
 HEIGHT = [(67.92, 5.8), (68.08, 4.95), (HIT, 4.6), (68.29, 4.55), (68.58, 4.75), (69.12, 4.8)]
 PITCH = 6.0
-A_HIT = 76.0                                # degrees the wing arms are swept back as they hit (90: straight back)
-SWEEP = [(68.29, A_HIT), (68.52, 85.0)]
-ROLL = [(68.29, -27.0), (68.50, 4.0)]       # the arms droop into the jam (the elbows low, in our sight), and lift over the thighs
-HAND = [(68.29, 14.0), (68.55, 9.0)]        # the hand's bend, on from the arm
-HAND_UP = [(68.29, 14.0), (68.50, -2.0)]
-TILT = [(68.29, 80.0), (68.52, 50.0)]       # the skins stand up beside the back, then lean over it like a roof
-CHORD = [(68.29, 0.50), (68.55, 0.40)]      # the fingers closed: how deep the skins still are
-# trailing back, the paws folded forward under the shins: the toes go in first and the heel last, one closed shape
-LEGS = (80.0, 10.0, -70.0, 84.0, 14.0, -70.0)
-TAIL_DOWN = 16.0                            # degrees the tail bends down behind the hips, over its first four pieces
+A_HIT = 78.0                                # degrees the wing arms are swept back as they hit (90: straight back)
+# from the hit on they strain outwards, more than the posts allow (_swept lays them on the posts): they stay on them in the jam and
+# push them out as they give; then they fold in
+SWEEP = [(HIT, A_HIT), (68.22, 74.0), (68.30, 74.0), (68.34, 70.0), (68.42, 70.0), (68.54, 86.0)]
+ROLL = [(68.35, -30.0), (68.50, 4.0)]       # the arms droop into the jam (below the haunches, in our sight), and lift over the thighs
+HAND, HAND_UP = 168.0, -3.0                 # the hand folded right back onto the arm, on its inner side: nothing trails behind the wrist
+TILT = [(68.29, 80.0), (68.52, 72.0)]       # the closed skins stand on the arms
+CHORD = 0.10                                # the fingers closed: how deep the skins still are
+CLAW = 80.0                                 # the wrist's claw laid along the arm, towards the shoulder (0: it hangs)
+# stretched straight back, the toes too: hip, knee, ankle and toes go in one after the other (front thigh, shin, paw; hind ones)
+# (the front thighs lower, clear of the wing arms)
+LEGS = (65.0, 25.0, 75.0, 84.0, 2.0, 78.0)
+TAIL_DOWN = 2.0                             # degrees the tail bends down behind the hips, over its first four pieces (it stays above the paws)
+WHIP = [(68.40, 0.0), (68.58, 1.6), (68.74, 1.6), (68.88, 6.5)]                  # degrees a piece: calm between the paws, then it whips
 # the arm's leading edge as it lies then: metres out from the hinge, metres ahead of the arm's line, for a skin tilted 80 and 50
 EDGE = ((0.0, 0.30, 0.30), (0.85, 0.33, 0.37), (2.2, 0.28, 0.24), (2.6, 0.28, 0.27), (2.82, 0.31, 0.27), (3.15, 0.22, 0.15), (4.3, 0.27, 0.27),
-        (5.5, 0.30, 0.37), (5.6, 0.30, 0.50), (5.86, 0.29, 0.62), (5.95, 0.28, 0.30), (6.2, 0.25, 0.25), (11.2, 0.10, 0.10))
-_S = np.arange(0.0, 11.2, 0.02)
+        (5.4, 0.30, 0.37), (5.85, 0.31, 0.40))
+_S = np.arange(0.0, 5.85, 0.02)
 _F80, _F50 = (np.interp(_S, [e[0] for e in EDGE], [e[i] for e in EDGE]) for i in (1, 2))
 
 
@@ -207,7 +216,7 @@ def _reach(a, roll, tilt, y, front):
     return float((1.2 + s * ca + ahead * sa)[inside].max()) if inside.any() else 0.0
 
 
-ARM_Z = 3.4                                 # about how high the arms meet the posts
+ARM_Z = 3.0                                 # about how high the arms meet the posts
 
 
 def _front(c):
@@ -248,6 +257,14 @@ def _rad(*a):
     return tuple(math.radians(x) for x in a)
 
 
+def _claw(E, side, deg):
+    """The wrist's claw turned about its own root, in the wing's plane, from hanging off the front edge to lying along the arm."""
+    ob, at = E.bst_claw[side]
+    turn = Matrix.Rotation(math.radians(deg if side == "l" else -deg), 3, "Z")
+    ob.rotation_euler = turn.to_euler()
+    ob.location = at - turn @ at
+
+
 def dragon(E, t):
     """At the end of movie_ep02.dragon(): the film's pose is set; from the first moment of the dive it becomes this one."""
     c = clock(t)
@@ -261,26 +278,27 @@ def dragon(E, t):
     p = _root(E, c) + (Vector(D.root.location) - film)                           # (the film's small heave, which dies away)
     D.root.location = p
     D.root.rotation_euler = _rad(lerp(pitch, PITCH, wp), bank * (1 - w), yaw + R._wrap(180.0 - yaw) * w)
-    # the wings come in, half folded
+    # the wings come in: the hands folded onto the arms, the skins closed behind them, only the arms still stand out
     w = ss(67.74, 68.0, c)
-    chord = lerp(1.0, kf(c, CHORD), w)
+    chord = lerp(1.0, CHORD, w)
     for side, sx, post in (("l", 1, 1), ("r", -1, -1)):                          # (its left wing is at the right post)
         a = _swept(c, post, p.y) if c > 68.05 else A_HIT
         for piv, goal in ((D.wing[side], _rad(kf(c, TILT), sx * kf(c, ROLL), -sx * a)),
-                          (D.tip[side], _rad(0, sx * kf(c, HAND_UP), -sx * kf(c, HAND)))):
+                          (D.tip[side], _rad(0, sx * HAND_UP, -sx * HAND))):
             piv.rotation_euler = tuple(lerp(x, z, w) for x, z in zip(piv.rotation_euler, goal))
         D.tip[side].scale = (1, chord, 1)
         E.bst_skin[side].scale = (1, chord, 1)
-    # the legs trail back, the paws under the shins
+        _claw(E, side, CLAW * w)
+    # the legs stretch straight back, the paws in line behind the shins
     w = ss(67.73, 68.05, c)
     for side in ("l", "r"):
         for ob, a in zip(D.legs[side], LEGS):
             ob.rotation_euler = (lerp(ob.rotation_euler.x, math.radians(a), w), 0, 0)
-    # the tail is dragged after the hips, lower, and whips from side to side: a wave that runs down to its blade
-    w, whip = ss(68.28, 68.54, c), ss(68.40, 68.58, c)
+    # the tail is dragged after the hips, long and straight, and whips as its end goes in: a wave that runs down to its blade
+    w, whip = ss(68.28, 68.54, c), kf(c, WHIP)
     for i, seg in enumerate(D.tail):
         e = seg.rotation_euler
-        a = math.radians(6.5 * whip * math.sin(2 * math.pi * 3.0 * (c - 68.40) - 0.55 * i))
+        a = math.radians(whip * math.sin(2 * math.pi * 3.0 * (c - 68.40) - 0.55 * i))
         down = math.radians(TAIL_DOWN / 4) * w if i < 4 else 0.0
         seg.rotation_euler = (e.x - down, e.y, e.z * (1 - 0.85 * w) + a)
     R.bpy.context.view_layer.update()
@@ -294,7 +312,7 @@ def _gone(E):
         near[E.bst_skin[side].name] = min(near[E.bst_skin[side].name], near[f"{d}_fingers_{side}"])      # (it is hooked to the hand)
         for foot in ("ffoot", "rfoot"):
             pair = [f"{d}_{foot}_{side}_{part}" for part in ("paw", "claws")]
-            both = min(near[name] for name in pair) + 0.1                        # (gone as soon as the heel is at the swirl)
+            both = min(near[name] for name in pair)                              # (the toes are the last of it)
             near.update({name: both for name in pair})
     for ob in E.bst_parts:
         ob.hide_render = near[ob.name] > R.PORTAL.y + 0.1
@@ -358,6 +376,7 @@ def portal(E, t):
     for side in ("l", "r"):
         E.D.tip[side].scale = (1, 1, 1)
         E.bst_skin[side].scale = (1, 1, 1)
+        E.bst_claw[side][0].location, E.bst_claw[side][0].rotation_euler = (0, 0, 0), (0, 0, 0)
     for ob in E.bst_parts:
         ob.hide_render = False
     _pieces(E, c, live and c > HIT - 0.03)
@@ -395,13 +414,13 @@ def finish(E, t):
     ring = 1 - ss(68.03, 68.14, c)
     E.ripple_em.inputs["Strength"].default_value *= ring
     E.ripple_mix.inputs["Fac"].default_value *= ring
-    # the lamps at the lens, eased down while the pale wing arm is close to them
+    # the lamps at the lens, eased down while the pale wing arm goes by them, and less so while it lies on the post
     lamp = kf(c, LAMPS)
     E.fill_cam.data.energy *= lamp
     E.key.data.energy *= lamp
 
 
-LAMPS = [(68.04, 1.0), (68.15, 0.35), (68.30, 0.40), (68.60, 1.0)]
+LAMPS = [(68.02, 1.0), (68.09, 0.45), (68.17, 0.65), (68.32, 0.70), (68.60, 1.0)]
 
 # ------------------------------------------------------------------ the camera
 PULL = [(68.25, 0.0), (68.31, 0.06), (68.42, 0.46), (68.54, 0.93), (68.66, 1.0), (69.2, 1.03)]
@@ -478,7 +497,7 @@ def _make_pieces(E):
         E.bst_chips.append((ob, spot(side, born, high * rnd.uniform(0.75, 1.0), 0.4, 0.3), v, born, size, spin))
     for i in range(30):
         side = 1 if i % 3 else -1
-        born, high = (68.172, 3.3) if i < 12 else (68.33, 3.6) if i < 20 else (68.49, 4.1)              # (where the arms are by then)
+        born, high = (68.172, 2.9) if i < 12 else (68.33, 3.0) if i < 20 else (68.45, 3.6)             # (where the arms are by then)
         ob = R._cube(E, f"burst_spark_{i}", 0.03 + 0.09 * rnd.random() ** 2, m)
         ob.visible_shadow = False
         ob.hide_render = True
@@ -497,6 +516,7 @@ def build(E):
     E.bst_parts = [o for o in D.root.children_recursive if o.type == "MESH"]
     by = {o.name: o for o in E.bst_parts}
     E.bst_skin = {side: by[f"{D.name}_skin_arm_{side}"] for side in ("l", "r")}
+    E.bst_claw = {side: (by[f"{D.name}_wrist_claw_{side}"], mc((-55.4 * sx, -0.3, 0.0))) for side, sx in (("l", 1), ("r", -1))}
     # the frame
     E.bst_cells, E.bst_crown = _leaf_cells([E.W.leaves, E.W.logs]), _leaf_cells(E.upper[:2])
     E.bst_tree, E.bst_moved = [(o, o.matrix_basis.copy(), o.matrix_world.copy()) for o in E.upper[:2]], False
@@ -520,7 +540,7 @@ def build(E):
     film = [(T0 + d, R._dragon_pos(E, t0 + d)) for d in (-0.10, -0.05, 0.0, 0.037)]
     E.bst_hit = _contact()
     E.bst_x = [(c, p.x) for c, p in film] + SIDE
-    E.bst_y = [(c, p.y) for c, p in film] + [(c, E.bst_hit + d) for c, d in SURGE]
+    E.bst_y = [(c, p.y) for c, p in film] + [(c, E.bst_hit + d) for c, d in SURGE] + LATE
     E.bst_z = [(c, p.z) for c, p in film] + HEIGHT
     E.bst_cam_x, hid = _choose_cam(E, target)
     _make_pieces(E)
