@@ -41,6 +41,7 @@ import fix_ep02_0233_9731 as SPILL                                    # noqa: E4
 import fix_ep02_0285_998d as LIFE                                     # noqa: E402  Steve's fight, the clearing alive (27.72-33.31 s)
 import fix_ep02_0303_9b08 as CORNER                                   # noqa: E402  Steve cornered (30.31-33.31 s)
 import fix_ep02_0368_108f as DASH                                     # noqa: E402  the sprint to the button (36.84-38.04 s)
+import fix_ep02_0385_c917 as SWING                                    # noqa: E402  the fist on the button (38.54-39.84 s)
 
 B = M.B
 STEVE0 = E1.STEVE2                         # where chapter 1 leaves Steve
@@ -164,6 +165,7 @@ def build(tl, tex_dir, assets, res, samples):
     LIFE.build(E)
     CORNER.build(E)
     DASH.build(E)
+    SWING.build(E)
     return E
 
 
@@ -907,7 +909,7 @@ def portal(E, t):
         E.button.location = (0, 0, -300)
     else:
         u = ss(pt_button, pt_button + 0.12, t)
-        E.button.location = top + Vector((0, 0, 0.08 - 0.1 * press + 0.1 * (1 - u)))
+        E.button.location = top + Vector((0, 0, 0.08 - 0.1 * press + 0.1 * (1 - u) - SWING.press(E, t)))
     for ob, v, w, s in E.button_shards:
         if t < sm:
             ob.location = (0, 0, -300)
@@ -2434,9 +2436,13 @@ def steve(E, t):
         p, yaw, pz, face = LIFE.steve(E, t)
     elif DASH.on(E, t):
         p, yaw, pz, face = DASH.steve(E, t)
+    elif SWING.on(E, t):
+        p, yaw, pz, face = SWING.steve(E, t)
     elif not getattr(E, "gait_recording", False):
         p = gait_steve(E, t, p, pz)
     pz = life(E, "steve", alive(pz, t, 21), face, t, 21)
+    if SWING.on(E, t):
+        SWING.finish(E, t, p, yaw, pz, face)
     w = ss(b("look_up") + 0.05, b("look_up") + 0.65, t)
     if w < 1:                                                     # from v10's last pose
         v_ = v10_pose(E, "S", t)
@@ -2817,6 +2823,8 @@ def camera(E, t, shot, t0, t1):
         E.key.rotation_euler = (tgt - E.key.location).to_track_quat("-Z", "Y").to_euler()
     if shot in ("windup", "swing", "dragons_too", "yes"):
         E.key.data.energy *= 1.6
+    if shot == "swing" and SWING.on(E, t):
+        SWING.lights(E, t)
     if not hasattr(E, "fill_cam"):
         fl = bpy.data.objects.new("fill_cam", bpy.data.lights.new("fill_cam", "AREA"))
         E.sc.collection.objects.link(fl)
@@ -3022,6 +3030,9 @@ def _cam(E, t, shot, t0, t1):
     if shot == "windup":
         loc = _g(E, 0.2, -3.6, 1.0)
         return loc, _g(E, 0.15, -0.55, 1.75), 24, 64.0, None, 0.06
+    if shot == "swing" and SWING.on(E, t):
+        # in and up with his arm, then a rush in and down with the blow
+        return SWING.cam(E, t)
     if shot == "swing":
         # slow motion, low by the button: the pickaxe coming down at us, his face behind it, set
         # the front-yard side, wide enough for the whole swing: the wind-up over his shoulder, the strike on the button
@@ -3215,6 +3226,9 @@ def main():
     if os.environ.get("EP2_DASHCHECK"):              # the sprint: the stone, the pickaxe and his face, no render
         DASH.report(E)
         return
+    if os.environ.get("EP2_SWINGCHECK"):             # the blow: the stone, the button, the pickaxe, his feet, no render
+        SWING.report(E)
+        return
     M._render(E, frames, out, apply, M.finish_forest)
 
 
@@ -3224,6 +3238,7 @@ SPILL.R = sys.modules[__name__]
 LIFE.R = sys.modules[__name__]
 CORNER.R = sys.modules[__name__]
 DASH.R = sys.modules[__name__]
+SWING.R = sys.modules[__name__]
 HIT.SHOWS, HIT.PUSH = SPILL.BRICK_SHOWS, SPILL.BRICK_PUSH      # the red brick shoves out last, amid the mess
 
 if __name__ == "__main__":
