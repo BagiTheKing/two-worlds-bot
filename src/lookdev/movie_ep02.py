@@ -3221,6 +3221,9 @@ def main():
     if os.environ.get("EP2_SWINGCHECK"):             # the blow: the stone, the button, the pickaxe, his feet, no render
         SWING.report(E)
         return
+    if os.environ.get("EP2_DRAGONCHECK"):            # the dragon's look against the old one: feet, bite, contacts, no render
+        LOOK.report(E)
+        return
     M._render(E, frames, out, apply, M.finish_forest)
 
 
@@ -3231,6 +3234,7 @@ LIFE.R = sys.modules[__name__]
 CORNER.R = sys.modules[__name__]
 DASH.R = sys.modules[__name__]
 SWING.R = sys.modules[__name__]
+LOOK.R = sys.modules[__name__]
 HIT.SHOWS, HIT.PUSH = SPILL.BRICK_SHOWS, SPILL.BRICK_PUSH      # the red brick shoves out last, amid the mess
 
 if __name__ == "__main__":
