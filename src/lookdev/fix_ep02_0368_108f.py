@@ -9,7 +9,7 @@ keep the film's own path. Everything is a pure function of the time.
 """
 import math
 
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 import fix_ep02_0215_64ef as FIX
 import fix_ep02_0303_9b08 as CORNER
@@ -38,7 +38,7 @@ def _sp(c, keys):
 
 
 # ------------------------------------------------------------------ the path: metres along the way to the stone
-WAY = [(36.839, 0.0), (36.94, 0.10), (37.083, 0.36), (37.333, 1.09), (37.583, 1.82), (37.70, 2.11), (37.80, 2.21), (37.96, 2.157),
+WAY = [(36.839, 0.0), (36.94, 0.09), (37.083, 0.33), (37.333, 1.09), (37.583, 1.78), (37.667, 1.98), (37.80, 2.20), (37.96, 2.157),
        (38.039, 2.157)]
 YAW = [(37.50, 134), (37.667, 108), (37.92, 76)]                                # the film's 90 and the idle's -14
 
@@ -56,41 +56,71 @@ def steve_xy(c):
 # ------------------------------------------------------------------ the feet
 WIDE = 0.09
 HIT_AT, SKID_TO = Vector((0.18, -0.29)), Vector((0.223, -0.248))
-#         lift    down
-R_STEPS = [(36.84, 37.083), (37.265, BRAKE)]
-L_STEPS = [(37.04, 37.333), (37.515, 37.75)]
+#         lift    down   how high, and the part of the step in which it travels: (from, to, how late): the heel kicks up behind
+#         him first, then the leg whips through and reaches out ahead before it comes down
+R_STEPS = [(36.84, 37.083, 0.20, (0.0, 0.95, 1.0)), (37.235, BRAKE, 0.28, (0.08, 1.0, 1.45))]
+L_STEPS = [(37.065, 37.333, 0.24, (0.05, 0.88, 1.2)), (37.485, 37.75, 0.14, (0.08, 1.0, 2.0))]
+#         both feet off the grass, and how much higher that carries them
+FLIGHT = [(37.235, 37.333, 0.065), (37.485, BRAKE, 0.05)]
 #         a planted foot keeps its heading
-R_YAW = [(37.265, 134), (BRAKE, 95)]
-L_YAW = [(37.515, 134), (37.75, 92)]
+R_YAW = [(37.235, 134), (BRAKE, 95)]
+L_YAW = [(37.485, 134), (37.75, 92)]
+
+
+def _step(plants, steps, c):
+    """(where, how high in metres, its pitch) of a foot: on its spot, or on the way to the next one."""
+    spot = plants[0]
+    for (a, d, high, (x0, x1, late)), nxt in zip(steps, plants[1:]):
+        if c < a:
+            break
+        if c < d:
+            u = (c - a) / (d - a)
+            x = min(1.0, max(0.0, (u - x0) / (x1 - x0))) ** late
+            up = math.sin(math.pi * u ** 0.75)                                   # quickly off the grass
+            fly = sum(h * 4 * v * (1 - v) for f0, f1, h in FLIGHT for v in ((c - f0) / (f1 - f0),) if 0 < v < 1)
+            return spot.lerp(nxt, x * x * (3 - 2 * x)), high * up + fly, lerp(-34, 12, u) * up     # off by the toe, down by the heel
+        spot = nxt
+    return spot, 0.0, 0.0
 
 
 def _feet(c):
-    """{foot: (where, how high 0..1, its yaw, its pitch, side)}"""
+    """{foot: (where, how high, its yaw, its pitch, side)}"""
     x = min(1.0, max(0.0, (c - BRAKE) / 0.10))
     brace = HIT_AT.lerp(SKID_TO, 1 - (1 - x) ** 2)
-    right = [_along(0.05, -WIDE), _along(0.60, -WIDE), brace]
-    left = [_along(-0.10, WIDE), _along(1.36, WIDE), Vector((-0.17, 0.08))]
+    right = [_along(0.05, -WIDE), _along(0.64, -WIDE), brace]
+    left = [_along(-0.10, WIDE), _along(1.42, WIDE), Vector((-0.22, 0.10))]
     out = {}
     for key, s, pl, steps, turn in (("foot_sl", -1, right, R_STEPS, R_YAW), ("foot_sr", 1, left, L_STEPS, L_YAW)):
-        pos, up, _ = FIX._foot(pl, steps, c)
-        u = next(((c - a) / (d - a) for a, d in steps if a <= c < d), 0.0)
-        out[key] = (pos, up, kf(c, turn), lerp(-18, 10, u) * up, s)              # it leaves by the toe, lands by the heel
+        pos, up, pitch = _step(pl, steps, c)
+        out[key] = (pos, up, kf(c, turn), pitch, s)
     return out
 
 
 # ------------------------------------------------------------------ the body
-HIPS = [(36.84, 0.08), (36.92, 0.15), (37.083, 0.11), (37.16, 0.18), (37.292, 0.08), (37.333, 0.11), (37.41, 0.18), (37.542, 0.11),
-        (37.583, 0.17), (37.667, 0.24), (37.80, 0.12), (37.92, 0.10), (38.0, 0.09)]
-CHEST = [(36.84, 18), (36.94, 26), (37.50, 26), (37.583, 12), (37.667, -8), (37.80, 7), (37.94, 1), (38.0, 0)]
+# how far his hips are down: deep over each planted leg, thrown up (even over his standing height) while both feet are off
+HIPS = [(36.84, 0.08), (36.92, 0.16), (37.065, 0.14), (37.083, 0.14), (37.165, 0.20), (37.235, 0.05), (37.285, -0.015),
+        (37.333, 0.10), (37.415, 0.22), (37.485, 0.06), (37.53, 0.03), (BRAKE, 0.18), (37.667, 0.30), (37.80, 0.19),
+        (37.90, 0.165), (37.96, 0.155), (38.039, 0.125)]
+# he runs half away from us: 32 degrees read as the 26 that were agreed
+CHEST = [(36.84, 20), (36.94, 32), (37.165, 34), (37.285, 31), (37.415, 35), (37.50, 31), (BRAKE, 10), (37.667, -14), (37.80, 6),
+         (37.94, 1), (38.0, 0)]
 TWIST = [(37.083, -8), (37.333, 8), (37.583, -6), (37.80, 0)]                   # + his right shoulder forward
 #          fwd, out, elbow, twist, in the leaning chest's frame.
-# The pickaxe arm: at the brake it is straighter and turned a little outwards, so that the pickaxe's head passes in front of
-# and beside his face, and the forearm above the stone.
-PICK = [(36.84, (85, 20, 0, 0)), (37.083, (70, 22, 15, 0)), (37.333, (-25, 26, 20, 0)), (37.583, (62, 22, 15, 0)),
-        (37.667, (70, 22, 34, -10)), (37.80, (75, 20, 38, -12)), (37.96, (48, 14, 58, -16)), (38.039, (48, 14, 59, -15))]
-FREE = [(36.84, (20, 15, 45, 0)), (37.083, (-25, 12, 25, 0)), (37.333, (75, 10, 45, 0)), (37.583, (-30, 18, 25, 0)),
+# The pickaxe arm: at the brake it is thrown out nearly straight, level and above the stone, the whole pickaxe ahead of his
+# face; then it folds towards the pose the wind-up starts from.
+PICK = [(36.84, (85, 20, 0, 0)), (37.083, (82, 22, 8, 0)), (37.333, (-25, 28, 20, 0)), (37.583, (66, 22, 12, 0)),
+        (37.667, (80, 20, 8, -8)), (37.80, (95, 18, 10, -10)), (37.96, (66, 14, 42, -14)), (38.039, (53, 13, 57, -12))]
+TILT = [(37.583, 0), (37.667, 25), (37.82, 30), (37.96, 12), (38.039, 0)]       # the pickaxe tipped forward in his fist
+FREE = [(36.84, (20, 15, 45, 0)), (37.083, (-28, 13, 25, 0)), (37.333, (90, 10, 40, 0)), (37.583, (-30, 18, 25, 0)),
         (37.80, (15, 15, 40, 0)), (37.96, (25, 15, 40, -7)), (38.0, (25, 15, 40, -8))]
 NAMES = ("fwd", "out", "elbow", "twist")
+
+
+def _grip(E, c):
+    """The handle turned in his left fist (FIX.grip has just put it back into the film's grip)."""
+    fist = Matrix.Translation(E.pick_home[0])
+    tip = FIX._rot(FIX.X, _sp(c, TILT)).to_matrix().to_4x4()
+    E.pick.matrix_basis = fist @ tip @ fist.inverted() @ E.pick.matrix_basis
 
 
 def _button(E):
@@ -104,7 +134,7 @@ def _drop(c, p, yaw):
     need, feet = -9.0, {}
     for key, (pos, up, fyaw, pitch, s) in _feet(c).items():
         rel = pos - p
-        x, y, z = rel.dot(l_) - s * 0.125, -rel.dot(f), 0.22 * up
+        x, y, z = rel.dot(l_) - s * 0.125, -rel.dot(f), up
         need = max(need, 0.75 - math.sqrt(max(0.1, 0.745 ** 2 - x * x - y * y)) - z)      # his legs always reach the grass
         feet[key] = {"x": x * k_, "y": y * k_, "z": z * k_, "yaw": R._clamp(R._wrap(fyaw - yaw), -35, 35), "pitch": pitch}
     return _sp(c, HIPS), need, feet
@@ -117,6 +147,7 @@ def steve(E, t):
     q, yaw = steve_xy(c), kf(c, YAW)
     p = Vector((q.x, q.y, E.ground(q.x, q.y)))
     chest, twist = _sp(c, CHEST), _sp(c, TWIST)
+    _grip(E, c)
     pz = {"root_yaw": 0, "chest_lean": chest, "chest_side": 0, "chest_twist": twist,
           "arm_sl": dict(zip(NAMES, _sp(c, FREE))), "arm_sr": dict(zip(NAMES, _sp(c, PICK)))}
     # his head on the button; as he settles it comes up to where the wind-up has it, and his eyes stay on the button
@@ -201,7 +232,8 @@ def report(E, near=0.05):
                 close.append((round(best, 3), "pickaxe", name))
         c = clock(t)
         q = steve_xy(c)
-        low = min(v.z for name in ("R.leg", "L.Leg") for v in pts.get(name, [])) - E.ground(q.x, q.y)
+        right, left = (min((v.z for v in pts.get(name, [])), default=99.0) - E.ground(q.x, q.y) for name in ("R.leg", "L.Leg"))
+        top = max((v.z for v in pts.get("Head_NoDeform", [])), default=0.0) - E.ground(q.x, q.y)
         drop, need, _ = _drop(c, q, kf(c, YAW))
-        print(f"DASH {t:.3f} at ({q.x:.2f}, {q.y:.2f}) lowest {low:+.3f}", f"REACH +{need - drop:.3f}" if need > drop else "", close,
-              flush=True)
+        print(f"DASH {t:.3f} at ({q.x:.2f}, {q.y:.2f}) soles right {right:+.3f} left {left:+.3f} head {top:.3f}",
+              f"REACH +{need - drop:.3f}" if need > drop else "", close, flush=True)
