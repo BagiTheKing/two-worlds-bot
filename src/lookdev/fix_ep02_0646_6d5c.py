@@ -170,17 +170,18 @@ S_TWIST = _per_step([(64.613, 12), (64.78, 2)], S_HITS, -9, 9, [(S_OFF, -2), (66
 # fwd, out, elbow, twist in the leaning chest's frame: each arm goes with the other side's foot
 # the pickaxe arm: turned out to his left as he starts (beside him in the lens, not across him); then always bent, the fist from
 # beside his ribs to well ahead of his chest and never behind him, the pickaxe pointing forward and up. The free arm swings full
-# (at the cut it is still raised to the portal, as the shot before leaves it, and drops into the wind-up. At 65.17, as the lens
-# comes round from his front to his side, the fist stays low, under his chin: the pickaxe goes over to his far side below his face)
-S_PICK = _per_step([(64.613, (66, 12, 8, -50)), (64.72, (44, 30, 45, -60)), (64.80, (32, 34, 62, -60)), (64.90, (50, 32, 65, -58)),
-                    (65.04, (50, 30, 68, -50)), (65.17, (48, 24, 56, -10))], S_HITS[2:],
+# (at the cut it is still raised to the portal, as the shot before leaves it: bent, the fist at his shoulder's height, the head up
+# beside his face; it drops into the wind-up. From 65.12 to 65.31, as the lens comes round from his front to his side, the fist is
+# low and out beside his left hip, the pickaxe down along the outside of his thigh; then it swings to the carry)
+S_PICK = _per_step([(64.613, (62, 4, 36, 31)), (64.69, (38, 16, 50, -10)), (64.80, (32, 34, 62, -60)), (64.90, (50, 32, 65, -58)),
+                    (65.0, (50, 31, 67, -53)), (65.12, (23, 38, 56, -8)), (65.31, (26, 37, 55, -8))], S_HITS[2:],
                    (88, 18, 45, 0), (35, 20, 85, -6), [(S_OFF, (72, 16, 50, 0)), (66.97, (107, 13, 12, 0)), (67.25, (110, 11, 8, 0))])
 # (close to his body until he is past the Noob)
 S_FREE = _per_step([(64.613, (8, 6, 14, -8)), (64.74, (12, 5, 40, 0)), (64.90, (-28, 3, 44, 0)), (65.17, (84, 5, 74, 0))], S_HITS[2:],
                    (-32, 13, 40, 0), (86, 12, 72, 0),
                    [(S_OFF, (8, 10, 40, 0)), (66.98, (-50, 6, 22, 0)), (67.25, (-54, 6, 18, 0))])
-# the pickaxe tipped forward in his fist: further at the cut (inside the picture) and while it passes below his face
-S_TILT = [(64.613, 86), (64.76, 66), (65.0, 66), (65.09, 80), (65.23, 80), (65.45, 66), (66.73, 66), (67.0, 54)]
+# the pickaxe tipped forward in his fist: further at the cut (inside the picture) and while it hangs beside his thigh
+S_TILT = [(64.613, 80), (64.69, 88), (64.80, 66), (65.0, 66), (65.12, 100), (65.31, 100), (65.50, 66), (66.73, 66), (67.0, 54)]
 # his head (+ is his left, the lens): part of the way to us until his last foot is down, so that his fear stays in the picture;
 # it goes to the portal as he drives off
 S_TURN = [(64.613, 32), (65.0, 27), (65.25, 25), (65.5, 27), (66.42, 31), (66.75, 32), (66.92, 2), (67.1, 0)]
