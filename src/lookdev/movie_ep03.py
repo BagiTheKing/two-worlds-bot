@@ -457,7 +457,10 @@ def _portal(E, assets):
     import fix_ep03_0034_8e49 as RUIN
     RUIN.build(E, _emit_mat)                              # the pieces it breaks into (hidden)
     import fix_ep03_0383_3877 as REST
-    REST.build(E, _emit_mat)                              # what stays: broken tops, cracks, heap, fire, smoke (hidden)
+    import fix_ep03_0430_ab99 as LOW
+    LOW.prepare()                                         # the ruin is low: heap, fires and stumps for REST
+    REST.build(E, _emit_mat)                              # what stays: heap, fire, smoke (hidden)
+    LOW.build(E, _emit_mat)                               # the two low stumps, the bed between them, cracks, more pieces (hidden)
 
 
 def _wall(E, assets):
@@ -976,8 +979,8 @@ def light(E, t):
 
 def portal(E, t):
     """It tears open over the pad: its blocks glitch in from scattered places, the membrane flares; it flickers
-    until the dragon rams it (HIT): from then to the chapter's last frame two burning stumps on the sill, loose cubes,
-    no purple surface or light. Whole in Episode 4 (E.B3)."""
+    until the dragon rams it (HIT): from then to the chapter's last frame two separate burning stumps about as tall as
+    Steve, low rubble where the sill was, no purple surface or light. Whole in Episode 4 (E.B3)."""
     PP = E.PP
     t0 = b("tear")
     rnd = random.Random(12)
@@ -998,6 +1001,7 @@ def portal(E, t):
     PP.light.data.energy = E.portal_light0 * on * flick * (1 + 2 * surge) * 0.6
     import fix_ep03_0034_8e49 as RUIN
     import fix_ep03_0383_3877 as REST
+    import fix_ep03_0430_ab99 as LOW
     dt = te = None
     passes = ()
     broken = not hasattr(E, "B3") and t >= HIT()             # one ruin in every shot, up to the last frame
@@ -1007,11 +1011,12 @@ def portal(E, t):
         te = freeze_time(t) - h                              # fire and smoke lock with the dragon and the cobblestones
         passes = ((b("noob_again") - h, b("noob_done") + 0.04 - h), (b("bank") - h, b("freeze") - h),
                   (b("freeze") + 1.0 - h, b("freeze") + 1.0 - h))     # when the dragon is near the stumps
-        for k in RUIN.BROKEN:
+        for k in RUIN.BROKEN + LOW.GONE:
             PP.blocks[k].hide_render = True
         PP.membrane.hide_render = True
         PP.light.data.energy = 0.0
         E.portal_power.inputs[2].default_value *= 1 - ss(0.0, 0.25, dt)      # the torn pieces go dark as they fly
+        LOW.settle(E, lambda x: dragon(E, HIT() + x))        # (before RUIN.place(): its pieces on the sill lie lower)
     RUIN.place(E, dt, lambda x: dragon(E, HIT() + x))
     if broken and t >= b("noob_hi"):                         # no loose cube lies where the cobblestones or the dragon go; the
         from fix_ep03_0263_50b0 import clear                 # same places in every shot from here on (the gate is out of view here)
@@ -1019,6 +1024,7 @@ def portal(E, t):
         if t >= b("bank"):
             REST.report(E, b("bank"), b("freeze"), lambda x: dragon(E, x), lambda x: wall(E, x))
     REST.place(E, dt, te, lambda x: dragon(E, HIT() + x), passes)
+    LOW.place(E, dt, lambda x: dragon(E, HIT() + x))         # last: it hides the halves of the old, higher stumps
 
 
 def tunnel(E, t):
