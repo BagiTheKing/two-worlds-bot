@@ -91,8 +91,8 @@ def _feet(c):
     """{foot: (where, how high, its yaw, its pitch, side)}"""
     x = min(1.0, max(0.0, (c - BRAKE) / 0.10))
     brace = HIT_AT.lerp(SKID_TO, 1 - (1 - x) ** 2)
-    right = [_along(0.05, -WIDE), _along(0.64, -WIDE), brace]
-    left = [_along(-0.10, WIDE), _along(1.40, WIDE), Vector((-0.22, 0.10))]
+    right = [_along(0.05, -WIDE), _along(0.55, -WIDE), brace]
+    left = [_along(-0.10, WIDE), _along(1.25, WIDE), Vector((-0.22, 0.10))]
     out = {}
     for key, s, pl, steps, turn in (("foot_sl", -1, right, R_STEPS, R_YAW), ("foot_sr", 1, left, L_STEPS, L_YAW)):
         pos, up, pitch = _step(pl, steps, c)
@@ -105,18 +105,18 @@ def _feet(c):
 HIPS = [(36.84, 0.08), (36.92, 0.16), (37.065, 0.14), (37.083, 0.14), (37.165, 0.20), (37.25, 0.035), (37.29, 0.01),
         (37.333, 0.10), (37.415, 0.22), (37.495, 0.055), (37.54, 0.07), (BRAKE, 0.18), (37.64, 0.29), (37.667, 0.30), (37.71, 0.29),
         (37.80, 0.19), (37.90, 0.165), (37.96, 0.155), (38.039, 0.125)]
-# he runs half away from us: 32 to 40 degrees read as the 26 that were agreed; furthest forward as he pushes off
-CHEST = [(36.84, 20), (36.94, 32), (37.10, 34), (37.25, 40), (37.333, 36), (37.415, 37), (37.50, 40), (37.54, 38), (BRAKE, 14),
+# he runs half away from us: 32 to 46 degrees read as the 26 that were agreed; furthest forward as he pushes off
+CHEST = [(36.84, 20), (36.94, 32), (37.10, 34), (37.25, 40), (37.333, 36), (37.415, 37), (37.50, 46), (37.54, 38), (BRAKE, 14),
          (37.64, -14), (37.71, -14), (37.80, 6), (37.94, 1), (38.0, 0)]
 TWIST = [(37.083, -8), (37.333, 8), (37.583, -6), (37.80, 0)]                   # + his right shoulder forward
 #          fwd, out, elbow, twist, in the leaning chest's frame.
 # The pickaxe arm: at the brake it is thrown out nearly straight, level and above the stone, the whole pickaxe ahead of his
 # face; then it folds towards the pose the wind-up starts from.
-PICK = [(36.84, (85, 20, 0, 0)), (37.083, (100, 22, 0, 0)), (37.333, (-25, 28, 20, 0)), (37.583, (76, 22, 8, 0)),
+PICK = [(36.84, (85, 20, 0, 0)), (37.083, (100, 22, 0, 0)), (37.13, (100, 22, 0, 0)), (37.333, (-25, 28, 20, 0)), (37.583, (76, 22, 8, 0)),
         (37.65, (82, 20, 8, -8)), (37.80, (95, 18, 10, -10)), (37.96, (66, 14, 42, -14)), (38.039, (53, 13, 57, -12))]
-TILT = [(36.84, 8), (36.96, 20), (37.12, 20), (37.30, 0), (37.42, 0), (37.583, 15), (37.65, 25), (37.82, 30), (37.96, 12),
+TILT = [(36.84, 8), (36.96, 20), (37.12, 35), (37.30, 0), (37.42, 0), (37.583, 15), (37.65, 25), (37.82, 30), (37.96, 12),
         (38.039, 0)]                                                            # the pickaxe tipped forward in his fist
-FREE = [(36.84, (20, 15, 45, 0)), (37.083, (-28, 13, 25, 0)), (37.333, (90, 10, 40, 0)), (37.583, (-30, 18, 25, 0)),
+FREE = [(36.84, (20, 15, 45, 0)), (37.083, (-28, 13, 25, 0)), (37.333, (90, 10, 40, 0)), (37.47, (5, 14, 60, 0)), (37.583, (-30, 18, 25, 0)),
         (37.80, (15, 15, 40, 0)), (37.96, (25, 15, 40, -7)), (38.0, (25, 15, 40, -8))]
 NAMES = ("fwd", "out", "elbow", "twist")
 
