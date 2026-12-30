@@ -17,7 +17,7 @@ from mathutils import Matrix, Vector
 from dragon import PX, mc
 
 R = None                                         # the chapter's module (set by it), for report()
-HIDE, BELLY, EDGE, BONE = 0, 1, 2, 3             # the material slots of every solid part
+HIDE, BELLY, EDGE, BONE, FINGER = 0, 1, 2, 3, 4  # the material slots of every solid part
 EPS = 0.1                                        # no block's end is thinner than this (px)
 
 # the trunk in the body's space: z, width, top y, bottom y (a deep chest, a narrow waist)
@@ -107,12 +107,12 @@ class _Maker:
         self.D = D
         self.col = D.root.users_collection[0]
         self.solid_mats = [_hide(), _flat("dragon_belly", (38, 38, 56)), _flat("dragon_edge", (84, 82, 108)),
-                           _flat("dragon_bone", (56, 54, 76))]
-        self.membrane = _flat("dragon_membrane", (22, 17, 32))
-        self.tooth = _flat("dragon_tooth", (188, 176, 160))
-        self.claw = _flat("dragon_claw", (128, 120, 134))
-        self.mouth = _flat("dragon_mouth", (165, 12, 116), emission=0.35)       # flesh with a faint glow of its own
-        self.eye = _flat("dragon_eye", (255, 40, 230), emission=2.0)
+                           _flat("dragon_bone", (56, 54, 76)), _flat("dragon_finger", (112, 109, 140))]
+        self.membrane = _flat("dragon_membrane", (18, 14, 28))
+        self.tooth = _flat("dragon_tooth", (222, 213, 198))
+        self.claw = _flat("dragon_claw", (140, 132, 148))
+        self.mouth = _flat("dragon_mouth", (132, 8, 92), emission=0.3)          # flesh with a faint glow of its own
+        self.eye = _flat("dragon_eye", (255, 40, 230), emission=1.6)
 
     def mesh(self, key, parent, verts, faces, slots, mats, loose=()):
         me = bpy.data.meshes.new(f"{self.D.name}_{key}")
@@ -249,7 +249,10 @@ def _body(mk, D):
         for z0, z1, yc, h in ((-13, -4, 9.0, 13.0), (-7, 2, 8.5, 12.0), (-1, 8, 8.0, 10.5)):       # shoulder plates
             plates.append(((s * (_trunk(z0)[0] - 0.4), yc, z0), (1.8, h - 2.5),
                            (s * (_trunk(z1)[0] + 0.6), yc, z1), (1.8, h), HIDE))
-        for z in (11.0, 14.8, 18.6, 22.4):                                                         # ribs
+        # the shoulder knob, stepped, round the wing's hinge at (12, 1, -6): the arm turns inside it
+        plates.append(((s * 6.5, 2.0, -6.0), (8.4, 6.0), (s * 11.8, 1.8, -6.0), (6.8, 5.4), HIDE, "x"))
+        plates.append(((s * 11.3, 1.7, -6.0), (5.6, 4.6), (s * 14.0, 1.6, -6.0), (4.0, 3.4), HIDE, "x"))
+        for z in (11.0, 14.8, 18.6, 22.4):                                                      # ribs
             h0, top, _ = _trunk(z)
             z2 = z + 2.6
             h1, _, bot = _trunk(z2)
@@ -329,18 +332,20 @@ def _head(mk, D):
         ((0, 1.15, -18.0), (6.1, 3.7), (0, 1.5, -24.0), (5.0, 3.0), HIDE)], bevel=0.4)
     small, eyes, teeth, low = [], [], [], []
     for s in (-1, 1):
-        # the brow: a heavy slab down to the nose, cutting the eye's upper edge
-        small.append(((s * 6.6, -8.3, -3.2), (3.8, 3.6), (s * 3.4, -4.5, -11.6), (3.6, 2.9), BELLY))
+        # the brow: a heavy slab down to the nose, lying on the eye's straight upper edge
+        small.append(((s * 6.6, -7.75, -3.2), (3.8, 3.6), (s * 3.4, -3.85, -11.6), (3.6, 2.9), BELLY))
         small.append(((s * 6.5, 1.0, 2.0), (1.6, 3.4), (s * 6.9, 0.9, -5.4), (1.5, 4.6), HIDE))      # the jaw's corner
         small.append(((s * 1.5, 0.1, -20.2), (1.5, 1.4), (s * 1.4, 0.2, -23.0), (1.3, 1.0), HIDE))   # a nostril
         small.append(((s * 5.8, -1.0, 1.6), (2.4, 2.6), (s * 9.3, -2.6, 9.0), (0.4, 0.4), EDGE))     # two spikes
         small.append(((s * 5.2, 2.2, 1.6), (2.1, 2.2), (s * 8.4, 3.2, 7.4), (0.4, 0.4), EDGE))
-        eyes.append(((s * 4.3, -2.0, -12.3), (0.3, 0.2), (s * 5.65, -3.5, -9.0), (1.2, 2.0), 0))
-        eyes.append(((s * 5.65, -3.5, -9.0), (1.2, 2.0), (s * 7.3, -5.0, -5.7), (0.3, 0.2), 0))
-        for z, ln, k in ((-23.3, 4.0, 1.2), (-20.7, 2.1, 0.85), (-18.1, 3.4, 1.0), (-15.5, 2.0, 0.85), (-12.9, 2.6, 0.9)):
-            teeth += _tooth(s * (_mix(4.0, 2.5, max(0.0, -12 - z) / 12) - 0.4), 2.6, z, ln + 0.4, k)
-        for z, ln, k in ((-15.1, 2.4, 1.0), (-12.3, 1.8, 0.85), (-9.5, 2.1, 0.85), (-6.7, 1.7, 0.85)):
-            low += _tooth(s * (_mix(2.8, 1.3, (-4 - z) / 12) - 0.45), 0.4, z, -(ln + 0.4), k)
+        # the eye: a long wedge, sharp at the nose, highest near its back end, its upper edge one straight slant
+        eyes.append(((s * 4.3, -2.0, -12.3), (0.3, 0.2), (s * 6.2, -3.3, -7.4), (0.8, 2.0), 0))
+        eyes.append(((s * 6.2, -3.3, -7.4), (0.8, 2.0), (s * 7.2, -4.9, -5.7), (0.3, 0.2), 0))
+        # the teeth stand on the lip's outside, dark jaw behind them; the front ones are the fangs
+        for z, ln, k in ((-23.5, 4.0, 1.75), (-20.6, 2.2, 0.95), (-18.0, 3.4, 1.2), (-15.4, 2.0, 0.95), (-12.9, 2.6, 1.0)):
+            teeth += _tooth(s * (_mix(4.0, 2.5, max(0.0, -12 - z) / 12) - 0.05), 2.4, z, ln + 0.6, k)
+        for z, ln, k in ((-15.2, 2.4, 1.5), (-12.3, 1.8, 0.95), (-9.5, 2.1, 0.95), (-6.7, 1.7, 0.95)):
+            low += _tooth(s * (_mix(2.8, 1.3, (-4 - z) / 12) - 0.1), 0.6, z, -(ln + 0.6), k)
         mk.solid(f"horn_{'l' if s < 0 else 'r'}", head, [
             ((s * 4.0, -6.0, 1.0), (4.0, 4.0), (s * 6.0, -11.0, 9.0), (3.3, 3.3), BELLY),
             ((s * 5.9, -10.7, 8.5), (2.9, 2.9), (s * 7.0, -15.0, 18.0), (2.2, 2.2), BONE),
@@ -369,8 +374,9 @@ def _wing(mk, D, side, sx):
     f1, f2, f3 = (-55.0, 2.5), (-38.0, 36.0), (0.0, 57.0)        # the finger tips (from the wrist)
     # slim, bent at the elbow (back and down): folded it is a limb along the flank, below the back, not a plank on it
     mk.solid(f"arm_{side}", w, [
-        ((5.5, 0.5, 0.0), (7.0, 6.0), (-13.0, 0.9, 1.8), (5.8, 5.0), HIDE),
-        ((-12.5, 0.9, 1.8), (5.1, 4.4), (-28.0, 1.3, 3.5), (4.4, 3.8), BONE),
+        ((1.5, 0.6, 0.0), (4.2, 3.8), (-6.5, 0.7, 0.9), (6.6, 5.6), HIDE),    # (it ends in the body's shoulder knob)
+        ((-6.0, 0.7, 0.8), (5.8, 4.9), (-13.0, 0.9, 1.8), (5.6, 4.8), HIDE),
+        ((-12.5, 0.9, 1.8), (5.0, 4.3), (-28.0, 1.3, 3.5), (4.4, 3.8), BONE),
         ((-25.4, 1.3, 3.2), (4.8, 4.2), (-28.2, 1.3, 3.5), (6.8, 5.8), BONE),                # the elbow's knot
         ((-28.2, 1.3, 3.5), (6.8, 5.8), (-31.2, 1.2, 3.2), (4.6, 4.0), BONE),
         ((-30.0, 1.2, 3.3), (4.2, 3.6), (-43.0, 0.6, 1.8), (3.9, 3.4), BONE),
@@ -384,7 +390,7 @@ def _wing(mk, D, side, sx):
         for k, (a, b) in enumerate(zip(pts, pts[1:])):
             t0, t1 = (3.0, 2.3, 1.7)[k], (2.6, 2.0, 1.0)[k]
             # centred on the skin and higher than wide: a ridge on both of its sides
-            fingers.append(((a[0], 0.6, a[1]), (t0, t0 + 0.6), (b[0], 0.6, b[1]), (t1, t1 + 0.6), EDGE, "p"))
+            fingers.append(((a[0], 0.6, a[1]), (t0, t0 + 0.6), (b[0], 0.6, b[1]), (t1, t1 + 0.6), FINGER, "p"))
     mk.solid(f"fingers_{side}", tp, fingers, sx=sx, bevel=0.2)
     # the hand's skin: hung between the three fingers, a touch lower (never in one plane with the arm's when folded)
     ang = math.degrees(math.atan2(f2[1], -f2[0]))
@@ -394,17 +400,17 @@ def _wing(mk, D, side, sx):
         u = th / ang if th < ang else (th - ang) / (90 - ang)
         return 0.6 + 1.4 * math.sin(math.pi * u) * min(1.0, math.hypot(x, z) / 40)
 
-    def ctl(a, b, k=0.28):
+    def ctl(a, b, k=0.12):                       # deep: little skin hangs across the legs when the hand is folded
         return (a[0] + b[0]) / 2 * k, (a[1] + b[1]) / 2 * k
     # (its front row reaches under the first finger)
     poly = [(0.0, 0.0), (-40.0, 0.2)] + _scallop(f1, ctl(f1, f2), f2) + _scallop(f2, ctl(f2, f3), f3)[1:]
-    mk.sheet(f"skin_tip_{side}", tp, sx, poly, [(-21.0, 8.0, 2.0), (-7.0, 19.0, 2.1)], (-56, 0), (0, 58), sag_tip)
+    mk.sheet(f"skin_tip_{side}", tp, sx, poly, [(-17.0, 7.0, 2.0), (-6.0, 17.0, 2.0)], (-56, 0), (0, 58), sag_tip)
 
     # the arm's skin: shallow at the body, deep at the third finger
     def sag_arm(x, z):
         return 1.8 * math.sin(math.pi * max(0.0, -x) / 56) * max(0.0, min(1.0, z / 25))
-    poly = [(4.0, 1.0), (4.0, 20.0)] + _scallop((0.0, 20.0), (-36.0, 12.0), (-56.0, 57.0)) + [(-56.0, 1.0), (-28.0, 3.0)]
-    ob, verts = mk.sheet(f"skin_arm_{side}", w, sx, poly, [(-19.0, 12.0, 2.0), (-41.0, 21.0, 2.3)], (-56, 4), (1, 59),
+    poly = [(2.0, 1.0), (2.0, 20.0)] + _scallop((0.0, 20.0), (-36.0, 12.0), (-56.0, 57.0)) + [(-56.0, 1.0), (-28.0, 3.0)]
+    ob, verts = mk.sheet(f"skin_arm_{side}", w, sx, poly, [(-19.0, 12.0, 2.0), (-41.0, 21.0, 2.3)], (-56, 2), (1, 59),
                          sag_arm)
     # its last three cells go with the third finger (a hook, worked out by Blender from the pose): when the hand sweeps
     # the skin stretches between them, never a gap; the rest stays flat, so the folded wing does not crumple
