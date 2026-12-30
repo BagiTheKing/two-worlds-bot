@@ -108,7 +108,7 @@ def b(name, i=0):
     return B[name][i]
 
 
-RUIN_END = "noob_hi"                                      # the gate lies broken up to this beat (later shots are not re-rendered)
+RUIN_END = "noob_hi"                                      # the gate lies broken from HIT up to this beat, and again in the wheel shot (portal())
 
 
 def HIT():
@@ -976,7 +976,8 @@ def light(E, t):
 
 def portal(E, t):
     """It tears open over the pad: its blocks glitch in from scattered places, the membrane flares; it flickers
-    until the dragon rams it (HIT): then two stumps on the sill, loose cubes, no purple. Whole in Episode 4 (E.B3)."""
+    until the dragon rams it (HIT): then two stumps on the sill, loose cubes, no purple, up to RUIN_END and again in the
+    wheel shot. Whole in Episode 4 (E.B3)."""
     PP = E.PP
     t0 = b("tear")
     rnd = random.Random(12)
@@ -997,14 +998,18 @@ def portal(E, t):
     PP.light.data.energy = E.portal_light0 * on * flick * (1 + 2 * surge) * 0.6
     import fix_ep03_0034_8e49 as RUIN
     dt = None
-    if not hasattr(E, "B3") and HIT() <= t < b(RUIN_END):
-        dt = t - HIT()
+    broken = HIT() <= t < b(RUIN_END) or b("wheel") <= t < b("noob_done")
+    if not hasattr(E, "B3") and broken:
+        dt = t - HIT()                                       # (in the wheel shot too: all has long come to rest)
         for k in RUIN.BROKEN:
             PP.blocks[k].hide_render = True
         PP.membrane.hide_render = True
         PP.light.data.energy = 0.0
         E.portal_power.inputs[2].default_value *= 1 - ss(0.0, 0.25, dt)      # the torn pieces go dark as they fly
     RUIN.place(E, dt, lambda x: dragon(E, HIT() + x))
+    if dt is not None and t >= b("wheel"):                    # no loose cube lies where the cobblestones or the dragon go
+        from fix_ep03_0263_50b0 import clear
+        clear(E, b("build"), b("crash"), b("noob_done"), lambda x: dragon(E, x), lambda x: wall(E, x))
 
 
 def tunnel(E, t):
