@@ -1,8 +1,9 @@
 """Episode 2, 38.54-39.84 s (the shot 'swing'): Steve smashes the button.
 
 One chain of quick actions, never a held pose: his left foot snaps back and takes his weight (down at 38.79), the left fist goes
-up behind his head, the right knee comes up and stomps (39.29), then hips, chest and arm go one after the other and the fist
-lands on the button at 39.75 and presses it down. The camera creeps in and rises with the arm, then rushes in and sinks with it.
+up beside and above his head, the right knee comes up and stomps (39.33), then hips, chest and arm go one after the other and the fist
+lands on the button at 39.75 and presses it down; the back foot, pushed off, trails after him. The camera creeps in and rises
+with the arm, then rushes in and sinks with the blow.
 
 Only while `on` is true, from cut to cut; the button breaks where the film breaks it (smash_at). The zombies, the Noob, the
 sound and the recorded gait keep the film's own state. Everything is a pure function of the time.
@@ -41,7 +42,7 @@ def _join(c, before, after, w):
 
 # ------------------------------------------------------------------ the button
 TOP = 1.16                                  # its top over the grass
-BTN = Vector((1.0, 0.04))                   # where across it the fist lands
+BTN = Vector((1.0, 0.08))                  # where across it the fist lands
 NEAR, FAR = 0.79, 1.21                      # its edges, along his way
 
 
@@ -58,7 +59,7 @@ def press(E, t):
 # ------------------------------------------------------------------ the body, channel by channel
 # hips, then chest, then arm: each one faster and faster into the contact
 def _w_hips(c):
-    return _rush(c, 39.40, 39.66, 1.5)
+    return _rush(c, 39.40, 39.70, 1.5)
 
 
 def _w_chest(c):
@@ -69,34 +70,40 @@ def _w_arm(c):
     return _rush(c, 39.58, HIT, 2.0)
 
 
-HIPS_X_A = [(T0, -0.05), (38.85, -0.16), (39.08, -0.15), (39.29, -0.12), (39.42, -0.13)]
-HIPS_X_Z = [(39.66, 0.045), (39.80, 0.06), (39.839, 0.055)]
-# how far down: onto the back leg, up with the knee, into the stomp, up into the blow, down through it
-HIPS = [(T0, 0.0873), (38.67, 0.075), (38.86, 0.155), (39.08, 0.10), (39.27, 0.105), (39.36, 0.16), (39.50, 0.13), (39.64, 0.08),
-        (39.75, 0.10), (39.80, 0.128), (39.839, 0.12)]
-CHEST_A = [(T0, -10), (38.67, -7), (38.86, -14), (39.08, -11), (39.28, -15), (39.35, -13), (39.47, -17)]
-CHEST_Z = [(HIT, 24), (39.80, 31), (39.839, 29)]
-TWIST_A = [(T0, -10), (38.86, 14), (39.08, 12), (39.29, 18), (39.47, 20)]                               # + his left shoulder back
-TWIST_Z = [(39.74, -12), (39.80, -14), (39.839, -13)]
-SIDE_A = [(T0, 0), (38.86, -3), (39.08, -2), (39.47, -4)]                                               # + is to his right
-SIDE_Z = [(HIT, 8), (39.80, 9), (39.839, 8)]
-#         fwd, out, elbow, twist. His left arm: up behind his head, cocked further, lagging as the chest leaves;
-#         where it lands is solved (_land)
-LEFT = [(T0, (150, 8, 35, -8)), (38.66, (161, 13, 26, -4)), (38.80, (170, 16, 27, 0)), (39.06, (173, 16, 33, 0)), (39.29, (179, 16, 37, 0)),
-        (39.38, (176, 15, 36, 0)), (39.52, (187, 15, 43, 0)), (39.62, (190, 14, 45, 0))]
-#         his right arm: reaching for the button, ripped back past the stone's corner
-RIGHT_A = [(T0, (25, 15, 40, -8)), (38.70, (48, 16, 30, -6)), (38.86, (66, 16, 16, 0)), (39.08, (60, 16, 24, 0)), (39.29, (68, 16, 14, 0)),
-           (39.44, (64, 20, 18, 0)), (39.56, (64, 30, 20, 0))]
-RIGHT_Z = [(39.70, (-30, 28, 38, 0)), (39.79, (-36, 26, 44, 0)), (39.839, (-33, 26, 41, 0))]
-TURN = [(T0, 0.15), (38.80, 0.2), (39.47, 0.2), (39.75, 0.3)]     # how much of the way to the button his head turns; the eyes do the rest
+HIPS_X_A = [(T0, -0.05), (38.86, -0.24), (39.12, -0.22), (39.33, -0.16), (39.42, -0.17)]
+HIPS_X_Z = [(39.70, 0.06), (39.80, 0.075), (39.839, 0.07)]        # ... and E.swing_shift, which the arm needs to reach the middle
+HIPS_Y = -0.05                              # a little to his right in the blow: his head beside the arm, not in it
+# how far down: deep onto the back leg, up with the knee, down into the stomp, up into the blow, down through it
+HIPS = [(T0, 0.0873), (38.66, 0.06), (38.86, 0.20), (39.12, 0.07), (39.28, 0.09), (39.39, 0.20), (39.50, 0.15), (39.64, 0.075),
+        (HIT, 0.076), (39.80, 0.10), (39.839, 0.095)]
+# (his back bends at the middle of the chest, not at the hips: it takes this much before he hangs over the stone)
+CHEST_A = [(T0, -10), (38.66, -5), (38.86, -20), (39.12, -9), (39.30, -17), (39.38, -9), (39.47, -20)]
+CHEST_Z = [(HIT, 38), (39.80, 47), (39.839, 45)]
+TWIST_A = [(T0, -10), (38.86, 15), (39.12, 9), (39.33, 18), (39.47, 20)]                                # + his left shoulder back
+TWIST_Z = [(39.74, -10), (39.80, -12), (39.839, -11)]
+SIDE_A = [(T0, 0), (38.86, 10), (39.12, 4), (39.33, 12), (39.47, 11)]                                   # + is to his right: out from
+SIDE_Z = [(HIT, 8), (39.80, 10), (39.839, 9)]                                                          # under the raised arm
+#         fwd, out, elbow, twist. His left arm: nearly straight, high over his shoulder and out to his left, so that we see it
+#         beside and above his head; lagging as the chest leaves; where it lands is solved (_land)
+LEFT = [(T0, (150, 8, 35, -8)), (38.68, (154, 26, 22, -4)), (38.86, (154, 40, 12, 0)), (39.12, (168, 37, 20, 0)), (39.32, (159, 43, 10, 0)),
+        (39.47, (158, 42, 14, 0)), (39.62, (172, 38, 18, 0))]
+#         his right arm: low, reaching for the button; ripped back past the stone's corner, far behind him at the contact
+RIGHT_A = [(T0, (25, 15, 40, -8)), (38.70, (34, 17, 24, -6)), (38.86, (36, 20, 9, 0)), (39.12, (47, 18, 14, 0)), (39.32, (36, 22, 8, 0)),
+           (39.44, (40, 26, 12, 0)), (39.56, (38, 33, 14, 0))]
+RIGHT_Z = [(39.70, (-40, 28, 16, 0)), (39.79, (-45, 26, 18, 0)), (39.839, (-42, 26, 16, 0))]
+# how much of the way to the button his head turns and bows; the eyes do the rest
+TURN = [(T0, 0.15), (38.80, 0.2), (39.47, 0.2), (39.75, 0.25)]
+BOW = [(T0, 0.75), (39.47, 0.75), (39.75, 1.1)]
 
 
 # ------------------------------------------------------------------ the feet
 #      lift, down, how high, how late it peaks
 STEP_L = (38.545, 38.79, 0.12, 0.9)
-STEP_R = (38.95, 39.29, 0.26, 1.25)         # the knee up, then the stomp
-BACK, FRONT = Vector((-0.36, 0.06)), Vector((0.18, -0.26))
-HEEL, TOE = 22.0, 0.13                      # the back heel comes up over the toe, which stays
+STEP_R = (39.02, 39.33, 0.30, 1.25)         # the knee up, then the stomp
+BACK, FRONT = Vector((-0.44, 0.08)), Vector((0.15, -0.28))
+HEEL, TOE = 22.0, 0.13                      # the back heel comes up over the toe, which stays ...
+PUSH = (39.50, 39.80)                       # ... until he has pushed off it: from here that foot trails after him, off the grass
+TRAIL = Vector((-0.14, 0.06))
 
 
 def _feet(E, c):
@@ -108,11 +115,14 @@ def _feet(E, c):
         u = min(1.0, max(0.0, (c - a) / (d - a)))
         up = math.sin(math.pi * u ** late) if 0 < u < 1 else 0.0
         z, pitch = high * up, lerp(-24, 14, u) * up
+        pos = spot.lerp(to, u * u * (3 - 2 * u))
         if s > 0:
-            w = ss(39.50, 39.73, c)
-            z += TOE * math.sin(math.radians(HEEL * w))
-            pitch -= HEEL * w
-        out[key] = (spot.lerp(to, u * u * (3 - 2 * u)), z, lerp(yaw0, yaw1, u * u * (3 - 2 * u)), pitch, s)
+            w = ss(PUSH[0] - 0.08, PUSH[0], c)
+            v = min(1.0, max(0.0, (c - PUSH[0]) / (PUSH[1] - PUSH[0])))
+            z += TOE * math.sin(math.radians(HEEL * w)) + 0.07 * v
+            pitch -= HEEL * w + 14 * v
+            pos = pos.lerp(TRAIL, v ** 1.2)
+        out[key] = (pos, z, lerp(yaw0, yaw1, u * u * (3 - 2 * u)), pitch, s)
     return out
 
 
@@ -130,8 +140,9 @@ def _legs(E, c, p):
 
 
 # ------------------------------------------------------------------ Steve
-def _xy(c):
-    return Vector((_join(c, HIPS_X_A, HIPS_X_Z, _w_hips(c)), R.STEVE_SMASH.y))
+def _xy(E, c):
+    w = _w_hips(c)
+    return Vector((_join(c, HIPS_X_A, HIPS_X_Z, w) + E.swing_shift * w, R.STEVE_SMASH.y + HIPS_Y * w))
 
 
 def _chest(c):
@@ -145,11 +156,12 @@ def _frame(pz):
 
 
 def _head_spot(E, c, up):
-    """A point `up` metres over his waist along his back: the smooth planned path of his head."""
+    """The point of him that is `up` metres over the grass when he stands straight: the smooth planned path of his head."""
     chest, twist, side = _chest(c)
-    q = _xy(c)
-    v = FIX._rot(FIX.Z, YAW) @ _frame({"chest_lean": chest, "chest_twist": twist, "chest_side": side}) @ Vector((0, 0, up))
-    return Vector((q.x, q.y, E.swing_z + 0.75 - _sp(c, HIPS))) + v
+    q = _xy(E, c)
+    v = Vector((0, 0, up - E.swing_pivot))
+    v = FIX._rot(FIX.Z, YAW) @ _frame({"chest_lean": chest, "chest_twist": twist, "chest_side": side}) @ v
+    return Vector((q.x, q.y, E.swing_z + E.swing_pivot - _sp(c, HIPS))) + v
 
 
 def steve(E, t):
@@ -158,15 +170,16 @@ def steve(E, t):
     from faceplate import MOUTH_DEFAULTS
     from mouths import MOUTHS
     c = clock(t)
-    q = _xy(c)
+    q = _xy(E, c)
     p = Vector((q.x, q.y, E.swing_z))
     chest, twist, side = _chest(c)
     pz = {"root_yaw": 0, "chest_lean": chest, "chest_side": side, "chest_twist": twist, "arm_sr": dict(zip(NAMES, _sp(c, LEFT))),
           "arm_sl": dict(zip(NAMES, _join(c, RIGHT_A, RIGHT_Z, _rush(c, 39.45, 39.70, 1.4))))}
     # his head comes from the film's first pose (straight on his chest) to the button; his eyes stay locked on it
-    eyes, tgt = _head_spot(E, c, 0.95), DASH._button(E)
+    eyes, tgt = _head_spot(E, c, 1.70), DASH._button(E)
     want, down = R._head_to(YAW, eyes, tgt), R._nod_to(eyes, tgt, 0.0)
-    turn, pitch = want * _sp(c, TURN), 0.8 * down
+    turn, pitch = want * _sp(c, TURN), down * _sp(c, BOW)
+    look_down = -0.03 * (down - pitch) - 0.4 * ss(39.55, 39.75, c)               # we see his face from below: lower than the sum says
     aim, w = FIX._aim_head(0, twist, side, chest, turn, pitch, 0.4 * side), ss(T0, T0 + 0.15, c)
     pz.update({k: v * w for k, v in aim.items()})
     drop, need, feet = _legs(E, c, q)
@@ -175,7 +188,7 @@ def steve(E, t):
     grit = ss(39.46, 39.65, c)
     face = dict(SF["flat"])
     face.update({"bb_tilt": lerp(0.6, 0.85, grit), "bb_raise": -0.18, "both_to": -0.1, "both_tm": -0.1, "m_arch": 0.15,      # the film's
-                 "both_px": R._clamp(0.0145 * (want - turn), -0.55, 0.55), "both_py": R._clamp(-0.0145 * (down - pitch), -0.25, 0.0)})
+                 "both_px": R._clamp(0.0145 * (want - turn), -0.55, 0.55), "both_py": R._clamp(look_down, -0.42, 0.0)})
     for k, v in MOUTHS["clenched teeth"].items():
         face[k] = lerp(face.get(k, MOUTH_DEFAULTS[k]), v, grit)
     return p, YAW, pz, face
@@ -186,8 +199,8 @@ OUT, ELBOW = 5.0, 2.0                      # his arm as it lands: nearly straigh
 
 
 def _land(E, c, S, G):
-    """His left arm's (fwd, out, elbow, twist) with the underside of the fist on the button, from the shoulder S and the turn G
-    of the chest, both in the world. The arm keeps its length; it lands as far across the button as it reaches."""
+    """(his left arm's (fwd, out, elbow, twist) with the underside of the fist on the button, how far along his way the middle of
+    the fist lands), from the shoulder S and the turn G of the chest, both in the world. The arm keeps its length."""
     (s, e, _), k = E.corner_arms["sr"], E.S.holder.scale.x
     lo, hi = E.swing_fist
     a, bend, out = e - s, FIX._rot(FIX.X, -ELBOW), FIX._rot(FIX.Y, -OUT)
@@ -198,10 +211,11 @@ def _land(E, c, S, G):
     rad, alpha, reach = math.hypot(r.y, r.z), math.atan2(-r.y, -r.z), r.length * k
     top = E.swing_z + TOP - _down(c)
     z = top
-    fwd = twist = 0.0
+    fwd = twist = go = 0.0
     for _ in range(6):
         dy, dz = BTN.y - S.y, z - S.z
-        v = G.inverted() @ Vector((math.sqrt(max(0.01, reach * reach - dy * dy - dz * dz)), dy, dz)) / k
+        go = math.sqrt(max(0.01, reach * reach - dy * dy - dz * dz))
+        v = G.inverted() @ Vector((go, dy, dz)) / k
         whole = math.acos(R._clamp(-v.z / rad, -1.0, 1.0))
         fwd = math.degrees(whole - alpha)
         twist = -R._wrap(math.degrees(math.atan2(v.y, v.x) - math.atan2(-rad * math.sin(whole), r.x)))
@@ -211,7 +225,17 @@ def _land(E, c, S, G):
             up_, tip = (S + (sh @ hang(Vector((x, hi.y, h)))) * k for h in (e.z, lo.z))
             low += [_over(up_, tip, edge) for edge in (NEAR, FAR)]
         z += R._clamp(top - min(low), -0.08, 0.08)
-    return fwd, OUT, ELBOW, twist
+    return (fwd, OUT, ELBOW, twist), S.x + go
+
+
+def _shoulder(E, p, yaw, pz):
+    """Where his left shoulder really is in this pose, in the world."""
+    from ep09_new import flat, unflat
+    from pose import ARM, pose
+    sp = flat(E.lib["idle (Benly 2.2)"])
+    sp.update(flat(pz))
+    pose(E.S.arm, unflat(sp))
+    return p + FIX._rot(FIX.Z, yaw) @ (E.S.arm.matrix_world @ E.S.arm.pose.bones[ARM["sr"][0]].head) * E.S.holder.scale.x
 
 
 def _over(a, tip, x):
@@ -221,9 +245,10 @@ def _over(a, tip, x):
 
 
 # where the pickaxe points and which way its flat side faces, from the way his body faces (his left, his back, up): out behind his
-# left shoulder, then away to his left, so that its head stays clear of his face and its butt of the button
-TOOL_A, TOOL_Z = [(38.80, (0.60, 0.65, 0.45)), (39.29, (0.65, 0.70, 0.30))], Vector((0.95, -0.10, 0.27))
-FLAT_A, FLAT_Z = Vector((0.27, 0.37, -0.89)), Vector((0.0, 0.80, -0.60))
+# left shoulder, then level and straight away from the camera, behind the fist and the forearm and edge on to us: the fist
+# strikes, not the pickaxe; its head stays clear of his face and its butt of the button
+TOOL_A, TOOL_Z = [(38.80, (0.60, 0.65, 0.45)), (39.29, (0.60, 0.55, 0.58))], Vector((0.60, 0.80, 0.04))
+FLAT_A, FLAT_Z = Vector((0.27, 0.37, -0.89)), Vector((0.0, 0.05, -1.0))
 
 
 def _grip(E, c, arm, F):
@@ -254,14 +279,8 @@ def finish(E, t, p, yaw, pz, face):
     c = clock(t)
     F, w = _frame(pz), _w_arm(c)
     if w > 0:
-        from ep09_new import flat, unflat
-        from pose import ARM, pose
-        sp = flat(E.lib["idle (Benly 2.2)"])
-        sp.update(flat(pz))
-        pose(E.S.arm, unflat(sp))
-        turn = FIX._rot(FIX.Z, yaw)
-        S = p + turn @ (E.S.arm.matrix_world @ E.S.arm.pose.bones[ARM["sr"][0]].head) * E.S.holder.scale.x
-        pz["arm_sr"] = {n: lerp(pz["arm_sr"][n], v, w) for n, v in zip(NAMES, _land(E, c, S, turn @ F))}
+        arm, _ = _land(E, c, _shoulder(E, p, yaw, pz), FIX._rot(FIX.Z, yaw) @ F)
+        pz["arm_sr"] = {n: lerp(pz["arm_sr"][n], v, w) for n, v in zip(NAMES, arm)}
     _grip(E, c, pz["arm_sr"], F)
     face.update({"both_to": -0.1, "both_tm": -0.1, "both_ti": -0.3})
 
@@ -270,8 +289,9 @@ def finish(E, t, p, yaw, pz, face):
 #      in and up with the arm, then a rush in and down with the fist
 CAM = [(T0, (2.10, -2.90, 1.30)), (38.90, (2.08, -2.66, 1.40)), (39.29, (2.00, -2.34, 1.44)), (39.58, (1.88, -1.92, 1.38)),
        (39.77, (1.72, -1.50, 1.22)), (39.839, (1.71, -1.47, 1.21))]
-LOOK = [(38.90, (0.44, -0.05, 1.55)), (39.29, (0.42, -0.05, 1.52)), (39.58, (0.52, -0.04, 1.46)), (39.77, (0.74, -0.03, 1.26)),
-        (39.839, (0.75, -0.03, 1.25))]
+# tipping down as it rises, so that his knees and the step are in the picture under the raised fist
+LOOK = [(38.88, (0.40, -0.05, 1.25)), (39.29, (0.38, -0.05, 1.18)), (39.58, (0.50, -0.04, 1.22)), (39.77, (0.76, -0.04, 1.25)),
+        (39.839, (0.77, -0.04, 1.24))]
 
 
 def _cam_at(E, c):
@@ -289,7 +309,7 @@ def cam(E, t):
 def lights(E, t):
     """The key hangs on the camera: eased down as it comes close, so that his face keeps the light it starts with."""
     def dist(c):
-        return (_cam_at(E, c) + Vector((0.6, 0.0, 1.6)) - _head_spot(E, c, 1.0)).length
+        return (_cam_at(E, c) + Vector((0.6, 0.0, 1.6)) - _head_spot(E, c, 1.75)).length
     E.key.data.energy *= (dist(clock(t)) / dist(T0)) ** 2
 
 
@@ -316,6 +336,7 @@ def build(E):
         return l_ * v.x - f * v.y
     pose(rig, {})
     ref = feet()
+    E.swing_pivot = (rig.matrix_world @ rig.pose.bones["Upper_Body"].head).z * k                       # where his back bends
     E.swing_elbow = (rig.matrix_world @ rig.pose.bones[ARM["sr"][1]].matrix).copy()
     elbow, fist = E.corner_arms["sr"][1], E.corner_arms["sr"][2]
     ob = bpy.data.objects["L.Steve_arm"].evaluated_get(bpy.context.evaluated_depsgraph_get())
@@ -338,6 +359,16 @@ def build(E):
     face = R.M.P6._head(E.S.face) * k
     hs = Vector((*(smash + flatwise(90.0, face)), E.swing_z + face.z - E.swing_base))
     E.swing_look = Vector((1.0, 0.0, 1.05)).lerp(hs, 0.45) + Vector((0, 0, 0.2))                       # as _cam aims the film's shot
+    # how much further forward he has to come for the fist to land on the middle of the button, as far as his chest stays clear
+    # of the stone's edge and his front knee of its side
+    E.swing_shift = 0.0
+    t = R.b("swing") + HIT - T0
+    p, yaw, pz, _ = steve(E, t)
+    pz = R.life(E, "steve", R.alive(pz, t, 21), {}, t, 21)
+    _, x = _land(E, HIT, _shoulder(E, p, yaw, pz), FIX._rot(FIX.Z, yaw) @ _frame(pz))
+    a = math.radians(max(v for _, v in CHEST_Z))
+    room = 0.5 - (0.16 + max(0.0, 1.10 - E.swing_pivot) * math.sin(a)) / math.cos(a)
+    E.swing_shift = R._clamp(BTN.x - x, 0.0, max(0.0, min(0.17, room) - 0.075))
 
 
 # ------------------------------------------------------------------ checking (no render)
@@ -348,7 +379,7 @@ def report(E, near=0.05):
     from pose import ARM, FOOT
     bpy = R.bpy
     print("SWING starts from feet", {k: (tuple(round(x, 3) for x in p), round(y, 1)) for k, (p, y) in E.swing_feet.items()},
-          "aim", tuple(round(x, 3) for x in E.swing_look), "fist", [tuple(round(x, 3) for x in v) for v in E.swing_fist], flush=True)
+          "aim", tuple(round(x, 3) for x in E.swing_look), "fist", [tuple(round(x, 3) for x in v) for v in E.swing_fist], f"his back bends at {E.swing_pivot:.3f}, shift {E.swing_shift:.3f}", flush=True)
     for i in range(math.ceil(R.b("swing") * R.FPS), math.ceil(R.smash_at() * R.FPS)):
         t = E.frame_t = i / R.FPS
         R.apply(E, t)
@@ -387,9 +418,11 @@ def report(E, near=0.05):
         ends = [[m @ Vector((x, hi.y, z)) for z in (E.corner_arms["sr"][1].z, lo.z)] for x in (lo.x, hi.x)]
         gap = min(_over(a, tip, x) for a, tip in ends for x in (NEAR, FAR)) - (E.button.location.z + 0.08)
         tip = (ends[0][1] + ends[1][1]) / 2
+        mid = m @ Vector(((lo.x + hi.x) / 2, hi.y, lo.z + 0.5 * (hi.y - lo.y)))
+        under = mid.z - (E.button.location.z + 0.08)
         right, left = (min((v.z for v in pts.get(n, [])), default=99.0) - E.swing_z for n in ("R.leg", "L.Leg"))
         at = {sd: tuple(round(x, 3) for x in (rig @ bones[n].head).to_2d()) for sd, n in FOOT.items()}
         c = clock(t)
-        drop, need, _ = _legs(E, c, _xy(c))
+        drop, need, _ = _legs(E, c, _xy(E, c))
         print(f"SWING {t:.3f} soles right {right:+.3f} left {left:+.3f} feet", at, f"fist tip ({tip.x:.2f}, {tip.y:.2f}, {tip.z - E.swing_z:.2f})",
-              f"over the button {gap:+.3f}" if c >= HIT else "", f"REACH +{need - drop:.3f}" if need > drop else "", close, flush=True)
+              f"on the button: forearm {gap:+.3f}, middle of the fist {under:+.3f} at ({mid.x:.2f}, {mid.y:.2f})" if c >= HIT else "", f"REACH +{need - drop:.3f}" if need > drop else "", close, flush=True)
