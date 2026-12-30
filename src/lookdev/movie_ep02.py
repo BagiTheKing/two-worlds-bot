@@ -44,6 +44,7 @@ import fix_ep02_0368_108f as DASH                                     # noqa: E4
 import fix_ep02_0385_c917 as SWING                                    # noqa: E402  the fist on the button (38.54-39.84 s)
 import fix_ep02_0504_7ad1 as LOOK                                     # noqa: E402  the dragon's look (48.4 s to the end)
 import fix_ep02_0617_2abb as SWOOP                                    # noqa: E402  the dragon's dive (61.65-62.65 s)
+import fix_ep02_0646_6d5c as RUN                                      # noqa: E402  the run and the leap (64.63-67.56 s)
 
 B = M.B
 STEVE0 = E1.STEVE2                         # where chapter 1 leaves Steve
@@ -168,6 +169,7 @@ def build(tl, tex_dir, assets, res, samples):
     CORNER.build(E)
     DASH.build(E)
     SWING.build(E)
+    RUN.build(E)
     return E
 
 
@@ -2407,7 +2409,7 @@ def steve(E, t):
             pz["arm_sr"] = {"fwd": 6, "out": 5, "elbow": 10}
     else:
         p, yaw, hidden, rt = _run_jump(E, t, "steve", pz)
-        if hidden:
+        if hidden and not RUN.on(E, t):
             E.S.holder.location = (0, 0, -300)
             return
         if rt is not None:
@@ -2432,6 +2434,8 @@ def steve(E, t):
         p, yaw, pz, face = DASH.steve(E, t)
     elif SWING.on(E, t):
         p, yaw, pz, face = SWING.steve(E, t)
+    elif RUN.on(E, t):
+        p, yaw, pz, face = RUN.steve(E, t)
     elif not getattr(E, "gait_recording", False):
         p = gait_steve(E, t, p, pz)
     pz = life(E, "steve", alive(pz, t, 21), face, t, 21)
@@ -2655,7 +2659,7 @@ def noob(E, t):
             face = dict(NF["scared"])
     else:
         p, yaw, hidden, rt = _run_jump(E, t, "noob", pz)
-        if hidden:
+        if hidden and not RUN.on(E, t):
             E.N.root.location = (0, 0, -300)
             return
         if rt is not None:
@@ -2668,7 +2672,10 @@ def noob(E, t):
             pz.update({"arm_sl": {"fwd": 170, "out": 10}, "arm_sr": {"fwd": 170, "out": 10}, "chest_lean": 30,
                        "leg_sl": {"fwd": -30}, "leg_sr": {"fwd": -20}})
         face = dict(NF["scared"])
-    p = _gait_noob(E, t, p, pz)
+    if RUN.on(E, t):                                              # (after the chain: its standing branch runs on into the shot)
+        p, yaw, pz, face = RUN.noob(E, t)
+    else:
+        p = _gait_noob(E, t, p, pz)
     film_pz = pz
     pz = life(E, "noob", alive(pz, t, 7), face, t, 7)
     w = ss(b("look_up") + 0.15, b("look_up") + 0.75, t)
@@ -2784,6 +2791,7 @@ def apply(E, t):
     LIFE.scenery(E, t)
     CORNER.dirt(E, t)
     DASH.dirt(E, t)
+    RUN.sparks(E, t)
     camera(E, tc, name, t0, t1)
 
 
@@ -2833,6 +2841,8 @@ def camera(E, t, shot, t0, t1):
     E.fill_cam.data.energy = 90.0 if on else 0.0
     E.fill_cam.location = loc + (look - loc).normalized() * 0.5 + Vector((0, 0, 0.8))
     E.fill_cam.rotation_euler = (look - E.fill_cam.location).to_track_quat("-Z", "Y").to_euler()
+    if RUN.on(E, t):
+        RUN.lights(E, t)
 
 
 def _wide(E, t, t0, t1, lens=20):
@@ -3141,6 +3151,9 @@ def _cam(E, t, shot, t0, t1):
             sd = -sd
         loc = s0 + sd * 5.6 + to_p * 1.0 + Vector((0, 0, 2.1))
         return loc, s0 + to_p * 2.4 + Vector((0, 0, 1.8)), 17, 64.0, None, 0.08
+    if shot in ("run", "jump") and RUN.on(E, t):
+        # low and close, racing along with them and round to the portal; then behind them, rushing after the leap
+        return RUN.cam(E, t, shot)
     if shot == "run":
         # tracking beside them as they sprint for the portal; the dragon coming round behind them in the sky
         s_ = Vector(E.S.holder.location)
@@ -3242,6 +3255,7 @@ DASH.R = sys.modules[__name__]
 SWING.R = sys.modules[__name__]
 LOOK.R = sys.modules[__name__]
 SWOOP.R = sys.modules[__name__]
+RUN.R = sys.modules[__name__]
 HIT.SHOWS, HIT.PUSH = SPILL.BRICK_SHOWS, SPILL.BRICK_PUSH      # the red brick shoves out last, amid the mess
 
 if __name__ == "__main__":
