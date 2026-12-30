@@ -3269,6 +3269,15 @@ LOOK.R = sys.modules[__name__]
 SWOOP.R = sys.modules[__name__]
 RUN.R = sys.modules[__name__]
 BURST.R = sys.modules[__name__]
+
+
+def _run_until_film(E, t, _on=RUN.on):
+    """The run's fix ends where the film has it end: its last picture is 67.50 s. The one at 67.54 s, just before the cut to
+    'swirl', is still the first version of the 'jump' shot (its own camera, lamps and plants), and must come out as that."""
+    return _on(E, t) and t < b("dive_after") - 0.193               # (67.52 s: between the two pictures, clear of their blur)
+
+
+RUN.on = _run_until_film                      # (the module's own functions look it up there too)
 HIT.SHOWS, HIT.PUSH = SPILL.BRICK_SHOWS, SPILL.BRICK_PUSH      # the red brick shoves out last, amid the mess
 
 if __name__ == "__main__":
