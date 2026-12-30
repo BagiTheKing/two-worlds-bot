@@ -25,12 +25,13 @@ SEED = 383
 # the broken tops: (block, centre in the block), 0.25 m cuts
 TOPS = ((14, (-0.375, -0.375, -0.375)), (14, (0.375, 0.375, -0.375)), (19, (-0.375, 0.375, -0.375)), (19, (0.375, 0.375, -0.375)))
 
-# the heap on the sill: x, y, bottom z, size, yaw in degrees, the one it lies on. Close to a stump there is room to fall
-# clear of its top edge.
-HEAP = ((-1.52, 4.80, 2.0, 0.5, 3, None), (-1.62, 4.32, 2.0, 0.375, -4, None), (1.76, 4.25, 2.0, 0.25, 3, None),
-        (-0.98, 4.90, 2.0, 0.375, -3, None), (-0.55, 4.40, 2.0, 0.25, 8, None), (-0.10, 4.85, 2.0, 0.25, -6, None),
-        (0.20, 4.35, 2.0, 0.25, 5, None), (0.95, 4.96, 2.0, 0.25, 2, None),
-        (-1.54, 4.80, 2.5, 0.25, 9, 0), (-1.62, 4.32, 2.375, 0.25, 7, 1))
+# the heaps on the sill: x, y, bottom z, size, yaw in degrees, the one it lies on. A bigger one leans toward the left stump,
+# round RUIN's small cube there, a smaller one lies round its two by the right stump; the middle stays open. The pieces
+# nearly touch. Close to a stump there is room to fall clear of its top edge.
+HEAP = ((-1.52, 4.80, 2.0, 0.5, 8, None), (-1.62, 4.31, 2.0, 0.375, -5, None), (1.74, 4.32, 2.0, 0.25, 12, None),
+        (-1.05, 4.88, 2.0, 0.25, 22, None), (-0.74, 4.40, 2.0, 0.25, -28, None), (-0.64, 4.82, 2.0, 0.375, 17, None),
+        (1.24, 4.235, 2.0, 0.1875, 28, None), (0.95, 4.94, 2.0, 0.25, 15, None),
+        (-1.50, 4.76, 2.5, 0.375, -14, 0), (-1.64, 4.33, 2.375, 0.25, 24, 1), (0.93, 4.93, 2.25, 0.1875, -20, 7))
 LAST = 1.35                                                  # by then all of it lies still
 STEP = 1 / 40
 
@@ -39,15 +40,25 @@ STANDS = tuple((Vector((-2.5, 4.6, z)), 0.5) for z in (1.5, 2.5, 3.5)) + tuple((
     + ((Vector((-2.75, 4.85, 4.25)), 0.25), (Vector((2.75, 4.35, 3.25)), 0.25), (Vector((-2.875, 4.225, 4.125)), 0.125),
        (Vector((-2.125, 4.975, 4.125)), 0.125), (Vector((2.125, 4.975, 3.125)), 0.125), (Vector((2.875, 4.975, 3.125)), 0.125))
 
-FIRES = ((Vector((-2.4, 4.4, 4.0)), 0.6, 0.4), (Vector((2.75, 4.35, 3.5)), 0.45, 0.45))      # base, width, depth
-FIRE_H, FIRE_LIFE = 0.9, 0.7
-SMOKE_N, SMOKE_LIFE, SMOKE_RISE, SMOKE_DRIFT, SMOKE_FROM = 9, 2.4, 1.7, 0.5, 0.9
-GAP = 0.15                                                   # how far the dragon stays from fire and smoke
+# base, width, depth, how big its cubes are. The right one burns on the front right corner of its stump: from the camera on
+# Steve (6.92-9.63 s) that is clear of his hair
+FIRES = ((Vector((-2.4, 4.4, 4.0)), 0.6, 0.4, 1.0), (Vector((2.85, 4.25, 3.5)), 0.3, 0.3, 0.7))
+FIRE_LIFE = 0.7
+SMOKE_N, SMOKE_LIFE, SMOKE_FROM = 14, 2.6, 0.9
+GAP = 0.10                                                   # how far the dragon stays from fire and smoke
+# what is tried, the best first: the fire's height; how high the smoke rises, how far it leans back (+y, off the dragon)
+HEIGHTS = (0.85, 0.80, 0.75, 0.70, 0.65, 0.60)
+COLUMNS = tuple((rise, lean) for rise in (1.9, 1.7, 1.5, 1.3, 1.1, 0.9) for lean in (0.5, 0.8, 1.1, 1.4))
 
-# colour, strength, how many, sizes, how much of the fire's height they climb
-FLAMES = (("core", (1.0, 0.62, 0.12), 1.6, 4, (0.17, 0.24), 0.55),
-          ("mid", (1.0, 0.25, 0.03), 1.4, 6, (0.14, 0.22), 0.80),
-          ("tip", (0.90, 0.09, 0.015), 1.2, 4, (0.10, 0.16), 1.0))
+# colour, strength; the climbing flames of that colour: how many, sizes, how much of the fire's height they climb
+FLAMES = (("core", (1.0, 0.62, 0.12), 1.6, 4, (0.15, 0.21), 0.60),
+          ("mid", (1.0, 0.25, 0.03), 1.4, 8, (0.13, 0.19), 0.85),
+          ("tip", (0.90, 0.09, 0.015), 1.2, 6, (0.09, 0.13), 1.0))
+# the bed that always burns: place (parts of the fire's half width and depth), height, size, colour
+BED = ((-1.0, -0.6, 0.0, 0.22, 1), (1.0, 0.7, 0.0, 0.21, 1), (-0.35, 0.9, 0.0, 0.23, 0), (0.45, -0.9, 0.0, 0.24, 0),
+       (-0.2, -0.1, 0.13, 0.22, 0), (0.55, 0.2, 0.11, 0.17, 1))
+
+FINE = 32                                                    # a crack is 1/32 m wide
 
 CUBE = ([(x, y, z) for x in (-0.5, 0.5) for y in (-0.5, 0.5) for z in (-0.5, 0.5)],
         [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)])
@@ -81,46 +92,50 @@ def _glow(emit, name, rgb, strength):
     return m, mix
 
 
-def _walk(rnd, cells, u, v, lo, left, fork):
-    """One crack going down in steps on the pixel grid, from (u, v); it may fork once in a while."""
-    way = rnd.choice((-1, 1))
+def _walk(rnd, u, v, lo, left, way):
+    """One crack going down in steps on the fine grid, from (u, v): its cells in order."""
+    cells = []
     while left > 0 and v >= lo:
-        for _ in range(rnd.randint(1, 4)):
-            cells.add((u, v))
+        for _ in range(rnd.randint(3, 8)):
+            cells.append((u, v))
             v -= 1
             left -= 1
             if v < lo:
                 break
-        if fork and rnd.random() < 0.3:
-            _walk(rnd, cells, u, v, lo, left * 0.45, False)
-        if rnd.random() < 0.25:
+        if rnd.random() < 0.35:
             way = -way
-        for _ in range(rnd.randint(1, 2)):
-            if not 1 <= u + way <= 14:
+        for _ in range(rnd.randint(1, 4)):
+            if not 2 <= u + way <= FINE - 3:
                 way = -way
             u += way
-            cells.add((u, v + 1))
+            cells.append((u, v + 1))
+    return cells
 
 
 def _cracks(rnd, base, side, hi):
-    """(verts, faces) of the cracks on one stump: pixel squares a hair in front of its faces."""
+    """(verts, faces) of the cracks on one stump, up to hi (in cells): on each face one thin line from the broken top down,
+    with one short fork, and a few specks; two lines on the left stump's outer face, the one 'free' looks at."""
     x0, y0, z0 = base.x + side * 2.5 - 0.5, base.y - 0.5, base.z
-    faces = (("x", x0 - 0.01 if side < 0 else x0 + 1.01, 2, 3), ("y", y0 - 0.01, 2, 3), ("y", y0 + 1.01, 2, 2),
-             ("x", x0 + 1.01 if side < 0 else x0 - 0.01, 17, 2))          # outer, front, back, inner (above the sill only)
+    faces = (("x", x0 - 0.01 if side < 0 else x0 + 1.01, 4, 2 if side < 0 else 1), ("y", y0 - 0.01, 4, 1),
+             ("y", y0 + 1.01, 4, 1), ("x", x0 + 1.01 if side < 0 else x0 - 0.01, FINE + 2, 1))   # (the inner one above the sill)
     verts, quads = [], []
     for axis, at, lo, lines in faces:
         cells = set()
         for n in range(lines):
-            u = min(14, max(1, int(2 + (n + 0.5) * 12 / lines) + rnd.randint(-1, 1)))
-            v = hi if n == 0 else rnd.randint((lo + hi) // 2, hi)
-            _walk(rnd, cells, u, v, lo, rnd.uniform(0.5, 0.8) * (hi - lo), True)
-        for _ in range(rnd.randint(4, 6)):
-            cells.add((rnd.randint(1, 14), rnd.randint(lo, hi)))
+            u = int((n + 0.5) * FINE / lines) + rnd.randint(-4, 4)
+            v, way = hi if n == 0 else int(lo + 0.55 * (hi - lo)), rnd.choice((-1, 1))
+            line = _walk(rnd, u, v, lo, (0.65 if n == 0 else 0.4) * (hi - lo), way)
+            cells.update(line)
+            if n == 0:                                       # the fork
+                k = int(len(line) * rnd.uniform(0.3, 0.5))
+                cells.update(_walk(rnd, *line[k], lo, 0.2 * (hi - lo), 1 if line[k][0] < FINE / 2 else -1))
+        for _ in range(rnd.randint(3, 4)):
+            cells.add((rnd.randint(2, FINE - 3), rnd.randint(lo, hi)))
         for u, v in sorted(cells):
             n = len(verts)
             for a, c in ((u, v), (u + 1, v), (u + 1, v + 1), (u, v + 1)):
-                z = z0 + c / 16
-                verts.append((at, y0 + a / 16, z) if axis == "x" else (x0 + a / 16, at, z))
+                z = z0 + c / FINE
+                verts.append((at, y0 + a / FINE, z) if axis == "x" else (x0 + a / FINE, at, z))
             quads.append((n, n + 1, n + 2, n + 3))
     return verts, quads
 
@@ -143,8 +158,8 @@ def build(E, emit):
         G.tops.append(ob)
 
     G.cracks = []
-    m, G.crack_mix = _glow(emit, "gate_crack", (0.5, 0.12, 1.0), 2.0)
-    for name, side, hi in (("l", -1, 46), ("r", 1, 30)):
+    m, G.crack_mix = _glow(emit, "gate_crack", (0.22, 0.03, 0.75), 0.8)
+    for name, side, hi in (("l", -1, 94), ("r", 1, 62)):
         ob = _lightless(RUIN._object(E, f"gate_crack_{name}", _mesh(f"gate_crack_{name}", *_cracks(rnd, base, side, hi), m)))
         ob.location = (0, 0, 0)
         G.cracks.append(ob)
@@ -158,30 +173,40 @@ def build(E, emit):
         c.s, c.side, c.on = s, -1 if x < 0 else 1, on
         c.spot = Vector((x, y, z + s / 2))
         # one quarter turn, down flat on a face; beside a stump it turns in a plane along the stump's inner side
-        turn = math.radians(rnd.choice((-90, 90)))
-        c.w = Vector((turn, 0, math.radians(yaw)) if abs(x) > 1.2 else (0, turn, math.radians(yaw)))
+        # (the ones further in may turn half round)
+        near = abs(x) > 1.2
+        turn = math.radians(rnd.choice((-90, 90) if near else (-90, 90, 180)))
+        c.w = Vector((turn, 0, math.radians(yaw)) if near else (0, turn, math.radians(yaw)))
         c.home, c.v, c.T = c.spot.copy(), Vector(), 0.0
         G.heap.append(c)
 
     G.fire, G.smoke = [], []
     looks = [(_mesh(f"gate_fire_{f[0]}", *CUBE, _glow(emit, f"gate_fire_{f[0]}", f[1], f[2])[0]), *f[3:]) for f in FLAMES]
-    puff = _mesh("gate_smoke", *CUBE, flat("gate_smoke", (55, 52, 58), rough=1.0, spec=0.0))
-    for i, (at, wide, deep) in enumerate(FIRES):
+    puff = _mesh("gate_smoke", *CUBE, flat("gate_smoke", (85, 82, 90), rough=1.0, spec=0.0))
+    G.bed = []
+    for i, (at, wide, deep, big) in enumerate(FIRES):
+        for n, (x, y, z, s, look) in enumerate(BED):
+            p = Part()
+            p.ob = _lightless(RUIN._object(E, f"gate_bed_{i}_{n}", looks[look][0]))
+            p.i, p.s, p.z = i, s * big, z * big
+            p.x, p.y = x * (wide / 2 - p.s / 2), y * (deep / 2 - p.s / 2)
+            p.off = rnd.random()
+            G.bed.append(p)
         for me, count, sizes, climb in looks:
             for n in range(count):
                 p = Part()
                 p.ob = _lightless(RUIN._object(E, f"gate_fire_{i}_{len(G.fire)}", me))
-                p.i, p.s, p.climb = i, rnd.uniform(*sizes), climb
+                p.i, p.s, p.climb = i, rnd.uniform(*sizes) * big, climb
                 p.x = rnd.uniform(-1, 1) * (wide / 2 - p.s / 2 - 0.03)
                 p.y = rnd.uniform(-1, 1) * (deep / 2 - p.s / 2)
-                p.off = (n + rnd.uniform(0.0, 0.6)) / count
+                p.off = (n + rnd.uniform(0.0, 0.5)) / count
                 G.fire.append(p)
         for n in range(SMOKE_N):
             p = Part()
             p.ob = _lightless(RUIN._object(E, f"gate_smoke_{i}_{n}", puff))
-            p.i, p.s = i, rnd.uniform(0.20, 0.30)
-            p.x, p.y = rnd.uniform(-0.06, 0.06), rnd.uniform(-0.05, 0.05)
-            p.off = (n + rnd.uniform(0.0, 0.5)) / SMOKE_N
+            p.i, p.s = i, rnd.uniform(0.16, 0.22) * (0.5 + 0.5 * big)
+            p.x, p.y = rnd.uniform(-0.04, 0.04), rnd.uniform(-0.04, 0.04)
+            p.off = (n + rnd.uniform(0.0, 0.2)) / SMOKE_N
             p.turn = rnd.uniform(0, 6.28)
             G.smoke.append(p)
 
@@ -276,7 +301,7 @@ def _solve(E, pose):
 
 # ------------------------------------------------------------------ fire and smoke stay clear of the dragon
 def _sweep(E, passes, pose):
-    """The corners of the dragon's blocks round the stumps while it passes, 24 times a second."""
+    """[(dt, the corners of the dragon's blocks round the stumps)] while it passes, 24 times a second."""
     def co(verts):
         a = np.empty(3 * len(verts))
         verts.foreach_get("co", a)
@@ -288,34 +313,61 @@ def _sweep(E, passes, pose):
         taut = keys.key_blocks.get("taut") if keys else None
         base = co(ob.data.vertices)
         parts.append((ob, base, taut, co(taut.data) - base if taut else None))
-    out = [np.empty((0, 3))]
+    out = []
     for a, z in passes:
         for n in range(int(round((z - a) * 24)) + 1):
             pose(a + n / 24)
+            near = [np.empty((0, 3))]
             for ob, base, taut, more in parts:
                 m = np.array(ob.matrix_world)
                 p = (base + more * taut.value if taut else base) @ m[:3, :3].T + m[:3, 3]
-                out.append(p[(np.abs(p[:, 0]) < 3.8) & (p[:, 1] > 3.4) & (p[:, 1] < 6.0) & (p[:, 2] > 0.9) & (p[:, 2] < 8.0)])
-    return np.concatenate(out)
+                near.append(p[(np.abs(p[:, 0]) < 3.8) & (p[:, 1] > 3.4) & (p[:, 1] < 7.0) & (p[:, 2] > 0.9) & (p[:, 2] < 8.0)])
+            out.append((a + n / 24, np.concatenate(near)))
+    return out
+
+
+def _in_fire(q, wide, deep, fire):
+    """Which points (from the fire's base) are in a flame this high: wide below, half as wide at its top."""
+    thin = 1 - 0.5 * np.clip(q[:, 2] / fire, 0, 1)
+    return (np.abs(q[:, 0]) < wide / 2 * thin + GAP) & (np.abs(q[:, 1]) < deep / 2 * thin + GAP) \
+        & (q[:, 2] > 0) & (q[:, 2] < fire + GAP)
+
+
+def _in_smoke(q, fire, rise, lean):
+    """Which points are in the smoke, along its slanted path."""
+    ph = (q[:, 2] - 0.78 * fire) / rise
+    y = lean * np.clip(ph, 0, 1)
+    return (np.abs(q[:, 0]) < 0.17 + GAP) & (np.abs(q[:, 1] - y) < 0.14 + GAP) & (ph > -0.05) & (ph < 1 + GAP / rise)
 
 
 def _heights(E, passes, pose):
-    """(fire height, smoke rise) for each stump, one pair for the whole chapter: as planned, or as much lower as the
-    dragon's passes and its frozen pose ask for."""
-    pts = _sweep(E, passes, pose)
+    """(fire height, smoke rise, smoke lean) for each stump, the same for the whole chapter: the first on the lists that
+    the dragon never touches, or else the one it touches in the fewest pictures."""
+    sweep = _sweep(E, passes, pose)
     out = []
-    for name, (at, wide, deep) in zip(("left", "right"), FIRES):
-        over = pts[(np.abs(pts[:, 0] - at.x) < wide / 2 + GAP) & (pts[:, 1] > at.y - deep / 2 - GAP)
-                   & (pts[:, 1] < at.y + deep / 2 + SMOKE_DRIFT + GAP) & (pts[:, 2] > at.z)]
-        room = float(over[:, 2].min()) - GAP - at.z if len(over) else 9.0
-        fire = min(FIRE_H, max(0.5, (room - 0.65) / 0.78))
-        rise = min(SMOKE_RISE, max(0.5, room - 0.15 - 0.78 * fire))
-        out.append((fire, rise))
-        print("GATE FIRE", name, "%.2f high, smoke rises %.2f" % (fire, rise),
-              "clear" if 0.78 * fire + rise + 0.15 <= room + 1e-6 else "THE DRAGON TOUCHES IT (room %.2f)" % room, flush=True)
+
+    def best(name, at, tries, inside):
+        near = [(dt, p - np.array(at)) for dt, p in sweep if len(p)]
+        found = None
+        for a in tries:
+            hit = [dt for dt, q in near if inside(q, a).any()]
+            if found is None or len(hit) < len(found[1]):
+                found = (a, hit)
+            if not hit:
+                break
+        a, hit = found
+        print("GATE", name, a, "clear" if not hit else "THE DRAGON TOUCHES IT in %d pictures, %.2f to %.2f s after the ram"
+              % (len(hit), hit[0], hit[-1]), flush=True)
+        return a
+
+    for name, (at, wide, deep, _) in zip(("left", "right"), FIRES):
+        fire = best(name + " fire", at, HEIGHTS, lambda q, f: _in_fire(q, wide, deep, f))
+        out.append((fire, *best(name + " smoke", at, COLUMNS, lambda q, c: _in_smoke(q, fire, *c))))
     for c, h in STANDS:
-        if len(pts) and bool((np.abs(pts - np.array(c)) < h - 0.01).all(axis=1).any()):
-            print("GATE STUMP at", tuple(round(v, 2) for v in c), "THE DRAGON GOES THROUGH IT", flush=True)
+        hit = [dt for dt, p in sweep if len(p) and (np.abs(p - np.array(c)) < h - 0.01).all(axis=1).any()]
+        if hit:
+            print("GATE STUMP at", tuple(round(v, 2) for v in c), "THE DRAGON GOES THROUGH IT, %.2f to %.2f s after the ram"
+                  % (hit[0], hit[-1]), flush=True)
     return out
 
 
@@ -346,7 +398,7 @@ def _pixel(ob, loc, size):
 def place(E, dt, te, pose, passes=()):
     G = E.gate_ruin
     if dt is None:
-        for ob in G.tops + G.cracks + [p.ob for p in G.heap + G.fire + G.smoke]:
+        for ob in G.tops + G.cracks + [p.ob for p in G.heap + G.bed + G.fire + G.smoke]:
             _show(ob, False)
         return
     if dt < LAST and not G.solved:                           # (later all lie on their spots, whatever the way there)
@@ -363,18 +415,21 @@ def place(E, dt, te, pose, passes=()):
         _show(c.ob, True)
 
     grow = _ss(0.7, 1.4, te)
+    for p in G.bed:                                          # it flickers a little, but never goes out
+        size = p.s * grow * (0.9 + 0.1 * math.sin(2 * math.pi * (1.7 * te + p.off)))
+        _pixel(p.ob, FIRES[p.i][0] + Vector((p.x, p.y, size / 2 + p.z * grow)), size)
     for p in G.fire:
         ph = (te / FIRE_LIFE + p.off) % 1.0
-        size = p.s * grow * _ss(0.0, 0.22, ph) * (1 - _ss(0.6, 1.0, ph))
+        size = p.s * grow * _ss(0.0, 0.2, ph) * (1 - _ss(0.7, 1.0, ph))
         high = G.heights[p.i][0] * p.climb * (0.4 + 0.6 * grow)
-        sway = 0.03 * math.sin(2 * math.pi * (ph + 3 * p.off))
+        sway = 0.03 * ph * math.sin(2 * math.pi * (ph + 3 * p.off))
         thin = 1 - 0.5 * ph                                  # narrower toward the top
         _pixel(p.ob, FIRES[p.i][0] + Vector((p.x * thin + sway, p.y * thin, size / 2 + (high - p.s / 2) * ph)), size)
     for p in G.smoke:
         ph = (te / SMOKE_LIFE + p.off) % 1.0
-        fire, rise = G.heights[p.i]
-        size = p.s * (0.6 + 0.4 * ph) * _ss(0.0, 0.15, ph) * (1 - _ss(0.7, 1.0, ph))
+        fire, rise, lean = G.heights[p.i]
+        size = p.s * (0.75 + 0.35 * ph) * _ss(0.0, 0.1, ph) * (1 - _ss(0.8, 1.0, ph))
         if te - ph * SMOKE_LIFE < SMOKE_FROM:                # born before the fire was there
             size = 0.0
-        sway = 0.05 * math.sin(2 * math.pi * ph + p.turn)
-        _pixel(p.ob, FIRES[p.i][0] + Vector((p.x + sway, p.y + SMOKE_DRIFT * ph, 0.78 * fire + rise * ph)), size)
+        sway = 0.03 * math.sin(2 * math.pi * ph + p.turn)
+        _pixel(p.ob, FIRES[p.i][0] + Vector((p.x + sway, p.y + lean * ph, 0.78 * fire + rise * ph)), size)
