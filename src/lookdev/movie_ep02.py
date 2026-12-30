@@ -2450,6 +2450,8 @@ def steve(E, t):
         pz = mix_pose(v_["pz"], pz, w)
         face = mix_face(v_["face"], face, w)
     M.set_steve(E, p, yaw, pz, face, t)
+    if SWING.on(E, t):
+        SWING.after(E, t, pz)
 
 
 def noob(E, t):
