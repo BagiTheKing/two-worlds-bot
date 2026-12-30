@@ -2450,6 +2450,8 @@ def steve(E, t):
     M.set_steve(E, p, yaw, pz, face, t)
     if SWING.on(E, t):
         SWING.after(E, t, pz)
+    if RUN.on(E, t):
+        RUN.after(E, t, pz)
 
 
 def noob(E, t):

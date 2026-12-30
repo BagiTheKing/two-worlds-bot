@@ -17,6 +17,7 @@ from mathutils import Matrix, Vector
 
 import fix_ep02_0215_64ef as FIX
 import fix_ep02_0368_108f as DASH
+import fix_ep02_0385_c917 as SWING
 from ep10_entrance import lerp, ss
 
 R = None                                    # the movie_ep02 module (it sets this when it has loaded)
@@ -43,8 +44,8 @@ def on(E, t):
 # ------------------------------------------------------------------ the paths: metres along a straight line to the take-off
 S_A, S_B, S_FAR = Vector((-2.4, -6.6)), Vector((-4.2, 2.0)), Vector((-4.4, 5.4))
 N_A, N_B, N_FAR = Vector((-1.2, -5.7)), Vector((-3.0, 1.9)), Vector((-3.0, 5.4))
-S_WAY = [(64.613, 0.0), (64.75, 0.10), (65.0, 0.75), (65.25, 1.72), (65.5, 2.80), (66.0, 4.95), (66.5, 7.15), (S_OFF, 8.79), (67.2, 10.3)]
-N_WAY = [(64.95, 0.0), (65.25, 0.25), (65.5, 0.85), (66.0, 2.95), (66.5, 5.3), (N_OFF, 7.81), (67.3, 9.3)]
+S_WAY = [(64.613, 0.0), (64.75, 0.10), (65.0, 0.78), (65.25, 1.85), (65.5, 3.0), (66.0, 5.15), (66.5, 7.25), (S_OFF, 8.79), (67.2, 10.3)]
+N_WAY = [(64.95, 0.0), (65.25, 0.25), (65.5, 0.80), (66.0, 2.8), (66.5, 5.2), (N_OFF, 7.81), (67.3, 9.3)]
 S_YAW0 = FIX._yaw2(Vector((-3.8, 3.8)) - S_A)                                    # the film's: at the portal
 S_YAW, S_YAW2 = FIX._yaw2(S_B - S_A), FIX._yaw2(S_FAR - S_B)
 N_YAW, N_YAW2 = FIX._yaw2(N_B - N_A), -180.0
@@ -79,9 +80,10 @@ def n_yaw(E, c):
 # ------------------------------------------------------------------ Steve's feet
 WIDE = 0.11
 #        lift,  down,  how far ahead of him (as he is when it comes down), how high
-S_SL = [(64.70, 64.90, 0.24, 0.20), (65.08, 65.43, 0.34, 0.27), (65.60, 65.95, 0.34, 0.30), (66.12, 66.47, 0.34, 0.28),
+# (a planted foot is left further behind his hips than it lands ahead of them: he falls forward into every step)
+S_SL = [(64.70, 64.90, 0.24, 0.20), (65.08, 65.43, 0.32, 0.27), (65.60, 65.95, 0.31, 0.30), (66.12, 66.47, 0.31, 0.28),
         (66.64, 66.99, 0.34, 0.32)]                                              # the last one never lands: his knee in the leap
-S_SR = [(64.87, 65.17, 0.30, 0.25), (65.34, 65.69, 0.34, 0.28), (65.86, 66.21, 0.34, 0.30), (66.38, 66.73, 0.34, 0.27)]
+S_SR = [(64.87, 65.17, 0.33, 0.25), (65.34, 65.69, 0.31, 0.28), (65.86, 66.21, 0.31, 0.30), (66.38, 66.73, 0.32, 0.27)]
 FLIGHT = [(65.08, 65.17), (65.34, 65.43), (65.60, 65.69), (65.86, 65.95), (66.12, 66.21), (66.38, 66.47), (66.64, 66.73)]
 PEEL, HEEL, TOE = 0.05, 22.0, 0.13          # the heel comes up over the toe just before the lift
 
@@ -139,30 +141,38 @@ def _per_step(first, hits, right, left, last):
 
 def _s_hips():
     """How far his hips are down: deepest just after each contact, thrown up as he pushes off."""
-    k = [(64.613, 0.09), (64.72, 0.25), (64.80, 0.20), (64.87, 0.12), (64.90, 0.13), (64.96, 0.21), (65.08, 0.07), (65.125, -0.01)]
+    k = [(64.613, 0.09), (64.72, 0.25), (64.80, 0.20), (64.87, 0.12), (64.90, 0.13), (64.96, 0.21), (65.08, 0.09), (65.125, 0.0)]
     for (c, _), (off, _) in zip(S_HITS[1:-1], FLIGHT[1:]):
-        k += [(c, 0.12), (c + 0.055, 0.225), (off, 0.065), (off + 0.045, -0.02)]
+        k += [(c, 0.12), (c + 0.055, 0.225), (off, 0.10), (off + 0.045, -0.01)]
     return k + [(66.73, 0.14), (66.79, 0.31), (66.83, 0.18), (S_OFF, 0.04)]
 
 
-def _s_chest():
+def _s_lean(start, down, drive, end):
     """Forward from the first push on; furthest as he drives off."""
-    k = [(64.613, -4), (64.70, 14), (64.80, 31), (64.90, 36), (64.96, 34), (65.08, 38)]
+    k = list(start)
     for (c, _), (off, _) in zip(S_HITS[1:-1], FLIGHT[1:]):
-        k += [(c, 32), (off, 38)]
-    return k + [(66.73, 31), (66.80, 39), (S_OFF, 31), (67.0, 20), (67.25, 27)]
+        k += [(c, down), (off, drive)]
+    return k + end
 
 
-S_HIPS, S_CHEST = _s_hips(), _s_chest()
+S_HIPS = _s_hips()
+# the whole of him from the hip joints up, pelvis and all (pose.py bends only his back, half-way up: that does not read) ...
+S_TIP = _s_lean([(64.613, 0), (64.70, 6), (64.80, 18), (64.90, 24), (64.96, 22), (65.08, 27)], 22, 28,
+                [(66.73, 21), (66.80, 28), (S_OFF, 20), (67.0, 12), (67.25, 16)])
+# ... and his back on top of it: 44 degrees together as he lands, 52 as he drives off
+S_CHEST = _s_lean([(64.613, -4), (64.70, 8), (64.80, 18), (64.90, 23), (64.96, 22), (65.08, 24)], 22, 24,
+                  [(66.73, 21), (66.80, 25), (S_OFF, 21), (67.0, 16), (67.25, 18)])
 S_TWIST = _per_step([(64.613, 12), (64.78, 2)], S_HITS, -9, 9, [(S_OFF, -2), (66.97, -11), (67.25, -9)])       # + his right shoulder forward
 # fwd, out, elbow, twist in the leaning chest's frame: each arm goes with the other side's foot
-# the pickaxe arm comes down at once from the pointing: low, wide of his face in the lens
-S_PICK = _per_step([(64.613, (62, 22, 10, -6)), (64.76, (46, 22, 30, 0))], S_HITS, (60, 20, 45, 0), (-42, 20, 38, 0),
-                   [(S_OFF, (48, 16, 36, 0)), (66.97, (112, 13, 12, 0)), (67.25, (118, 11, 8, 0))])
-S_FREE = _per_step([(64.613, (8, 6, 14, -8)), (64.74, (14, 12, 40, 0))], S_HITS, (-46, 13, 34, 0), (72, 12, 54, 0),
-                   [(S_OFF, (4, 10, 40, 0)), (66.98, (-58, 6, 22, 0)), (67.25, (-62, 6, 18, 0))])
-S_TILT = [(64.613, 74), (65.15, 74), (65.40, 58), (66.73, 58), (67.0, 50)]       # the pickaxe tipped forward in his fist
-S_TURN = [(64.613, 26), (65.15, 22), (65.42, 9), (66.3, 6), (66.75, 2)]          # his head: to the lens first (+ is his left)
+# the pickaxe arm: turned out to his left as he starts (beside him in the lens, not across him); then always bent, the fist from
+# beside his ribs to well ahead of his chest and never behind him, the pickaxe pointing forward and up. The free arm swings full
+S_PICK = _per_step([(64.613, (40, 34, 30, -40)), (64.72, (30, 34, 60, -60)), (64.90, (50, 32, 65, -58)), (65.04, (50, 30, 68, -50))], S_HITS[1:],
+                   (88, 18, 45, 0), (35, 20, 85, -6), [(S_OFF, (72, 16, 50, 0)), (66.97, (107, 13, 12, 0)), (67.25, (110, 11, 8, 0))])
+S_FREE = _per_step([(64.613, (8, 6, 14, -8)), (64.74, (14, 12, 40, 0))], S_HITS, (-32, 13, 40, 0), (86, 12, 72, 0),
+                   [(S_OFF, (8, 10, 40, 0)), (66.98, (-50, 6, 22, 0)), (67.25, (-54, 6, 18, 0))])
+S_TILT = [(64.613, 66), (66.73, 66), (67.0, 54)]                                 # the pickaxe tipped forward in his fist
+# his head (+ is his left, the lens): half-way to us until the last step, so that his fear stays in the picture; then the portal
+S_TURN = [(64.613, 32), (65.0, 24), (65.25, 24), (65.5, 27), (66.5, 26), (66.63, 17), (66.79, 3), (67.0, 0)]
 S_NOD = [(64.613, 0), (65.0, -4), (66.3, -5), (66.85, -11), (67.1, -6)]
 
 
@@ -173,6 +183,15 @@ def _grip(E, c):
     E.pick.matrix_basis = fist @ tip @ fist.inverted() @ E.pick.matrix_basis
 
 
+def _tip(E, c):
+    return _sp(c, S_TIP) if getattr(E, "swing_hinge", False) else 0.0            # (a rig that cannot: then his back does it all)
+
+
+def after(E, t, pz):
+    """Once M.set_steve has posed him: tipped forward over his legs (his hip joints and his feet stay where they are)."""
+    SWING._bend(E, _tip(E, clock(t)), 0.0, pz["hips_drop"])
+
+
 def steve(E, t):
     """(place, yaw, pose, face)"""
     from ep09_new import SF
@@ -180,11 +199,12 @@ def steve(E, t):
     q, up = _place(c, s_run, S_OFF, S_FAR)
     yaw = s_yaw(c)
     _grip(E, c)
-    chest, twist = _sp(c, S_CHEST), _sp(c, S_TWIST)
+    tip, twist = _tip(E, c), _sp(c, S_TWIST)
+    chest = _sp(c, S_CHEST) + _sp(c, S_TIP) - tip
     turn = _sp(c, S_TURN)
     pz = {"root_yaw": kf(c, [(64.613, -14), (64.76, 0)]), "chest_lean": chest, "chest_side": 0, "chest_twist": twist,
           "arm_sl": dict(zip(DASH.NAMES, _sp(c, S_FREE))), "arm_sr": dict(zip(DASH.NAMES, _sp(c, S_PICK)))}
-    pz.update(FIX._aim_head(0, twist, 0, chest, turn, _sp(c, S_NOD), 0))
+    pz.update(FIX._aim_head(tip, twist, 0, chest, turn, _sp(c, S_NOD), 0))
     if c < S_OFF:
         feet, need = _s_feet(c, q, yaw)
         drop = max(_sp(c, S_HIPS), need)
@@ -208,11 +228,24 @@ def steve(E, t):
 # ------------------------------------------------------------------ the Noob
 HIP, HIP_W = 0.769, 0.192                   # his leg (2 studs at 2 m), and its hip from the middle, which is half its thickness
 #        lift,  down,  how far ahead of him
-N_SL = [(64.90, 65.04, 0.12), (65.21, 65.56, 0.36), (65.73, 66.08, 0.38), (66.25, 66.60, 0.38), (66.77, 67.12, 0.38)]
-N_SR = [(65.05, 65.30, 0.28), (65.47, 65.82, 0.38), (65.99, 66.34, 0.38), (66.51, 66.85, 0.38)]
+N_SL = [(64.90, 65.04, 0.12), (65.21, 65.56, 0.36), (65.73, 66.08, 0.40), (66.25, 66.60, 0.40), (66.77, 67.12, 0.40)]
+N_SR = [(65.05, 65.30, 0.28), (65.47, 65.82, 0.38), (65.99, 66.34, 0.40), (66.51, 66.85, 0.40)]
 #        both feet off the grass, and how high that carries him
 N_FLY = [(65.21, 65.30, 0.03), (65.47, 65.56, 0.05), (65.73, 65.82, 0.06), (65.99, 66.08, 0.06), (66.25, 66.34, 0.06), (66.51, 66.60, 0.06),
          (66.77, 66.85, 0.05)]
+
+
+def _n_foot(plants, steps, c):
+    """(where one of his feet is, how much of the weight it carries). The swing is quick and early: the leg whips past the
+    other one and is thrown out ahead before it comes down."""
+    down = -9.0
+    for i, (a, d, _) in enumerate(steps):
+        if c < a:
+            return plants[i], ss(0.0, 0.06, c - down) * ss(0.0, 0.06, a - c)
+        if c < d:
+            return plants[i].lerp(plants[i + 1], ss(0.0, 0.88, (c - a) / (d - a))), 0.0
+        down = d
+    return plants[-1], ss(0.0, 0.06, c - down)
 
 
 def _n_legs(E, c):
@@ -224,7 +257,7 @@ def _n_legs(E, c):
     legs, num, den, bobs = {}, 0.0, 0.0, []
     for key, s, steps in (("leg_sl", -1, N_SL), ("leg_sr", 1, N_SR)):
         plants = [N_A + l0 * (s * HIP_W)] + [n_run(d) + fr * a + lr * (s * HIP_W) for _, d, a in steps]
-        foot, _, w = FIX._foot(plants, [(a, d) for a, d, _ in steps], c, 0.06)
+        foot, w = _n_foot(plants, steps, c)
         rel = foot - p
         o = math.asin(R._clamp((rel.dot(l_) * s - HIP_W) / HIP, -0.5, 0.5))
         h = HIP * math.cos(o)
@@ -250,19 +283,21 @@ N_LEAP = {"leg_sl": {"fwd": 50, "out": 3}, "leg_sr": {"fwd": -42, "out": 3}}
 
 
 def _n_chest():
-    k = [(64.613, 12), (64.84, 9), (64.93, 5), (65.06, 19), (65.21, 27)]         # stiff; a jerk back; thrown forward
+    k = [(64.613, 7), (64.70, -10), (64.80, -8), (64.92, 1), (65.06, 19), (65.21, 31)]       # he flinches back; then thrown forward
     for (c, _), (off, _, _) in zip(N_HITS[1:-1], N_FLY[1:]):
-        k += [(c, 24), (off, 28)]
-    return k + [(66.85, 23), (66.93, 29), (67.06, 17), (67.30, 24)]
+        k += [(c, 28), (off, 33)]
+    return k + [(66.85, 27), (66.93, 33), (67.06, 17), (67.30, 24)]
 
 
 N_CHEST = _n_chest()
 N_TWIST = _per_step([(64.613, 0), (64.90, 0)], N_HITS, -7, 7, [(N_OFF, 2), (67.1, 0)])
 # (fwd, out). As he turns his arms are pulled in: Steve goes by just then. In the leap both are thrown forward, inside the frame
-N_ARM_L = [(64.613, (18, 16)), (64.90, (20, 14)), (65.04, (12, 8)), (65.30, (-50, 18))] \
-    + [(c, (60, 20) if foot == "sl" else (-52, 20)) for c, foot in N_HITS[2:]] + [(66.93, (-8, 12)), (N_OFF, (42, 9)), (67.07, (84, 7)), (67.3, (88, 7))]
-N_ARM_R = [(64.613, (55, 14)), (64.88, (58, 14)), (64.97, (18, 12)), (65.05, (-20, 12)), (65.30, (58, 20))] \
-    + [(c, (-52, 20) if foot == "sl" else (60, 20)) for c, foot in N_HITS[2:]] + [(N_OFF, (80, 20)), (67.08, (120, 24)), (67.3, (124, 24))]
+# (in the flinch both fly up and apart, no higher than his chest; in the run the left one, on the lens's side, stays close to
+# him and low, so that it never hides his chin)
+N_ARM_L = [(64.613, (18, 18)), (64.70, (34, 46)), (64.84, (30, 40)), (64.95, (18, 14)), (65.04, (12, 8)), (65.30, (-28, 9))] \
+    + [(c, (54, 9) if foot == "sl" else (-28, 9)) for c, foot in N_HITS[2:]] + [(66.93, (0, 9)), (N_OFF, (42, 9)), (67.07, (84, 7)), (67.3, (88, 7))]
+N_ARM_R = [(64.613, (45, 20)), (64.70, (36, 50)), (64.84, (32, 44)), (64.96, (14, 14)), (65.05, (-20, 12)), (65.30, (60, 18))] \
+    + [(c, (-46, 18) if foot == "sl" else (62, 18)) for c, foot in N_HITS[2:]] + [(N_OFF, (80, 20)), (67.08, (120, 24)), (67.3, (124, 24))]
 
 
 def noob(E, t):
@@ -276,9 +311,10 @@ def noob(E, t):
     (lf, lo), (rf, ro) = _sp(c, N_ARM_L), _sp(c, N_ARM_R)
     pz = {"chest_lean": chest, "chest_side": 0, "chest_twist": twist,
           "arm_sr": {"fwd": lf + 1.6 * stiff * math.sin(41 * c), "out": lo}, "arm_sl": {"fwd": rf + 1.6 * stiff * math.sin(43 * c + 1), "out": ro}}
-    # his head is first: from Steve round past the lens to the portal, his body after it
-    see = E.run_start[0] + E.run_start[1]
-    head = kf(c, [(64.76, see), (64.91, -112), (65.08, -140), (65.30, -147), (65.55, -160), (66.90, -163), (67.10, -178)])
+    # his head is first: from between Steve and us (his eyes on Steve) round past the lens, his body after it; in the run it
+    # stays a little to us, and goes to the portal with the last steps
+    see = E.run_start[0] + E.run_start[1] - 32
+    head = kf(c, [(64.76, see), (64.91, -116), (65.08, -132), (65.30, -143), (66.45, -145), (66.75, -160), (66.90, -164), (67.10, -178)])
     pz.update(FIX._aim_head(0, twist, 0, chest, R._clamp(R._wrap(head - yaw), -70, 70), kf(c, [(64.613, -4), (65.3, -5), (66.8, -9), (67.1, -5)]), 0))
     if c < N_OFF:
         legs, bob = _n_stand(E, c)
@@ -289,7 +325,8 @@ def noob(E, t):
         bob *= 1 - w
     pz.update(legs)
     face = dict(NF["scared"])                                                    # (m_o 0.62: no blink)
-    face.update({"m_o": 0.62, "m_arch": 0.36, "both_h": 1.9})
+    face.update({"m_o": 0.62, "m_arch": 0.52, "m_w": 1.8, "both_h": 1.95, "both_to": -0.2, "both_ti": 0.1,
+                 "both_px": 0.25 * (1 - ss(64.76, 64.90, c))})
     if q.y > R.PORTAL.y + GONE:
         return Vector((0, 0, -300)), yaw, pz, face
     return Vector((q.x, q.y, E.ground(q.x, q.y) + up + bob)), yaw, pz, face
@@ -313,10 +350,13 @@ def _film_start(E):
 
 # ------------------------------------------------------------------ the camera
 #       place (x, y, height), what it looks at (x, y; 1 m up). The first and the last key lie outside the shot: it is already
-#       moving at the cut, and does not brake for the next
-CAM = [(64.40, (-4.75, -4.72, 0.6, -1.97, -6.25)), (64.613, (-4.9, -4.6, 0.6, -2.05, -6.05)), (65.0, (-5.2, -4.45, 0.6, -2.19, -5.54)),
-       (65.25, (-5.5, -4.2, 0.6, -2.37, -4.87)), (65.5, (-5.8, -3.6, 0.6, -2.61, -3.88)), (66.0, (-6.1, -2.1, 0.6, -2.94, -1.60)),
-       (66.5, (-6.0, -0.95, 0.6, -3.10, 0.40)), (66.813, (-5.9, -0.3, 0.7, -3.45, 1.76)), (67.05, (-5.8, 0.2, 0.7, -3.65, 2.6))]
+#       moving at the cut, and does not brake for the next. In front of them (a gap between their heads until 65.1); it gives
+#       way to the side as Steve comes by, races along level with his face, and swings to the portal as he pulls past
+CAM = [(64.40, (-4.62, -4.65, 0.6, -1.98, -6.40)), (64.613, (-4.6, -4.2, 0.6, -2.01, -6.08)), (65.0, (-4.35, -3.35, 0.6, -2.05, -5.57)),
+       (65.1, (-4.5, -3.1, 0.6, -2.12, -5.24)), (65.25, (-5.05, -3.2, 0.6, -2.18, -4.55)), (65.36, (-5.45, -3.15, 0.6, -2.33, -3.87)),
+       (65.5, (-5.8, -2.85, 0.6, -2.62, -3.18)), (65.7, (-5.97, -2.05, 0.6, -2.77, -2.22)), (66.0, (-6.15, -0.85, 0.6, -2.95, -0.85)),
+       (66.42, (-6.25, 0.40, 0.6, -3.10, 0.96)), (66.5, (-6.24, 0.56, 0.6, -3.13, 1.28)), (66.75, (-6.18, 0.82, 0.66, -3.28, 2.17)),
+       (66.95, (-6.1, 0.97, 0.7, -3.40, 2.95))]
 # after the cut, behind them and between their lines: it rushes after them, and gives a little as they vanish
 CAM_J = [(66.70, (-2.58, -1.98, 0.68)), (66.813, (-2.6, -1.7, 0.70)), (67.10, (-2.67, -1.02, 0.77)), (67.34, (-2.7, -0.8, 0.80)),
          (67.46, (-2.7, -0.87, 0.79)), (67.65, (-2.69, -0.84, 0.79))]
@@ -344,25 +384,52 @@ def lights(E, t):
     back = 1 - ss(67.36, 67.54, c)
     k = ss(65.8, 66.8, c) * back
     near = lerp(1.0, 0.55 if t < R.b("jump") else 0.75, back)
-    E.PP.light.data.energy *= lerp(1.0, 300.0 / 72.0, k)
-    E.fill_cam.data.energy *= near * lerp(1.0, 0.6, k)
-    E.key.data.energy *= near
+    E.PP.light.data.energy *= lerp(1.0, 900.0 / 72.0, k)
+    E.fill_cam.data.energy *= near * lerp(1.0, 0.3, k)
+    E.key.data.energy *= near * lerp(1.0, 0.6, k)
 
 
 # ------------------------------------------------------------------ the sparks
-DRIFT, BURST, POP, OUT = 14, 24, 67.345, 67.535
+DRIFT, BURST, POP, OUT = 16, 24, 67.345, 67.535
+
+
+def _path_plants(E):
+    """The plants for these two shots: a copy without the few that stand in their way or right between Steve's feet and the lens
+    (one tuft stands a foot's breadth from his line: he would run through it, and it hides his feet from any side). The film's own
+    mesh is not touched, it only gives way while `on`."""
+    src = E.W.plants
+    ob = src.copy()
+    ob.data = src.data.copy()
+    ob.name = "plants_run"
+    E.sc.collection.objects.link(ob)
+    ob.hide_render = True
+    me, mw = ob.data, src.matrix_world
+    lines = [(a, (b_ - a).normalized(), (b_ - a).length, west) for a, b_, west in ((S_A, S_B, 0.8), (N_A, N_B, 0.5))]
+    gone = set()
+    for face in me.polygons:
+        m = mw @ (sum((me.vertices[i].co for i in face.vertices), Vector()) / len(face.vertices))
+        for a, d, length, west in lines:
+            r = Vector((m.x, m.y)) - a
+            along, side = r.dot(d), r.dot(Vector((-d.y, d.x)))                   # + is west, the lens's side
+            if 0.2 < along < length and -0.5 < side < west:
+                gone.update(face.vertices)
+    for i in gone:
+        me.vertices[i].co.z -= 50.0
+    me.update()
+    E.run_plants = ob
 
 
 def build(E):
     bpy = R.bpy
+    _path_plants(E)
     m = bpy.data.materials.new("run_spark")
     m.use_nodes = True
     nt = m.node_tree
     for n_ in list(nt.nodes):
         nt.nodes.remove(n_)
     em = nt.nodes.new("ShaderNodeEmission")
-    em.inputs["Color"].default_value = (0.55, 0.12, 1.0, 1)
-    em.inputs["Strength"].default_value = 7.0
+    em.inputs["Color"].default_value = (0.62, 0.2, 1.0, 1)
+    em.inputs["Strength"].default_value = 9.0
     o_ = nt.nodes.new("ShaderNodeOutputMaterial")
     nt.links.new(em.outputs[0], o_.inputs["Surface"])
     try:
@@ -372,18 +439,20 @@ def build(E):
     rnd = random.Random(646)
     E.run_sparks = []
     for i in range(DRIFT + BURST):
-        size = rnd.uniform(0.035, 0.06) if i < DRIFT else rnd.uniform(0.045, 0.085)
+        size = rnd.uniform(0.05, 0.085) if i < DRIFT else rnd.uniform(0.045, 0.085)
         ob = R._cube(E, f"run_spark_{i}", size, m)
         ob.visible_shadow = False
         ob.hide_render = True
         spin = Vector((rnd.uniform(-8, 8), rnd.uniform(-8, 8), rnd.uniform(-8, 8)))
         if i < DRIFT:
-            # off the frame's inner edges, clear of where they go through
-            at = [(rnd.uniform(-5.8, -5.4), rnd.uniform(1.4, 5.5)), (rnd.uniform(-2.0, -1.7), rnd.uniform(3.2, 5.8)),
-                  (rnd.uniform(-5.4, -2.2), rnd.uniform(5.2, 6.6))][i % 3]
+            # into the open grass in front of the frame, always beyond the two of them from the lens: to the left and to the right
+            # of where they leap, and, only until he comes there, between the two
+            at = [(rnd.uniform(-5.7, -5.0), rnd.uniform(1.0, 3.2)), (rnd.uniform(-1.9, -1.1), rnd.uniform(0.9, 3.2)),
+                  (rnd.uniform(-4.9, -2.3), rnd.uniform(1.8, 3.6))][i % 3]
             p0 = Vector((at[0], R.PORTAL.y - 0.56, at[1]))
-            v = Vector((rnd.uniform(-0.25, 0.25), rnd.uniform(-0.75, -0.35), rnd.uniform(-0.45, 0.1)))
-            when, life = 66.0 + 0.055 * i + rnd.uniform(0.0, 0.03), rnd.uniform(0.5, 0.75)
+            v = Vector((rnd.uniform(-0.3, 0.3), rnd.uniform(-1.0, -0.45), rnd.uniform(-0.4, 0.15)))
+            when = 66.0 + (0.022 if i % 3 == 2 else 0.05) * i + rnd.uniform(0.0, 0.03)
+            life = rnd.uniform(0.4, 0.5) if i % 3 == 2 else rnd.uniform(0.5, 0.7)
         else:
             a, r = rnd.uniform(0, 2 * math.pi), rnd.uniform(0.6, 2.6)
             p0 = Vector((-3.6 + 0.35 * math.cos(a), R.PORTAL.y - 0.04, 2.3 + 0.45 * math.sin(a)))
@@ -395,6 +464,9 @@ def build(E):
 
 def sparks(E, t):
     live, c = on(E, t), clock(t)
+    E.run_plants.hide_render = not live
+    if live:
+        E.W.plants.hide_render = True                                            # (LIFE.scenery shows it again at every other time)
     for ob, p0, v, when, life, spin, falls in E.run_sparks:
         ob.hide_render = not live
         if not live:
