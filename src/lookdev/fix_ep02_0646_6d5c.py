@@ -88,7 +88,8 @@ S_SL = [(64.70, 64.90, 0.24, 0.20), (65.08, 65.43, 0.32, 0.27), (65.60, 65.95, 0
         (66.64, 66.99, 0.34, 0.32)]                                              # the last one never lands: his knee in the leap
 S_SR = [(64.87, 65.17, 0.33, 0.25), (65.34, 65.69, 0.31, 0.28), (65.86, 66.21, 0.31, 0.30), (66.38, 66.73, 0.32, 0.27)]
 FLIGHT = [(65.08, 65.17), (65.34, 65.43), (65.60, 65.69), (65.86, 65.95), (66.12, 66.21), (66.38, 66.47), (66.64, 66.73)]
-PEEL, HEEL, TOE = 0.05, 22.0, 0.13          # the heel comes up over the toe just before the lift
+FLY = 0.115                                 # how high each of these carries both his feet, on top of the step itself
+PEEL, HEEL, TOE = 0.05, 22.0, 0.13         # the heel comes up over the toe just before the lift
 
 
 def _axis(yaw):
@@ -109,7 +110,7 @@ def _step(c, start, steps, s, off):
             u = (c - a) / (d - a)
             x = min(1.0, u / 0.93)
             up = math.sin(math.pi * u ** 0.8)
-            fly = sum(0.05 * 4 * v * (1 - v) for f0, f1 in FLIGHT for v in ((c - f0) / (f1 - f0),) if 0 < v < 1)
+            fly = sum(FLY * 4 * v * (1 - v) for f0, f1 in FLIGHT for v in ((c - f0) / (f1 - f0),) if 0 < v < 1)
             z, pitch = rolled(1 - ss(0.0, 0.25, u))
             return spot.lerp(nxt, x * x * (3 - 2 * x)), high * up + fly + z, lerp(-36, 14, u) * up + pitch
         spot = nxt
@@ -144,9 +145,9 @@ def _per_step(first, hits, right, left, last):
 
 def _s_hips():
     """How far his hips are down: deepest just after each contact, thrown up as he pushes off."""
-    k = [(64.613, 0.09), (64.72, 0.25), (64.80, 0.20), (64.87, 0.12), (64.90, 0.13), (64.96, 0.21), (65.08, 0.09), (65.125, 0.0)]
+    k = [(64.613, 0.09), (64.72, 0.25), (64.80, 0.20), (64.87, 0.12), (64.90, 0.13), (64.96, 0.21), (65.08, 0.09), (65.125, -0.04)]
     for (c, _), (off, _) in zip(S_HITS[1:-1], FLIGHT[1:]):
-        k += [(c, 0.12), (c + 0.055, 0.225), (off, 0.10), (off + 0.045, -0.01)]
+        k += [(c, 0.12), (c + 0.055, 0.225), (off, 0.10), (off + 0.045, -0.05)]
     return k + [(66.73, 0.14), (66.79, 0.31), (66.83, 0.18), (S_OFF, 0.04)]
 
 
@@ -169,13 +170,17 @@ S_TWIST = _per_step([(64.613, 12), (64.78, 2)], S_HITS, -9, 9, [(S_OFF, -2), (66
 # fwd, out, elbow, twist in the leaning chest's frame: each arm goes with the other side's foot
 # the pickaxe arm: turned out to his left as he starts (beside him in the lens, not across him); then always bent, the fist from
 # beside his ribs to well ahead of his chest and never behind him, the pickaxe pointing forward and up. The free arm swings full
-S_PICK = _per_step([(64.613, (40, 34, 30, -40)), (64.72, (30, 34, 60, -60)), (64.90, (50, 32, 65, -58)), (65.04, (50, 30, 68, -50))], S_HITS[1:],
+# (at the cut it is still raised to the portal, as the shot before leaves it, and drops into the wind-up. At 65.17, as the lens
+# comes round from his front to his side, the fist stays low, under his chin: the pickaxe goes over to his far side below his face)
+S_PICK = _per_step([(64.613, (66, 12, 8, -50)), (64.72, (44, 30, 45, -60)), (64.80, (32, 34, 62, -60)), (64.90, (50, 32, 65, -58)),
+                    (65.04, (50, 30, 68, -50)), (65.17, (48, 24, 56, -10))], S_HITS[2:],
                    (88, 18, 45, 0), (35, 20, 85, -6), [(S_OFF, (72, 16, 50, 0)), (66.97, (107, 13, 12, 0)), (67.25, (110, 11, 8, 0))])
 # (close to his body until he is past the Noob)
 S_FREE = _per_step([(64.613, (8, 6, 14, -8)), (64.74, (12, 5, 40, 0)), (64.90, (-28, 3, 44, 0)), (65.17, (84, 5, 74, 0))], S_HITS[2:],
                    (-32, 13, 40, 0), (86, 12, 72, 0),
                    [(S_OFF, (8, 10, 40, 0)), (66.98, (-50, 6, 22, 0)), (67.25, (-54, 6, 18, 0))])
-S_TILT = [(64.613, 66), (66.73, 66), (67.0, 54)]                                 # the pickaxe tipped forward in his fist
+# the pickaxe tipped forward in his fist: further at the cut (inside the picture) and while it passes below his face
+S_TILT = [(64.613, 86), (64.76, 66), (65.0, 66), (65.09, 80), (65.23, 80), (65.45, 66), (66.73, 66), (67.0, 54)]
 # his head (+ is his left, the lens): part of the way to us until his last foot is down, so that his fear stays in the picture;
 # it goes to the portal as he drives off
 S_TURN = [(64.613, 32), (65.0, 27), (65.25, 25), (65.5, 27), (66.42, 31), (66.75, 32), (66.92, 2), (67.1, 0)]
@@ -390,7 +395,7 @@ def lights(E, t):
     """At the very end of camera(): the portal's violet grows on their fronts, and the lamps at the lens, which is much closer
     to them than the film's was, are eased down (their faces stay as bright as the film has them). All back before the cut."""
     c = clock(t)
-    back = 1 - ss(67.36, 67.54, c)
+    back = 1 - ss(67.34, 67.49, c)
     k = ss(66.1, 66.8, c) * back                                                 # (a glow on their fronts: the skin keeps its colour)
     near = lerp(1.0, 0.55 if t < R.b("jump") else 0.75, back)
     E.PP.light.data.energy *= lerp(1.0, 450.0 / 72.0, k)
@@ -399,7 +404,7 @@ def lights(E, t):
 
 
 # ------------------------------------------------------------------ the sparks
-DRIFT, BURST, POP, OUT = 16, 24, 67.345, 67.535
+DRIFT, BURST, POP, OUT = 16, 24, 67.345, 67.495
 
 
 def _path_plants(E):
@@ -468,12 +473,16 @@ def build(E):
             v = Vector((math.cos(a) * r, rnd.uniform(-3.2, -1.2), math.sin(a) * r + 0.7))
             when, life = POP, rnd.uniform(0.13, OUT - POP)
         E.run_sparks.append((ob, p0, v, when, life, spin, i >= DRIFT))
+    E.run_key_glossy = E.key.visible_glossy
     E.run_start = _film_start(E)
 
 
 def sparks(E, t):
     live, c = on(E, t), clock(t)
     E.run_plants.hide_render = not live
+    # the lamp at the lens mirrors itself in the wet swirl, low on its right, from where the camera of the leap stands: a white
+    # glow. There it lights them, but is not mirrored; at every other time it is as the film has it
+    E.key.visible_glossy = False if live and t >= R.b("jump") else E.run_key_glossy
     if live:
         E.W.plants.hide_render = True                                            # (LIFE.scenery shows it again at every other time)
     for ob, p0, v, when, life, spin, falls in E.run_sparks:
