@@ -22,8 +22,9 @@ import fix_ep03_0263_50b0 as PAD
 
 SEED = 383
 
-# the broken tops: (block, centre in the block), 0.25 m cuts
-TOPS = ((14, (-0.375, -0.375, -0.375)), (14, (0.375, 0.375, -0.375)), (19, (-0.375, 0.375, -0.375)), (19, (0.375, 0.375, -0.375)))
+# the broken tops: (block, centre in the block), 0.25 m cuts. On the left both lie at the inner rear corner, a step down from
+# the standing half: the outer front corner is the fire's
+TOPS = ((14, (0.125, 0.375, -0.375)), (14, (0.375, 0.375, -0.375)), (19, (-0.375, 0.375, -0.375)), (19, (0.375, 0.375, -0.375)))
 
 # the heaps on the sill: x, y, bottom z, size, yaw in degrees, the one it lies on. A bigger one leans toward the left stump,
 # round RUIN's small cube there, a smaller one lies round its two by the right stump; the middle stays open. The pieces
@@ -37,12 +38,13 @@ STEP = 1 / 40
 
 # what stands (all cubes): centre, half size
 STANDS = tuple((Vector((-2.5, 4.6, z)), 0.5) for z in (1.5, 2.5, 3.5)) + tuple((Vector((2.5, 4.6, z)), 0.5) for z in (1.5, 2.5)) \
-    + ((Vector((-2.75, 4.85, 4.25)), 0.25), (Vector((2.75, 4.35, 3.25)), 0.25), (Vector((-2.875, 4.225, 4.125)), 0.125),
+    + ((Vector((-2.75, 4.85, 4.25)), 0.25), (Vector((2.75, 4.35, 3.25)), 0.25), (Vector((-2.375, 4.975, 4.125)), 0.125),
        (Vector((-2.125, 4.975, 4.125)), 0.125), (Vector((2.125, 4.975, 3.125)), 0.125), (Vector((2.875, 4.975, 3.125)), 0.125))
 
-# base, width, depth, how big its cubes are, how far its tips lean to +x. The right one burns on the outer front corner of
-# its stump and leans outward: from the camera on Steve (6.92-9.63 s) that is clear of his hair
-FIRES = ((Vector((-2.4, 4.4, 4.0)), 0.6, 0.4, 1.0, 0.0), (Vector((2.88, 4.25, 3.5)), 0.24, 0.3, 0.7, 0.12))
+# base, width, depth, how big its cubes are, how far its tips lean to +x. Both burn on the outer front corner of their stump:
+# the left one so that sky shows between it and the Noob's hand in the last hold (56.88 s on), no cube over the stump's edge
+# (x -3); the right one leans outward: from the camera on Steve (6.92-9.63 s) that is clear of his hair
+FIRES = ((Vector((-2.74, 4.4, 4.0)), 0.5, 0.4, 1.0, 0.0), (Vector((2.88, 4.25, 3.5)), 0.24, 0.3, 0.7, 0.12))
 FIRE_LIFE = 0.7
 SMOKE_N, SMOKE_LIFE, SMOKE_FROM = 10, 2.6, 0.9
 SMOKE_AT = 0.6                                               # it starts inside the flame tips (part of the fire's height)
@@ -185,7 +187,7 @@ def build(E, emit):
 
     G.fire, G.smoke = [], []
     looks = [(_mesh(f"gate_fire_{f[0]}", *CUBE, _glow(emit, f"gate_fire_{f[0]}", f[1], f[2])[0]), *f[3:]) for f in FLAMES]
-    puff = _mesh("gate_smoke", *CUBE, flat("gate_smoke", (120, 116, 126), rough=1.0, spec=0.0))
+    puff = _mesh("gate_smoke", *CUBE, flat("gate_smoke", (60, 58, 64), rough=1.0, spec=0.0))
     G.bed = []
     for i, (at, wide, deep, big, tilt) in enumerate(FIRES):
         for n, (x, y, z, s, look) in enumerate(BED):
