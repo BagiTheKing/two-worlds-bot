@@ -1,8 +1,8 @@
 """Episode 2, the dragon's look, second pass (the person at 50.38-52.17 s: "bad dragon design find a better reference").
 
-At first glance the game's Ender Dragon, but leaner and better jointed: a boxy skull with a long square snout, raised
-nostrils and a separate jaw on a hinge plate, two grey horns, one row of grey plates from neck to tail, solid block legs
-with broad paws, wings with a thick grey arm, light fingers and a whole, almost black skin. It takes the place of the
+This film's block dragon, lean and well jointed: a boxy skull with a long square snout, raised nostrils and a separate,
+shallow jaw on a hinge plate, two grey horns, one row of mid-grey plates from neck to tail (pointed at the tail's end),
+solid block legs with broad paws, wings with a thick grey arm, light fingers and a whole, almost black skin. It takes the place of the
 look in fix_ep02_0504_5b41.py, of which only the check (report) is still used.
 
     LOOK.redress(E.D)          # once, right after build_dragon(): the old boxes go, the new blocks hang on the pivots
@@ -22,18 +22,20 @@ import fix_ep02_0504_5b41 as _first
 from dragon import PX, mc
 
 R = None                                         # the chapter's module (set by it), for report()
-HIDE, BELLY, EDGE, BONE, FINGER = 0, 1, 2, 3, 4  # the material slots of every solid part (EDGE: the bevels only)
+# the material slots of every solid part (EDGE: bevels and the jaw's hinge plate; PLATE: the back's plates and the horns)
+HIDE, BELLY, EDGE, BONE, FINGER, PLATE = range(6)
 EPS = 0.1                                        # no block's end is thinner than this (px)
 
 # the trunk in the body's space: z, width, top y, bottom y (deep shoulders, a full waist and belly)
 TRUNK = [(-18, 12, 2, 15), (-12, 20, 0, 21), (0, 22, -1, 24), (12, 20, 0, 23), (24, 17, 0, 20), (34, 17, 0, 19),
          (42, 14, 1, 15), (50, 10, 1, 11)]
-# the snout in the head's space, and the jaw in its own: z, centre y, width, height
-SNOUT = [(-9.0, 0.6, 12.0, 7.0), (-17.0, 1.0, 10.6, 6.0), (-24.0, 1.3, 9.6, 5.2)]
-JAW = [(4.0, 2.0, 10.4, 4.0), (-6.0, 2.0, 9.6, 3.9), (-5.5, 1.95, 9.2, 3.7), (-16.0, 1.7, 8.2, 3.3)]
+# the snout in the head's space, and the jaw in its own: z, centre y, width, height. The mouth is shallow, so what it
+# holds shows above and below it; the lips (the snout's lower side, the jaw's upper one) lie where they always did
+SNOUT = [(-9.0, 0.6, 12.0, 7.0), (-17.0, 1.3, 10.6, 5.4), (-24.0, 1.3, 9.6, 5.2)]
+JAW = [(4.0, 2.0, 10.4, 4.0), (-6.0, 1.6, 9.6, 3.1), (-5.5, 1.5, 9.2, 2.8), (-16.0, 1.2, 8.2, 2.3)]
 # how deep the wing's rear edge is cut: the hand's skin (0 .. 1, less is deeper), the arm's (the curve's control point).
-# Deeper cuts leave less skin hanging over back and thighs when the wing is folded
-HAND_CUT, ARM_CUT = 0.35, (-32.0, 22.0)
+# Folded, the skin lies across the body: what is deeper than the body is wide comes out on its other side
+HAND_CUT, ARM_CUT = 0.22, (-52.0, 10.0)
 
 
 def _mix(a, b, u):
@@ -136,7 +138,8 @@ class _Maker:
         self.D = D
         self.col = D.root.users_collection[0]
         self.solid_mats = [_hide(), _flat("dragon_belly", (30, 30, 42)), _flat("dragon_edge", (44, 44, 58)),
-                           _flat("dragon_bone", (92, 91, 102)), _flat("dragon_finger", (140, 138, 148))]
+                           _flat("dragon_bone", (92, 91, 102)), _flat("dragon_finger", (140, 138, 148)),
+                           _flat("dragon_plate", (115, 114, 126))]
         self.membrane = _flat("dragon_membrane", (12, 11, 17))
         self.tooth = _flat("dragon_tooth", (222, 213, 198))
         self.claw = _flat("dragon_claw", (112, 100, 132))
@@ -162,10 +165,11 @@ class _Maker:
         ob["dragon"] = True
         return ob
 
-    def solid(self, key, parent, blocks, mats=None, sx=1, bevel=0.5, clamp=None, loose=()):
+    def solid(self, key, parent, blocks, mats=None, sx=1, bevel=0.5, clamp=None, loose=(), edge=EDGE):
         """blocks: (centre 0, (w0, h0), centre 1, (w1, h1), slot[, axis]); tapered six-sided blocks (the axis is the
         block's own longest direction if not given).
-        bevel: the worn, slightly lighter edge in px (0: sharp). clamp: ((x, y, z) min, max) nothing leaves."""
+        bevel: the worn edge in px (0: sharp); edge: its material slot (-1: the block's own).
+        clamp: ((x, y, z) min, max) nothing leaves."""
         verts, faces, slots = [], [], []
         for bk in blocks:
             c0, s0, c1, s1, slot = bk[:5]
@@ -188,14 +192,14 @@ class _Maker:
             bv.segments = 1
             bv.limit_method = "ANGLE"
             bv.angle_limit = math.radians(30)
-            bv.material = EDGE
+            bv.material = edge
         return ob
 
     def spines(self, key, parent, rows):
         """Upright grey plates, 2 px thick. rows: (z, the back's y there, height, base length, pointedness 0..1)."""
         bl = [((0, y + 0.9, z), (2.0, d), (0, y - h, z + _mix(0.15, 0.5, p) * h),
-               (_mix(1.6, 0.5, p), _mix(0.65 * d, 0.6, p)), BONE, "y") for z, y, h, d, p in rows]
-        return self.solid(key, parent, bl, bevel=0.15)
+               (_mix(1.6, 0.5, p), _mix(0.65 * d, 0.6, p)), PLATE, "y") for z, y, h, d, p in rows]
+        return self.solid(key, parent, bl, bevel=0.15, edge=PLATE)
 
     def sheet(self, key, parent, sx, poly, xs, zs, y_at):
         """A wing's skin: 2 px cells, half a pixel thick, inside an outline."""
@@ -282,7 +286,7 @@ def _body(mk, D):
         a, b = _trunk(z0), _trunk(z1)
         plates.append(((0, a[2] - 0.7, z0), (a[0] * 1.15, 1.8), (0, b[2] + 0.4, z1), (b[0] * 1.3, 1.8), BELLY))
     mk.solid("plates", body, plates, bevel=0.25)
-    mk.spines("spines_body", body, [(z, _trunk(z)[1] + 0.4, 5.0, 5.5, 0.0) for z in (-14 + 9.5 * k for k in range(7))])
+    mk.spines("spines_body", body, [(z, _trunk(z)[1] + 0.1, 5.0, 5.5, 0.0) for z in (-14 + 9.5 * k for k in range(7))])
     # a skin from the flank out past the wing's hinge: no slit beside the waist
     web = []
     for s in (-1, 1):
@@ -304,15 +308,16 @@ def _neck(mk, D):
     for i, p in enumerate(D.neck):
         (w0, h0), (w1, h1) = size(i), size(i + 1)
         back, front = (6.0 if i == 0 else 1.0), (-11.0 if i < 4 else -7.0)
-        mk.solid(f"neck_block_{i}", p, [((0, 0, back), (w0 + 0.6, h0 + 0.6), (0, 0, front), (w1 - 1.2, h1 - 1.2), HIDE)])
+        mk.solid(f"neck_block_{i}", p, [((0, 0, back), (w0 + 0.6, h0 + 0.6), (0, 0, front), (w1 - 1.2, h1 - 1.2), HIDE)],
+                 bevel=0.15, edge=HIDE)                          # the step is the joint's only mark: no light edge
         small = [((0, h0 / 2 + 0.3, 0.6), (w0 * 0.62, 1.5), (0, h1 / 2 - 0.5, front + 0.8), (w1 * 0.5, 1.5), BELLY)]
         if i < 4:                                                # (the skull covers the last one)
             for s in (-1, 1):
                 small.append(((s * (w0 / 2 + 0.3), -1.2, 0.4), (1.4, h0 * 0.52), (s * (w1 / 2 - 0.2), -1.0, -8.0),
                               (1.2, h0 * 0.32), HIDE))
             top = -_mix(h0 + 0.6, h1 - 1.2, (back + 4.0) / (back - front)) / 2
-            mk.spines(f"spines_neck_{i}", p, [(-4.0, top + 0.2, _mix(4.5, 3.5, i / 3), 4.5, 0.0)])
-        mk.solid(f"neck_plates_{i}", p, small, bevel=0.2)
+            mk.spines(f"spines_neck_{i}", p, [(-4.0, top + 0.05, 5.0, 4.5, 0.0)])
+        mk.solid(f"neck_plates_{i}", p, small, bevel=0.15, edge=-1)
 
 
 def _tail(mk, D):
@@ -325,8 +330,8 @@ def _tail(mk, D):
             continue
         a, b = size(i), size(i + 1)
         mk.solid(f"tail_block_{i}", p, [((0, 0, -8.0 if i == 0 else -1.0), (a - 0.5,) * 2, (0, 0, 11.0), (b + 0.3,) * 2,
-                                         HIDE)], bevel=min(0.5, 0.1 * a))
-        mk.spines(f"spines_tail_{i}", p, [(4.5, -_mix(a - 0.5, b + 0.3, 5.5 / 12) / 2 + 0.2, _mix(4.0, 6.0, i / 10), 5.0,
+                                         HIDE)], bevel=0.15, edge=HIDE)
+        mk.spines(f"spines_tail_{i}", p, [(4.5, -_mix(a - 0.5, b + 0.3, 5.5 / 12) / 2 + 0.05, _mix(5.0, 6.0, i / 10), 5.0,
                                            i / 10)])
 
 
@@ -347,10 +352,10 @@ def _head(mk, D):
     for s in (-1, 1):
         # the brow: a heavy slab that stands out over the eye, to the front and to the side
         small.append(((s * 6.0, -6.0, -3.0), (4.2, 2.6), (s * 5.4, -5.4, -11.0), (5.4, 2.0), BELLY))
-        small.append(((s * 3.0, -2.3, -19.0), (2.2, 2.2), (s * 3.0, -2.3, -23.0), (2.2, 2.2), HIDE))      # a nostril
-        # the hinge plate, over the skull's side and the jaw's, and its pin on the jaw's joint
-        small.append(((s * 6.6, 4.0, -4.5), (3.2, 5.0), (s * 6.6, 4.0, -10.0), (3.2, 5.0), HIDE))
-        small.append(((s * 7.8, 4.0, -8.0), (2.0, 2.0), (s * 8.7, 4.0, -8.0), (1.8, 1.8), BELLY, "x"))
+        small.append(((s * 3.0, -2.0, -19.0), (2.2, 2.2), (s * 3.0, -2.0, -23.0), (2.2, 2.2), HIDE))      # a nostril
+        # the hinge plate, proud of the skull's side and the jaw's and a tone lighter, and its pin on the jaw's joint
+        small.append(((s * 6.9, 4.0, -4.5), (3.8, 5.0), (s * 6.9, 4.0, -10.0), (3.8, 5.0), EDGE))
+        small.append(((s * 8.4, 4.0, -8.0), (2.0, 2.0), (s * 9.3, 4.0, -8.0), (1.8, 1.8), BONE, "x"))
         # the eye: a small bar wrapped round the skull's front corner
         eyes.append(((s * 4.2, -3.0, -9.7), (0.8, 1.4), (s * 7.7, -3.6, -9.7), (0.8, 2.0), 0, "x"))
         eyes.append(((s * 7.55, -3.6, -10.1), (0.5, 2.0), (s * 7.55, -3.9, -6.4), (0.5, 1.4), 0, "z"))
@@ -359,9 +364,9 @@ def _head(mk, D):
             teeth.append(_tooth(s * (_along(SNOUT, z, 2) / 2 + 0.1), 3.2, z, 4.0 + ln))
         for z in (-15.2, -12.3, -9.5, -6.7):
             low.append(_tooth(s * (_along(JAW[2:], z, 2) / 2 - 0.6), 0.4, z, -1.6))
-        horns.append(((s * 4.2, -7.2, 1.5), (3.2, 4.2), (s * 4.8, -12.5, 4.0), (2.6, 3.4), BONE, "y"))
-        horns.append(((s * 4.77, -12.2, 3.9), (2.2, 3.0), (s * 5.2, -17.0, 7.5), (1.0, 1.2), BONE, "y"))
-    mk.solid("horns", head, horns, bevel=0.2)
+        horns.append(((s * 4.2, -7.2, 1.5), (4.0, 5.0), (s * 4.8, -12.5, 4.0), (3.3, 4.2), PLATE, "y"))
+        horns.append(((s * 4.77, -12.2, 3.9), (2.9, 3.8), (s * 5.2, -17.0, 7.5), (1.5, 1.7), PLATE, "y"))
+    mk.solid("horns", head, horns, bevel=0.2, edge=PLATE)
     mk.solid("head_plates", head, small, bevel=0.25)
     mk.solid("eyes", head, eyes, mats=[mk.eye], bevel=0)
     mk.solid("teeth_up", head, teeth, mats=[mk.tooth], bevel=0)
@@ -379,7 +384,9 @@ def _head(mk, D):
 
 def _wing(mk, D, side, sx):
     w, tp = D.wing[side], D.tip[side]
-    f1, f2, f3 = (-55.0, 2.5), (-38.0, 36.0), (0.0, 57.0)        # the finger tips (from the wrist)
+    # the finger tips (from the wrist). Folded, the hand lies across the body: the second finger is just short enough to
+    # end inside the far thigh (longer, its pale end comes out of the flank there)
+    f1, f2, f3 = (-55.0, 2.5), (-30.0, 26.0), (0.0, 57.0)
     # thick and grey along the front edge, bent at the elbow (back and down): folded it is a limb along the flank
     mk.solid(f"arm_{side}", w, [
         ((1.5, 0.6, 0.0), (4.6, 4.2), (-8.5, 0.75, 1.1), (6.4, 5.4), HIDE),   # (it ends in the body's shoulder knob)
@@ -393,7 +400,7 @@ def _wing(mk, D, side, sx):
         ((-56.6, -1.8, -5.0), (2.5, 2.4), (-58.6, -0.2, -9.2), (0.6, 0.6), 0, "z")], mats=[mk.claw], sx=sx, bevel=0)
     fingers = []
     for pts, k0 in ((((1.0, 0.0), (-20.0, -0.6), (-39.0, 0.3), f1), 1.25),               # the front edge goes on, thicker
-                    (((0.0, 0.0), (-14.5, 11.5), (-28.0, 24.5), f2), 1.0),
+                    (((0.0, 0.0), (-11.5, 8.4), (-22.2, 17.8), f2), 1.0),
                     (((0.0, -1.0), (-0.3, 20.0), (-0.3, 39.0), f3), 1.0)):
         for k, (a, b) in enumerate(zip(pts, pts[1:])):
             t0, t1 = (3.4, 2.7, 2.0)[k] * k0, (2.9, 2.2, 1.2)[k] * k0
