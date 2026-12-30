@@ -108,11 +108,9 @@ def b(name, i=0):
     return B[name][i]
 
 
-RUIN_END = "noob_hi"                                      # the gate lies broken from HIT up to this beat, and again in the wheel shot (portal())
-
-
 def HIT():
-    """The blow: the dragon's chest rams the gate (between two frames; never read at build)."""
+    """The blow: the dragon's chest rams the gate (between two frames; never read at build). From here to the chapter's
+    end the gate is one ruin (portal())."""
     return b("burst") + 0.2
 
 
@@ -458,6 +456,8 @@ def _portal(E, assets):
     E.portal_light0 = E.PP.light.data.energy
     import fix_ep03_0034_8e49 as RUIN
     RUIN.build(E, _emit_mat)                              # the pieces it breaks into (hidden)
+    import fix_ep03_0383_3877 as REST
+    REST.build(E, _emit_mat)                              # what stays: broken tops, cracks, heap, fire, smoke (hidden)
 
 
 def _wall(E, assets):
@@ -976,8 +976,8 @@ def light(E, t):
 
 def portal(E, t):
     """It tears open over the pad: its blocks glitch in from scattered places, the membrane flares; it flickers
-    until the dragon rams it (HIT): then two stumps on the sill, loose cubes, no purple, up to RUIN_END and again in the
-    wheel shot. Whole in Episode 4 (E.B3)."""
+    until the dragon rams it (HIT): from then to the chapter's last frame two burning stumps on the sill, loose cubes,
+    no purple surface or light. Whole in Episode 4 (E.B3)."""
     PP = E.PP
     t0 = b("tear")
     rnd = random.Random(12)
@@ -997,22 +997,28 @@ def portal(E, t):
     PP.membrane.hide_render = on <= 0.01
     PP.light.data.energy = E.portal_light0 * on * flick * (1 + 2 * surge) * 0.6
     import fix_ep03_0034_8e49 as RUIN
-    dt = None
-    # in the wheel shot the gate is broken up to frame 829 (34.500 s). Frame 830 (34.542 s), the last before the cut at
-    # noob_done (34.561 s), must stay the film's own, with the whole gate: the "- 1.0 / FPS" keeps it out. Drop that only
-    # together with the next shot's own correction.
-    broken = HIT() <= t < b(RUIN_END) or b("wheel") <= t < b("noob_done") - 1.0 / FPS
-    if not hasattr(E, "B3") and broken:
-        dt = t - HIT()                                       # (in the wheel shot too: all has long come to rest)
+    import fix_ep03_0383_3877 as REST
+    dt = te = None
+    passes = ()
+    broken = not hasattr(E, "B3") and t >= HIT()             # one ruin in every shot, up to the last frame
+    if broken:
+        h = HIT()
+        dt = t - h
+        te = freeze_time(t) - h                              # fire and smoke lock with the dragon and the cobblestones
+        passes = ((b("noob_again") - h, b("noob_done") + 0.04 - h), (b("bank") - h, b("freeze") - h),
+                  (b("freeze") + 1.0 - h, b("freeze") + 1.0 - h))     # when the dragon is near the stumps
         for k in RUIN.BROKEN:
             PP.blocks[k].hide_render = True
         PP.membrane.hide_render = True
         PP.light.data.energy = 0.0
         E.portal_power.inputs[2].default_value *= 1 - ss(0.0, 0.25, dt)      # the torn pieces go dark as they fly
     RUIN.place(E, dt, lambda x: dragon(E, HIT() + x))
-    if dt is not None and t >= b("wheel"):                    # no loose cube lies where the cobblestones or the dragon go
-        from fix_ep03_0263_50b0 import clear
+    if broken and t >= b("noob_hi"):                         # no loose cube lies where the cobblestones or the dragon go; the
+        from fix_ep03_0263_50b0 import clear                 # same places in every shot from here on (the gate is out of view here)
         clear(E, b("build"), b("crash"), b("noob_done"), lambda x: dragon(E, x), lambda x: wall(E, x))
+        if t >= b("bank"):
+            REST.report(E, b("bank"), b("freeze"), lambda x: dragon(E, x), lambda x: wall(E, x))
+    REST.place(E, dt, te, lambda x: dragon(E, HIT() + x), passes)
 
 
 def tunnel(E, t):
