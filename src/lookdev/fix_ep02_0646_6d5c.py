@@ -45,7 +45,8 @@ def on(E, t):
 S_A, S_B, S_FAR = Vector((-2.4, -6.6)), Vector((-4.2, 2.0)), Vector((-4.4, 5.4))
 N_A, N_B, N_FAR = Vector((-1.2, -5.7)), Vector((-3.0, 1.9)), Vector((-3.0, 5.4))
 S_WAY = [(64.613, 0.0), (64.75, 0.10), (65.0, 0.78), (65.25, 1.85), (65.5, 3.0), (66.0, 5.15), (66.5, 7.25), (S_OFF, 8.79), (67.2, 10.3)]
-N_WAY = [(64.95, 0.0), (65.25, 0.25), (65.5, 0.80), (66.0, 2.8), (66.5, 5.2), (N_OFF, 7.81), (67.3, 9.3)]
+# (the Noob's body goes first, out of Steve's way: that also keeps his face clear of Steve's in the lens)
+N_WAY = [(64.84, 0.0), (65.0, 0.26), (65.25, 0.52), (65.5, 0.92), (66.0, 2.8), (66.5, 5.1), (N_OFF, 7.81), (67.3, 9.3)]
 S_YAW0 = FIX._yaw2(Vector((-3.8, 3.8)) - S_A)                                    # the film's: at the portal
 S_YAW, S_YAW2 = FIX._yaw2(S_B - S_A), FIX._yaw2(S_FAR - S_B)
 N_YAW, N_YAW2 = FIX._yaw2(N_B - N_A), -180.0
@@ -56,7 +57,9 @@ def s_run(c):
 
 
 def n_run(c):
-    return N_A + (N_B - N_A).normalized() * _sp(c, N_WAY)
+    d = (N_B - N_A).normalized()
+    shy = 0.14 * ss(64.84, 65.06, c) * (1 - ss(65.30, 65.80, c))                 # a little aside, to his right, as Steve storms past
+    return N_A + d * _sp(c, N_WAY) + Vector((d.y, -d.x)) * shy
 
 
 def _place(c, run, off, far):
@@ -168,11 +171,14 @@ S_TWIST = _per_step([(64.613, 12), (64.78, 2)], S_HITS, -9, 9, [(S_OFF, -2), (66
 # beside his ribs to well ahead of his chest and never behind him, the pickaxe pointing forward and up. The free arm swings full
 S_PICK = _per_step([(64.613, (40, 34, 30, -40)), (64.72, (30, 34, 60, -60)), (64.90, (50, 32, 65, -58)), (65.04, (50, 30, 68, -50))], S_HITS[1:],
                    (88, 18, 45, 0), (35, 20, 85, -6), [(S_OFF, (72, 16, 50, 0)), (66.97, (107, 13, 12, 0)), (67.25, (110, 11, 8, 0))])
-S_FREE = _per_step([(64.613, (8, 6, 14, -8)), (64.74, (14, 12, 40, 0))], S_HITS, (-32, 13, 40, 0), (86, 12, 72, 0),
+# (close to his body until he is past the Noob)
+S_FREE = _per_step([(64.613, (8, 6, 14, -8)), (64.74, (12, 5, 40, 0)), (64.90, (-28, 3, 44, 0)), (65.17, (84, 5, 74, 0))], S_HITS[2:],
+                   (-32, 13, 40, 0), (86, 12, 72, 0),
                    [(S_OFF, (8, 10, 40, 0)), (66.98, (-50, 6, 22, 0)), (67.25, (-54, 6, 18, 0))])
 S_TILT = [(64.613, 66), (66.73, 66), (67.0, 54)]                                 # the pickaxe tipped forward in his fist
-# his head (+ is his left, the lens): half-way to us until the last step, so that his fear stays in the picture; then the portal
-S_TURN = [(64.613, 32), (65.0, 24), (65.25, 24), (65.5, 27), (66.5, 26), (66.63, 17), (66.79, 3), (67.0, 0)]
+# his head (+ is his left, the lens): part of the way to us until his last foot is down, so that his fear stays in the picture;
+# it goes to the portal as he drives off
+S_TURN = [(64.613, 32), (65.0, 27), (65.25, 25), (65.5, 27), (66.42, 31), (66.75, 32), (66.92, 2), (67.1, 0)]
 S_NOD = [(64.613, 0), (65.0, -4), (66.3, -5), (66.85, -11), (67.1, -6)]
 
 
@@ -228,8 +234,8 @@ def steve(E, t):
 # ------------------------------------------------------------------ the Noob
 HIP, HIP_W = 0.769, 0.192                   # his leg (2 studs at 2 m), and its hip from the middle, which is half its thickness
 #        lift,  down,  how far ahead of him
-N_SL = [(64.90, 65.04, 0.12), (65.21, 65.56, 0.36), (65.73, 66.08, 0.40), (66.25, 66.60, 0.40), (66.77, 67.12, 0.40)]
-N_SR = [(65.05, 65.30, 0.28), (65.47, 65.82, 0.38), (65.99, 66.34, 0.40), (66.51, 66.85, 0.40)]
+N_SL = [(64.90, 65.04, 0.12), (65.21, 65.56, 0.34), (65.73, 66.08, 0.36), (66.25, 66.60, 0.36), (66.77, 67.12, 0.36)]
+N_SR = [(65.05, 65.30, 0.26), (65.47, 65.82, 0.36), (65.99, 66.34, 0.36), (66.51, 66.85, 0.36)]
 #        both feet off the grass, and how high that carries him
 N_FLY = [(65.21, 65.30, 0.03), (65.47, 65.56, 0.05), (65.73, 65.82, 0.06), (65.99, 66.08, 0.06), (66.25, 66.34, 0.06), (66.51, 66.60, 0.06),
          (66.77, 66.85, 0.05)]
@@ -237,13 +243,13 @@ N_FLY = [(65.21, 65.30, 0.03), (65.47, 65.56, 0.05), (65.73, 65.82, 0.06), (65.9
 
 def _n_foot(plants, steps, c):
     """(where one of his feet is, how much of the weight it carries). The swing is quick and early: the leg whips past the
-    other one and is thrown out ahead before it comes down."""
+    other one (at 66.396 between two pictures, not in one) and is thrown out ahead before it comes down."""
     down = -9.0
     for i, (a, d, _) in enumerate(steps):
         if c < a:
             return plants[i], ss(0.0, 0.06, c - down) * ss(0.0, 0.06, a - c)
         if c < d:
-            return plants[i].lerp(plants[i + 1], ss(0.0, 0.88, (c - a) / (d - a))), 0.0
+            return plants[i].lerp(plants[i + 1], ss(0.015, 0.835, (c - a) / (d - a))), 0.0
         down = d
     return plants[-1], ss(0.0, 0.06, c - down)
 
@@ -294,9 +300,9 @@ N_TWIST = _per_step([(64.613, 0), (64.90, 0)], N_HITS, -7, 7, [(N_OFF, 2), (67.1
 # (fwd, out). As he turns his arms are pulled in: Steve goes by just then. In the leap both are thrown forward, inside the frame
 # (in the flinch both fly up and apart, no higher than his chest; in the run the left one, on the lens's side, stays close to
 # him and low, so that it never hides his chin)
-N_ARM_L = [(64.613, (18, 18)), (64.70, (34, 46)), (64.84, (30, 40)), (64.95, (18, 14)), (65.04, (12, 8)), (65.30, (-28, 9))] \
+N_ARM_L = [(64.613, (18, 18)), (64.70, (34, 46)), (64.84, (30, 40)), (64.95, (18, 12)), (65.04, (10, 2)), (65.18, (-12, 2)), (65.30, (-28, 9))] \
     + [(c, (54, 9) if foot == "sl" else (-28, 9)) for c, foot in N_HITS[2:]] + [(66.93, (0, 9)), (N_OFF, (42, 9)), (67.07, (84, 7)), (67.3, (88, 7))]
-N_ARM_R = [(64.613, (45, 20)), (64.70, (36, 50)), (64.84, (32, 44)), (64.96, (14, 14)), (65.05, (-20, 12)), (65.30, (60, 18))] \
+N_ARM_R = [(64.613, (32, 26)), (64.70, (16, 58)), (64.84, (13, 52)), (64.96, (14, 14)), (65.05, (-20, 12)), (65.30, (60, 18))] \
     + [(c, (-46, 18) if foot == "sl" else (62, 18)) for c, foot in N_HITS[2:]] + [(N_OFF, (80, 20)), (67.08, (120, 24)), (67.3, (124, 24))]
 
 
@@ -349,14 +355,17 @@ def _film_start(E):
 
 
 # ------------------------------------------------------------------ the camera
-#       place (x, y, height), what it looks at (x, y; 1 m up). The first and the last key lie outside the shot: it is already
-#       moving at the cut, and does not brake for the next. In front of them (a gap between their heads until 65.1); it gives
-#       way to the side as Steve comes by, races along level with his face, and swings to the portal as he pulls past
-CAM = [(64.40, (-4.62, -4.65, 0.6, -1.98, -6.40)), (64.613, (-4.6, -4.2, 0.6, -2.01, -6.08)), (65.0, (-4.35, -3.35, 0.6, -2.05, -5.57)),
-       (65.1, (-4.5, -3.1, 0.6, -2.12, -5.24)), (65.25, (-5.05, -3.2, 0.6, -2.18, -4.55)), (65.36, (-5.45, -3.15, 0.6, -2.33, -3.87)),
-       (65.5, (-5.8, -2.85, 0.6, -2.62, -3.18)), (65.7, (-5.97, -2.05, 0.6, -2.77, -2.22)), (66.0, (-6.15, -0.85, 0.6, -2.95, -0.85)),
-       (66.42, (-6.25, 0.40, 0.6, -3.10, 0.96)), (66.5, (-6.24, 0.56, 0.6, -3.13, 1.28)), (66.75, (-6.18, 0.82, 0.66, -3.28, 2.17)),
-       (66.95, (-6.1, 0.97, 0.7, -3.40, 2.95))]
+#       place (x, y, height), what it looks at (x, y, height). The first and the last key lie outside the shot: it is already
+#       moving at the cut, and does not brake for the next. In front of them (a gap between their heads until 65.05); it gives
+#       way to the side as Steve comes by, races along beside his face, lets him pull past and swings, slowly from 66.1 on, to the
+#       portal. The leaf bush by the portal begins at x -6, y 1: it stays more than 10 degrees outside the left edge
+CAM = [(64.40, (-4.42, -4.75, 0.6, -1.75, -6.50, 1.0)), (64.613, (-4.55, -4.5, 0.6, -1.87, -6.24, 1.0)),
+       (65.0, (-4.8, -3.95, 0.6, -2.06, -5.60, 1.0)), (65.1, (-4.95, -3.7, 0.6, -2.07, -5.10, 1.0)),
+       (65.25, (-5.2, -3.4, 0.6, -2.17, -4.44, 1.0)), (65.36, (-5.5, -3.2, 0.6, -2.37, -3.87, 1.0)),
+       (65.5, (-5.8, -2.85, 0.6, -2.62, -3.18, 1.0)), (65.7, (-5.97, -2.05, 0.6, -2.77, -2.22, 1.0)),
+       (66.0, (-6.2, -0.95, 0.6, -3.00, -0.89, 1.04)), (66.2, (-6.42, -0.47, 0.6, -3.24, -0.14, 1.10)),
+       (66.42, (-6.5, -0.10, 0.6, -3.37, 0.565, 1.13)), (66.6, (-6.35, 0.03, 0.62, -3.36, 1.18, 1.13)),
+       (66.75, (-6.12, 0.10, 0.65, -3.32, 1.65, 1.12)), (66.95, (-5.9, 0.20, 0.7, -3.30, 2.17, 1.12))]
 # after the cut, behind them and between their lines: it rushes after them, and gives a little as they vanish
 CAM_J = [(66.70, (-2.58, -1.98, 0.68)), (66.813, (-2.6, -1.7, 0.70)), (67.10, (-2.67, -1.02, 0.77)), (67.34, (-2.7, -0.8, 0.80)),
          (67.46, (-2.7, -0.87, 0.79)), (67.65, (-2.69, -0.84, 0.79))]
@@ -373,8 +382,8 @@ def cam(E, t, shot):
     if shot == "jump":
         x, y, h = _sp(c, CAM_J)
         return R._g(E, x, y, h), R._g(E, -3.7, 3.8, 1.6), 24, 64.0, None, 0.25
-    x, y, h, lx, ly = _sp(c, CAM)
-    return R._g(E, x, y, h), R._g(E, lx, ly, 1.0 - _jolt(c)), 22, 64.0, None, 0.25
+    x, y, h, lx, ly, lh = _sp(c, CAM)
+    return R._g(E, x, y, h), R._g(E, lx, ly, lh - _jolt(c)), 22, 64.0, None, 0.25
 
 
 def lights(E, t):
@@ -382,11 +391,11 @@ def lights(E, t):
     to them than the film's was, are eased down (their faces stay as bright as the film has them). All back before the cut."""
     c = clock(t)
     back = 1 - ss(67.36, 67.54, c)
-    k = ss(65.8, 66.8, c) * back
+    k = ss(66.1, 66.8, c) * back                                                 # (a glow on their fronts: the skin keeps its colour)
     near = lerp(1.0, 0.55 if t < R.b("jump") else 0.75, back)
-    E.PP.light.data.energy *= lerp(1.0, 900.0 / 72.0, k)
-    E.fill_cam.data.energy *= near * lerp(1.0, 0.3, k)
-    E.key.data.energy *= near * lerp(1.0, 0.6, k)
+    E.PP.light.data.energy *= lerp(1.0, 450.0 / 72.0, k)
+    E.fill_cam.data.energy *= near * lerp(1.0, 0.65, k)
+    E.key.data.energy *= near * lerp(1.0, 0.85, k)
 
 
 # ------------------------------------------------------------------ the sparks
