@@ -43,6 +43,7 @@ import fix_ep02_0303_9b08 as CORNER                                   # noqa: E4
 import fix_ep02_0368_108f as DASH                                     # noqa: E402  the sprint to the button (36.84-38.04 s)
 import fix_ep02_0385_c917 as SWING                                    # noqa: E402  the fist on the button (38.54-39.84 s)
 import fix_ep02_0504_7ad1 as LOOK                                     # noqa: E402  the dragon's look (48.4 s to the end)
+import fix_ep02_0617_2abb as SWOOP                                    # noqa: E402  the dragon's dive (61.65-62.65 s)
 
 B = M.B
 STEVE0 = E1.STEVE2                         # where chapter 1 leaves Steve
@@ -1681,6 +1682,9 @@ def dragon(E, t):
         D.root.location = (0, 0, -400)
         bpy.context.view_layer.update()
         return
+    if SWOOP.on(E, t):
+        SWOOP.dragon(E, t)
+        return
     c, L = b("catch"), launch_at()
     pw = _perch_w(t)
     shake, rear = dragon_mood(t)
@@ -3117,6 +3121,8 @@ def _cam(E, t, shot, t0, t1):
         loc = h0 + (f * 0.6 + sd * 0.8).normalized() * 2.6 + Vector((0, 0, -0.1))
         return loc, hs + Vector((0, 0, -0.2)), 32, 4.0, None, 0.03
     if shot == "roar":
+        if SWOOP.on(E, t):
+            return SWOOP.cam(E, t, mid)
         # from just in front of them, low, looking up: it rears on the portal, wings open, and roars down at us
         dh = dragon_head(E)
         d = dh - (mid + Vector((0, 0, 1.4)))
@@ -3235,6 +3241,7 @@ CORNER.R = sys.modules[__name__]
 DASH.R = sys.modules[__name__]
 SWING.R = sys.modules[__name__]
 LOOK.R = sys.modules[__name__]
+SWOOP.R = sys.modules[__name__]
 HIT.SHOWS, HIT.PUSH = SPILL.BRICK_SHOWS, SPILL.BRICK_PUSH      # the red brick shoves out last, amid the mess
 
 if __name__ == "__main__":
