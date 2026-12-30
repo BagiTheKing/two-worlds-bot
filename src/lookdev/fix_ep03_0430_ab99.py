@@ -332,20 +332,20 @@ def _draw(p, k, rnd):
     if p.under:                                              # the bed's lower halves: straight down, turning once below it
         p.delay = 0.03 + 0.03 * r()
         p.v = Vector((0, (0.1 + 0.3 * r()) * (1 if y > 4.6 else -1), -0.3 - 0.4 * r()))
-        p.w = Vector((math.copysign(rnd.uniform(1.5, 3.0), -p.v.y), rnd.uniform(-1.0, 1.0), rnd.uniform(-1.0, 1.0)))
+        p.w = Vector((math.copysign(rnd.uniform(1.5, 3.0), -p.v.y), 0, 0))
         p.turn = 0.22
         return
     if abs(x) < 2:                                           # the sill: hopped off its front or its back edge
         layer = 0 if z < 1.25 else 1 if z < 1.5 else 2
         p.delay = (0.03, 0.015, 0.0)[layer] + 0.008 * r()
-        vz = 1.87 + 0.04 * layer + 0.02 * r()
+        vz = (1.2, 1.91, 2.6)[layer] + 0.02 * r()            # (the layers part before they tip)
         if x > 1.7 and layer == 1:                           # (behind the standing cube: all to the back, the rear one ahead)
             vy = 1.95 + 0.3 * (y - 4.475) + 0.03 * r()
         elif y < 4.6:                                        # (no faster: it falls down the gap before the pad)
-            vy = -(1.33 + 0.05 * (z - 1) + 0.1 * (4.35 - y) + 0.03 * r())
+            vy = -(1.33 + (0.02 if layer < 2 else 0.0) + 0.3 * (4.35 - y) + 0.03 * r())
         else:
-            vy = 1.45 + 0.05 * (z - 1) + 0.1 * (y - 4.85) + 0.1 * r()
-        p.v = Vector((-0.03 * r() * (1 if x > 0 else -1), vy, vz))
+            vy = 1.45 + 0.05 * (z - 1) + 0.3 * (y - 4.85) + 0.1 * r()
+        p.v = Vector((0, vy, vz))
         edge = "y"
     else:                                                    # the pillars: out to the side, or off the back
         side, ax = (1 if x > 0 else -1), abs(x)
@@ -364,6 +364,8 @@ def _draw(p, k, rnd):
     roll, more = rnd.uniform(2.0, 3.4), [rnd.uniform(-1.2, 1.2) for _ in range(2)]       # it tips over the edge it leaves
     if edge == "x":
         p.w = Vector((more[0], math.copysign(roll, p.v.x), more[1]))
+    elif abs(x) < 2:                                         # (only forward: side by side, they never turn into each other)
+        p.w = Vector((math.copysign(roll, -p.v.y), 0, 0))
     else:
         p.w = Vector((math.copysign(roll, -p.v.y), more[0], more[1]))
 
@@ -374,8 +376,10 @@ def _way(p):
     for n in range(1, 52):
         dt = 0.025 * n
         u = max(0.0, dt - p.delay)
-        grow = 1 + min(0.5, p.w.length * max(0.0, u - p.turn))
-        out.append((dt, _at(p, u), p.half * grow))
+        a = [math.sin(min(math.pi / 2, abs(w) * max(0.0, u - p.turn))) for w in p.w]
+        h = p.half                                           # (a turn about one axis swaps the reach along the other two)
+        out.append((dt, _at(p, u), Vector((h.x + h.y * a[2] + h.z * a[1], h.y + h.x * a[2] + h.z * a[0],
+                                           h.z + h.x * a[1] + h.y * a[0]))))
     return out
 
 
@@ -388,7 +392,7 @@ def _solve(E, pose):
     rnd = random.Random(SEED + 1)
     dragon = [(dt, RUIN._dragon_boxes(E, dt, pose)) for dt in RUIN.TIMES]
     stands = L.boxes
-    placed = {-1: [], 1: []}                                 # the pillars' pieces already thrown, on each side
+    placed = {-1: [], 0: [], 1: []}                          # the pieces already thrown: left pillar, sill, right pillar
     touch = 0
 
     def cost(p, others):
@@ -401,7 +405,7 @@ def _solve(E, pose):
                 add("A STANDING PART", 6)
             if any(RUIN._in(b, q, 0.6 * p.big) for b in RUIN.SOLID):
                 add("THE SET", 6)
-            if n < 16:
+            if n < 22:                                       # (0.55 s: then they are below the bed, or far apart)
                 for o in others:
                     if _overlap(q, h, o[n][1], o[n][2], 0.05):
                         add("another piece", 1)
@@ -411,7 +415,7 @@ def _solve(E, pose):
         return sum(hits.values()), hits, way
 
     for p in sorted(L.fly, key=lambda q: (-q.home.z, -abs(q.home.x), -q.home.y)):
-        others = placed[1 if p.home.x > 0 else -1] if abs(p.home.x) > 2 else []
+        others = placed[0 if abs(p.home.x) < 2 else 1 if p.home.x > 0 else -1]
         best = None
         for k in range(40):
             _draw(p, k, rnd)
@@ -421,8 +425,7 @@ def _solve(E, pose):
             if n == 0:
                 break
         _, hits, way, p.v, p.w, p.delay, p.turn = best
-        if abs(p.home.x) > 2:
-            others.append(way)
+        others.append(way)
         if hits:
             touch += 1
             print("GATE LOW", p.ob.name, "from (%.2f, %.2f, %.2f)" % tuple(p.home), "TOUCHES",
