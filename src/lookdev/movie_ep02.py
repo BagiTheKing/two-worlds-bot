@@ -42,7 +42,7 @@ import fix_ep02_0285_998d as LIFE                                     # noqa: E4
 import fix_ep02_0303_9b08 as CORNER                                   # noqa: E402  Steve cornered (30.31-33.31 s)
 import fix_ep02_0368_108f as DASH                                     # noqa: E402  the sprint to the button (36.84-38.04 s)
 import fix_ep02_0385_c917 as SWING                                    # noqa: E402  the fist on the button (38.54-39.84 s)
-import fix_ep02_0504_5b41 as LOOK                                     # noqa: E402  the dragon's look (48.4 s to the end)
+import fix_ep02_0504_7ad1 as LOOK                                     # noqa: E402  the dragon's look (48.4 s to the end)
 
 B = M.B
 STEVE0 = E1.STEVE2                         # where chapter 1 leaves Steve
@@ -637,7 +637,7 @@ def _dragon(E, assets):
     from dragon import build_dragon
     E.D = build_dragon(E.sc, assets, scale=DRAGON_SCALE)
     E.D.root.location = (0, 0, -400)
-    LOOK.redress(E.D)                       # the lean dragon on the same joints (its mouth is part of it)
+    LOOK.redress(E.D)                       # the film's own Ender Dragon on the same joints (its mouth is part of it)
 
 
 def _burst(E):
