@@ -1024,7 +1024,7 @@ def portal(E, t):
         if t >= b("bank"):
             REST.report(E, b("bank"), b("freeze"), lambda x: dragon(E, x), lambda x: wall(E, x))
     REST.place(E, dt, te, lambda x: dragon(E, HIT() + x), passes)
-    LOW.place(E, dt, lambda x: dragon(E, HIT() + x))         # last: it hides the halves of the old, higher stumps
+    LOW.place(E, dt, te, lambda x: dragon(E, HIT() + x))     # last: it hides the halves of the old, higher stumps
 
 
 def tunnel(E, t):

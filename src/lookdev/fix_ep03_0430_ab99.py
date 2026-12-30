@@ -4,7 +4,8 @@ between them, where the 1 m sill stood, a thin ragged bed of obsidian with loose
     prepare()                # once, before REST.build(): the heap, the fires and what stands, for the low ruin
     build(E, emit)           # once, after REST.build(): the standing cuts, the pieces that fly, the cracks; all hidden
     settle(E, pose)          # every broken frame, before RUIN.place(): RUIN's three pieces on the sill come down on the bed
-    place(E, dt, pose)       # every frame, last: dt seconds after the ram, or None for the whole gate (all of it hidden)
+    place(E, dt, te, pose)   # every frame, last: dt seconds after the ram, or None for the whole gate (all of it hidden);
+                             # te the same, but locked with the dragon in the freeze (the smoke)
 
 It comes on top of fix_ep03_0034_8e49 (RUIN: the burst, whose paths stay) and fix_ep03_0383_3877 (REST: heap, fires, smoke),
 and it overrules what REST's own notes say about the sill (z 2) and the stumps' heights. Everything is a closed form of dt;
@@ -14,6 +15,7 @@ import math
 import random
 
 import bpy
+import numpy as np
 from mathutils import Euler, Vector
 
 import fix_ep03_0034_8e49 as RUIN
@@ -34,16 +36,29 @@ LEFT = tuple(((x, y, 2.25), 0.5) for x in (-2.75, -2.25) for y in (4.35, 4.85)) 
 RIGHT = tuple(((x, y, 2.25), 0.5) for x in (2.25, 2.75) for y in (4.35, 4.85)) \
     + tuple(((x, 4.975, 2.625), 0.25) for x in (2.375, 2.625, 2.875))
 # a second layer on the bed, against the stumps (on the right only in front: RUIN's big cube lies behind it)
-STEPS = tuple(((-1.875, y, 1.375), 0.25) for y in ROWS) + (((1.875, ROWS[0], 1.375), 0.25),)
+STEPS = tuple(((-1.875, y, 1.375), 0.25) for y in ROWS[1:]) + (((1.875, ROWS[0], 1.375), 0.25),)
+# the bed from left to right, one letter for each 0.25 m: F full, H its lower half gone, L its upper half gone, - broken
+# through. So its lower edge is stepped, and each side hangs on its own stump
+COLUMNS = "FHHFFHFL-FFHHFHF"
 
-# the heap: x, y, bottom z, size, yaw in degrees, the one it lies on (none)
-HEAP = ((-1.50, 4.66, BED, 0.375, 8, None), (-1.47, 4.27, BED, 0.3125, -5, None), (-0.20, 4.50, BED, 0.3125, 24, None),
+# the heap: x, y, bottom z, size, yaw in degrees, the one it lies on (none). One group on the left, one on the right round
+# RUIN's two big cubes, the middle open
+HEAP = ((-1.50, 4.66, BED, 0.375, 8, None), (-1.47, 4.27, BED, 0.3125, -5, None), (-1.10, 4.215, BED, 0.1875, 4, None),
         (-1.05, 4.88, BED, 0.25, 22, None), (-0.74, 4.40, BED, 0.25, -28, None), (-0.64, 4.82, BED, 0.375, 17, None),
         (1.24, 4.235, BED, 0.1875, 28, None), (0.95, 4.94, BED, 0.25, 15, None),
-        (0.17, 4.70, BED, 0.25, -14, None), (-0.16, 4.95, BED, 0.1875, 31, None), (0.20, 4.32, BED, 0.1875, 12, None))
-FIRES = ((Vector((-2.74, 4.4, 2.75)), 0.5, 0.4, 1.0, 0.0), (Vector((2.88, 4.25, 2.5)), 0.24, 0.3, 0.7, 0.12))
+        (-0.42, 4.50, BED, 0.1875, 20, None), (0.52, 4.93, BED, 0.25, -10, None), (1.54, 4.27, BED, 0.25, -20, None))
+# the right fire is narrow, on the outer edge, and leans out: beside Steve's hair in 'hide_line', not out of it
+FIRES = ((Vector((-2.74, 4.4, 2.75)), 0.5, 0.4, 1.0, 0.0), (Vector((2.91, 4.25, 2.5)), 0.18, 0.3, 0.7, 0.3))
 
-HI, HALF = 46, 32                                            # cracks, in cells of 1/32 m above z 1: the top one, and z 2
+# the smoke: how high it rises (below the dragon's jaw and the Noob's hand in the last hold) and how far it leans back; the
+# first pair the dragon never touches is taken
+SMOKE = tuple((rise, lean) for rise in (1.1, 0.9, 0.7) for lean in (0.2, 0.35, 0.5, 0.8))
+SMOKE_N, SMOKE_LIFE = 8, 2.4
+OUT = 1.2                                                    # its drift to +x, in parts of its fire's lean
+
+FINE = 64                                                    # a crack is 1/64 m wide
+HI = 92                                                      # the highest crack cell above z 1 (all faces are full up to z 2.5)
+GLOW = ((32, 1.6), (64, 0.8), (FINE * 2, 0.3))               # up to this cell: how strong
 
 _show = RUIN._show
 
@@ -62,6 +77,17 @@ def prepare():
     solid.append(((-1.1, 4.5, BED + 0.125), 0.18))            # the core of RUIN's small cube there: no chunk falls through it
     REST.STANDS = tuple((Vector(c), s / 2) for c, s in solid)
     REST._cracks = lambda *a: ([], [])                       # (build() makes them)
+    REST.COLUMNS = SMOKE                                     # (REST finds the pair; the smoke itself is made and moved here)
+    REST._in_smoke = _in_smoke
+
+
+def _in_smoke(q, tilt, fire, rise, lean):
+    """Which points (from the fire's base) are in the smoke: _puff()'s path, wider toward the top."""
+    up = (q[:, 2] - REST.SMOKE_AT * fire) / rise
+    ph = (np.sqrt(0.3025 + 1.8 * np.clip(up, 0, 1)) - 0.55) / 0.9
+    wide = 0.12 + 0.13 * ph + REST.GAP
+    return (np.abs(q[:, 0] - tilt * (REST.SMOKE_AT + OUT * ph * ph)) < wide) & (np.abs(q[:, 1] - lean * ph * ph) < wide) \
+        & (up > -0.1) & (up < 1 + REST.GAP / rise)
 
 
 # ------------------------------------------------------------------ the build
@@ -115,46 +141,107 @@ def _covered(x, y):
 
 
 def _bed():
-    """The bed's cells: the middle rows whole; of the front and the rear row only what carries something."""
+    """The bed's standing parts: (centre, size). Of the front and the rear row only what carries a loose cube is left."""
     out = []
-    for i in range(16):
+    for i, kind in enumerate(COLUMNS):
         x = -1.875 + 0.25 * i
         for y in ROWS:
-            if y in ROWS[1:3] or i in (0, 15) or _covered(x, y) > 0.15:
+            loaded = _covered(x, y) > 0.06
+            if not (loaded or i in (0, 15) or (y in ROWS[1:3] and kind in "FH") or (y == ROWS[2] and kind == "L")):
+                continue
+            if kind == "H":
+                out.append(((x, y, 1.1875), (0.25, 0.25, 0.125)))
+            elif kind == "L" and not loaded:
+                out.append(((x, y, 1.0625), (0.25, 0.25, 0.125)))
+            else:
                 out.append(((x, y, 1.125), 0.25))
     return tuple(out)
 
 
+def _walk(rnd, u, v, lo, left, way):
+    """One crack going down in steps on the fine grid, from (u, v): its cells in order."""
+    cells = []
+    while left > 0 and v >= lo:
+        for _ in range(rnd.randint(5, 13)):
+            cells.append((u, v))
+            v -= 1
+            left -= 1
+            if v < lo:
+                break
+        if rnd.random() < 0.35:
+            way = -way
+        for _ in range(rnd.randint(2, 7)):
+            if not 3 <= u + way <= FINE - 4:
+                way = -way
+            u += way
+            cells.append((u, v + 1))
+    return cells
+
+
 def _cracks(rnd, base, side):
-    """[(verts, faces) below z 2, the same above it] of one stump's cracks: on each face a thin line from the top down with a
-    short fork, two short ones and most of the specks near the foot."""
+    """[(verts, faces)] of one stump's cracks, for each step of GLOW: on each face a line from half way up down to the foot,
+    with a fork, and short ones and specks round the foot; only on the front and the outer face one short line at the top."""
     x0, y0, z0 = base.x + side * 2.5 - 0.5, base.y - 0.5, base.z
-    fine = REST.FINE
-    faces = (("x", x0 - 0.01 if side < 0 else x0 + 1.01, 4, 2 if side < 0 else 1), ("y", y0 - 0.01, 4, 1),
-             ("y", y0 + 1.01, 4, 1), ("x", x0 + 1.01 if side < 0 else x0 - 0.01, 18, 1))     # (the inner one above the rubble)
-    out = [([], []), ([], [])]
-    for axis, at, lo, lines in faces:
+    faces = (("x", x0 - 0.01 if side < 0 else x0 + 1.01, 6, 2 if side < 0 else 1, True), ("y", y0 - 0.01, 6, 1, True),
+             ("y", y0 + 1.01, 6, 1, False),
+             ("x", x0 + 1.01 if side < 0 else x0 - 0.01, 36, 1, False))                     # (the inner one above the rubble)
+    out = [([], []) for _ in GLOW]
+    for axis, at, lo, lines, top in faces:
         cells = set()
         for n in range(lines):
-            u = int((n + 0.5) * fine / lines) + rnd.randint(-4, 4)
-            v = HI if n == 0 else int(lo + 0.7 * (HI - lo))
-            line = REST._walk(rnd, u, v, lo, (0.9 if n == 0 else 0.55) * (HI - lo), rnd.choice((-1, 1)))
+            u = int((n + 0.5) * FINE / lines) + rnd.randint(-8, 8)
+            line = _walk(rnd, u, rnd.randint(56, 70), lo, 60, rnd.choice((-1, 1)))
             cells.update(line)
-            if n == 0:
-                k = int(len(line) * rnd.uniform(0.35, 0.5))
-                cells.update(REST._walk(rnd, *line[k], lo, 0.25 * (HI - lo), 1 if line[k][0] < fine / 2 else -1))
-        for u in (rnd.randint(4, 11), rnd.randint(20, 27)):
-            cells.update(REST._walk(rnd, u, rnd.randint(max(lo + 6, 18), 28), lo, rnd.randint(7, 12), rnd.choice((-1, 1))))
-        for n in range(5):
-            cells.add((rnd.randint(2, fine - 3), rnd.randint(lo, 27) if n else rnd.randint(HALF, HI)))
+            k = int(len(line) * rnd.uniform(0.35, 0.5))
+            cells.update(_walk(rnd, *line[k], lo, 22, 1 if line[k][0] < FINE / 2 else -1))
+        for a, b in ((6, 18), (26, 38), (46, 58)):
+            cells.update(_walk(rnd, rnd.randint(a, b), lo + rnd.randint(12, 24), lo, rnd.randint(10, 20), rnd.choice((-1, 1))))
+        if top:
+            cells.update(_walk(rnd, rnd.randint(16, 48), HI, lo, rnd.randint(10, 15), rnd.choice((-1, 1))))
+        for _ in range(6):                                   # the specks, two cells wide
+            u, v = rnd.randint(3, FINE - 5), lo + rnd.randint(0, 30)
+            cells.update(((u, v), (u + 1, v), (u, v + 1), (u + 1, v + 1)))
         for u, v in sorted(cells):
-            verts, quads = out[v >= HALF]
+            verts, quads = out[next(i for i, (to, _) in enumerate(GLOW) if v < to)]
             n = len(verts)
             for a, c in ((u, v), (u + 1, v), (u + 1, v + 1), (u, v + 1)):
-                z = z0 + c / fine
-                verts.append((at, y0 + a / fine, z) if axis == "x" else (x0 + a / fine, at, z))
+                z = z0 + c / FINE
+                verts.append((at, y0 + a / FINE, z) if axis == "x" else (x0 + a / FINE, at, z))
             quads.append((n, n + 1, n + 2, n + 3))
     return out
+
+
+def _smoke(E, G, L):
+    """REST's smoke cubes give way to these: grey, small, thinning out (moved by _puff())."""
+    from world import flat
+    for p in G.smoke:
+        bpy.data.objects.remove(p.ob)
+    G.smoke = []
+    rnd = random.Random(SEED + 2)
+    me = REST._mesh("gate_smoke_grey", *REST.CUBE, flat("gate_smoke_grey", (112, 110, 115), rough=1.0, spec=0.0))
+    L.smoke = []
+    for i in range(len(FIRES)):
+        for n in range(SMOKE_N):
+            p = Part()
+            p.ob = REST._lightless(RUIN._object(E, f"low_smoke_{i}_{n}", me))
+            p.i, p.s = i, rnd.uniform(0.18, 0.23)
+            p.x = (1 if n % 2 else -1) * rnd.uniform(0.6, 1.0)           # to one side and the other in turn
+            p.y = rnd.choice((-1, 1)) * rnd.uniform(0.3, 1.0)
+            p.off = (n + rnd.uniform(0.0, 0.25)) / SMOKE_N
+            L.smoke.append(p)
+
+
+def _puff(p, te, high):
+    """A smoke cube at te: small out of the flame's tip, faster and further apart as it rises, gone at the top."""
+    fire, rise, lean = high
+    ph = (te / SMOKE_LIFE + p.off) % 1.0
+    size = p.s * (0.6 + 0.4 * RUIN._ss(0.0, 0.4, ph)) * RUIN._ss(0.0, 0.08, ph) * (1 - RUIN._ss(0.45, 1.0, ph))
+    if te - ph * SMOKE_LIFE < REST.SMOKE_FROM:               # born before the fire was there
+        size = 0.0
+    at, *_, tilt = FIRES[p.i]
+    part = 0.02 + 0.13 * ph
+    return at + Vector((tilt * (REST.SMOKE_AT + OUT * ph * ph) + p.x * part, lean * ph * ph + p.y * part,
+                        REST.SMOKE_AT * fire + rise * (0.55 * ph + 0.45 * ph * ph))), size
 
 
 def build(E, emit):
@@ -170,21 +257,26 @@ def build(E, emit):
         c = Vector(at) - base - Vector(PP.blocks[k]["home"])
         return RUIN._object(E, name, _cut(PP.blocks[k].data, c, size, cache))
 
-    stands = [*LEFT, *RIGHT, *STEPS, *_bed()]
+    stands = [(at, s if isinstance(s, tuple) else (s, s, s)) for at, s in (*LEFT, *RIGHT, *STEPS, *_bed())]
     for n, (at, s) in enumerate(stands):
-        ob = cut(f"low_stand_{n}", at, (s, s, s))
+        ob = cut(f"low_stand_{n}", at, s)
         ob.location = at
         ob.scale = (0.998,) * 3                              # (never in one plane with the pieces that fly off there)
         L.stand.append(ob)
-    L.boxes = [(Vector(c), s / 2) for c, s in stands] + [(Vector((x, 4.6, 1.5)), 0.5) for x in (-2.5, 2.5)]
+    L.boxes = [(Vector(c), Vector(s) / 2) for c, s in stands] + [(Vector((x, 4.6, 1.5)), Vector((0.5,) * 3)) for x in (-2.5, 2.5)]
 
-    # everything else of the blocks that go, in half cubes; round a standing part in slabs and quarter cubes
-    def standing(q):
-        return any(max(abs(q[i] - c[i]) for i in range(3)) < s / 2 for c, s in stands)
+    # everything else of the blocks that go, in half cubes; round a standing part in slabs, quarter cubes and halves of them
+    def stands_at(x, y, z):
+        return any(abs(x - c[0]) < s[0] / 2 and abs(y - c[1]) < s[1] / 2 and abs(z - c[2]) < s[2] / 2 for c, s in stands)
 
-    def loose(at, size):
+    def free(q):
+        """Which halves of a quarter cube go: (lower, upper)."""
+        return not stands_at(q[0], q[1], q[2] - 0.0625), not stands_at(q[0], q[1], q[2] + 0.0625)
+
+    def loose(at, size, under=False):
         p = Part()
         p.ob = cut(f"low_fly_{len(L.fly)}", at, size)
+        p.under = under                                      # (below a standing part: it can only drop)
         p.home, p.half, p.big = Vector(at), Vector(size) / 2, max(size)
         p.v, p.w, p.delay, p.turn = Vector(), Vector(), 0.0, 0.0
         L.fly.append(p)
@@ -194,30 +286,37 @@ def build(E, emit):
     for k, o in octants:
         c = base + Vector(PP.blocks[k]["home"]) + Vector(o) * 0.25
         layers = [[(c.x + x, c.y + y, c.z + z) for x in (-0.125, 0.125) for y in (-0.125, 0.125)] for z in (-0.125, 0.125)]
-        left = [[q for q in layer if not standing(q)] for layer in layers]
-        if len(left[0]) == len(left[1]) == 4:
+        whole = [all(free(q) == (True, True) for q in layer) for layer in layers]
+        if all(whole):
             loose(tuple(c), (0.5, 0.5, 0.5))
             continue
-        for layer in left:
-            if len(layer) == 4:
+        for layer, slab in zip(layers, whole):
+            if slab:
                 loose((c.x, c.y, layer[0][2]), (0.5, 0.5, 0.25))
-            else:
-                for q in layer:
-                    loose(q, (0.25, 0.25, 0.25))
+                continue
+            for x, y, z in layer:
+                low, high = free((x, y, z))
+                if low and high:
+                    loose((x, y, z), (0.25, 0.25, 0.25))
+                elif low:
+                    loose((x, y, z - 0.0625), (0.25, 0.25, 0.125), under=True)
+                elif high:
+                    loose((x, y, z + 0.0625), (0.25, 0.25, 0.125))
 
     # the cracks: strongest near the foot
     for ob in G.cracks:
         bpy.data.objects.remove(ob)
     G.cracks = []                                            # (REST.place() shows and hides them)
     rnd = random.Random(SEED)
-    low, G.crack_mix = REST._glow(emit, "gate_crack_low", (0.22, 0.03, 0.75), 1.3)
-    high, L.crack_mix = REST._glow(emit, "gate_crack_high", (0.22, 0.03, 0.75), 0.6)
+    glow = [REST._glow(emit, f"gate_crack_{n}", (0.22, 0.03, 0.75), strength) for n, (_, strength) in enumerate(GLOW)]
+    L.crack_mixes = [mix for _, mix in glow]
     for name, side in (("l", -1), ("r", 1)):
-        for part, mat, (verts, quads) in zip(("low", "high"), (low, high), _cracks(rnd, base, side)):
-            name_ = f"gate_crack_{part}_{name}"
-            ob = REST._lightless(RUIN._object(E, name_, REST._mesh(name_, verts, quads, mat)))
+        for n, (verts, quads) in enumerate(_cracks(rnd, base, side)):
+            name_ = f"gate_crack_{n}_{name}"
+            ob = REST._lightless(RUIN._object(E, name_, REST._mesh(name_, verts, quads, glow[n][0])))
             ob.location = (0, 0, 0)
             G.cracks.append(ob)
+    _smoke(E, G, L)
 
 
 # ------------------------------------------------------------------ the throws
@@ -230,6 +329,12 @@ def _draw(p, k, rnd):
     little sooner, so they part and do not cross. It turns only once it is off the ruin's edge."""
     x, y, z = p.home
     r = rnd.random
+    if p.under:                                              # the bed's lower halves: straight down, turning once below it
+        p.delay = 0.03 + 0.03 * r()
+        p.v = Vector((0, (0.1 + 0.3 * r()) * (1 if y > 4.6 else -1), -0.3 - 0.4 * r()))
+        p.w = Vector((math.copysign(rnd.uniform(1.5, 3.0), -p.v.y), rnd.uniform(-1.0, 1.0), rnd.uniform(-1.0, 1.0)))
+        p.turn = 0.22
+        return
     if abs(x) < 2:                                           # the sill: hopped off its front or its back edge
         layer = 0 if z < 1.25 else 1 if z < 1.5 else 2
         p.delay = (0.03, 0.015, 0.0)[layer] + 0.008 * r()
@@ -282,7 +387,7 @@ def _solve(E, pose):
     L = E.gate_low
     rnd = random.Random(SEED + 1)
     dragon = [(dt, RUIN._dragon_boxes(E, dt, pose)) for dt in RUIN.TIMES]
-    stands = [(c, Vector((h, h, h))) for c, h in L.boxes]
+    stands = L.boxes
     placed = {-1: [], 1: []}                                 # the pillars' pieces already thrown, on each side
     touch = 0
 
@@ -342,10 +447,10 @@ def settle(E, pose):
     L.settled = True
 
 
-def place(E, dt, pose):
+def place(E, dt, te, pose):
     L = E.gate_low
     if dt is None:
-        for ob in L.stand + [p.ob for p in L.fly]:
+        for ob in L.stand + [p.ob for p in L.fly + L.smoke]:
             _show(ob, False)
         return
     for ob in L.stand:
@@ -353,7 +458,10 @@ def place(E, dt, pose):
     for p in E.ruin:                                         # (these fly now: their copies are in L.fly)
         if p.stay:
             _show(p.ob, False)
-    L.crack_mix.inputs[0].default_value = RUIN._ss(0.0, 0.25, dt)
+    for mix in L.crack_mixes:
+        mix.inputs[0].default_value = RUIN._ss(0.0, 0.25, dt)
+    for p in L.smoke:                                        # (REST.place() has found the heights)
+        REST._pixel(p.ob, *_puff(p, te, E.gate_ruin.heights[p.i]))
     if dt > GONE_BY:
         for p in L.fly:
             _show(p.ob, False)
