@@ -45,6 +45,7 @@ import fix_ep02_0385_c917 as SWING                                    # noqa: E4
 import fix_ep02_0504_7ad1 as LOOK                                     # noqa: E402  the dragon's look (48.4 s to the end)
 import fix_ep02_0617_2abb as SWOOP                                    # noqa: E402  the dragon's dive (61.65-62.65 s)
 import fix_ep02_0646_6d5c as RUN                                      # noqa: E402  the run and the leap (64.63-67.56 s)
+import fix_ep02_0677_d7d5 as BURST                                    # noqa: E402  the dragon forces the portal open (67.71 s to the end)
 
 B = M.B
 STEVE0 = E1.STEVE2                         # where chapter 1 leaves Steve
@@ -170,6 +171,7 @@ def build(tl, tex_dir, assets, res, samples):
     DASH.build(E)
     SWING.build(E)
     RUN.build(E)
+    BURST.build(E)
     return E
 
 
@@ -1772,6 +1774,7 @@ def dragon(E, t):
         tip = D.head.matrix_world @ Vector((0, -1.25, -0.1))
         D.root.location = D.root.location + (want - tip) * w
         bpy.context.view_layer.update()
+    BURST.dragon(E, t)                               # the last dive: into the portal, stuck, and through
 
 
 def poof(E, t):
@@ -2776,6 +2779,7 @@ def apply(E, t):
     light(E, t)
     opening(E, t)
     portal(E, t)
+    BURST.portal(E, t)
     pad(E, t)
     junk(E, t)
     hit_cube(E, t)
@@ -2795,6 +2799,7 @@ def apply(E, t):
     DASH.dirt(E, t)
     RUN.sparks(E, t)
     camera(E, tc, name, t0, t1)
+    BURST.finish(E, t)
 
 
 # ------------------------------------------------------------------ the camera
@@ -3191,6 +3196,8 @@ def _cam(E, t, shot, t0, t1):
         away = Vector(((tk - gp(E, PORTAL)).x, (tk - gp(E, PORTAL)).y, 0)).normalized()
         sd = Vector((-away.y, away.x, 0))
         loc = tk + away * 4.2 + sd * 1.6 + Vector((0, 0, 1.4))
+        if BURST.on(E, t):                           # ... until the dragon breaks the frame open and shoves us back
+            return BURST.cam(E, t, loc, gp(E, PORTAL) + Vector((0, 0, 2.6)))
         return loc, gp(E, PORTAL) + Vector((0, 0, 2.6)), 20, 64.0, None, 0.15 + 0.4 * u
     return Vector((0, -8, 3)), Vector((0, 0, 1)), 30, 64.0, None, 0.0
 
@@ -3245,6 +3252,9 @@ def main():
     if os.environ.get("EP2_DRAGONCHECK"):            # the dragon's look against the old one: feet, bite, contacts, no render
         LOOK.report(E)
         return
+    if os.environ.get("EP2_BURSTCHECK"):             # the dragon in the portal: the frame, the leaves, the lens, no render
+        BURST.report(E)
+        return
     M._render(E, frames, out, apply, M.finish_forest)
 
 
@@ -3258,6 +3268,7 @@ SWING.R = sys.modules[__name__]
 LOOK.R = sys.modules[__name__]
 SWOOP.R = sys.modules[__name__]
 RUN.R = sys.modules[__name__]
+BURST.R = sys.modules[__name__]
 HIT.SHOWS, HIT.PUSH = SPILL.BRICK_SHOWS, SPILL.BRICK_PUSH      # the red brick shoves out last, amid the mess
 
 if __name__ == "__main__":
