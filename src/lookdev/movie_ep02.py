@@ -42,6 +42,7 @@ import fix_ep02_0285_998d as LIFE                                     # noqa: E4
 import fix_ep02_0303_9b08 as CORNER                                   # noqa: E402  Steve cornered (30.31-33.31 s)
 import fix_ep02_0368_108f as DASH                                     # noqa: E402  the sprint to the button (36.84-38.04 s)
 import fix_ep02_0385_c917 as SWING                                    # noqa: E402  the fist on the button (38.54-39.84 s)
+import fix_ep02_0504_5b41 as LOOK                                     # noqa: E402  the dragon's look (48.4 s to the end)
 
 B = M.B
 STEVE0 = E1.STEVE2                         # where chapter 1 leaves Steve
@@ -633,21 +634,10 @@ def _ripple(E):
 
 
 def _dragon(E, assets):
-    from dragon import build_dragon, mc
+    from dragon import build_dragon
     E.D = build_dragon(E.sc, assets, scale=DRAGON_SCALE)
     E.D.root.location = (0, 0, -400)
-    bpy.ops.mesh.primitive_cube_add(size=1)
-    mo = bpy.context.active_object
-    mo.name = "dragon_mouth_inside"
-    mm = bpy.data.materials.new("dragon_mouth")
-    mm.use_nodes = True
-    mb = mm.node_tree.nodes["Principled BSDF"]
-    mb.inputs["Base Color"].default_value = (0.12, 0.01, 0.02, 1)
-    mb.inputs["Roughness"].default_value = 0.6
-    mo.data.materials.append(mm)
-    mo.parent = E.D.head
-    mo.location = mc((0, 4.0, -15))
-    mo.scale = (10 / 16, 13 / 16, 2.2 / 16)
+    LOOK.redress(E.D)                       # the lean dragon on the same joints (its mouth is part of it)
 
 
 def _burst(E):
