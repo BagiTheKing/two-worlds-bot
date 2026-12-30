@@ -40,15 +40,18 @@ STANDS = tuple((Vector((-2.5, 4.6, z)), 0.5) for z in (1.5, 2.5, 3.5)) + tuple((
     + ((Vector((-2.75, 4.85, 4.25)), 0.25), (Vector((2.75, 4.35, 3.25)), 0.25), (Vector((-2.875, 4.225, 4.125)), 0.125),
        (Vector((-2.125, 4.975, 4.125)), 0.125), (Vector((2.125, 4.975, 3.125)), 0.125), (Vector((2.875, 4.975, 3.125)), 0.125))
 
-# base, width, depth, how big its cubes are. The right one burns on the front right corner of its stump: from the camera on
-# Steve (6.92-9.63 s) that is clear of his hair
-FIRES = ((Vector((-2.4, 4.4, 4.0)), 0.6, 0.4, 1.0), (Vector((2.85, 4.25, 3.5)), 0.3, 0.3, 0.7))
+# base, width, depth, how big its cubes are, how far its tips lean to +x. The right one burns on the outer front corner of
+# its stump and leans outward: from the camera on Steve (6.92-9.63 s) that is clear of his hair
+FIRES = ((Vector((-2.4, 4.4, 4.0)), 0.6, 0.4, 1.0, 0.0), (Vector((2.88, 4.25, 3.5)), 0.24, 0.3, 0.7, 0.12))
 FIRE_LIFE = 0.7
-SMOKE_N, SMOKE_LIFE, SMOKE_FROM = 14, 2.6, 0.9
+SMOKE_N, SMOKE_LIFE, SMOKE_FROM = 10, 2.6, 0.9
+SMOKE_AT = 0.6                                               # it starts inside the flame tips (part of the fire's height)
 GAP = 0.10                                                   # how far the dragon stays from fire and smoke
-# what is tried, the best first: the fire's height; how high the smoke rises, how far it leans back (+y, off the dragon)
+# what is tried, the best first: the fire's height; how high the smoke rises, how far it leans back (+y, off the dragon):
+# the most upright column first, the short ones last
 HEIGHTS = (0.85, 0.80, 0.75, 0.70, 0.65, 0.60)
-COLUMNS = tuple((rise, lean) for rise in (1.9, 1.7, 1.5, 1.3, 1.1, 0.9) for lean in (0.5, 0.8, 1.1, 1.4))
+COLUMNS = tuple((rise, lean) for lean in (0.2, 0.5, 0.8, 1.1) for rise in (1.9, 1.7, 1.5, 1.3)) \
+    + tuple((rise, lean) for rise in (1.1, 0.9) for lean in (0.2, 0.5, 0.8, 1.1))
 
 # colour, strength; the climbing flames of that colour: how many, sizes, how much of the fire's height they climb
 FLAMES = (("core", (1.0, 0.62, 0.12), 1.6, 4, (0.15, 0.21), 0.60),
@@ -182,9 +185,9 @@ def build(E, emit):
 
     G.fire, G.smoke = [], []
     looks = [(_mesh(f"gate_fire_{f[0]}", *CUBE, _glow(emit, f"gate_fire_{f[0]}", f[1], f[2])[0]), *f[3:]) for f in FLAMES]
-    puff = _mesh("gate_smoke", *CUBE, flat("gate_smoke", (85, 82, 90), rough=1.0, spec=0.0))
+    puff = _mesh("gate_smoke", *CUBE, flat("gate_smoke", (120, 116, 126), rough=1.0, spec=0.0))
     G.bed = []
-    for i, (at, wide, deep, big) in enumerate(FIRES):
+    for i, (at, wide, deep, big, tilt) in enumerate(FIRES):
         for n, (x, y, z, s, look) in enumerate(BED):
             p = Part()
             p.ob = _lightless(RUIN._object(E, f"gate_bed_{i}_{n}", looks[look][0]))
@@ -204,8 +207,9 @@ def build(E, emit):
         for n in range(SMOKE_N):
             p = Part()
             p.ob = _lightless(RUIN._object(E, f"gate_smoke_{i}_{n}", puff))
-            p.i, p.s = i, rnd.uniform(0.16, 0.22) * (0.5 + 0.5 * big)
-            p.x, p.y = rnd.uniform(-0.04, 0.04), rnd.uniform(-0.04, 0.04)
+            p.i, p.s = i, rnd.uniform(0.26, 0.36) * (0.7 + 0.3 * big)
+            out = 1 if n % 2 else -1                         # to one side and the other in turn: a stepped outline
+            p.x, p.y = tilt * SMOKE_AT + out * rnd.uniform(0.03, 0.07), rnd.choice((-1, 1)) * rnd.uniform(0.02, 0.06)
             p.off = (n + rnd.uniform(0.0, 0.2)) / SMOKE_N
             p.turn = rnd.uniform(0, 6.28)
             G.smoke.append(p)
@@ -326,18 +330,20 @@ def _sweep(E, passes, pose):
     return out
 
 
-def _in_fire(q, wide, deep, fire):
+def _in_fire(q, wide, deep, tilt, fire):
     """Which points (from the fire's base) are in a flame this high: wide below, half as wide at its top."""
-    thin = 1 - 0.5 * np.clip(q[:, 2] / fire, 0, 1)
-    return (np.abs(q[:, 0]) < wide / 2 * thin + GAP) & (np.abs(q[:, 1]) < deep / 2 * thin + GAP) \
+    up = np.clip(q[:, 2] / fire, 0, 1)
+    thin = 1 - 0.5 * up
+    return (np.abs(q[:, 0] - tilt * up) < wide / 2 * thin + GAP) & (np.abs(q[:, 1]) < deep / 2 * thin + GAP) \
         & (q[:, 2] > 0) & (q[:, 2] < fire + GAP)
 
 
-def _in_smoke(q, fire, rise, lean):
+def _in_smoke(q, tilt, fire, rise, lean):
     """Which points are in the smoke, along its slanted path."""
-    ph = (q[:, 2] - 0.78 * fire) / rise
+    ph = (q[:, 2] - SMOKE_AT * fire) / rise
     y = lean * np.clip(ph, 0, 1)
-    return (np.abs(q[:, 0]) < 0.17 + GAP) & (np.abs(q[:, 1] - y) < 0.14 + GAP) & (ph > -0.05) & (ph < 1 + GAP / rise)
+    return (np.abs(q[:, 0] - tilt * SMOKE_AT) < 0.28 + GAP) & (np.abs(q[:, 1] - y) < 0.25 + GAP) \
+        & (ph > -0.05) & (ph < 1 + GAP / rise)
 
 
 def _heights(E, passes, pose):
@@ -360,9 +366,9 @@ def _heights(E, passes, pose):
               % (len(hit), hit[0], hit[-1]), flush=True)
         return a
 
-    for name, (at, wide, deep, _) in zip(("left", "right"), FIRES):
-        fire = best(name + " fire", at, HEIGHTS, lambda q, f: _in_fire(q, wide, deep, f))
-        out.append((fire, *best(name + " smoke", at, COLUMNS, lambda q, c: _in_smoke(q, fire, *c))))
+    for name, (at, wide, deep, _, tilt) in zip(("left", "right"), FIRES):
+        fire = best(name + " fire", at, HEIGHTS, lambda q, f: _in_fire(q, wide, deep, tilt, f))
+        out.append((fire, *best(name + " smoke", at, COLUMNS, lambda q, c: _in_smoke(q, tilt, fire, *c))))
     for c, h in STANDS:
         hit = [dt for dt, p in sweep if len(p) and (np.abs(p - np.array(c)) < h - 0.01).all(axis=1).any()]
         if hit:
@@ -424,7 +430,7 @@ def place(E, dt, te, pose, passes=()):
         high = G.heights[p.i][0] * p.climb * (0.4 + 0.6 * grow)
         sway = 0.03 * ph * math.sin(2 * math.pi * (ph + 3 * p.off))
         thin = 1 - 0.5 * ph                                  # narrower toward the top
-        _pixel(p.ob, FIRES[p.i][0] + Vector((p.x * thin + sway, p.y * thin, size / 2 + (high - p.s / 2) * ph)), size)
+        _pixel(p.ob, FIRES[p.i][0] + Vector((p.x * thin + sway + FIRES[p.i][4] * p.climb * ph, p.y * thin, size / 2 + (high - p.s / 2) * ph)), size)
     for p in G.smoke:
         ph = (te / SMOKE_LIFE + p.off) % 1.0
         fire, rise, lean = G.heights[p.i]
@@ -432,4 +438,4 @@ def place(E, dt, te, pose, passes=()):
         if te - ph * SMOKE_LIFE < SMOKE_FROM:                # born before the fire was there
             size = 0.0
         sway = 0.03 * math.sin(2 * math.pi * ph + p.turn)
-        _pixel(p.ob, FIRES[p.i][0] + Vector((p.x + sway, p.y + lean * ph, 0.78 * fire + rise * ph)), size)
+        _pixel(p.ob, FIRES[p.i][0] + Vector((p.x + sway, p.y + lean * ph, SMOKE_AT * fire + rise * ph)), size)
