@@ -27,8 +27,11 @@ HIDE, BELLY, EDGE, BONE, FINGER, PLATE = range(6)
 EPS = 0.1                                        # no block's end is thinner than this (px)
 
 # the trunk in the body's space: z, width, top y, bottom y (deep shoulders, a full waist and belly)
-TRUNK = [(-18, 12, 2, 15), (-12, 20, 0, 21), (0, 22, -1, 24), (12, 20, 0, 23), (24, 17, 0, 20), (34, 17, 0, 19),
-         (42, 14, 1, 15), (50, 10, 1, 11)]
+TRUNK = [(-18, 12, 2, 15), (-12, 20, 0, 22), (0, 22, -1, 26), (12, 22, 0, 26), (24, 20, 0, 24), (34, 20, 0, 22),
+         (42, 16, 1, 17), (50, 10, 1, 11)]
+# how far the flanks' top edge lies below the back's ridge (z, px): more behind the wings, so the plates show from below
+FLANK = [(-18, 1.8), (-12, 2.5), (0, 2.5), (12, 3.0), (24, 4.2), (34, 4.2), (42, 3.2), (50, 2.0)]
+RIDGE = 0.42                                     # the ridge's width, of the trunk's
 # the snout in the head's space, and the jaw in its own: z, centre y, width, height. The mouth is shallow, so what it
 # holds shows above and below it; the lips lie where they always did
 SNOUT = [(-9.0, 0.6, 12.0, 7.0), (-17.0, 1.3, 10.6, 5.4), (-24.0, 1.3, 9.6, 5.2)]
@@ -136,10 +139,12 @@ class _Maker:
         self.D = D
         self.col = D.root.users_collection[0]
         self.solid_mats = [_hide(), _flat("dragon_belly", (30, 30, 42)), _flat("dragon_edge", (44, 44, 58)),
-                           _flat("dragon_bone", (110, 108, 122)), _flat("dragon_finger", (145, 143, 155)),
-                           _flat("dragon_plate", (125, 122, 136))]
+                           # (a trace of their own light: the greys stay apart from the hide in the shade too)
+                           _flat("dragon_bone", (158, 156, 168), emission=0.06),
+                           _flat("dragon_finger", (186, 184, 194), emission=0.06),
+                           _flat("dragon_plate", (164, 162, 174), emission=0.06)]
         self.membrane = _flat("dragon_membrane", (12, 11, 17))
-        self.tooth = _flat("dragon_tooth", (210, 205, 195))
+        self.tooth = _flat("dragon_tooth", (176, 170, 157))
         self.claw = _flat("dragon_claw", (112, 100, 132))
         self.mouth = _flat("dragon_mouth", (132, 8, 92), emission=0.3)          # flesh with a faint glow of its own
         self.eye = _flat("dragon_eye", (232, 60, 255), emission=2.4)
@@ -195,7 +200,7 @@ class _Maker:
 
     def spines(self, key, parent, rows):
         """Upright grey plates, 2 px thick. rows: (z, the back's y there, height, base length, pointedness 0..1)."""
-        bl = [((0, y + 0.9, z), (2.0, d), (0, y - h, z + _mix(0.15, 0.5, p) * h),
+        bl = [((0, y + 1.4, z), (2.0, d), (0, y - h, z + _mix(0.15, 0.5, p) * h),
                (_mix(1.6, 0.5, p), _mix(0.65 * d, 0.6, p)), PLATE, "y") for z, y, h, d, p in rows]
         return self.solid(key, parent, bl, bevel=0.15, edge=PLATE)
 
@@ -260,11 +265,11 @@ def _body(mk, D):
     bl = []
     for a, b in zip(TRUNK, TRUNK[1:]):           # each block's back edge laps over the next one, half a pixel
         # its flanks stop a step below the back and a narrow ridge goes on top: the plates show past it from below
-        sa, sb = (min(2.5, 0.14 * (s[3] - s[2])) for s in (a, b))
+        sa, sb = (_along(FLANK, s[0], 1) for s in (a, b))
         bl.append(((0, (a[2] + sa + a[3]) / 2, a[0]), (a[1] - 1, a[3] - a[2] - sa - 1),
                    (0, (b[2] + sb + b[3]) / 2, b[0] + 0.7), (b[1], b[3] - b[2] - sb), HIDE))
-        bl.append(((0, a[2] + 0.5 + sa / 2 + 0.7, a[0] + 0.1), (a[1] * 0.55 - 0.6, sa + 1.4),
-                   (0, b[2] + sb / 2 + 0.7, b[0] + 0.6), (b[1] * 0.55, sb + 1.4), HIDE))
+        bl.append(((0, a[2] + 0.5 + sa / 2 + 0.7, a[0] + 0.1), (a[1] * RIDGE - 0.6, sa + 1.4),
+                   (0, b[2] + sb / 2 + 0.7, b[0] + 0.6), (b[1] * RIDGE, sb + 1.4), HIDE))
     mk.solid("trunk", body, bl)
     plates = []
     for s in (-1, 1):
@@ -278,7 +283,7 @@ def _body(mk, D):
             h0, top, _ = _trunk(z)
             z2 = z + 2.6
             h1, _, bot = _trunk(z2)
-            plates.append(((s * (h0 - 0.1), top + 3.5, z), (1.8, 2.8), (s * (h1 - 0.1), bot - 2.5, z2), (1.8, 2.0),
+            plates.append(((s * (h0 - 0.1), top + _along(FLANK, z, 1) + 0.9, z), (1.8, 2.8), (s * (h1 - 0.1), bot - 2.5, z2), (1.8, 2.0),
                            HIDE, "y"))
     for z0, z1 in ((-14, -5), (-6.5, 2.5), (1, 10), (8.5, 17.5), (16, 25)):                        # belly plates
         a, b = _trunk(z0), _trunk(z1)
@@ -292,7 +297,7 @@ def _body(mk, D):
         for z0, z1 in zip(zs, zs[1:]):
             e = []
             for z in (z0, z1):
-                a = _trunk(z)[0] * 0.55 - 1.0                     # from inside the ridge
+                a = _trunk(z)[0] * RIDGE - 1.0                    # from inside the ridge
                 o = 14.0 if z <= 14 else _trunk(z)[0] + 0.5
                 e.append(((s * (a + o) / 2, 1.7, z), (o - a, 0.5)))
             web.append((e[0][0], e[0][1], e[1][0], e[1][1], 0))
@@ -306,15 +311,19 @@ def _neck(mk, D):
     for i, p in enumerate(D.neck):
         (w0, h0), (w1, h1) = size(i), size(i + 1)
         back, front = (6.0 if i == 0 else 1.0), (-11.0 if i < 4 else -7.0)
-        mk.solid(f"neck_block_{i}", p, [((0, 0, back), (w0 + 0.6, h0 + 0.6), (0, 0, front), (w1 - 1.2, h1 - 1.2), HIDE)],
+        c0, c1 = 0.2 * h0, 0.2 * h1                              # low flanks and a narrow ridge, as on the back
+        mk.solid(f"neck_block_{i}", p, [
+            ((0, c0 / 2, back), (w0 + 0.6, h0 + 0.6 - c0), (0, c1 / 2, front), (w1 - 1.2, h1 - 1.2 - c1), HIDE),
+            ((0, (c0 + 0.7 - h0 - 0.6) / 2, back - 0.1), (w0 * 0.5, c0 + 0.7),
+             (0, (c1 + 0.7 - h1 + 1.2) / 2, front + 0.1), (w1 * 0.5 - 0.6, c1 + 0.7), HIDE)],
                  bevel=0.15, edge=HIDE)                          # the step is the joint's only mark: no light edge
         small = [((0, h0 / 2 + 0.3, 0.6), (w0 * 0.62, 1.5), (0, h1 / 2 - 0.5, front + 0.8), (w1 * 0.5, 1.5), BELLY)]
         if i < 4:                                                # (the skull covers the last one)
             for s in (-1, 1):
-                small.append(((s * (w0 / 2 + 0.3), -1.2, 0.4), (1.4, h0 * 0.52), (s * (w1 / 2 - 0.2), -1.0, -8.0),
+                small.append(((s * (w0 / 2 + 0.3), -0.4, 0.4), (1.4, h0 * 0.52), (s * (w1 / 2 - 0.2), -0.4, -8.0),
                               (1.2, h0 * 0.32), HIDE))
             top = -_mix(h0 + 0.6, h1 - 1.2, (back + 4.0) / (back - front)) / 2
-            mk.spines(f"spines_neck_{i}", p, [(-4.0, top + 0.05, _mix(4.5, 3.5, i / 3), 4.5, 0.0)])
+            mk.spines(f"spines_neck_{i}", p, [(-4.0, top + 0.05, _mix(5.0, 4.5, i / 3), 4.8, 0.0)])
         mk.solid(f"neck_plates_{i}", p, small, bevel=0.15, edge=-1)
 
 
@@ -327,15 +336,20 @@ def _tail(mk, D):
                                        ((0, 0, 0.5), (7.0, 1.6), (0, 0, 5), (0.6, 0.6), PLATE)], bevel=0.12)
             continue
         a, b = size(i), size(i + 1)
-        mk.solid(f"tail_block_{i}", p, [((0, 0, -8.0 if i == 0 else -1.0), (a - 0.5,) * 2, (0, 0, 11.0), (b + 0.3,) * 2,
-                                         HIDE)], bevel=0.15, edge=HIDE)
-        mk.spines(f"spines_tail_{i}", p, [(4.5, -_mix(a - 0.5, b + 0.3, 5.5 / 12) / 2 + 0.05, _mix(4.0, 6.0, i / 10), 5.0,
-                                           i / 10)])
+        back = -8.0 if i == 0 else -1.0
+        a, b = a - 0.5, b + 0.3
+        ca, cb = 0.22 * a, 0.22 * b                              # low flanks and a narrow ridge, as on the back
+        mk.solid(f"tail_block_{i}", p, [
+            ((0, ca / 2, back), (a, a - ca), (0, cb / 2, 11.0), (b, b - cb), HIDE),
+            ((0, (ca + 0.5 - a) / 2, back + 0.1), (max(2.2, a * 0.5), ca + 0.5),
+             (0, (cb + 0.5 - b) / 2, 10.9), (max(2.2, b * 0.5), cb + 0.5), HIDE)], bevel=0.15, edge=HIDE)
+        mk.spines(f"spines_tail_{i}", p, [(4.5, -_mix(a, b, (4.5 - back) / (11.0 - back)) / 2 + 0.05,
+                                           _mix(5.0, 6.0, i / 10), 5.4, i / 10)])
 
 
 def _tooth(x, y, z, end):
     """One short blunt block from y to end."""
-    return ((x, y, z), (1.4, 1.4), (x, end, z), (0.9, 0.9), 0, "y")
+    return ((x, y, z), (1.2, 1.3), (x, end, z), (0.9, 1.0), 0, "y")
 
 
 def _head(mk, D):
@@ -358,13 +372,14 @@ def _head(mk, D):
         eyes.append(((s * 4.2, -3.0, -9.7), (0.8, 1.4), (s * 7.7, -3.6, -9.7), (0.8, 2.0), 0, "x"))
         eyes.append(((s * 7.55, -3.6, -10.1), (0.5, 2.0), (s * 7.55, -3.9, -6.4), (0.5, 1.4), 0, "z"))
         # the teeth: the upper ones stand on the lip's outside, clear of the jaw; the lower ones inside the shut mouth
-        for z, ln in ((-23.2, 2.6), (-20.6, 1.6), (-18.0, 1.6), (-15.4, 1.6), (-12.9, 1.6)):
+        for z, ln in ((-23.2, 2.6), (-21.1, 1.6), (-19.0, 1.6), (-16.9, 1.6), (-14.8, 1.6)):
             teeth.append(_tooth(s * (_along(SNOUT, z, 2) / 2 + 0.1), 3.2, z, 3.2 + ln))
-        for z in (-15.2, -12.3, -9.5, -6.7):
+        for z in (-15.2, -13.1, -11.0, -8.9):
             low.append(_tooth(s * (_along(JAW[2:], z, 2) / 2 - 0.6), 0.4, z, 0.4 - 1.6))
-        horns.append(((s * 4.2, -7.2, 1.5), (4.0, 5.0), (s * 4.8, -12.5, 4.0), (3.3, 4.2), PLATE, "y"))
-        horns.append(((s * 4.77, -12.2, 3.9), (2.9, 3.8), (s * 5.2, -17.0, 7.5), (1.5, 1.7), PLATE, "y"))
+        horns.append(((s * 5.0, -6.8, 3.0), (3.8, 4.4), (s * 6.2, -12.8, 4.0), (3.3, 3.8), PLATE, "y"))
+        horns.append(((s * 6.15, -12.5, 3.95), (2.9, 3.4), (s * 7.0, -17.8, 5.4), (1.9, 2.1), PLATE, "y"))
     mk.solid("horns", head, horns, bevel=0.2, edge=PLATE)
+    mk.spines("spines_head", head, [(2.6, -7.75, 3.5, 4.2, 0.0)])     # the fifth neck block's plate: the skull covers it
     mk.solid("head_plates", head, small, bevel=0.25)
     mk.solid("eyes", head, eyes, mats=[mk.eye], bevel=0)
     mk.solid("teeth_up", head, teeth, mats=[mk.tooth], bevel=0)
@@ -387,7 +402,7 @@ def _wing(mk, D, side, sx):
     f1, f2, f3 = (-55.0, 2.5), (-30.0, 26.0), (0.0, 57.0)
     # thick and grey along the front edge, bent at the elbow (back and down): folded it is a limb along the flank
     mk.solid(f"arm_{side}", w, [
-        ((1.5, 0.6, 0.0), (4.6, 4.2), (-8.5, 0.75, 1.1), (6.4, 5.4), HIDE),   # (it ends in the body's shoulder knob)
+        ((1.5, 0.6, 0.0), (4.6, 4.2), (-8.5, 0.75, 1.1), (6.4, 5.4), BONE),  # (it ends in the body's shoulder knob)
         ((-8.0, 0.75, 1.0), (7.0, 6.0), (-28.0, 1.3, 3.5), (6.6, 5.6), BONE),
         ((-24.6, 1.3, 3.2), (5.4, 4.6), (-28.2, 1.3, 3.5), (7.5, 6.5), BONE),                # the elbow's knot
         ((-28.2, 1.3, 3.5), (7.5, 6.5), (-31.8, 1.2, 3.2), (5.4, 4.6), BONE),
@@ -460,22 +475,22 @@ def _legs(mk, D, side, sx):
     f, ft, ff, r, rt, rf = D.legs[side]
     # solid block legs: a strong shoulder in front, a haunch behind. Each starts inside the body and ends on the same
     # joint; a shin is a little narrower than the end it hinges in (no two faces in one plane)
-    mk.solid(f"fleg_upper_{side}", f, [((2.0, -5.0, 0.0), (7.0, 8.0), (1.1, 8.5, -0.4), (6.9, 7.9), HIDE, "y"),
-                                       ((1.2, 7.8, -0.4), (6.2, 7.2), (0.0, 21.2, -1.0), (6.5, 7.5), HIDE, "y")], sx=sx, bevel=0.4)
-    mk.solid(f"fleg_shin_{side}", ft, [((0, -1.6, 0), (6.0, 7.0), (0, 11.5, 0.3), (5.9, 6.6), HIDE, "y"),
-                                       ((0, 11.0, 0.3), (5.3, 6.0), (0, 24.0, 0), (5.5, 6.0), HIDE, "y")], sx=sx, bevel=0.35)
-    _foot(mk, f"ffoot_{side}", ff, sx, ((4.0, 4.0), (-12.0, 4.0)), 2.1,
-          [((0, 2.0, 3.2), (5.8, 3.7), (0, 2.1, -4.2), (6.5, 3.6), HIDE, "z")],
-          ((-3.6, -8.4, 1.9, 2.8), (-10.8, 1.1)),
+    mk.solid(f"fleg_upper_{side}", f, [((2.4, -5.0, 0.0), (8.6, 12.0), (1.4, 8.5, -0.4), (8.2, 11.0), HIDE, "y"),
+                                       ((1.4, 7.8, -0.4), (7.4, 10.0), (0.0, 21.2, -1.0), (6.5, 7.5), HIDE, "y")], sx=sx, bevel=0.4)
+    mk.solid(f"fleg_shin_{side}", ft, [((0, -1.6, 0), (5.7, 6.6), (0, 11.5, 0.3), (5.3, 6.0), HIDE, "y"),
+                                       ((0, 11.0, 0.3), (4.8, 5.4), (0, 24.0, 0), (5.0, 5.4), HIDE, "y")], sx=sx, bevel=0.35)
+    _foot(mk, f"ffoot_{side}", ff, sx, ((4.0, 4.0), (-12.0, 4.0)), 2.6,
+          [((0, 2.0, 3.2), (6.8, 3.7), (0, 2.1, -4.2), (7.8, 3.6), HIDE, "z")],
+          ((-3.6, -8.4, 2.2, 2.8), (-10.8, 1.1)),
           ((0, 2.4, 2.6), (1.6, 1.6), (0, 3.4, 4.0), (0.7, 0.7), 0, "z"))
-    mk.solid(f"rleg_thigh_{side}", r, [((6.0, -5.0, 1.0), (11.0, 15.0), (4.6, 6.0, 0.0), (10.6, 14.6), HIDE, "y"),
-                                       ((4.6, 5.4, 0.0), (9.9, 13.6), (2.4, 19.5, -2.2), (9.4, 12.4), HIDE, "y"),
-                                       ((2.5, 18.8, -2.1), (8.6, 11.5), (0.0, 33.6, -4.0), (8.5, 11.0), HIDE, "y")], sx=sx)
-    mk.solid(f"rleg_shin_{side}", rt, [((0, -2.0, -0.2), (7.5, 9.0), (0, 14.5, 1.9), (7.1, 8.3), HIDE, "y"),
-                                       ((0, 14.0, 1.8), (6.4, 7.5), (0, 32.4, 4.1), (6.0, 7.0), HIDE, "y")], sx=sx, bevel=0.4)
-    _foot(mk, f"rfoot_{side}", rf, sx, ((9.0, 6.0), (-20.0, 4.0)), 4.0,
-          [((0, 3.0, 3.2), (9.4, 5.5), (0, 3.1, -7.0), (11.0, 5.4), HIDE, "z")],
-          ((-6.2, -14.4, 3.4, 4.2), (-17.8, 1.8)),
+    mk.solid(f"rleg_thigh_{side}", r, [((6.8, -6.0, 1.0), (12.0, 19.0), (5.2, 6.0, 0.0), (11.8, 18.6), HIDE, "y"),
+                                       ((4.9, 5.4, 0.0), (11.2, 17.4), (2.4, 19.5, -2.2), (10.0, 14.6), HIDE, "y"),
+                                       ((2.5, 18.8, -2.1), (9.2, 13.4), (0.0, 33.6, -4.0), (8.0, 10.4), HIDE, "y")], sx=sx)
+    mk.solid(f"rleg_shin_{side}", rt, [((0, -2.0, -0.2), (6.8, 8.2), (0, 14.5, 1.9), (6.3, 7.3), HIDE, "y"),
+                                       ((0, 14.0, 1.8), (5.6, 6.5), (0, 32.4, 4.1), (5.6, 6.4), HIDE, "y")], sx=sx, bevel=0.4)
+    _foot(mk, f"rfoot_{side}", rf, sx, ((9.0, 6.0), (-20.0, 4.0)), 5.2,
+          [((0, 3.0, 3.2), (12.0, 5.5), (0, 3.1, -7.0), (14.8, 5.4), HIDE, "z")],
+          ((-6.2, -14.4, 4.4, 4.2), (-17.8, 1.8)),
           ((0, 3.2, 2.4), (2.4, 2.4), (0, 4.8, 4.0), (1.0, 1.0), 0, "z"))
 
 
