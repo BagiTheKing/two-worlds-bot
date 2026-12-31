@@ -20,7 +20,7 @@ R = None                                    # the movie_ep02 module (it sets thi
 
 T0 = 39.739                                 # the beat 'smash', which the times below are written against
 GO = 39.839                                 # the button breaks (smash_at): the first moment of the shot
-PIN = 39.875                                # from here the fist stays on one spot of the stone
+PIN = 39.87                                 # from here the fist stays on one spot of the stone
 LET, UP = 40.28, 40.70                      # he shoves himself up
 YAW = SWING.YAW                             # the film's 90 and the idle's -14
 _sp, _rot, X, Y, Z, NAMES = DASH._sp, FIX._rot, FIX.X, FIX.Y, FIX.Z, SWING.NAMES
@@ -49,11 +49,14 @@ def _let(c):
 
 
 # ------------------------------------------------------------------ the pieces
-#      which way (degrees, 0 = +x, 90 = +y), sideways m/s, up m/s; the smallest piece first. The low ones go past the stone's edges,
-#      the high ones out of the top. None towards Steve (180), the lens (-64 to -69) or the oak's trunk (x > 2, y > 0)
-WAYS = [(-100, 4.6, 0.6), (-112, 5.0, 0.7), (86, 2.0, 7.4), (-12, 1.5, 5.6), (-33, 4.8, 1.2), (106, 2.0, 7.9), (62, 5.0, 0.8),
-        (-38, 1.3, 6.0), (-22, 4.2, 1.7)]
-START, OVER = 0.25, 0.08                    # from the button's centre: outside the fist; and over the stone
+#      where it starts (metres from the button's centre, degrees: 0 = +x, 90 = +y), which way it flies, sideways m/s, up m/s; the
+#      smallest piece first. In the picture they stay apart: two past the stone's near edge at the left, two up through the gap
+#      between his head and the pickaxe, one up to the right of the pickaxe, one flat out to the right, three low past the right
+#      edge, each at its own height. None towards Steve (180), the lens (-64 to -69) or the oak's trunk (x > 2, 0 < y < 1)
+WAYS = [(0.25, -97, -97, 4.6, 0.4), (0.25, -114, -116, 5.0, 1.2), (0.25, 115, 140, 3.4, 8.6), (0.29, 128, 128, 4.0, 10.2),
+        (0.25, -38, -38, 3.8, 0.5), (0.40, -14, -14, 3.2, 6.2), (0.25, -22, -22, 4.8, 1.3), (0.36, -30, -4, 5.5, 3.2),
+        (0.25, 50, 50, 4.6, 2.3)]
+OVER = 0.08                                 # over the stone
 
 
 def shards(E, t):
@@ -67,10 +70,11 @@ def shards(E, t):
 def _build_shards(E):
     mid = R.gp(E, R.PILLAR + Vector((0.5, 0.5, 0))) + Vector((0, 0, 1.0 + OVER))
     E.shat_bits = []
-    for (ob, _, w, s), (way, side, up) in zip(sorted(E.button_shards, key=lambda x: x[3]), WAYS):
-        a = math.radians(way)
-        d = Vector((math.cos(a), math.sin(a), 0))
-        p0, v, land = mid + d * START, d * side + Vector((0, 0, up)), 0.5
+
+    def flat_way(deg):
+        return Vector((math.cos(math.radians(deg)), math.sin(math.radians(deg)), 0))
+    for (ob, _, w, s), (far, at_, way, side, up) in zip(sorted(E.button_shards, key=lambda x: x[3]), WAYS):
+        p0, v, land = mid + flat_way(at_) * far, flat_way(way) * side + Vector((0, 0, up)), 0.5
         for _ in range(4):
             at = R.T._ballistic(p0, v, land)
             land = R.T._land_time(p0, v, E.ground(at.x, at.y) + s / 2)
@@ -78,10 +82,14 @@ def _build_shards(E):
 
 
 # ------------------------------------------------------------------ the body, on top of where the swing leaves it
-LEAN = [(GO, 0.0), (39.90, 5.0), (40.02, 2.0), (40.25, 3.0)]                    # thrown on after the fist, a small rebound, his weight
-WHIP = [(GO, 0.0), (39.93, 3.0), (40.05, 0.0), (40.25, 1.5)]                    # his head goes a little further
-LAG = 0.03
-HIPS = [(GO, 0.0), (39.90, 0.03), (40.02, 0.005), (40.25, 0.02)]                # deeper than the swing's last, metres
+# three different outlines: thrown on after the fist (39.94), knocked back up by the stone (40.05), his weight sinking onto the arm
+# (40.21 and on, until he lets go)
+LEAN = [(GO, 0.0), (39.94, 9.0), (40.05, -2.0), (40.21, 7.0), (LET, 7.5)]
+WHIP = [(GO, 0.0), (39.95, 7.0), (40.05, -5.0), (40.21, 6.0), (LET, 6.5)]       # his head goes further, both ways
+LAG = 0.02
+HIPS = [(GO, 0.0), (39.94, 0.06), (40.05, -0.02), (40.21, 0.045), (LET, 0.05)]  # deeper than the swing's last, metres
+TWIST = [(GO, 0.0), (39.94, -3.0), (40.06, 0.0), (40.25, 6.0)]                  # his right shoulder comes through late ...
+FREE = [(GO, 0.0), (39.95, -5.0), (40.10, 26.0), (40.25, 42.0)]                 # ... and the arm on it, from far behind him
 DOWN = 40.00                                # the back foot is flat on the grass
 STEP = (40.42, 40.64, 0.05)                 # the front foot's one small step: lift, down, how high
 
@@ -116,13 +124,23 @@ def _legs(E, c, p):
     return need, feet
 
 
+def _lean(E, c):
+    """LEAN, as much of it as his chest has room for in front of the stone (measured in build)."""
+    v = _sp(c, LEAN)
+    return v * (E.shat_lean if v > 0 else E.shat_back)
+
+
 def _folded(E, c, dx):
     """(place, pose) of him bent over the stone, moved dx along x"""
     p, _, pz, _ = SWING.steve(E, _q()[0])
     p = p + Vector((dx, 0, 0))
-    lean = _sp(c, LEAN) * E.shat_lean
+    lean, twist = _lean(E, c), _sp(c, TWIST) * E.shat_lean
     pz["chest_lean"] += lean
-    pz["head_nod"] += _sp(c - LAG, LEAN) * E.shat_lean - lean + _sp(c, WHIP)
+    pz["chest_side"] += 0.3 * max(0.0, lean)                                     # his head goes down beside the arm, not into it
+    pz["chest_twist"] += twist
+    pz["head_nod"] += _lean(E, c - LAG) - lean + _sp(c, WHIP)
+    pz["head_turn"] -= twist                                                     # his face stays where it was
+    pz["arm_sl"]["fwd"] += _sp(c, FREE)
     need, feet = _legs(E, c, p)
     pz.update(feet)
     pz["hips_drop"] = max(pz["hips_drop"] + _sp(c, HIPS) * R.STEVE_FOOT, need * R.STEVE_FOOT)
@@ -159,14 +177,14 @@ def _shoulder(E, c, p, pz):
 def _pinned(E, t):
     """How far he has to be moved for his fist to stay on its one spot of the stone, however he leans."""
     c = min(clock(t), LET)
-    if c <= PIN:
+    if c <= GO:
         return 0.0
     t, dx = R.b("smash") + c - T0, 0.0
     for _ in range(2):
         p, pz = _folded(E, c, dx)
         pz = _live(E, pz, t)
         dx += E.shat_x - _land(E, c, _shoulder(E, c, p, pz), _rot(Z, YAW) @ _body(pz, _bent(E, c)[0]))[1]
-    return dx
+    return dx * min(1.0, (c - GO) / (PIN - GO))
 
 
 def _face(c, face):
@@ -196,7 +214,7 @@ def steve(E, t):
 NEAR, FAR = 0.5, 1.5                        # the stone's edges, along his way
 #         the hand's way back, in the world: how far his upper arm is up from hanging, out, the elbow's bend, which way it points.
 #         Nearly straight it lifts off the stone; as he straightens up it folds and comes back over the edge; only then it sinks
-HANG = [(40.34, (74, 5, 8, 77)), (40.42, (72, 5, 18, 78)), (40.50, (66, 6, 42, 79)), (40.583, (58, 6, 66, 80)), (40.625, (45, 8, 86, 80)),
+HANG = [(40.34, (74, 5, 8, 77)), (40.42, (72, 5, 18, 78)), (40.50, (70, 6, 42, 79)), (40.583, (62, 6, 66, 80)), (40.625, (48, 8, 86, 80)),
         (40.667, (26, 9, 96, 80)), (40.708, (12, 10, 62, 80)), (40.739, (10, 10, 46, 80))]
 
 
@@ -256,22 +274,37 @@ def _grip(E, c, arm, F):
     E.pick.matrix_basis = fist @ slip @ q.to_matrix().to_4x4() @ fist.inverted() @ E.pick.matrix_basis
 
 
+def _arm(E, c, p, pz):
+    """(his left arm's angles, his shoulder in the world, the upper arm's turn in the world)"""
+    G, S, ra = _rot(Z, YAW) @ _body(pz, _bent(E, c)[0]), _shoulder(E, c, p, pz), _let(c)
+    arm, _ = _land(E, c, S, G)
+    q = G @ _turn(arm)
+    if ra > 0:
+        up, out, elbow, way = _sp(c, HANG)
+        up += E.shat_hang * math.sin(math.pi * min(1.0, max(0.0, (c - 40.30) / 0.42)))
+        q, elbow = q.slerp(_rot(Z, way) @ _rot(X, -up) @ _rot(Y, -out), ra), lerp(arm[2], elbow, ra)
+        e = (G.inverted() @ q).to_euler("YXZ")
+        arm = (-math.degrees(e.x), -math.degrees(e.y), elbow, -math.degrees(e.z))
+    return arm, S, q
+
+
+def _over_stone(E, c, arm, S, q):
+    """How far his forearm and the pickaxe's handle are from the stone, metres (negative: inside)."""
+    (s, e, fist), k, (lo, hi) = E.corner_arms["sr"], E.S.holder.scale.x, E.swing_fist
+    pts = [(Vector((x, y, lerp(lo.z, e.z, j / 12))), 0.0) for x in (lo.x, hi.x) for y in (lo.y, hi.y) for j in range(13)]
+    pts = [(S + (q @ (e - s + _rot(X, -arm[2]) @ (v - e))) * k, r) for v, r in pts + [(fist, 0.04)]]
+    tool = _rot(Z, YAW) @ Vector(_sp(c, TOOL)).normalized() * k
+    pts += [(pts[-1][0] + tool * (0.1 * j), 0.04) for j in range(-1, 13)]
+    mid = R.PILLAR + Vector((0.5, 0.5, 0))
+    return min(max(abs(v.x - mid.x) - 0.5, abs(v.y - mid.y) - 0.5, v.z - E.swing_base - 1.0) - r for v, r in pts)
+
+
 def finish(E, t, p, yaw, pz, face):
     """After alive() and life(): the arm from where the chest really is, the pickaxe in the fist, and no blink."""
     c = clock(t)
-    F, ra = _body(pz, _bent(E, c)[0]), _let(c)
-    G, arm = _rot(Z, yaw) @ F, None
-    if ra < 1:
-        arm, _ = _land(E, c, _shoulder(E, c, p, pz), G)
-    if ra > 0:
-        up, out, elbow, way = _sp(c, HANG)
-        q = _rot(Z, way) @ _rot(X, -up) @ _rot(Y, -out)
-        if arm:
-            q, elbow = (G @ _turn(arm)).slerp(q, ra), lerp(arm[2], elbow, ra)
-        e = (G.inverted() @ q).to_euler("YXZ")
-        arm = (-math.degrees(e.x), -math.degrees(e.y), elbow, -math.degrees(e.z))
+    arm, _, _ = _arm(E, c, p, pz)
     pz["arm_sr"] = dict(zip(NAMES, arm))
-    _grip(E, c, arm, F)
+    _grip(E, c, arm, _body(pz, _bent(E, c)[0]))
     f = ss(40.50, 40.72, c)
     face.update({"both_to": lerp(-0.1, 0.25, f), "both_tm": lerp(-0.1, 0.3, f), "both_ti": lerp(-0.3, 0.25, f)})
 
@@ -295,8 +328,9 @@ def after(E, t, pz):
 #      from where the swing ends: knocked back, in on his face and the broken place, up and back with him, still moving at the cut
 CAM = [(GO, (1.77, -1.63, 1.31)), (39.89, (1.84, -1.74, 1.35)), (40.02, (1.62, -1.42, 1.24)), (40.16, (1.50, -1.31, 1.20)),
        (40.26, (1.53, -1.27, 1.23)), (40.46, (1.62, -1.46, 1.34)), (40.739, (1.86, -1.84, 1.50)), (40.90, (2.00, -2.06, 1.59))]
-LOOK = [(GO, (0.79, -0.05, 1.35)), (39.89, (0.80, -0.05, 1.30)), (40.20, (0.72, -0.03, 1.33)), (40.34, (0.65, -0.02, 1.38)),
-        (40.46, (0.55, 0.0, 1.47)), (40.739, (0.42, 0.0, 1.58)), (40.90, (0.35, 0.0, 1.65))]
+# tipped up as his head comes up again and we are closest: air over his hair, the fist and the stone still in the picture
+LOOK = [(GO, (0.79, -0.05, 1.35)), (39.89, (0.80, -0.05, 1.32)), (39.95, (0.785, -0.045, 1.34)), (40.05, (0.76, -0.04, 1.41)),
+        (40.20, (0.72, -0.03, 1.415)), (40.34, (0.65, -0.02, 1.43)), (40.46, (0.55, 0.0, 1.48)), (40.739, (0.42, 0.0, 1.58)), (40.90, (0.35, 0.0, 1.65))]
 
 
 def _cam_at(E, c):
@@ -358,10 +392,32 @@ def build(E):
             edge = waist + G @ Vector((side, -0.125, 0))
             ahead = max(ahead, (edge + axis * max(0.0, (E.swing_base + 1.0 - edge.z) / axis.z)).x)
         return x, NEAR - ahead
-    for E.shat_lean in (1.0, 0.8, 0.6, 0.4, 0.2, 0.0):
-        E.shat_x = at(PIN, 0.0)[0]
-        E.shat_room = min(at(c, _pinned(E, R.b("smash") + c - T0))[1] for c in (PIN, 39.90, 39.94, 40.02, 40.25))
-        if E.shat_room >= 0.015:
+
+    def room(*times):
+        return min(at(c, _pinned(E, R.b("smash") + c - T0))[1] for c in times)
+    # the fist comes straight down through the button: its spot on the stone is where it lands before he folds any further
+    E.shat_lean = E.shat_back = E.shat_hang = 0.0
+    E.shat_x = at(PIN, 0.0)[0]
+    least = min(0.015, room(39.94, 40.05, 40.21) - 1e-3)
+    steps = (1.0, 0.85, 0.7, 0.55, 0.4, 0.25, 0.0)
+    for E.shat_lean in steps:
+        if room(39.90, 39.94, 40.21, 40.27) >= least:
+            break
+    for E.shat_back in steps:
+        if room(40.02, 40.05, 40.09) >= least:
+            break
+    E.shat_room = room(39.90, 39.94, 40.05, 40.21, 40.27)
+
+    def free(i):
+        """How far the arm and the handle are from the stone in the picture i, on his way up."""
+        t = i / R.FPS
+        c = clock(t)
+        p, _, pz, _ = steve(E, t)
+        return _over_stone(E, c, *_arm(E, c, p, _live(E, pz, t)))
+    pictures = range(math.ceil((R.b("smash") + 40.37 - T0) * R.FPS), math.ceil(R.b("suck") * R.FPS))
+    for E.shat_hang in (0.0, 4.0, 8.0, 12.0, 16.0):                              # the hand higher, if it needs it to clear the edge
+        E.shat_free = min(free(i) for i in pictures)
+        if E.shat_free >= 0.012:
             break
 
 
@@ -374,7 +430,8 @@ def report(E, near=0.04):
     from pose import ARM, FOOT
     bpy = R.bpy
     print("SHATTER film feet", {k: (tuple(round(x, 3) for x in p), round(y, 1)) for k, (p, y) in E.shat_feet.items()},
-          f"fist at x {E.shat_x:.3f}, lean x{E.shat_lean}, chest {E.shat_room:.3f} from the edge", flush=True)
+          f"fist at x {E.shat_x:.3f}, lean x{E.shat_lean} back x{E.shat_back}, chest {E.shat_room:.3f} from the edge,",
+          f"hand +{E.shat_hang:.0f} degrees, {E.shat_free:.3f} clear of the stone on its way up", flush=True)
     was = {}
     for i in range(math.ceil(R.smash_at() * R.FPS), math.ceil(R.b("suck") * R.FPS)):
         t = E.frame_t = i / R.FPS
