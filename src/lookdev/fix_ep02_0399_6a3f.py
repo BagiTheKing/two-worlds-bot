@@ -385,12 +385,12 @@ def after(E, t, pz):
 # ------------------------------------------------------------------ the camera
 #      shaken by the blow, in on his face and the broken place, up and back with him, still moving at the cut
 #      (it is lowest at 40.16, closest at 40.31: one direction always runs on while another turns)
-#      the film's picture before the cut (39.83) is the first version of the swing, wide: we start from its camera and rush in
-CAM = [(GO, (2.10, -2.90, 1.30)), (39.875, (2.05, -2.76, 1.30)), (39.96, (1.82, -2.02, 1.27)), (40.04, (1.64, -1.56, 1.23)), (40.16, (1.52, -1.32, 1.195)),
+#      it starts where the swing's camera ends (SWING.CAM, SWING.LOOK), is knocked back 4 cm by the hit, then drives in
+CAM = [(GO, (1.77, -1.63, 1.31)), (39.92, (1.79, -1.665, 1.315)), (40.04, (1.64, -1.56, 1.23)), (40.16, (1.52, -1.32, 1.195)),
        (40.25, (1.455, -1.235, 1.205)), (40.31, (1.44, -1.18, 1.24)), (40.37, (1.475, -1.20, 1.29)), (40.46, (1.57, -1.34, 1.36)),
        (40.60, (1.72, -1.62, 1.44)), (40.739, (1.86, -1.84, 1.50)), (40.90, (2.00, -2.06, 1.59))]
 # tipped up as his head comes up again and we are closest: air over his hair, the fist and the stone still in the picture
-LOOK = [(GO, (0.74, -0.07, 1.43)), (39.875, (0.75, -0.065, 1.42)), (39.96, (0.78, -0.045, 1.38)), (40.05, (0.76, -0.04, 1.41)),
+LOOK = [(GO, (0.79, -0.05, 1.35)), (39.96, (0.78, -0.045, 1.38)), (40.05, (0.76, -0.04, 1.41)),
         (40.20, (0.725, -0.03, 1.42)), (40.31, (0.68, -0.025, 1.44)), (40.46, (0.55, 0.0, 1.49)), (40.739, (0.42, 0.0, 1.58)), (40.90, (0.35, 0.0, 1.65))]
 
 
