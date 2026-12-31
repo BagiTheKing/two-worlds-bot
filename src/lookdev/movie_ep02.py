@@ -43,7 +43,8 @@ import fix_ep02_0285_998d as LIFE                                     # noqa: E4
 import fix_ep02_0303_9b08 as CORNER                                   # noqa: E402  Steve cornered (30.31-33.31 s)
 import fix_ep02_0368_108f as DASH                                     # noqa: E402  the sprint to the button (36.84-38.04 s)
 import fix_ep02_0385_c917 as SWING                                    # noqa: E402  the fist on the button (38.54-39.84 s)
-import fix_ep02_0504_7ad1 as LOOK                                     # noqa: E402  the dragon's look (48.4 s to the end)
+import fix_ep02_0399_6a3f as SHAT                                     # noqa: E402  the button bursts (39.84-40.74 s)
+import fix_ep02_0504_7ad1 as LOOK                                   # noqa: E402  the dragon's look (48.4 s to the end)
 import fix_ep02_0617_2abb as SWOOP                                    # noqa: E402  the dragon's dive (61.65-62.65 s)
 import fix_ep02_0646_6d5c as RUN                                      # noqa: E402  the run and the leap (64.63-67.56 s)
 import fix_ep02_0677_d7d5 as BURST                                    # noqa: E402  the dragon forces the portal open (67.71 s to the end)
@@ -173,6 +174,7 @@ def build(tl, tex_dir, assets, res, samples):
     SWING.build(E)
     RUN.build(E)
     BURST.build(E)
+    SHAT.build(E)
     return E
 
 
@@ -906,7 +908,11 @@ def portal(E, t):
     else:
         u = ss(pt_button, pt_button + 0.12, t)
         E.button.location = top + Vector((0, 0, 0.08 - 0.1 * press + 0.1 * (1 - u) - SWING.press(E, t)))
+    if SHAT.on(E, t):
+        SHAT.shards(E, t)                                                # the burst at true speed; from the next shot on, the film's
     for ob, v, w, s in E.button_shards:
+        if SHAT.on(E, t):
+            break
         if t < sm:
             ob.location = (0, 0, -300)
             continue
@@ -2438,6 +2444,8 @@ def steve(E, t):
         p, yaw, pz, face = DASH.steve(E, t)
     elif SWING.on(E, t):
         p, yaw, pz, face = SWING.steve(E, t)
+    elif SHAT.on(E, t):
+        p, yaw, pz, face = SHAT.steve(E, t)
     elif RUN.on(E, t):
         p, yaw, pz, face = RUN.steve(E, t)
     elif not getattr(E, "gait_recording", False):
@@ -2445,6 +2453,8 @@ def steve(E, t):
     pz = life(E, "steve", alive(pz, t, 21), face, t, 21)
     if SWING.on(E, t):
         SWING.finish(E, t, p, yaw, pz, face)
+    if SHAT.on(E, t):
+        SHAT.finish(E, t, p, yaw, pz, face)
     w = ss(b("look_up") + 0.05, b("look_up") + 0.65, t)
     if w < 1:                                                     # from v10's last pose
         v_ = v10_pose(E, "S", t)
@@ -2454,6 +2464,8 @@ def steve(E, t):
     M.set_steve(E, p, yaw, pz, face, t)
     if SWING.on(E, t):
         SWING.after(E, t, pz)
+    if SHAT.on(E, t):
+        SHAT.after(E, t, pz)
     if RUN.on(E, t):
         RUN.after(E, t, pz)
 
@@ -2775,7 +2787,7 @@ def apply(E, t):
     from ep09_new import NF, SF  # noqa: F401
     name, t0, t1 = which(t)
     tc = t
-    if smash_at() <= t < smash_at() + 0.084:
+    if smash_at() <= t < smash_at() + 0.084 and not SHAT.on(E, t):
         t = smash_at()
     light(E, t)
     opening(E, t)
@@ -2837,6 +2849,8 @@ def camera(E, t, shot, t0, t1):
         E.key.data.energy *= 1.6
     if shot == "swing" and SWING.on(E, t):
         SWING.lights(E, t)
+    if shot == "shatter" and SHAT.on(E, t):
+        SHAT.lights(E, t)
     if not hasattr(E, "fill_cam"):
         fl = bpy.data.objects.new("fill_cam", bpy.data.lights.new("fill_cam", "AREA"))
         E.sc.collection.objects.link(fl)
@@ -3053,6 +3067,9 @@ def _cam(E, t, shot, t0, t1):
         loc = top + Vector((1.1, -2.9, 0.25))
         hs = M.P6._head(E.S.face, E.S.holder)
         return loc, top.lerp(hs, 0.45) + Vector((0, 0, 0.2)), 24, 64.0, None, 0.03 + 0.9 * math.exp(-((t - smash_at() - 0.04) / 0.1) ** 2)
+    if shot == "shatter" and SHAT.on(E, t):
+        # knocked back by the blow, in on his face and the broken button, then up with him
+        return SHAT.cam(E, t)
     if shot == "shatter":
         # the button, close: the hit, the shards, the portal behind turning inside out
         loc = top + Vector((0.45, -1.15, 0.22))
@@ -3250,6 +3267,9 @@ def main():
     if os.environ.get("EP2_SWINGCHECK"):             # the blow: the stone, the button, the pickaxe, his feet, no render
         SWING.report(E)
         return
+    if os.environ.get("EP2_SHATCHECK"):              # the button bursts: the fist, the stone, the pieces, the picture, no render
+        SHAT.report(E)
+        return
     if os.environ.get("EP2_DRAGONCHECK"):            # the dragon's look against the old one: feet, bite, contacts, no render
         LOOK.report(E)
         return
@@ -3267,6 +3287,7 @@ LIFE.R = sys.modules[__name__]
 CORNER.R = sys.modules[__name__]
 DASH.R = sys.modules[__name__]
 SWING.R = sys.modules[__name__]
+SHAT.R = sys.modules[__name__]
 LOOK.R = sys.modules[__name__]
 SWOOP.R = sys.modules[__name__]
 RUN.R = sys.modules[__name__]
