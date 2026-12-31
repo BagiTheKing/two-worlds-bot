@@ -4,8 +4,8 @@ fix_ep02_0252_b45d (HIT) brings the block to him and holds his brace; up to the 
 here changes a picture. From the contact on this module replaces HIT's arcs, which were thrown up so as to end in the old
 slow-motion picture. Now six parts, the block and the dark cube each get one knock along the block's way and then only
 9.81 m/s2 in real time: a free flight with a steady spin (Fall), one low hop, a tip onto a face, friction, rest. The legs are
-not thrown: they topple over their own lowest edge (Topple). The last picture before the cut (27.708 s) is ours too
-(HIT.KEEP = 0); the film's own goes on with the respawn (27.724 s).
+not thrown: they topple over their own lowest edge (Topple). Our last picture is 27.667 s; from 27.708 s on
+(HIT.KEEP = 1) every picture is the film's own.
 
 No stepped simulation while rendering: the paths are solved once, in ready(), from the exact pose of the contact and from
 fixed seeds. Many knocks are drawn, each is held against the stone, the trunk, the log chunks and the other parts, and the
@@ -561,16 +561,14 @@ def hit(E, t):
 
 
 def install():
-    """movie_ep02 calls this once everything has loaded. KEEP = 0: the last picture before the cut (27.708 s) is ours as well,
-    or everything would be back in the air for one picture."""
-    HIT.KEEP = 0
+    """movie_ep02 calls this once everything has loaded. HIT.KEEP stays 1: the picture at 27.708 s is the film's own."""
     HIT.Arc = lambda start, end, T: start                                    # HIT.ready then only hands us the starts
     HIT._film_end, HIT.ready, HIT.hit, HIT.report = _no_film_end, ready, hit, report
 
 
 # ------------------------------------------------------------------ checking (no render)
 def _handover(E, n=4):
-    """The first pictures after the cut, once coming from our last picture (27.708 s) and once from the film's own: every object
+    """The film's first pictures after ours, once coming from our last picture (27.667 s) and once from the film's own: every object
     must stand in the same place, and be shown or hidden alike. What differs: [text]; [] = nothing of ours is left over."""
     first, on = HIT.film_frame(), HIT.on
 
