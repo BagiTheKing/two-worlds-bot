@@ -47,7 +47,8 @@ import fix_ep02_0399_6a3f as SHAT                                     # noqa: E4
 import fix_ep02_0504_7ad1 as LOOK                                   # noqa: E402  the dragon's look (48.4 s to the end)
 import fix_ep02_0617_2abb as SWOOP                                    # noqa: E402  the dragon's dive (61.65-62.65 s)
 import fix_ep02_0646_6d5c as RUN                                      # noqa: E402  the run and the leap (64.63-67.56 s)
-import fix_ep02_0677_d7d5 as BURST                                    # noqa: E402  the dragon forces the portal open (67.71 s to the end)
+import fix_ep02_0627_a298 as GO                                       # noqa: E402  "Into the portal. Now!" (62.67-64.61 s)
+import fix_ep02_0677_d7d5 as BURST                                  # noqa: E402  the dragon forces the portal open (67.71 s to the end)
 
 B = M.B
 STEVE0 = E1.STEVE2                         # where chapter 1 leaves Steve
@@ -2448,6 +2449,8 @@ def steve(E, t):
         p, yaw, pz, face = SWING.steve(E, t)
     elif SHAT.on(E, t):
         p, yaw, pz, face = SHAT.steve(E, t)
+    elif GO.on(E, t):
+        p, yaw, pz, face = GO.steve(E, t)
     elif RUN.on(E, t):
         p, yaw, pz, face = RUN.steve(E, t)
     elif not getattr(E, "gait_recording", False):
@@ -2468,6 +2471,8 @@ def steve(E, t):
         SWING.after(E, t, pz)
     if SHAT.on(E, t):
         SHAT.after(E, t, pz)
+    if GO.on(E, t):
+        GO.after(E, t, pz)
     if RUN.on(E, t):
         RUN.after(E, t, pz)
 
@@ -2694,6 +2699,8 @@ def noob(E, t):
         face = dict(NF["scared"])
     if RUN.on(E, t):                                              # (after the chain: its standing branch runs on into the shot)
         p, yaw, pz, face = RUN.noob(E, t)
+    elif GO.on(E, t):
+        p, yaw, pz, face = GO.noob(E, t)
     else:
         p = _gait_noob(E, t, p, pz)
     film_pz = pz
@@ -2813,6 +2820,7 @@ def apply(E, t):
     CORNER.dirt(E, t)
     DASH.dirt(E, t)
     RUN.sparks(E, t)
+    GO.scenery(E, t)
     camera(E, tc, name, t0, t1)
     BURST.finish(E, t)
 
@@ -2865,6 +2873,8 @@ def camera(E, t, shot, t0, t1):
     E.fill_cam.data.energy = 90.0 if on else 0.0
     E.fill_cam.location = loc + (look - loc).normalized() * 0.5 + Vector((0, 0, 0.8))
     E.fill_cam.rotation_euler = (look - E.fill_cam.location).to_track_quat("-Z", "Y").to_euler()
+    if GO.on(E, t):
+        GO.lights(E, t)
     if RUN.on(E, t):
         RUN.lights(E, t)
 
@@ -3167,6 +3177,9 @@ def _cam(E, t, shot, t0, t1):
         loc = mid + dh0 * 1.6 + Vector((0, 0, 1.0))
         look = Vector((-6.5, PORTAL.y, 11.0)).lerp(dh, 0.5)
         return loc, look, 20, 64.0, None, 0.04 + 0.45 * ss(b("dragon_turn") + 0.05, b("dragon_turn") + 0.25, t) * (1 - ss(b("dragon_turn", 1) - 0.2, b("dragon_turn", 1), t))
+    if shot == "go" and GO.on(E, t):
+        # low and close: in beside Steve, round in front of their faces, and off on the run's own path
+        return GO.cam(E, t)
     if shot == "go":
         # side on, from the open side (away from the Noob): Steve's pickaxe arm points straight at the portal
         s0 = Vector(E.S.holder.location)
@@ -3278,6 +3291,9 @@ def main():
     if os.environ.get("EP2_BURSTCHECK"):             # the dragon in the portal: the frame, the leaves, the lens, no render
         BURST.report(E)
         return
+    if os.environ.get("EP2_GOCHECK"):                # "Into the portal. Now!": the lens, the leaves, the plants, the picture, no render
+        GO.report(E)
+        return
     M._render(E, frames, out, apply, M.finish_forest)
 
 
@@ -3293,6 +3309,7 @@ SHAT.R = sys.modules[__name__]
 LOOK.R = sys.modules[__name__]
 SWOOP.R = sys.modules[__name__]
 RUN.R = sys.modules[__name__]
+GO.R = sys.modules[__name__]
 BURST.R = sys.modules[__name__]
 
 
