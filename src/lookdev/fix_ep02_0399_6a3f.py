@@ -2,7 +2,7 @@
 
 It goes straight on from the swing (fix_ep02_0385_c917, SWING): the fist crashes through the button onto the bare stone, the
 nine red pieces are out of the picture in a third of a second, he folds over his arm, then shoves himself up off the stone while
-the portal answers behind him. The camera is knocked back by the blow, drives in on his face and rises with him; it never stands.
+the portal answers behind him. The camera is shaken by the blow, rushes in on his face and rises with him; it never stands.
 
 Only while `on` is true, from cut to cut: from the beat 'suck' on everything is the film's again, the pieces too. The zombies,
 the portal, the sound and the recorded gait keep the film's own state. Everything is a pure function of the time.
@@ -383,13 +383,14 @@ def after(E, t, pz):
 
 
 # ------------------------------------------------------------------ the camera
-#      from where the swing ends: knocked back, in on his face and the broken place, up and back with him, still moving at the cut
+#      shaken by the blow, in on his face and the broken place, up and back with him, still moving at the cut
 #      (it is lowest at 40.16, closest at 40.31: one direction always runs on while another turns)
-CAM = [(GO, (1.77, -1.63, 1.31)), (39.89, (1.84, -1.74, 1.35)), (40.02, (1.64, -1.45, 1.24)), (40.16, (1.52, -1.32, 1.195)),
+#      the film's picture before the cut (39.83) is the first version of the swing, wide: we start from its camera and rush in
+CAM = [(GO, (2.10, -2.90, 1.30)), (39.875, (2.05, -2.76, 1.30)), (39.96, (1.82, -2.02, 1.27)), (40.04, (1.64, -1.56, 1.23)), (40.16, (1.52, -1.32, 1.195)),
        (40.25, (1.455, -1.235, 1.205)), (40.31, (1.44, -1.18, 1.24)), (40.37, (1.475, -1.20, 1.29)), (40.46, (1.57, -1.34, 1.36)),
        (40.60, (1.72, -1.62, 1.44)), (40.739, (1.86, -1.84, 1.50)), (40.90, (2.00, -2.06, 1.59))]
 # tipped up as his head comes up again and we are closest: air over his hair, the fist and the stone still in the picture
-LOOK = [(GO, (0.79, -0.05, 1.35)), (39.89, (0.80, -0.05, 1.32)), (39.95, (0.785, -0.045, 1.34)), (40.05, (0.76, -0.04, 1.41)),
+LOOK = [(GO, (0.74, -0.07, 1.43)), (39.875, (0.75, -0.065, 1.42)), (39.96, (0.78, -0.045, 1.38)), (40.05, (0.76, -0.04, 1.41)),
         (40.20, (0.725, -0.03, 1.42)), (40.31, (0.68, -0.025, 1.44)), (40.46, (0.55, 0.0, 1.49)), (40.739, (0.42, 0.0, 1.58)), (40.90, (0.35, 0.0, 1.65))]
 
 
