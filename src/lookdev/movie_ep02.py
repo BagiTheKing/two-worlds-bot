@@ -3305,6 +3305,15 @@ def _run_until_film(E, t, _on=RUN.on):
 RUN.on = _run_until_film                      # (the module's own functions look it up there too)
 
 
+def _swing_until_film(E, t, _on=SWING.on):
+    """The swing's fix ends where the film has it end: its last picture is 39.79 s. The one at 39.83 s, just before the button
+    breaks, is still the first version of the 'swing' shot (its own camera, lamps and pose), and must come out as that."""
+    return _on(E, t) and t < smash_at() - 0.0265                   # (39.81 s: between the two pictures, clear of their blur)
+
+
+SWING.on = _swing_until_film                  # (the module's own functions look it up there too)
+
+
 HIT.SHOWS, HIT.PUSH = SPILL.BRICK_SHOWS, SPILL.BRICK_PUSH      # the red brick shoves out last, amid the mess
 TUMBLE.install()                              # from the contact to the cut the parts and the brick fall for real
 
