@@ -910,6 +910,8 @@ def portal(E, t):
         E.button.location = top + Vector((0, 0, 0.08 - 0.1 * press + 0.1 * (1 - u) - SWING.press(E, t)))
     if SHAT.on(E, t):
         SHAT.shards(E, t)                                                # the burst at true speed; from the next shot on, the film's
+    else:
+        SHAT.rest(E)                                                     # no trace of it in the pictures before and after
     for ob, v, w, s in E.button_shards:
         if SHAT.on(E, t):
             break

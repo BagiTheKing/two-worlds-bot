@@ -58,15 +58,27 @@ OVER = 0.08                                 # over the stone
 
 def shards(E, t):
     dt = max(0.0, t - R.smash_at())
+    film = 0.0 if dt < 0.084 else 0.45 * dt if dt < 0.6 else 0.27 + (dt - 0.6)    # the film's own slow clock (portal), for `rest`
+    E.shat_rest = []
     for ob, p0, v, w, land in E.shat_bits:
         d = min(dt, land)
         ob.location = R.T._ballistic(p0, v, d)
         ob.rotation_euler = tuple(1.5 * w * d)
+        E.shat_rest.append((ob, tuple(w * min(film, 0.8))))
+
+
+def rest(E):
+    """Outside the shot: the pieces turned as the film would have left them. Before the button breaks the film only hides them
+    under the ground and never sets their turn, and they glow: a turn left over from here would change the light's noise in a
+    picture before the shot that is rendered after one of these."""
+    for ob, turn in getattr(E, "shat_rest", []):
+        ob.rotation_euler = turn
+    E.shat_rest = []
 
 
 def _build_shards(E):
     mid = R.gp(E, R.PILLAR + Vector((0.5, 0.5, 0))) + Vector((0, 0, 1.0 + OVER))
-    E.shat_bits = []
+    E.shat_bits, E.shat_rest = [], []
 
     def flat_way(deg):
         return Vector((math.cos(math.radians(deg)), math.sin(math.radians(deg)), 0))
@@ -418,6 +430,17 @@ def lights(E, t):
 
 # ------------------------------------------------------------------ what the film has in the next shot
 def build(E):
+    """_measure poses the rig: afterwards every bone is put back as it was found, so nothing before the shot can notice it."""
+    bones = E.S.arm.pose.bones
+    was = [(pb, pb.rotation_mode, pb.location.copy(), pb.rotation_quaternion.copy()) for pb in bones]
+    _measure(E)
+    for pb, mode, loc, turn in was:
+        pb.rotation_mode = mode
+        pb.location, pb.rotation_quaternion = loc, turn
+    R.bpy.context.view_layer.update()
+
+
+def _measure(E):
     """Measured on the rig: where the film has his feet as the next shot begins, the fist's spot on the stone, how far he can lean."""
     from ep09_new import flat, unflat
     from pose import FOOT, pose
