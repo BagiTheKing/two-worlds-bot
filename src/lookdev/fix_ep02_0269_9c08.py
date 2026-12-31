@@ -4,8 +4,8 @@ fix_ep02_0252_b45d (HIT) brings the block to him and holds his brace; up to the 
 here changes a picture. From the contact on this module replaces HIT's arcs, which were thrown up so as to end in the old
 slow-motion picture. Now six parts, the block and the dark cube each get one knock along the block's way and then only
 9.81 m/s2 in real time: a free flight with a steady spin (Fall), one low hop, a tip onto a face, friction, rest. The legs are
-not thrown: they topple over their own lowest edge (Topple). Our last picture is 27.708 s, the last before
-the cut (HIT.KEEP = 0); from 27.750 s on every picture is the film's own.
+not thrown: they topple over their own lowest edge (Topple). Our last picture is 27.667 s; from 27.708 s on (the last one
+before the cut, HIT.KEEP = 1) every picture is the film's own.
 
 No stepped simulation while rendering: the paths are solved once, in ready(), from the exact pose of the contact and from
 fixed seeds. Many knocks are drawn, each is held against the stone, the trunk, the log chunks and the other parts, and the
@@ -27,8 +27,8 @@ UP = Vector((0, 0, 1))
 DOWN = Vector((0, 0, -1))
 GRIP = 0.6                                  # friction on the grass
 FINE = 240                                  # steps per second in the solved tables
-END = 0.86                                  # from the contact to the cut
-CHECK = [i / 48 for i in range(42)] + [END]
+END = 0.81                                  # from the contact to our last picture (27.667 s) and its blur
+CHECK = [i / 48 for i in range(39)] + [END]
 FREE = 0.25                                 # what is joined at the contact has this long to come apart
 
 ATTEMPTS = 10
@@ -537,7 +537,7 @@ def ready(E):
 
 
 def hit(E, t):
-    """'hit': HIT's brace up to the contact; from there every part is on its own, up to the cut."""
+    """'hit': HIT's brace up to the contact; from there every part is on its own, up to our last picture."""
     from ep09_new import NF
     t1 = R.cube_hit_at()
     dt = t - t1
@@ -561,15 +561,16 @@ def hit(E, t):
 
 
 def install():
-    """movie_ep02 calls this once everything has loaded. HIT.KEEP = 0: the picture at 27.708 s is ours too, up to the cut."""
-    HIT.KEEP = 0
+    """movie_ep02 calls this once everything has loaded. HIT.KEEP = 1: the picture at 27.708 s stays exactly the film's own;
+    ours end with 27.667 s. (0 would make that last picture before the cut ours as well.)"""
+    HIT.KEEP = 1
     HIT.Arc = lambda start, end, T: start                                    # HIT.ready then only hands us the starts
     HIT._film_end, HIT.ready, HIT.hit, HIT.report = _no_film_end, ready, hit, report
 
 
 # ------------------------------------------------------------------ checking (no render)
 def _handover(E, n=4):
-    """The film's first pictures after ours, once coming from our last picture (27.708 s) and once from the film's own: every object
+    """The film's first pictures after ours, once coming from our last picture (27.667 s) and once from the film's own: every object
     must stand in the same place, and be shown or hidden alike. What differs: [text]; [] = nothing of ours is left over."""
     first, on = HIT.film_frame(), HIT.on
 
@@ -596,7 +597,7 @@ def _handover(E, n=4):
             if x is None or y is None or x[1] != y[1] or max(abs(x[0][r][k] - y[0][r][k]) for r in range(4) for k in range(4)) > 1e-4:
                 bad.append(f"{(first + i) / R.FPS:.3f} {name}")
     print(f"FALL handover: ours up to {(first - 1) / R.FPS:.3f}, the cut {R.b('respawn'):.3f}, the film's own from {first / R.FPS:.3f}; "
-          f"{n} pictures after the cut, objects that differ from the film: {len(bad)}", "; ".join(bad), flush=True)
+          f"{n} pictures after ours, objects that differ from the film: {len(bad)}", "; ".join(bad), flush=True)
     return bad
 
 
