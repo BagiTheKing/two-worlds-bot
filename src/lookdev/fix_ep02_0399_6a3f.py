@@ -32,7 +32,8 @@ def clock(t):
 
 
 def on(E, t):
-    return R.smash_at() <= t < R.b("suck") and not getattr(E, "film", False) and not getattr(E, "gait_recording", False)
+    return R.smash_at() <= t < R.b("suck") and not getattr(E, "film", False) and not getattr(E, "gait_recording", False) \
+        and not getattr(E, "shat_off", False)                                    # (only _outside switches it off, to compare)
 
 
 def _q():
@@ -515,6 +516,47 @@ def _measure(E):
 
 
 # ------------------------------------------------------------------ checking (no render)
+def _state(E, t):
+    """{what: numbers} of the whole scene at t: every object, light and lens, Steve's real shape and his face."""
+    bpy = R.bpy
+    E.frame_t = t
+    R.apply(E, t)
+    bpy.context.view_layer.update()
+    out = {"exposure": [E.sc.view_settings.exposure], "lens": [E.cam.data.lens]}
+    for ob in E.sc.objects:
+        out[ob.name] = [x for row in ob.matrix_world for x in row] + [float(ob.hide_render)]
+        if ob.type == "LIGHT":
+            out[ob.name].append(ob.data.energy)
+    out["his face"] = [float(v) for _, v in sorted(E.S.face.items()) if isinstance(v, (int, float))]
+    dg = bpy.context.evaluated_depsgraph_get()
+    for ob in E.S.rig.all_objects:
+        if ob.type == "MESH" and not ob.hide_render:
+            ev = ob.evaluated_get(dg)
+            me = ev.to_mesh()
+            out[ob.name + " (shape)"] = [x for v in me.vertices for x in v.co]
+            ev.to_mesh_clear()
+    return out
+
+
+def _outside(E):
+    """The last picture before the shot and the first one after it, both ends of their motion blur too, each set up right after a
+    picture of the shot: with this shot switched off (the film with the swing's own fix) and with it. They must be the same."""
+    inside = (math.ceil(R.b("suck") * R.FPS) - 1) / R.FPS
+    before, after_ = (math.ceil(R.smash_at() * R.FPS) - 1) / R.FPS, math.ceil(R.b("suck") * R.FPS) / R.FPS
+    blur = 0.5 * E.sc.render.motion_blur_shutter / R.FPS
+    for t in (before - blur, before, min(before + blur, R.smash_at() - 1e-4), max(after_ - blur, R.b("suck")), after_, after_ + blur):
+        seen = []
+        for E.shat_off in (True, False):
+            _state(E, inside)
+            seen.append(_state(E, t))
+        film, ours = seen
+        off = {k: 9.0 if len(film.get(k, ())) != len(ours.get(k, ())) else max((abs(a - b_) for a, b_ in zip(film[k], ours[k])), default=0.0)
+               for k in film.keys() | ours.keys()}
+        off = sorted(((v, k) for k, v in off.items() if v > 1e-5), reverse=True)
+        print(f"SHATTER outside {t:.4f}", "SAME as without this shot" if not off else f"DIFFERENT {off[:8]}",
+              f"swing's fix {'on' if SWING.on(E, t) else 'off'}, camera", tuple(round(x, 3) for x in E.cam.location), flush=True)
+
+
 def report(E, near=0.04):
     """Every picture of the shot (EP2_SHATCHECK=1 with the usual command line): what of him or the pickaxe is closer than `near`
     metres to the stone (negative: inside), the arms and the pickaxe against his head, the fist on the stone, his soles, his face
@@ -522,6 +564,7 @@ def report(E, near=0.04):
     from bpy_extras.object_utils import world_to_camera_view
     from pose import ARM, FOOT
     bpy = R.bpy
+    _outside(E)
     print("SHATTER film feet", {k: (tuple(round(x, 3) for x in p), round(y, 1)) for k, (p, y) in E.shat_feet.items()},
           f"fist at x {E.shat_x:.3f}, lean x{E.shat_lean} back x{E.shat_back}, chest {E.shat_room:.3f} from the edge,",
           f"hand +{E.shat_hang:.2f} m, {E.shat_free:.3f} clear of the stone on its way back, shoulder {E.shat_push0:.3f} forward and the fist",
