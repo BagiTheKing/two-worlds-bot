@@ -1,0 +1,13 @@
+{
+ "id": "ep02-0399-6a3f",
+ "round": 11,
+ "kind": "motion",
+ "from": 39.875,
+ "to": 40.75,
+ "ok": true,
+ "frames": 21,
+ "of": 21,
+ "cuts": [
+  40.75
+ ]
+}
