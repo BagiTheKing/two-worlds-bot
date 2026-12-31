@@ -52,7 +52,7 @@ def _at(along, side):
 #          lift,  down,  to, how high, toes down behind him, toes up ahead
 S_SL = (_at(-1.25, -1), [(62.60, 62.90, _at(-0.42, -1), 0.21, -34, 12), (63.17, 63.38, S_R, 0.18, -30, 12)])
 S_SR = (_at(-0.85, 1), [(62.92, 63.14, _at(-0.20, 1), 0.19, -32, 12), (63.40, 63.62, S_L, 0.12, -22, 8),
-                        (NOW, STAMP, S_L, 0.22, -12, 10)])
+                        (NOW - 0.06, STAMP, S_L, 0.36, -8, 10)])                 # the stamp: the knee on the lens's side comes right up
 S_TOE = {"foot_sl": [(63.17, 0), (63.38, -16)], "foot_sr": [(63.40, 0), (63.62, 18)]}        # a planted foot keeps its heading
 
 
@@ -92,36 +92,39 @@ def _s_feet(c, p):
 # ------------------------------------------------------------------ Steve's body
 # how far his hips are down: his knees give just after each contact
 S_HIPS = [(62.45, 0.33), (62.653, 0.28), (62.80, 0.15), (62.90, 0.16), (62.96, 0.26), (63.07, 0.11), (63.14, 0.15), (63.20, 0.26),
-          (63.31, 0.11), (63.38, 0.16), (63.46, 0.31), (63.60, 0.17), (63.67, 0.21), (63.84, 0.09), (64.00, 0.07), (64.09, 0.04),
-          (STAMP, 0.11), (64.24, 0.24), (64.35, 0.14), (64.46, 0.13), (END, 0.09)]
+          (63.31, 0.11), (63.38, 0.16), (63.46, 0.31), (63.60, 0.17), (63.67, 0.21), (63.84, 0.11), (64.00, 0.10), (64.09, 0.09),
+          (STAMP, 0.18), (64.25, 0.36), (64.35, 0.25), (64.47, 0.17), (END, 0.09)]
 # the whole of him from the hip joints up, and his back on top of it
 S_TIP = [(62.45, 13), (62.80, 12), (62.96, 15), (63.07, 11), (63.20, 15), (63.31, 11), (63.46, 17), (63.64, 9), (63.86, 2), (64.07, 0),
-         (64.21, 11), (64.38, 4), (END, 0)]
-S_CHEST = [(62.45, 18), (62.80, 12), (62.96, 17), (63.07, 11), (63.20, 17), (63.31, 11), (63.46, 18), (63.62, 9), (63.84, 1), (64.07, -9),
-           (64.21, 14), (64.38, 3), (64.50, -4.5), (END, -4)]
+         (64.22, 13), (64.38, 7), (END, 0)]
+S_CHEST = [(62.45, 18), (62.80, 12), (62.96, 17), (63.07, 11), (63.20, 17), (63.31, 11), (63.46, 18), (63.62, 9), (63.84, 1), (64.07, -7),
+           (64.22, 16), (64.38, 7), (64.52, -3), (END, -4)]
 S_TWIST = [(62.45, 6), (62.653, 4), (62.90, -8), (63.14, 12), (63.38, 14), (63.46, 15), (63.60, 3), (63.78, 12), (64.07, 17), (64.20, 5),
            (64.40, 12), (END, 12)]                                               # + his right shoulder forward
-# fwd, out, elbow, twist in his chest's frame. The pickaxe arm: low while he runs; then the elbow folds back and stands the pickaxe up
-# beside him, and from there the fist is punched at the portal (so the pickaxe never sweeps across the Noob's face)
-S_PICK = [(62.45, (26, 14, 34, 0)), (62.653, (-2, 14, 40, 0)), (62.90, (28, 14, 42, 0)), (63.14, (-8, 14, 45, 0)), (63.28, (4, 16, 78, 0)),
-          (63.44, (2, 18, 98, 0)), (63.60, (95, 6, 6, 0)), (63.72, (86, 6, 6, 0)), (63.96, (85, 7, 12, 0)), (64.08, (70, 8, 40, 0)),
-          (64.19, (95, 6, 2, 0)), (64.30, (89, 6, 8, 0)), (64.46, (74, 5, 24, 20)), (END, (62, 4, 36, 31))]
-OPEN = [(63.44, 0.0), (63.60, 1.0), (64.30, 1.0), (64.56, 0.0)]                  # so far the pointing arm keeps its aim as the back bends
-S_FREE = [(62.45, (20, 12, 60, 0)), (62.653, (58, 8, 72, 0)), (62.90, (-30, 12, 40, 0)), (63.14, (78, 9, 74, 0)), (63.38, (-30, 14, 42, 0)),
-          (63.60, (30, 18, 58, 0)), (63.80, (6, 14, 26, 0)), (64.07, (-14, 16, 46, 0)), (64.20, (32, 15, 62, 0)), (64.42, (9, 8, 20, -4)),
+# fwd, out, elbow, twist in his chest's frame. The pickaxe arm stays low while he runs and is drawn back beside his hip; then the fist is
+# thrown at the portal at the height of his chest: from this low lens an arm at shoulder height would hide his face. For "Now!" the elbow
+# goes back beside his ribs and the fist is thrown out again. Only in the end does it come up, to where the next shot has it
+S_PICK = [(62.45, (26, 14, 34, 0)), (62.653, (-2, 14, 40, 0)), (62.90, (28, 14, 42, 0)), (63.14, (-6, 14, 42, 0)), (63.32, (8, 14, 40, 0)),
+          (63.46, (-14, 12, 44, 0)), (63.60, (70, 4, 4, 0)), (63.72, (61, 4, 5, 0)), (63.94, (59, 5, 9, 0)), (64.08, (-20, 9, 74, 0)),
+          (64.20, (66, 4, 3, 0)), (64.30, (60, 4, 8, 0)), (64.43, (34, 4, 46, 14)), (END, (62, 4, 36, 31))]
+OPEN = [(63.46, 0.0), (63.60, 1.0), (64.30, 1.0), (64.56, 0.0)]                  # so far the pointing arm keeps its aim as the back bends
+# (the free arm close to his side and behind him, clear of the Noob in the lens)
+S_FREE = [(62.45, (14, 8, 60, 0)), (62.653, (38, 6, 70, 0)), (62.90, (-30, 10, 40, 0)), (63.14, (42, 6, 70, 0)), (63.38, (-32, 10, 42, 0)),
+          (63.60, (6, 6, 54, 0)), (63.80, (-12, 6, 38, 0)), (64.07, (-28, 6, 50, 0)), (64.21, (-6, 6, 58, 0)), (64.42, (3, 6, 26, -4)),
           (END, (8, 6, 14, -8))]
-# the pickaxe tipped forward in his fist: level while it is low, upright above the fist while the arm is out
-S_TILT = [(62.45, 60), (63.14, 62), (63.28, 34), (63.44, 14), (63.60, 25), (63.96, 28), (64.08, 44), (64.19, 25), (64.30, 32), (64.46, 54),
-          (END, 80)]
+# where the pickaxe points, whatever the arm does: degrees forward from straight up (90: level, at the portal). Level it stays below both
+# faces; it comes up in the gap between them once the fist has been drawn back. 43 is what RUN's grip (tipped 80) makes at the cut
+S_TOOL = [(62.45, 95), (63.14, 96), (63.46, 102), (63.60, 92), (63.94, 92), (64.08, 98), (64.20, 92), (64.30, 90), (64.43, 50), (END, 43)]
 # his head: + is his left, where the dragon climbs away behind the lens
 S_TURN = [(62.45, 62), (62.653, 60), (63.30, 56), (63.70, 46), (64.0, 45), (64.20, 40), (END, 32)]
 S_NOD = [(62.45, -6), (63.38, -5), (63.70, -10), (63.98, -8), (64.20, -3), (END, 0)]
 
 
-def _grip(E, c):
-    """The handle turned in his left fist (FIX.grip has just put it back into the film's grip)."""
+def _grip(E, c, fwd, elbow, lean):
+    """The handle turned in his left fist (FIX.grip has just put it back into the film's grip: 65 degrees forward of straight up
+    with the arm hanging, and back with the forearm as that comes up)."""
     fist = Matrix.Translation(E.pick_home[0])
-    tip = FIX._rot(FIX.X, _sp(c, S_TILT)).to_matrix().to_4x4()
+    tip = FIX._rot(FIX.X, _sp(c, S_TOOL) - 65 + fwd + elbow - lean).to_matrix().to_4x4()
     E.pick.matrix_basis = fist @ tip @ fist.inverted() @ E.pick.matrix_basis
 
 
@@ -139,12 +142,12 @@ def steve(E, t):
     from ep09_new import SF
     c = clock(t)
     q = s_at(c)
-    _grip(E, c)
     tip, twist = _tip(E, c), _sp(c, S_TWIST)
     lean = _sp(c, S_CHEST) + _sp(c, S_TIP)
     chest, turn = lean - tip, _sp(c, S_TURN)
     pick = dict(zip(DASH.NAMES, _sp(c, S_PICK)))
     pick["fwd"] += lean * kf(c, OPEN)
+    _grip(E, c, pick["fwd"], pick["elbow"], lean)
     pz = {"root_yaw": kf(c, [(63.30, 0), (63.62, -14)]), "chest_lean": chest, "chest_side": 0, "chest_twist": twist,
           "arm_sl": dict(zip(DASH.NAMES, _sp(c, S_FREE))), "arm_sr": pick}
     pz.update(FIX._aim_head(tip, twist, 0, chest, turn, _sp(c, S_NOD), 0))
@@ -165,15 +168,16 @@ N_A, N_BACK = RUN.N_A, Vector((0.10, -0.50))
 N_WAY = [(62.45, 1.15), (62.653, 1.0), (63.02, 0.66), (63.24, 0.40), (63.46, 0.14), (63.60, -0.03), (63.78, 0.0)]     # x N_BACK
 N_SL, N_SR = [(62.84, 63.02), (63.28, 63.46)], [(63.06, 63.24), (63.50, 63.66)]
 HOP = 0.025                                 # a stumble: each step throws him up a little
-N_CHEST = [(62.45, 24), (62.653, 20), (62.84, 12), (63.02, 27), (63.14, 13), (63.24, 20), (63.46, 28), (63.66, 12), (63.80, 6), (64.07, 9),
-           (64.17, -14), (64.29, 4), (64.43, 13), (END, 7)]
+N_CHEST = [(62.45, 24), (62.653, 20), (62.84, 12), (63.02, 27), (63.14, 13), (63.24, 20), (63.46, 28), (63.66, 12), (63.80, 6), (64.07, 10),
+           (64.18, -20), (64.30, 6), (64.43, 21), (END, 7)]
 N_SIDE = [(62.45, 5), (62.84, 7), (63.06, -9), (63.28, 8), (63.50, -7), (63.72, 0), (64.17, 3), (64.36, 0), (END, 0)]
 N_TWIST = [(62.45, -8), (62.653, -6), (63.02, 9), (63.24, -8), (63.46, 7), (63.70, 0), (64.07, 0), (64.17, -7), (64.36, 0), (END, 0)]
-# (fwd, out): thrown about for balance, never higher than his chest; then both fly up at the shout
-N_ARM_L = [(62.45, (40, 38)), (62.653, (30, 55)), (63.02, (44, 34)), (63.24, (14, 60)), (63.46, (42, 36)), (63.66, (24, 26)), (63.86, (20, 16)),
-           (64.07, (20, 16)), (64.17, (38, 46)), (64.32, (26, 28)), (END, (18, 18))]
+# (fwd, out): thrown about for balance, never higher than his chest; the left one, on Steve's side, stays low and close, so that grass
+# shows between the two of them; at the shout the right one flies up
+N_ARM_L = [(62.45, (16, 24)), (62.653, (10, 20)), (63.02, (24, 14)), (63.24, (-6, 28)), (63.46, (28, 18)), (63.66, (12, 14)), (63.86, (12, 8)),
+           (64.07, (12, 8)), (64.18, (28, 22)), (64.32, (8, 12)), (END, (18, 18))]
 N_ARM_R = [(62.45, (20, 40)), (62.653, (48, 36)), (63.02, (10, 64)), (63.24, (55, 34)), (63.46, (12, 60)), (63.66, (38, 34)), (63.86, (30, 22)),
-           (64.07, (30, 22)), (64.17, (24, 60)), (64.32, (30, 36)), (END, (32, 26))]
+           (64.07, (30, 22)), (64.18, (16, 70)), (64.32, (42, 40)), (END, (32, 26))]
 
 
 def n_at(c):
@@ -236,9 +240,11 @@ def noob(E, t):
 # ------------------------------------------------------------------ the camera, the light, the grass
 #      place (x, y, height), what it looks at (x, y, height), lens. The first key lies before the cut (it is already rushing), the
 #      last three are the next shot's own, so that place and speed are the same on both sides of that cut
-CAM = [(62.45, (-5.4, -8.45, 0.6, -2.3, -6.0, 0.55, 17)), (62.65, (-5.4, -7.9, 0.6, -2.2, -5.6, 0.60, 17)),
-       (63.0, (-5.4, -7.0, 0.6, -2.0, -5.0, 0.75, 17)), (63.3, (-5.2, -6.0, 0.6, -2.0, -5.8, 1.05, 18)),
-       (63.6, (-4.8, -5.05, 0.6, -1.9, -6.2, 1.05, 19)), (64.0, (-4.35, -5.0, 0.6, -1.85, -6.3, 1.02, 20.5))] \
+#      (a little ahead of Steve from the start: that opens the gap between the two heads. Closest at 64.0, a little wider and
+#      looking higher there, so that he has room above him as he rises for the stamp)
+CAM = [(62.45, (-5.4, -8.1, 0.6, -2.3, -5.75, 0.55, 17)), (62.65, (-5.4, -7.55, 0.6, -2.2, -5.35, 0.60, 17)),
+       (63.0, (-5.35, -6.6, 0.6, -2.0, -4.75, 0.75, 17)), (63.3, (-5.1, -5.7, 0.6, -2.0, -5.7, 1.05, 17.5)),
+       (63.6, (-4.8, -5.05, 0.6, -1.9, -6.2, 1.07, 18)), (64.0, (-4.25, -5.08, 0.6, -1.85, -6.3, 1.13, 19.5))] \
     + [(k, (*v, 22)) for k, v in RUN.CAM[:3]]
 
 
