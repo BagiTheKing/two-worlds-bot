@@ -30,18 +30,23 @@ END = 0.86                                  # from the contact to the cut
 CHECK = [i / 48 for i in range(42)] + [END]
 FREE = 0.25                                 # what is joined at the contact has this long to come apart
 
-ATTEMPTS = 8
+ATTEMPTS = 10
 ORDER = ("torso", "leg_sr", "leg_sl", "neck", "arm_sr", "block", "arm_sl", "dark")
-TRIES = {"torso": 8, "leg_sr": 40, "leg_sl": 50, "neck": 80, "arm_sr": 80, "block": 90, "arm_sl": 80, "dark": 60}
+TRIES = {"torso": 12, "leg_sr": 40, "leg_sl": 60, "neck": 220, "arm_sr": 140, "block": 140, "arm_sl": 100, "dark": 80}
 # the knocks: turned from the block's way towards +x (degrees), m/s sideways, m/s up, rad/s, what the hop leaves of the fall,
 # how much it also turns about the upright (the block meets him left of his middle, which twists his head round to us)
-KNOCK = {"torso": ((8, 40), (1.5, 2.1), (0.2, 0.7), (2.2, 3.9), (0.05, 0.10), (0.0, 0.3)),
-         "neck": ((10, 40), (2.2, 3.0), (0.3, 0.9), (5.0, 8.0), (0.20, 0.20), (0.3, 1.8)),
-         "arm_sr": ((-10, 40), (1.2, 2.2), (0.0, 0.6), (3.0, 7.0), (0.12, 0.18), (-0.3, 0.3)),
+KNOCK = {"torso": ((15, 48), (1.2, 1.9), (0.2, 0.7), (2.2, 3.9), (0.05, 0.10), (0.0, 0.3)),
+         "neck": ((10, 45), (2.4, 3.4), (0.3, 0.9), (3.2, 8.0), (0.20, 0.20), (0.4, 4.0)),
+         "arm_sr": ((20, 52), (0.9, 1.8), (0.0, 0.6), (3.0, 7.0), (0.12, 0.18), (-0.3, 0.3)),
          "arm_sl": ((-50, 10), (0.4, 1.1), (0.0, 0.3), (2.6, 5.0), (0.12, 0.18), (-0.3, 0.3))}
-TOPPLE = {"leg_sr": ((-130, -70), (3.0, 4.6)), "leg_sl": ((0, 43), (3.4, 4.8))}        # which way it falls (degrees), rad/s
-IDEAL = {"torso": (2.55, -0.95), "neck": (3.25, -1.0), "arm_sr": (2.45, -1.5), "arm_sl": (1.85, -0.45), "leg_sr": (1.72, -1.4),
-         "leg_sl": (2.4, 0.0), "block": (1.0, -1.45), "dark": (1.7, -0.8)}
+# which way a leg falls (degrees), rad/s. The near one: his hips are kicked from under his chest as that tips back, which
+# takes its top along to the west, onto the free grass before the stone, broadside to us
+TOPPLE = {"leg_sr": ((-180, -100), (3.0, 4.6)), "leg_sl": ((0, 43), (3.4, 4.8))}
+# where each would lie best in the picture. From about x 2.9 to 3.6 the film's hovering log chunk is in front: all but the
+# head stay left of it, the head goes past it
+IDEAL = {"torso": (2.4, -0.65), "neck": (3.8, -0.95), "arm_sr": (2.4, -1.15), "arm_sl": (1.8, -0.3), "leg_sr": (1.1, -0.9),
+         "leg_sl": (2.5, 0.1), "block": (1.55, -1.25), "dark": (1.75, -0.7)}
+WEIGH = 60                                  # an overlap of 1 m in one checked moment
 
 
 # ------------------------------------------------------------------ the shapes (metres, about their middle)
@@ -52,6 +57,8 @@ class Shape:
         self.h, self.r, self.flat = Vector(half), r, [Vector(f) for f in faces]
         self.i = Vector([v - r for v in half])
         self.far = self.i.length + r
+        x, y, z = half
+        self.pts = [(a * x, b * y, c * z) for a in (-1, 1) for b in (-1, 1) for c in (-1, 1)]                  # its outline
 
     def reach(self, x, y, z):
         """How far it reaches along a unit direction of its own space."""
@@ -77,6 +84,8 @@ class Head(Shape):
         super().__init__((0.6 * k,) * 3, 0.3 * k, [(0, 0, 1), (0, 0, -1)])
         self.d = 0.3 * k
         self.far = self.d * math.sqrt(2) + self.r
+        ring = [(math.cos(a), math.sin(a)) for a in (math.pi * i / 6 for i in range(12))]
+        self.pts = [(r * k * x, r * k * y, z * k) for r, z in ((0.6, 0.3), (0.6, -0.3), (0.4, 0.58), (0.4, -0.58)) for x, y in ring]
 
     def reach(self, x, y, z):
         return self.d * (math.hypot(x, y) + abs(z)) + self.r
@@ -312,6 +321,45 @@ def _depth(sa, a, sb, z):
     return best
 
 
+# ------------------------------------------------------------------ outlines in the picture (convex, counter-clockwise)
+def _hull(pts):
+    pts = sorted(set(pts))
+
+    def side(ps):
+        out = []
+        for p in ps:
+            while len(out) > 1 and (out[-1][0] - out[-2][0]) * (p[1] - out[-2][1]) <= (out[-1][1] - out[-2][1]) * (p[0] - out[-2][0]):
+                out.pop()
+            out.append(p)
+        return out[:-1]
+    return side(pts) + side(pts[::-1])
+
+
+def _area(poly):
+    return 0.5 * sum(a[0] * c[1] - c[0] * a[1] for a, c in zip(poly, poly[1:] + poly[:1]))
+
+
+def _shared(poly, other):
+    """The area two outlines have in common."""
+    for a, c in zip(other, other[1:] + other[:1]):
+        ex, ey = c[0] - a[0], c[1] - a[1]
+        out = []
+        for p, q in zip(poly, poly[1:] + poly[:1]):
+            dp, dq = (ex * (v[1] - a[1]) - ey * (v[0] - a[0]) for v in (p, q))
+            if dp >= 0:
+                out.append(p)
+            if (dp >= 0) != (dq >= 0):
+                f = dp / (dp - dq)
+                out.append((p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f))
+        poly = out
+        if len(poly) < 3:
+            return 0.0
+    return _area(poly)
+
+
+FRAME = [(-0.97, -0.97), (0.97, -0.97), (0.97, 0.97), (-0.97, 0.97)]
+
+
 class Around:
     """What stands there, the camera, and how everything is placed at the contact."""
 
@@ -338,6 +386,17 @@ class Around:
         for i, ch in enumerate(E.chunks):
             if ch[0].location.z > -100:
                 box(f"chunk{i}", ch[0].location, (ch[4] / 2,) * 3, ch[0].rotation_euler.to_quaternion())
+        # the chunks before the action hide what is behind them: (how deep, outline)
+        self.front = [(self.see(s[0])[2], self.outline(sh, s)) for n, sh, s in self.still
+                      if n.startswith("chunk") and 0.5 < self.see(s[0])[2] < 2.9]
+
+    def outline(self, shape, s):
+        return _hull([self.see(s[0] + s[1] * x + s[2] * y + s[3] * z)[:2] for x, y, z in shape.pts])
+
+    def hidden(self, shape, s):
+        """How much of it (0..1) is behind a chunk."""
+        mine, deep = self.outline(shape, s), self.see(s[0])[2]
+        return min(1.0, sum(_shared(mine, o) for d, o in self.front if d < deep) / max(1e-6, _area(mine)))
 
     def see(self, p):
         """Where it is in the picture of 'hit': x and y -1..1, and how deep."""
@@ -352,10 +411,10 @@ def _draw(A, name, rnd, done):
     if name in TOPPLE:
         (a0, a1), (w0, w1) = TOPPLE[name]
         return Topple(shape, start, math.radians(rnd.uniform(a0, a1)), rnd.uniform(w0, w1), A.floor)
-    if name == "block":                                                      # it glances off to our side of the stone
-        a, up = math.radians(-90 - rnd.uniform(0, 35)), rnd.uniform(0.6, 1.0)
-        side = rnd.uniform(0.62, 1.0) * math.sqrt((0.35 * A.speed) ** 2 - up * up)
-        rate, hop, twist = rnd.uniform(3.0, 7.0), rnd.uniform(0.15, 0.20), rnd.uniform(-0.3, 0.3)
+    if name == "block":                                                      # slowed right down, it drops off our side of the stone
+        a, up = math.radians(rnd.uniform(-105, -55)), rnd.uniform(0.6, 1.0)
+        side = rnd.uniform(0.40, 0.85) * math.sqrt((0.35 * A.speed) ** 2 - up * up)
+        rate, hop, twist = rnd.uniform(2.5, 7.0), rnd.uniform(0.10, 0.16), rnd.uniform(-0.3, 0.3)
     elif name == "dark":                                                     # left behind by the chest that held it
         t = done["torso"].v
         a, side = A.way + math.radians(rnd.uniform(-60, 60)), rnd.uniform(0.1, 0.5) * math.hypot(t.x, t.y)
@@ -373,32 +432,40 @@ def _judge(A, name, path, placed, best):
     shape = path.shape
     rest, q = path.at(END)
     x, y = IDEAL[name]
-    bad = 0.3 * math.hypot(rest.x - x, rest.y - y) + 2.0 * path.stuck
-    left = {"block": 0.75, "dark": 1.3, "leg_sr": 1.4}.get(name, 1.6)
-    bad += 10 * (max(0.0, left - rest.x) + max(0.0, rest.x - 4.0) + max(0.0, -1.8 - rest.y) + max(0.0, rest.y - 0.6))
-    if name == "block":
-        bad += 4 * max(0.0, -1.6 - rest.y)
+    bad = 0.2 * math.hypot(rest.x - x, rest.y - y) + 2.0 * path.stuck
+    left = {"block": 1.0, "dark": 1.3, "leg_sr": 0.9}.get(name, 1.6)
+    bad += 10 * (max(0.0, left - rest.x) + max(0.0, rest.x - 4.1) + max(0.0, -1.8 - rest.y) + max(0.0, rest.y - 0.6))
     bad += 10 * max(0.0, math.hypot(rest.x - 2.1, rest.y + 0.7) + 0.8 * shape.far - 2.2)       # spill pieces may lie beyond
     if name in TOPPLE:
         bad += 4 * max(0.0, path.t_flat - 0.50)
     elif name == "torso":
         bad += 10 * max(0.0, path.T1 - 0.47) + 12 * max(0.0, path.t_rest - 0.76)
     else:
-        bad += 12 * max(0.0, path.T1 - 0.68) + 2 * max(0.0, path.t_rest - 0.84)
-    sx, sy, deep = A.see(Vector((rest.x, rest.y, 2 * rest.z - A.floor)))
-    bad += 6 * max(0.0, abs(sx) - 0.90) + 3 * max(0.0, -0.80 - sy)
+        bad += 12 * max(0.0, path.T1 - 0.68) + (12 if name == "block" else 3) * max(0.0, path.t_rest - 0.81)
+    # the last picture: its whole outline in it, and clear of the outlines of the others
+    s = _state(rest, q)
+    mine, deep = A.outline(shape, s), A.see(rest)[2]
+    size = max(1e-6, _area(mine))
+    bad += 6 * max(0.0, 0.95 - _shared(mine, FRAME) / size)
+    if bad >= best:
+        return None
+    for n, sh, tr in placed:
+        o = A.outline(sh, tr[-1])
+        both = _shared(mine, o)
+        lost = both / (size if A.see(tr[-1][0])[2] < deep else max(1e-6, _area(o)))        # of the one behind
+        bad += (0.8 if name == "dark" else 2.0) * max(0.0, lost - 0.10)
     if bad >= best:
         return None
     track = [_state(*path.at(dt)) for dt in CHECK]
+    down = path.t_flat if name in TOPPLE else path.T1
+    late = [s for s, dt in zip(track, CHECK) if dt >= min(down, END)]        # from the grass to the cut
+    seen = late[::4] + late[-1:]                                             # (the last picture counts double)
+    bad += 4 * sum(A.hidden(shape, s) for s in seen) / len(seen)
     if name == "neck":                                                       # his hurt face, towards us
-        late = [s for s, dt in zip(track, CHECK) if dt >= 0.3]
-        bad += 1.5 * sum(max(0.0, 0.35 + s[2].dot((A.cam - s[0]).normalized())) for s in late) / len(late)
+        away = [max(0.0, 0.65 + s[2].dot((A.cam - s[0]).normalized())) for s in late]
+        bad += 5 * sum(away) / len(away) + 5 * away[-1]
     around = [(n, sh, st, None, 0.0) for n, sh, st in A.still]
-    for n, sh, tr in placed:
-        around.append((n, sh, None, tr, _depth(shape, A.first[name], sh, A.first[n])))
-        ox, _, od = A.see(tr[-1][0])
-        if abs(ox - sx) < 0.12 and name != "dark":                           # one behind the other in the last picture
-            bad += 0.25 if od < deep else 0.1
+    around += [(n, sh, None, tr, _depth(shape, A.first[name], sh, A.first[n])) for n, sh, tr in placed]
     inside = name == "dark"                                                  # still hidden in his chest
     for i, dt in enumerate(CHECK):
         if bad >= best:
@@ -412,7 +479,7 @@ def _judge(A, name, path, placed, best):
                 inside = d > 0
                 continue
             if d > 0:
-                bad += 20 * max(0.0, d - (d0 + 0.02 if tr is not None and dt <= FREE else 0.003))
+                bad += WEIGH * max(0.0, d - (d0 + 0.02 if tr is not None and dt <= FREE else 0.003))
     bad += 2.0 * inside
     return (bad, track) if bad < best else None
 
@@ -516,7 +583,7 @@ def report(E):
         what = f"topples {p.rate:.1f} rad/s" if n in TOPPLE else f"v ({p.v.x:.2f}, {p.v.y:.2f}, {p.v.z:.2f}) {p.rate:.1f} rad/s"
         print(f"FALL {n}: {what}, down {p.T1:.3f}, hop {p.T2:.3f}, flat {p.t_flat:.3f}, rest {p.t_rest:.3f} at ({e.x:.2f}, {e.y:.2f})"
               f"{' STUCK' if p.stuck else ''} cost {pl['cost'][n]:.2f}", flush=True)
-    past = {n: [] for n in paths}
+    past, wrong = {n: [] for n in paths}, []
     for f in range(math.ceil(t1 * R.FPS), math.ceil(R.b("respawn") * R.FPS)):
         t = f / R.FPS
         dt = t - t1
@@ -535,11 +602,25 @@ def report(E):
             low = min(vs, key=lambda v: v.z)
             text = f"{n} {ph} z {mid.z:.2f} low {low.z - E.ground(low.x, low.y):+.3f}"
             if len(last) == 3 and len({a for a, _ in last}) == 1 and ph in ("falls", "hops"):
-                text += f" fall +{(2 * last[1][1] - last[0][1] - last[2][1]) * R.FPS:.3f}"
+                gain = (2 * last[1][1] - last[0][1] - last[2][1]) * R.FPS
+                text += f" fall +{gain:.3f}"
+                if abs(gain - G / R.FPS) > 0.005:
+                    wrong.append(f"{t:.3f} {n} fall +{gain:.3f}")
+            h = low.z - E.ground(low.x, low.y)
+            if dt > FREE and (h < -0.005 or (ph in ("tips", "slides", "lies") and h > 0.02)):
+                wrong.append(f"{t:.3f} {n} {'sinks' if h < 0 else 'hovers'} {h:+.3f}")
             if n in TOPPLE:
                 text += f" turned {math.degrees(path.rows[min(len(path.rows) - 1, int(dt * FINE))][0]):.0f}"
             far = min(((pc["ob"].matrix_world.translation - mid).length - pc["r"] - path.shape.far for pc in E.spill
                        if pc["path"] is not None and t >= pc["t0"]), default=9.0)
             said.append(text + (f" spill {far:.2f}" if far < 0.3 else ""))
-            inside += [f"{n}-{m}" for m, s in {**around, **{m: here[m] for m in names[i + 1:]}}.items() if tr.overlap(s[1])]
+            hits = [m for m, s in {**around, **{m: here[m] for m in names[i + 1:]}}.items() if tr.overlap(s[1])]
+            inside += [f"{n}-{m}" for m in hits]
+            wrong += [f"{t:.3f} {n} in {m}" for m in hits if m in around or dt > FREE]
         print(f"FALL {t:.3f} (+{dt:.3f})", "; ".join(said), "| INSIDE:", ", ".join(inside) or "nothing", flush=True)
+    A, e = pl["around"], paths["neck"].at(END)
+    face = -(e[1] @ Vector((0, 1, 0))).dot((A.cam - e[0]).normalized())
+    print(f"FALL last picture: his face {face:+.2f} (1 = straight at us); in the frame / behind a chunk: " + ", ".join(
+        f"{n} {_shared(o, FRAME) / _area(o):.0%}/{A.hidden(p.shape, s):.0%}" for n, p in paths.items()
+        for s in [_state(*p.at(END))] for o in [A.outline(p.shape, s)]), flush=True)
+    print(f"FALL faults after the first {FREE} s: {len(wrong)}", "; ".join(wrong), flush=True)
