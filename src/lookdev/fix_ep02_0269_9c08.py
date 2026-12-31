@@ -48,6 +48,8 @@ TOPPLE = {"leg_sr": ((-180, -100), (3.0, 4.6)), "leg_sl": ((0, 43), (3.4, 4.8))}
 IDEAL = {"torso": (2.4, -0.65), "neck": (3.8, -0.95), "arm_sr": (2.4, -1.15), "arm_sl": (1.8, -0.3), "leg_sr": (1.1, -0.9),
          "leg_sl": (2.5, 0.1), "block": (1.55, -1.25), "dark": (1.75, -0.7)}
 WEIGH = 60                                  # an overlap of 1 m in one checked moment
+FAULT = 20.0                                # on top, once: it is inside something, never gets over its edge, or lies off its floor
+MORE = 20                                   # so many further seeds while the best set still has such a fault
 
 
 # ------------------------------------------------------------------ the shapes (metres, about their middle)
@@ -365,7 +367,7 @@ class Around:
     """What stands there, the camera, and how everything is placed at the contact."""
 
     def __init__(self, E, pl):
-        self.floor = E.ground(HIT.STAND.x, HIT.STAND.y)
+        self.ground, self.floor = E.ground, E.ground(HIT.STAND.x, HIT.STAND.y)
         self.shapes = _shapes(E.noob_scale0)
         self.start = {n: (c.copy(), q.normalized()) for n, (c, q) in {**pl["parts"], "block": pl["block"], "dark": pl["dark"]}.items()}
         self.first = {n: _state(*s) for n, s in self.start.items()}
@@ -429,11 +431,13 @@ def _draw(A, name, rnd, done):
 
 
 def _judge(A, name, path, placed, best):
-    """(how bad, its places at CHECK), or None if it is no better than `best`. Overlaps weigh by far the most."""
+    """(how bad, its places at CHECK), or None if it is no better than `best`. A fault loses to any path without one."""
     shape = path.shape
     rest, q = path.at(END)
     x, y = IDEAL[name]
-    bad = 0.2 * math.hypot(rest.x - x, rest.y - y) + 2.0 * path.stuck
+    # it must get over its edge by itself, and the grass where it lands and lies must be as high as its path was solved for
+    path.fault = path.stuck or any(abs(A.ground(p.x, p.y) - path.floor) > 0.005 for p in (path.c2, rest))
+    bad = 0.2 * math.hypot(rest.x - x, rest.y - y) + FAULT * path.fault
     left = {"block": 1.0, "dark": 1.3, "leg_sr": 0.9}.get(name, 1.6)
     bad += 10 * (max(0.0, left - rest.x) + max(0.0, rest.x - 4.1) + max(0.0, -1.8 - rest.y) + max(0.0, rest.y - 0.6))
     bad += 10 * max(0.0, math.hypot(rest.x - 2.1, rest.y + 0.7) + 0.8 * shape.far - 2.2)       # spill pieces may lie beyond
@@ -479,8 +483,10 @@ def _judge(A, name, path, placed, best):
             if inside and n == "torso":
                 inside = d > 0
                 continue
-            if d > 0:
-                bad += WEIGH * max(0.0, d - (d0 + 0.02 if tr is not None and dt <= FREE else 0.003))
+            over = d - (d0 + 0.02 if tr is not None and dt <= FREE else 0.003)
+            if d > 0 and over > 0:
+                bad += WEIGH * over + FAULT * (not path.fault)
+                path.fault = True
     bad += 2.0 * inside
     return (bad, track) if bad < best else None
 
@@ -488,7 +494,9 @@ def _judge(A, name, path, placed, best):
 def _plan(E, pl):
     A = Around(E, pl)
     kept = None
-    for k in range(ATTEMPTS):
+    for k in range(ATTEMPTS + MORE):
+        if k >= ATTEMPTS and not any(p.fault for p in kept[1].values()):
+            break
         rnd = random.Random(SEED * 100 + k)
         total, done, placed, cost = 0.0, {}, [], {}
         for name in ORDER:
@@ -506,7 +514,8 @@ def _plan(E, pl):
             kept = (total, done, cost, k)
     pl["parts"] = {n: kept[1][n] for n in pl["parts"]}
     pl["block"], pl["dark"], pl["around"], pl["cost"] = kept[1]["block"], kept[1]["dark"], A, kept[2]
-    print(f"FALL plan {kept[3]}: " + ", ".join(f"{n} {c:.2f}" for n, c in kept[2].items()), flush=True)
+    print(f"FALL plan {kept[3]}: " + ", ".join(f"{n} {c:.2f}" for n, c in kept[2].items()) + "; faults: "
+          + (", ".join(n for n, p in kept[1].items() if p.fault) or "none"), flush=True)
 
 
 # ------------------------------------------------------------------ in the place of HIT's own
