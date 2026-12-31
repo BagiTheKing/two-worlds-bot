@@ -4,7 +4,8 @@ fix_ep02_0252_b45d (HIT) brings the block to him and holds his brace; up to the 
 here changes a picture. From the contact on this module replaces HIT's arcs, which were thrown up so as to end in the old
 slow-motion picture. Now six parts, the block and the dark cube each get one knock along the block's way and then only
 9.81 m/s2 in real time: a free flight with a steady spin (Fall), one low hop, a tip onto a face, friction, rest. The legs are
-not thrown: they topple over their own lowest edge (Topple). The last picture before the cut (27.708 s) is ours too.
+not thrown: they topple over their own lowest edge (Topple). Our last picture is 27.667 s: the one at 27.708 s, just before
+the cut, is outside the moment and stays the film's own (HIT.KEEP = 1).
 
 No stepped simulation while rendering: the paths are solved once, in ready(), from the exact pose of the contact and from
 fixed seeds. Many knocks are drawn, each is held against the stone, the trunk, the log chunks and the other parts, and the
@@ -527,7 +528,7 @@ def ready(E):
 
 
 def hit(E, t):
-    """'hit': HIT's brace up to the contact; from there every part is on its own, up to the cut."""
+    """'hit': HIT's brace up to the contact; from there every part is on its own, while HIT.on."""
     from ep09_new import NF
     t1 = R.cube_hit_at()
     dt = t - t1
@@ -551,8 +552,8 @@ def hit(E, t):
 
 
 def install():
-    """movie_ep02 calls this once everything has loaded. KEEP = 0: the last picture before the cut is ours as well."""
-    HIT.KEEP = 0
+    """movie_ep02 calls this once everything has loaded. HIT.KEEP stays 1: the picture at 27.708 s must come out as the film
+    has it. (0 would make it ours as well, up to the cut.)"""
     HIT.Arc = lambda start, end, T: start                                    # HIT.ready then only hands us the starts
     HIT._film_end, HIT.ready, HIT.hit, HIT.report = _no_film_end, ready, hit, report
 
@@ -584,7 +585,7 @@ def report(E):
         print(f"FALL {n}: {what}, down {p.T1:.3f}, hop {p.T2:.3f}, flat {p.t_flat:.3f}, rest {p.t_rest:.3f} at ({e.x:.2f}, {e.y:.2f})"
               f"{' STUCK' if p.stuck else ''} cost {pl['cost'][n]:.2f}", flush=True)
     past, wrong = {n: [] for n in paths}, []
-    for f in range(math.ceil(t1 * R.FPS), math.ceil(R.b("respawn") * R.FPS)):
+    for f in range(math.ceil(t1 * R.FPS), HIT.film_frame()):                 # (from there on it is the film's own)
         t = f / R.FPS
         dt = t - t1
         E.frame_t = t
@@ -618,9 +619,10 @@ def report(E):
             inside += [f"{n}-{m}" for m in hits]
             wrong += [f"{t:.3f} {n} in {m}" for m in hits if m in around or dt > FREE]
         print(f"FALL {t:.3f} (+{dt:.3f})", "; ".join(said), "| INSIDE:", ", ".join(inside) or "nothing", flush=True)
-    A, e = pl["around"], paths["neck"].at(END)
+    end = (HIT.film_frame() - 1) / R.FPS - t1                                # our last picture
+    A, e = pl["around"], paths["neck"].at(end)
     face = -(e[1] @ Vector((0, 1, 0))).dot((A.cam - e[0]).normalized())
     print(f"FALL last picture: his face {face:+.2f} (1 = straight at us); in the frame / behind a chunk: " + ", ".join(
         f"{n} {_shared(o, FRAME) / _area(o):.0%}/{A.hidden(p.shape, s):.0%}" for n, p in paths.items()
-        for s in [_state(*p.at(END))] for o in [A.outline(p.shape, s)]), flush=True)
+        for s in [_state(*p.at(end))] for o in [A.outline(p.shape, s)]), flush=True)
     print(f"FALL faults after the first {FREE} s: {len(wrong)}", "; ".join(wrong), flush=True)
