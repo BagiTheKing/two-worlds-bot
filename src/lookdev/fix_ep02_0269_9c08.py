@@ -560,6 +560,38 @@ def install():
 
 
 # ------------------------------------------------------------------ checking (no render)
+def _handover(E, n=4):
+    """The first pictures after the cut, once coming from our last picture (27.708 s) and once from the film's own: every object
+    must stand in the same place, and be shown or hidden alike. What differs: [text]; [] = nothing of ours is left over."""
+    first, on = HIT.film_frame(), HIT.on
+
+    def run():
+        out = []
+        for f in range(first - 1, first + n):
+            E.frame_t = f / R.FPS
+            R.apply(E, E.frame_t)
+            R.bpy.context.view_layer.update()
+            if f >= first:                                                   # (what is parked far below is out of sight)
+                out.append({o.name: (o.matrix_world.copy(), o.hide_render) for o in R.bpy.context.scene.objects
+                            if o.matrix_world.translation.z > -100})
+        return out
+    ours = run()
+    try:
+        HIT.on = lambda E_, t: False
+        film = run()
+    finally:
+        HIT.on = on
+    bad = []
+    for i, (a, c) in enumerate(zip(ours, film)):
+        for name in sorted(a.keys() | c.keys()):
+            x, y = a.get(name), c.get(name)
+            if x is None or y is None or x[1] != y[1] or max(abs(x[0][r][k] - y[0][r][k]) for r in range(4) for k in range(4)) > 1e-4:
+                bad.append(f"{(first + i) / R.FPS:.3f} {name}")
+    print(f"FALL handover: ours up to {(first - 1) / R.FPS:.3f}, the cut {R.b('respawn'):.3f}, the film's own from {first / R.FPS:.3f}; "
+          f"{n} pictures after the cut, objects that differ from the film: {len(bad)}", "; ".join(bad), flush=True)
+    return bad
+
+
 def report(E):
     """EP2_HITCHECK=1: HIT's own check, then every picture after the contact from the real meshes: what each part does, how
     much its fall speeds up from picture to picture (0.409 m/s within one flight), its lowest point over the grass under it,
@@ -627,3 +659,4 @@ def report(E):
         f"{n} {_shared(o, FRAME) / _area(o):.0%}/{A.hidden(p.shape, s):.0%}" for n, p in paths.items()
         for s in [_state(*p.at(end))] for o in [A.outline(p.shape, s)]), flush=True)
     print(f"FALL faults after the first {FREE} s: {len(wrong)}", "; ".join(wrong), flush=True)
+    _handover(E)
