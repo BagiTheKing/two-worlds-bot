@@ -37,6 +37,7 @@ from ep10_entrance import FPS, lerp, ss                              # noqa: E40
 from kit.timeref import spread                                        # noqa: E402
 import fix_ep02_0215_64ef as FIX                                      # noqa: E402  the lunge (21.54-25.22 s)
 import fix_ep02_0252_b45d as HIT                                      # noqa: E402  the block and the Noob (24.42-27.72 s)
+import fix_ep02_0269_9c08 as TUMBLE                                   # noqa: E402  he falls apart, for real (26.86-27.72 s)
 import fix_ep02_0233_9731 as SPILL                                    # noqa: E402  the mess from both worlds (24.42-27.72 s)
 import fix_ep02_0285_998d as LIFE                                     # noqa: E402  Steve's fight, the clearing alive (27.72-33.31 s)
 import fix_ep02_0303_9b08 as CORNER                                   # noqa: E402  Steve cornered (30.31-33.31 s)
@@ -3260,6 +3261,7 @@ def main():
 
 FIX.R = sys.modules[__name__]                 # run as a script or imported: the fix works on this module
 HIT.R = sys.modules[__name__]
+TUMBLE.R = sys.modules[__name__]
 SPILL.R = sys.modules[__name__]
 LIFE.R = sys.modules[__name__]
 CORNER.R = sys.modules[__name__]
@@ -3279,6 +3281,7 @@ def _run_until_film(E, t, _on=RUN.on):
 
 RUN.on = _run_until_film                      # (the module's own functions look it up there too)
 HIT.SHOWS, HIT.PUSH = SPILL.BRICK_SHOWS, SPILL.BRICK_PUSH      # the red brick shoves out last, amid the mess
+TUMBLE.install()                              # from the contact to the cut the parts and the brick fall for real
 
 if __name__ == "__main__":
     main()
