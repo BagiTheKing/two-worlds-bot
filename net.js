@@ -50,19 +50,21 @@ const NET = (() => {
     }
     keep.set('sent', JSON.stringify([...sent(), { id, what, at: Date.now(), ...show }].slice(-40)));
   }
-  const NEXT = { keep: { stage: 'final', queued: true }, change: { stage: 'build' }, stop: { stage: 'stopped', why: 'You stopped it.' }, choose: { stage: 'scout' } };
+  const NEXT = { keep: { stage: 'final', queued: true }, change: { stage: 'noted' }, stop: { stage: 'stopped', why: 'You stopped it.' }, choose: { stage: 'noted' } };
   async function fixes() {
     const s = await state(), seen = new Set(s.seen || []), wait = sent().filter((o) => !seen.has(o.id) && Date.now() - o.at < 86400000), v = s.view || { list: [] }, had = sent().length;
     for (const t of s.troubles || []) if (sent().some((o) => o.id === t.id)) setTimeout(() => say(t.text, true));
     if (had !== wait.length) keep.set('sent', JSON.stringify(wait));
     let list = (s.view ? v.list : s.list.map((x) => ({ ...x, pct: x.pct || 0, talk: x.talk || [] }))).map((x) => ({ ...x }));
+    let paused = v.paused ?? s.paused ?? true; const building = [];
     for (const o of wait) {
-      if (o.mark) { list.unshift({ id: o.id, talk: [], pct: 0, stage: 'understand', at: o.at, since: o.at, doing: 'sent to GitHub', ...o.mark }); continue; }
+      if (o.power !== undefined) { paused = o.power; continue; } if (o.chapter) { paused = false; building.push(o.chapter); continue; }
+      if (o.mark) { list.unshift({ id: o.id, talk: [], pct: 0, stage: 'noted', at: o.at, since: o.at, doing: 'sent to GitHub', ...o.mark }); continue; }
       const x = list.find((y) => y.id === o.fix); if (!x) continue;
       if (o.what === 'drop') { list = list.filter((y) => y !== x); continue; }
       delete x.why; Object.assign(x, o.what === 'go' ? { stage: x.back || 'scout' } : NEXT[o.what], { since: o.at, doing: 'sent to GitHub' });
     }
-    return { list, left: v.left, writer: '', clips: [], away: null, web: { gemini: s.gemini || '', home: s.home, run: s.run, at: s.at, wait: wait.length, asked: wait.at(-1)?.at, busy: list.some((x) => !['choose', 'ready', 'kept', 'stopped'].includes(x.stage)) } };
+    return { list, paused, building, left: v.left, writer: '', clips: [], away: null, web: { gemini: s.gemini || '', home: s.home, run: s.run, at: s.at, wait: wait.length, asked: wait.at(-1)?.at, busy: !paused && list.some((x) => !['choose', 'noted', 'ready', 'kept', 'stopped'].includes(x.stage)) } };
   }
 
   // ---- films and pictures
@@ -94,6 +96,7 @@ const NET = (() => {
     '/api/fix/timeline': async (q) => { const r = await fetch(RAW + encodeURIComponent(q.get('b')) + '/timeline.json'); if (!r.ok) throw new Error('This version has no timing file.'); const t = await r.json(); return { beats: t.beats || {}, lines: (t.lines || []).map(({ who, text, start, end }) => ({ who, text, start, end })) }; },
     '/api/fix/mark': async (d) => order('mark', { ...d, ai: false }, { mark: { chapter: d.chapter, name: await name(d.chapter), from: d.from, to: d.to, words: d.words } }),
     '/api/fix/choose': (d) => order('choose', d, { fix: d.id }), '/api/fix/decide': (d) => order('decide', d, { fix: d.id, what: d.what }), '/api/night/wake': () => order('go', {}),
+    '/api/fix/pause': (d) => order(d.on ? 'pause' : 'start', {}, { power: !!d.on }), '/api/fix/bundle': (d) => order('bundle', d, { chapter: d.chapter }),
   };
   async function api(p, body) { const [a, q] = p.split('?'), f = DO[a]; if (!f) throw new Error('This can only be done on the computer.'); return f(body || new URLSearchParams(q)); }
   return { api, pic };
