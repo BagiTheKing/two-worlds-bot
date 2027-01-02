@@ -60,7 +60,7 @@ async function back(key, tell = () => {}) {
     while (s.home === 'github') { if (Date.now() - t0 > 6 * 60000) throw new Error('GitHub has not put your fixes down yet. Try again in a few minutes.'); tell(); await new Promise((r) => setTimeout(r, 8000)); s = await read(key); }
   }
   const pics = await cloud.take(STATE, 'pics') || {}, files = {}; for (const [n, b] of Object.entries(pics)) files[n.slice(5, -4)] = open(key, b, true).toString('base64');
-  return { s, parcel: { all: true, list: s.list, lessons: s.lessons, files }, done: () => cloud.put(STATE, { 'state.bin': shut(key, { ...s, home: 'computer', run: null, at: Date.now() }) }, 'DualForge: back on the computer', false, true) };
+  return { s, parcel: { all: true, list: s.list, paused: s.paused, memory: s.memory, lessons: s.lessons, files }, done: () => cloud.put(STATE, { 'state.bin': shut(key, { ...s, home: 'computer', run: null, at: Date.now() }) }, 'DualForge: back on the computer', false, true) };
 }
 
 // ---- GitHub's side
@@ -74,7 +74,7 @@ async function work() {
   let S = { repo: process.env.NIGHT_REPO, toolsBranch: process.env.NIGHT_TOOLS, models: {}, minutes: 30 };
   cloud.start(D, () => S);
   let st = await read(own.key); if (!st) return log('Nothing is laid down here.');
-  S = { ...S, ...st.settings, claudePath: '', geminiPath: '', standIn: !!own.claude };
+  S = { ...S, ...st.settings, claudePath: '', geminiPath: '' };
   // the two: Claude on the person's plan, Gemini with the repository's own keys, one after the other when one is used up for now
   if (own.claude) cli.own.claude = { CLAUDE_CODE_OAUTH_TOKEN: own.claude };
   const keys = (own.gemini || []).filter(Boolean), HOURS = 3600000; cli.own.gemini = { GEMINI_API_KEY: keys[0] || '' };
@@ -98,25 +98,25 @@ async function work() {
   };
   cli.run = async (o) => {
     if (o.who !== 'gemini') return real(o);
-    for (let k = 0; ; k++) { if (!gem) await choose(); if (!gem) throw Object.assign(new Error('Google\'s free share for Gemini is used up for now.'), { kind: 'limit' }); try { return await ask(o, gem); } catch (e) { if (e.kind !== 'limit' || k >= kinds.length || (S.standIn && k >= 1)) throw e; gem = null; } }
+    for (let k = 0; ; k++) { if (!gem) await choose(); if (!gem) throw Object.assign(new Error('Google\'s free share for Gemini is used up for now.'), { kind: 'limit' }); try { return await ask(o, gem); } catch (e) { if (e.kind !== 'limit' || k >= kinds.length) throw e; gem = null; } }
   };
   media.start(D, () => S);
   const fix = require('./fix'); fix.start(D, () => S); fix.bus.on('step', (t) => log(t));   // (which fix, which step, how it went: never what is in it, the log is public)
   for (const x of st.list) { if (x.ai && !x.understood) x.ai = false; }                     // (films are made on the person's computer)
   const pics = await cloud.take(STATE, 'pics') || {}, sent = {}, files = {}, sum = (b) => crypto.createHash('sha1').update(b).digest('hex');
   for (const [n, b] of Object.entries(pics)) { const t = open(own.key, b, true); files[n.slice(5, -4)] = t.toString('base64'); sent[n] = sum(t); }
-  await fix.unpack({ all: true, list: st.list, lessons: st.lessons, files });
+  await fix.unpack({ all: true, list: st.list, paused: st.paused, memory: st.memory, lessons: st.lessons, files });   // (where nothing says that it was started, it is stopped)
   const seen = new Set(st.seen || []), troubles = st.troubles || []; let last = '', lastAt = 0, stop = false, calm = 0, film = null, moved = false;
   const save = async (over = {}) => {
     film = await fix.film().catch(() => film);
     const view = { ...fix.state(), away: null }, now = pages(fix.papers()), out = {};
-    const body = JSON.stringify([view.list.map(({ pct, machines, doing, ...x }) => x), [...seen], troubles, over]), beat = JSON.stringify(view.list.map((x) => [x.pct, x.machines]));
+    const body = JSON.stringify([view.paused, view.list.map(({ pct, machines, doing, ...x }) => x), [...seen], troubles, over]), beat = JSON.stringify(view.list.map((x) => [x.pct, x.machines]));
     if (Date.now() - lastAt < 240000 && (body + beat === last || (body === last.slice(0, body.length) && Date.now() - lastAt < 100000))) return;
     for (const [n, b] of Object.entries(now)) { const h = sum(b); if (sent[n] !== h) { out[n] = shut(own.key, b); sent[n] = h; } } for (const n of Object.keys(sent)) if (!now[n]) { out[n] = null; delete sent[n]; }
     st = { ...st, ...fix.goods(), seen: [...seen].slice(-300), troubles: troubles.slice(-5), settings: st.settings, film, view, gemini: gem, at: Date.now(), run: { since: t0 }, ...over };
     await cloud.put(STATE, { ...out, 'state.bin': shut(own.key, st) }, 'DualForge: where everything stands', false, true); if (last && body !== last.slice(0, body.length)) moved = true; last = body + beat; lastAt = Date.now();
   };
-  const DO = { go: () => {}, stop: () => { stop = true; }, mark: (d) => fix.mark({ ...d, direct: true }), choose: (d) => fix.choose(d), decide: (d) => fix.decide(d) };
+  const DO = { go: () => {}, stop: () => { stop = true; }, mark: (d) => fix.mark({ ...d, direct: true }), choose: (d) => fix.choose(d), decide: (d) => fix.decide(d), bundle: (d) => fix.bundle(d), pause: () => fix.pause(true), start: () => fix.pause(false) };
   const orders = async () => {
     const L = await cloud.take(DESK, ORDERS, (p) => seen.has(path.basename(p)) || !p.endsWith('.json') || +path.basename(p).split('-')[0] < st.since - 3600000) || {};
     for (const p of Object.keys(L).sort()) {
@@ -134,11 +134,12 @@ async function work() {
     try { await orders(); await save(); } catch (e) { log('GitHub did not take it, once more soon:', e.message.slice(0, 200)); }
     if (stop) { await fix.hush(); fix.rest(); await save({ home: 'computer', run: null }); log('Put down for the computer.'); return end(0); }
     calm = busy() ? 0 : calm + 1;
+    if (fix.isPaused() && calm > 2) { await save({ run: null }); log('It is stopped. Nothing is asked of anybody until the person presses Start.'); return end(0); }
     if (calm > 8) { await save({ run: null }); log('Nothing left to do.'); return end(0); }                       // (a few minutes more, in case the person has just seen something)
     if (Date.now() - t0 > (+process.env.NIGHT_HOURS || 4.9) * HOURS) {
       fix.rest(); for (let i = 0; fix.busy() && i < 80; i++) await new Promise((r) => setTimeout(r, 15000)); await fix.hush();
       const chain = moved ? 0 : (st.chain || 0) + 1; await save({ run: null, chain });
-      if (chain < (fix.waiting() ? 40 : 3)) await order(own.key, 'go'); log('My time is up; the next machine goes on.'); return end(0);
+      if (!fix.isPaused() && chain < (fix.waiting() ? 40 : 3)) await order(own.key, 'go'); log('My time is up; the next machine goes on.'); return end(0);
     }
     await new Promise((r) => setTimeout(r, +process.env.NIGHT_EVERY || 20000));
   }

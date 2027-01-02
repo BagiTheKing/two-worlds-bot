@@ -45,12 +45,21 @@ all this, on their computer. It does this:
   commit, so Undo is one revert. Lessons from Claude's verdicts are kept per project and given to Gemini.
 - **Fix the film** (`fix.js`, the first page). The creator marks a moment of a chapter and says what is wrong. `dualforge/film/chapters.json`
   says for every chapter which preview is the newest and the exact commit, renderer, sound folder and length behind it: **update it when a
-  chapter gets a new version.** Steps: `understand` (Gemini, six frames) → AI clip on the plan, or the creator's own → `scout` (Gemini) →
-  `plan` (Claude, only the lines the scout names) → `answer` (Gemini marks and corrects the plan) → `build` (Gemini writes, the Studio pushes
-  `fix/<id>`) → stills → `look` (Gemini judges its own frames) → moving shot → `judge` (Claude, mark and exact points; the last round by hand).
+  chapter gets a new version.** A mark (with an AI clip first, or the creator's own, or none) is a `noted` correction and costs nothing.
+  **All corrections of an episode are one job** (`bundle`), also those that were built one by one before; it starts on the newest code of
+  the chapter. Steps: `scout` (Gemini reads all of them, the code, the story, the memory: what belongs together) → `around` (pictures of the
+  marked moments) → `plan` (Claude, one new short message for all of them) → `build` (Gemini, in as many goes as it needs, in one
+  conversation; the Studio pushes `fix/<id>`) → `stills` → `look` (Gemini) → `motion` (the whole episode drawn; only the shots that changed go
+  in; what came out exactly as before goes back without asking Claude) → `judge` (Claude, one new short message, number by number) → at most
+  one more round → `learn`. Claude writes no code and never gets an old conversation again; a job costs it three messages, five at the very most.
   Orders go out as `dualforge/fix/fix-<id>-<round>.json` on `studio/fix-...`; `.github/workflows/fix_moment.yml` renders only those seconds with the
   chapter's own command line (`tools/dualforge/fix_moment.py`) and publishes `preview-fix-<id>`: `run.json`, `sheet.jpg`, `moment.mp4`, and the whole
   `episode.mp4` with the seconds set in. The code runs there without keys and with a token that can only read.
+- **Stop and Start** (`pause`). One switch on the page, for everything, kept in `paused.json` and in the locked state. Stopped: whoever works is
+  ended at once, no machine orders the next one, marks are still kept. Where nothing is written about it, it is stopped. Start goes on at the same step.
+- **The film's memory.** `dualforge/film/memory.json` (how things move, and looks made once for all episodes; their code in `dualforge/film/looks/`) and
+  the Studio's own `memory.json`, which every job adds to (`learn`): how each episode's code is laid out, new looks with their files. Whoever
+  the scout sees in the episode gets the film's look: its files are laid into the episode's code before Gemini builds.
 - **Pictures and video** (`media.js`). Claude directs in one small call (shots with a first frame, a movement and a length);
   Gemini draws through `agy` on the creator's plan, and the new file is picked up from the work folder or from the place where
   `agy` keeps what it made in that conversation. Videos (and pictures, if chosen) go through Google's Interactions door with
@@ -72,9 +81,8 @@ all this, on their computer. It does this:
   this repository only; the workflow's own token would not start the renders), `CLAUDE_CODE_OAUTH_TOKEN` and the free `GEMINI_API_KEY*`.
   They reach `night.js` in a file that is read once and removed; each program gets only its own. Google's free keys do not serve its
   strongest models: the engine asks each kind, strongest first, and works with the first that answers; one that has nothing left rests
-  (a minute, an hour or four, by what Google says), one that fails rests half a day. **Work never waits for one of the two:** when
-  Gemini has nothing left there, Claude does Gemini's steps too (`standIn` in `fix.js`), and Gemini gets them back an hour later if it
-  is there again. What stopped by itself is started again up to three times; a fix that waits 12 h for a clip is built from its words.
+  (a minute, an hour or four, by what Google says), one that fails rests half a day. When Gemini has nothing
+  left it waits; **Claude never does Gemini's steps** (that burned the creator's credits in December).
   A plan that is used up is waited for, half an hour at a time and up to a week, and never counts as a fault. The log names every step.
 - **On a server** (`dualforge/server/`): `install.sh` puts the Studio, Claude and Gemini on a server of the creator's own, so the phone
   needs no computer. `DUALFORGE_SERVER=1` opens the phone's door only on the Tailscale address and lets a linked phone do everything;

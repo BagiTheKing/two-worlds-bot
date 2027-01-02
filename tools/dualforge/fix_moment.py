@@ -11,6 +11,9 @@ the moment must join them without a jump, or the fix goes back (run.json: ok fal
 `whole` (the chapter's length): a new look for someone, in every shot. `motion` then draws the whole chapter quickly, finds the shots that
 really changed (run.json: ranges) and puts only those into the film; `final` draws those again in full quality.
 
+`marks`: one job with all corrections of a chapter: every sheet shows the moments in `times`, and run.json says which of them came out
+exactly as they were (same).
+
 ORDER: {id, round, kind: around|stills|motion|final, sha, look, prep, video, from, to, times}. `patch`: a repair of
 this repository's own, laid upon `sha`. `video` is the preview branch
 that holds the chapter as it is now (at: its exact commit); its sound is kept exactly. Only text and numbers are read from the order.
@@ -55,7 +58,7 @@ def read(path):
 
 def frames(o):
     if o["kind"] == "stills":
-        return sorted({int(round(float(t) * FPS)) + 1 for t in o["times"][:8]})
+        return sorted({int(round(float(t) * FPS)) + 1 for t in o["times"][:24 if o.get("marks") else 8]})
     if o["whole"] and o["kind"] in WIDE:
         R = [[0, o["whole"]]] if o["kind"] == "motion" else o["ranges"]
         return sorted({f for a, b in R for f in range(int(round(a * FPS)) + 1, int(round(b * FPS)) + 1)})
@@ -74,6 +77,7 @@ def order(path):
     o = read(path)
     fr, (res, samples, machines) = [] if o["kind"] == "around" else frames(o), SIZE[o["kind"]]
     machines = WIDE.get(o["kind"], machines) if o["whole"] else machines
+    machines = 8 if o["kind"] == "stills" and o.get("marks") else machines
     fr = sorted(fr + sum(guards(o), []))
     n = min(machines, len(fr))
     shards = [{"n": k, "times": ",".join("%.5f" % ((f - 1) / FPS) for f in fr[k::n])} for k in range(n)]
@@ -158,7 +162,7 @@ def changed(o, old, new):
     return [[round(a, 5), round(b, 5)] for a, b in R], best, [round((c - 1) / FPS, 4) for c in S[1:-1]]
 
 
-SAME, JUMP = 10.0, 14.0                                       # (the same picture, rendered quickly, measures 2 to 4)
+SAME, JUMP, STILL = 10.0, 14.0, 9.0                                       # (the same picture, rendered quickly, measures 2 to 4)
 
 
 def seams(o, old, wide, first):
@@ -193,7 +197,7 @@ def around(o, old, out):
     C = cuts(P)
     end = min(next((f for f in C if f > fr[-1]), max(P)), fr[-1] + 48)
     a, z = max(min(P), fr[0] - 8), min(max(P), end + 2)
-    pictures(o, old, sorted({int(round(a + (z - a) * i / 11)) for i in range(12)}), os.path.join(out, "sheet.jpg"))
+    pictures(o, old, [f for f in moments(o) if f <= max(P)] if o.get("marks") else sorted({int(round(a + (z - a) * i / 11)) for i in range(12)}), os.path.join(out, "sheet.jpg"))
     S = sorted({min(P), *C, max(P) + 1})
     shots = [(p, q) for p, q in zip(S, S[1:]) if q - p >= 3]
     mid = (fr[0] + fr[-1]) / 2
@@ -202,9 +206,13 @@ def around(o, old, out):
     return [round((f - 1) / FPS, 4) for f in C]
 
 
+def moments(o):
+    return sorted({int(round(float(t) * FPS)) + 1 for t in o["times"][:24]})
+
+
 def pictures(o, old, pick, out):
     from PIL import Image
-    fr = frames(o)
+    fr = [0] if o.get("marks") else frames(o)
     d = out + ".d"
     os.makedirs(d, exist_ok=True)
     run("ffmpeg", "-y", "-loglevel", "error", "-i", old, "-vf", f"fps={FPS},select='{'+'.join(f'eq(n,{f - 1})' for f in pick)}',scale=640:-2", "-vsync", "0", f"{d}/%02d.png")
@@ -244,6 +252,7 @@ def publish(path, got, chapter, out):
     try:
         if have:
             pick = have if o["kind"] == "stills" else [have[int(i * (len(have) - 1) / 11)] for i in range(12)] if len(have) > 12 else have
+            pick = [h for h in have if h[0] in set(moments(o))] or pick if o.get("marks") else pick
             sheet([((f - 1) / FPS, p) for f, p in pick], os.path.join(out, "sheet.jpg"), cols=3 if len(pick) <= 9 else 4, w=640 if len(pick) <= 9 else 480)
         if r["ok"] and o["kind"] != "stills":
             if o["whole"]:
@@ -286,8 +295,14 @@ def relook(o, got, chapter, out, r):
     run(sys.executable, os.path.join(HERE, "..", "..", "src", "movie_assemble.py"), os.path.join(prep, "timeline.json"), got, "/tmp/moment.wav", new, "--start", 0, "--end", o["whole"])
     if o["kind"] == "motion":
         o["ranges"], best, r["cuts"] = changed(o, old, new)
+        if o.get("marks"):
+            T = moments(o)
+            A, B = film(old, 1, int(round(o["whole"] * FPS))), film(new, 1, 10 ** 6)
+            r["same"] = [round((f - 1) / FPS, 4) for f in T if f in A and f in B and spot(A[f], B[f]) < STILL]
         if not o["ranges"]:
             return ["The pictures are the same as before in every shot: the new look does not show anywhere."]
+        if o.get("marks"):                                            # the corrections themselves, as they came out
+            return put_in(o, old, new, out, r)
         best = [best[int(i * (len(best) - 1) / 7)] for i in range(8)] if len(best) > 8 else best
         files, was = [], set()                                        # shot by shot: the film, and the same picture with the new look
         for f in best:
@@ -297,6 +312,10 @@ def relook(o, got, chapter, out, r):
             was.add(p)
             files += [((f - 1) / FPS, p), ((f - 1) / FPS, q)]
         sheet(files, os.path.join(out, "sheet.jpg"), cols=4, w=480, film=was)
+    return put_in(o, old, new, out, r)
+
+
+def put_in(o, old, new, out, r):
     r["ranges"] = o["ranges"]
     on = "+".join(f"gte(t,{a - .01:.4f})*lt(t,{b - .01:.4f})" for a, b in o["ranges"])
     whole = os.path.join(out, "episode.mp4")

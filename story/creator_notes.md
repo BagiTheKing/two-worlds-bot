@@ -577,3 +577,13 @@ off, and be easy to use from the phone and from the computer.
 - **Patch's transformation** must feel like Gundam / Transformers: many parts, one great camera move, goosebumps; no shaking.
 - The hug, the shaking and the crack are in version 3 (rejected on the 25th) and not in version 4: both files were called `Finale_5of5.mp4`, so the old one was
   probably the one watched. **Every file sent carries its version in its name from now on.**
+
+## 2027-01-02: the Studio, and one film
+
+> "when so many corrections on the same episode, it doesn't collect all of them to do one job, it do as many rewritings and corrections in the same episode which exhaust the credits ... the tool must have a stop button so when i need my credits for an other more priority task i don't regret starting it ... make claude save as much credits as possible while the tool keep doing the best job performance ... make gemini make sense of the whole thing so for example the dragon model in EP3 should be in EP2 as well, the way everything moves and all so Gemini should use its memory to remember the code and do the heavy things"
+
+- **One look for the whole film.** Whoever is corrected in one episode looks and moves like that in every episode. The dragon is Episode 3's
+  (`dualforge/film/looks/dragon`, `film_dragon.wear` and `film_dragon.pose`): Episodes 2 and 4 still have to get it.
+- **All corrections of an episode are one job:** one plan, one build, one render.
+- **Claude's credits are saved:** it plans and marks in short new messages. Gemini does the heavy work, and waits when its share is used up.
+- **Nothing runs unless the creator started it,** and Stop ends it at once.

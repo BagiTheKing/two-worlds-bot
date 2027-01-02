@@ -1,0 +1,23 @@
+{
+ "about": "What the whole film has in common. The Studio gives it to Gemini and to Claude with every job. `looks`: made once, worn in every episode; their code is in looks/<dir>.",
+ "looks": [
+  {
+   "who": "the dragon",
+   "chapter": "ep03",
+   "name": "Episode 3",
+   "dir": "dragon",
+   "files": ["film_dragon.py", "fix_ep03_0222_7fec.py", "fix_ep03_0334_80fe.py", "fix_ep03_0096_0d93.py"],
+   "what": "The Ender Dragon: stepped, overlapping voxel plates in obsidian and charcoal with dark purple gaps and lighter grey edge blocks; a wedge head with brow, jaw, teeth and two thick grey horns, purple eyes; tall light-tipped spikes along neck, back and tail, fins at the tail's end; bat wings with real arm, hand and finger bones and a dark leathery purple skin that sags between them; jointed legs with pale claws.",
+   "how": "import film_dragon; right after build_dragon(): film_dragon.wear(E.D), in place of any other look this episode gives it (take the old look's calls out). In the function that poses it, last, every frame it is seen in: film_dragon.pose(D, flap, amp, glide, fold) with the same flap, amp and glide that go to pose_dragon(), and fold as the episode folds the wings (0 to 1). If a shot poses the dragon in another function, call it there too. All joints keep their names and places, so moves, contacts and cameras stay; parts that the old look added (a mouth, teeth, skins) are gone, so nothing may still ask for them. Build the list of its meshes after wear()."
+  }
+ ],
+ "moves": [
+  "The same character moves the same way in every episode: Noob is light, reckless and bouncy, straight stiff arms, whole-body leaps; Steve is heavier, careful, plants his feet and looks back; Patch hovers, turns on his own axis and never walks; Null moves in broken, sudden glitches, and everything round him reacts; the dragon is huge and slow, the wing beat starts in the shoulder, elbow, wrist and fingers follow late, the body heaves against the beat.",
+  "Every action: a wind-up, a fast middle, an overshoot, a settle. Heavy things start late and stop late. Nobody stands dead still: they breathe and shift their weight, slowly (under 1.5 times a second) and smoothly.",
+  "Runs: the body leans into it, feet plant without sliding, the stride fits the speed over the ground. Landings: the knees give, dust, a step to catch the balance.",
+  "Heads and eyes lead, the body follows. Whoever speaks moves while he speaks, whoever listens reacts.",
+  "The camera has weight: it starts soft, follows a little late, and ends soft. Across a cut, side, direction, pose and speed carry over.",
+  "Bodies and things keep one size in the whole film. Things come and go for a reason that is seen, over about ten frames, never in one.",
+  "A correction that is worked out for every frame must be smooth in time: no steps, no trembling in a held pose."
+ ]
+}

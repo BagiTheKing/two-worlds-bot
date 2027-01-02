@@ -179,6 +179,8 @@ async function accept(branch, into) {
 }
 // ---- "Fix the film": the chapters, their videos, a copy of their code, and the orders to the render machines (fix.js)
 const chapters = () => memo('chapters', 300, async () => { await open(); const b = await tools(); await fetchB(b); const j = parse(await show(b, 'dualforge/film/chapters.json')); if (!j?.chapters) throw new Error('I found no list of episodes in the repository.'); return j; });
+/** What the whole film has in common: how things move, and the looks that were made once for all episodes, with their code. */
+const memory = () => memo('memory', 600, async () => { await open(); const b = await tools(); await fetchB(b); const j = parse(await show(b, 'dualforge/film/memory.json')) || {}; for (const l of j.looks || []) { const f = {}; for (const n of l.files || []) if (/^\w+\.py$/.test(n) && /^[a-z]+$/.test(l.dir)) f[n] = await git(['show', `refs/studio/${b}:dualforge/film/looks/${l.dir}/${n}`], { raw: true }).then((t) => t.toString('utf8')); l.files = f; } return j; });
 const repairs = async () => { await open(); const b = await tools(), out = []; await fetchB(b); for (const p of (parse(await show(b, 'dualforge/film/repairs.json'))?.repairs || []).filter((p) => /^[a-z0-9-]+$/.test(p.id || '') && /^[0-9a-f]{40}$/.test(p.base || '') && /^[0-9a-f]{40}$/.test(p.version || '') && /^preview-fix-[a-z0-9-]+$/.test(p.result || '') && p.to > p.from)) { const patch = (await show(b, `dualforge/film/repairs/${p.id}.patch`, true)).toString('utf8'); if (patch) out.push({ ...p, patch }); } return out; };
 const timeline = (b) => memo('tl ' + b, 3600, async () => { await open(); await fetchB(b); const j = parse(await show(b, 'timeline.json')); if (!j) throw new Error('This version has no timing file.'); return j; });
 const bringing = new Map();
@@ -265,4 +267,4 @@ async function update(dir, names) {
   names.forEach((f, i) => { const p = path.join(dir, f), now = fs.existsSync(p) ? fs.readFileSync(p) : null; if (L[i].length && (!now || same(now) !== same(L[i]))) { if (now) fs.writeFileSync(p + '.old', now); fs.writeFileSync(p, L[i]); done.push(f); } });
   return { changed: done };
 }
-module.exports = { put, take, tools, park, parked, unpark, chapters, repairs, timeline, video, workspace, leave, pushCode, order, machines, done, answer, films, filmPictures, filmBack, start, state, read, send, accept, picture, update, forget: () => { for (const k of Object.keys(memos)) delete memos[k]; } };
+module.exports = { put, take, tools, park, parked, unpark, chapters, memory, repairs, timeline, video, workspace, leave, pushCode, order, machines, done, answer, films, filmPictures, filmBack, start, state, read, send, accept, picture, update, forget: () => { for (const k of Object.keys(memos)) delete memos[k]; } };

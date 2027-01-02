@@ -23,7 +23,7 @@ const box = require('./box');
 const night = require('./night');
 
 const SERVER = process.env.DUALFORGE_SERVER === '1';
-const VERSION = '5.5', HERE = __dirname, DATA = process.env.DUALFORGE_DATA || path.join(HERE, 'data');
+const VERSION = '6.0', HERE = __dirname, DATA = process.env.DUALFORGE_DATA || path.join(HERE, 'data');
 const PORT = +process.env.DUALFORGE_PORT || 4321, KEY = crypto.randomBytes(18).toString('base64url');
 const OWN = ['server.js', 'cli.js', 'team.js', 'cloud.js', 'media.js', 'flow.js', 'fix.js', 'phone.js', 'box.js', 'night.js', 'net.js', 'ctl.js', 'icon.png', 'inter.woff2', 'inter-license.txt', 'index.html', 'presets.json', 'READ ME FIRST.txt', 'Start_DualForge.bat'];
 fs.mkdirSync(DATA, { recursive: true });
@@ -217,7 +217,7 @@ const POST = {
   '/api/media/make': async (d) => media.add(d), '/api/media/direct': async (d) => { if (String(d.idea || '').trim().length < 5) throw new Error('Write your idea first.'); return media.direct(d); },
   '/api/media/drop': async (d) => media.drop(d.id), '/api/media/project': async (d) => { const f = d.folder || S.folder; if (!f || !fs.existsSync(f)) throw new Error('Choose a project first.'); return media.toProject(d.id, f); },
   '/api/film/signin': async () => media.signIn(), '/api/film/stop': async () => media.stopFilm(), '/api/film/claude': async (d) => { S.filmForClaude = !!d.on; writeJson(SF, S); filmsNow.at = 0; if (d.on) { cloud.forget(); lookForFilms(); } },
-  '/api/fix/mark': async (d) => fix.mark(d), '/api/fix/again': async (d) => { fix.again(d); }, '/api/fix/choose': async (d) => { fix.choose(d); }, '/api/fix/decide': async (d) => { await fix.decide(d); },
+  '/api/fix/mark': async (d) => fix.mark(d), '/api/fix/again': async (d) => { fix.again(d); }, '/api/fix/choose': async (d) => { fix.choose(d); }, '/api/fix/decide': async (d) => { await fix.decide(d); }, '/api/fix/pause': async (d) => { await fix.pause(!!d.on); }, '/api/fix/bundle': async (d) => fix.bundle(d),
   '/api/fix/moveout': async () => fix.moveOut(), '/api/fix/stay': async () => { fix.stayHere(); },
   '/api/fix/movein': async (d) => { const r = await fix.moveIn(d.code); if (r.writer) { S.models = { ...S.models, geminiFix: r.writer }; if (r.effort) S.geminiFixEffort = r.effort; writeJson(SF, S); } return { count: r.count }; },
   '/api/key': async (d) => { media.setKey(d.key); return media.state(); },
